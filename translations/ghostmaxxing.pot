@@ -5,7 +5,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Ghostmaxxing 1.3.0\n"
-"POT-Creation-Date: 2026-11-22\n"
+"POT-Creation-Date: 2026-11-28\n"
 "Language-Team: NotYetExisting <translators at vecna dot eu>\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 
@@ -2823,4 +2823,412 @@ msgstr ""
 #. it: Ritratto diviso tra overlay di riconoscimento facciale e camouflage avversario.
 #: index.html:65
 msgid "Portrait split between face-recognition overlay and adversarial camouflage."
+msgstr ""
+
+#. key: gx_reading_label
+#. it: Lettura del riconoscimento
+#: lab-js/i18n.js
+msgid "Recognition reading"
+msgstr ""
+
+#. key: gx_state_empty
+#. it: Nessun riferimento
+#: lab-js/i18n.js
+msgid "No baseline yet"
+msgstr ""
+
+#. key: gx_state_lost
+#. it: Non rilevato con questo Ghostyle
+#: lab-js/i18n.js
+msgid "Not detected with this Ghostyle"
+msgstr ""
+
+#. key: gx_state_lost_makeup
+#. it: Volto non rilevato
+#: lab-js/i18n.js
+msgid "Face not detected"
+msgstr ""
+
+#. key: gx_mode_makeup
+#. it: Modalità trucco: lettura del tuo volto reale
+#: lab-js/i18n.js
+msgid "Makeup mode: reading your real face"
+msgstr ""
+
+#. key: gx_camera_label
+#. it: Webcam
+#: lab-js/i18n.js
+msgid "Camera"
+msgstr ""
+
+#. key: gx_stamp_save
+#. it: Salva
+#: lab-js/i18n.js
+msgid "Save"
+msgstr ""
+
+#. key: gx_stamp_next
+#. it: Avanti
+#: lab-js/i18n.js
+msgid "Next"
+msgstr ""
+
+#. key: gx_invite_title
+#. it: Guarda il punto e tieni il volto al centro.
+#: lab-js/i18n.js
+msgid "Look at the point and keep your face centred."
+msgstr ""
+
+#. key: gx_invite_local
+#. it: Nessun dato viene inviato, tutto gira in locale.
+#: lab-js/i18n.js
+msgid "No data is sent, it only runs locally."
+msgstr ""
+
+#. key: gx_start
+#. it: Avvia la webcam
+#: lab-js/i18n.js
+msgid "Start camera"
+msgstr ""
+
+#. key: gx_skip_baseline
+#. it: Continua senza lettura
+#: lab-js/i18n.js
+msgid "Continue without a reading"
+msgstr ""
+
+#. key: gx_hint_hold
+#. it: Resta fermo per due secondi.
+#: lab-js/i18n.js
+msgid "Hold still for two seconds."
+msgstr ""
+
+#. key: gx_hint_retry
+#. it: La lettura non era stabile. Nuovo tentativo.
+#: lab-js/i18n.js
+msgid "The reading was not steady. Trying again."
+msgstr ""
+
+#. key: gx_hint_detection
+#. it: Nessun volto chiaro. Guarda la webcam.
+#: lab-js/i18n.js
+msgid "No clear face yet. Face the camera."
+msgstr ""
+
+#. key: gx_hint_scale
+#. it: Avvicinati.
+#: lab-js/i18n.js
+msgid "Move closer."
+msgstr ""
+
+#. key: gx_hint_framing
+#. it: Porta il volto al centro.
+#: lab-js/i18n.js
+msgid "Move your face to the centre."
+msgstr ""
+
+#. key: gx_hint_roll
+#. it: Tieni la testa dritta.
+#: lab-js/i18n.js
+msgid "Keep your head level."
+msgstr ""
+
+#. key: gx_hint_yaw
+#. it: Guarda dritto verso la webcam.
+#: lab-js/i18n.js
+msgid "Face the camera."
+msgstr ""
+
+#. key: gx_hint_dark
+#. it: Troppo buio. Aggiungi luce.
+#: lab-js/i18n.js
+msgid "Too dark. Add light."
+msgstr ""
+
+#. key: gx_hint_bright
+#. it: Troppa luce. Riduci la luce diretta.
+#: lab-js/i18n.js
+msgid "Too bright. Reduce direct light."
+msgstr ""
+
+#. key: gx_coach_title
+#. it: Scorri per scegliere
+#: lab-js/i18n.js
+msgid "Swipe to choose"
+msgstr ""
+
+#. key: gx_coach_right
+#. it: Destra
+#: lab-js/i18n.js
+msgid "Right"
+msgstr ""
+
+#. key: gx_coach_right_text
+#. it: salva questo Ghostyle.
+#: lab-js/i18n.js
+msgid "saves this Ghostyle."
+msgstr ""
+
+#. key: gx_coach_left
+#. it: Sinistra
+#: lab-js/i18n.js
+msgid "Left"
+msgstr ""
+
+#. key: gx_coach_left_text
+#. it: mostra il prossimo.
+#: lab-js/i18n.js
+msgid "shows the next one."
+msgstr ""
+
+#. key: gx_coach_close
+#. it: Ho capito
+#: lab-js/i18n.js
+msgid "Got it"
+msgstr ""
+
+#. key: gx_next
+#. it: Avanti
+#: lab-js/i18n.js
+msgid "Next"
+msgstr ""
+
+#. key: gx_save
+#. it: Salva
+#: lab-js/i18n.js
+msgid "Save"
+msgstr ""
+
+#. key: gx_dock_label
+#. it: Azioni sul Ghostyle
+#: lab-js/i18n.js
+msgid "Ghostyle actions"
+msgstr ""
+
+#. key: gx_dock_saved
+#. it: Salvati
+#: lab-js/i18n.js
+msgid "Saved"
+msgstr ""
+
+#. key: gx_dock_makeup
+#. it: Trucco
+#: lab-js/i18n.js
+msgid "Makeup"
+msgstr ""
+
+#. key: gx_dock_info
+#. it: Info
+#: lab-js/i18n.js
+msgid "Info"
+msgstr ""
+
+#. key: gx_dock_colours
+#. it: Colori
+#: lab-js/i18n.js
+msgid "Colours"
+msgstr ""
+
+#. key: gx_dock_copy
+#. it: Copia
+#: lab-js/i18n.js
+msgid "Copy"
+msgstr ""
+
+#. key: gx_saved_title
+#. it: Ghostyle salvati
+#: lab-js/i18n.js
+msgid "Saved Ghostyles"
+msgstr ""
+
+#. key: gx_saved_empty
+#. it: Ancora niente. Scorri a destra per salvare un Ghostyle.
+#: lab-js/i18n.js
+msgid "Nothing saved yet. Swipe right to save a Ghostyle."
+msgstr ""
+
+#. key: gx_saved_note
+#. it: L’elenco resta solo in questo browser.
+#: lab-js/i18n.js
+msgid "The list is kept in this browser only."
+msgstr ""
+
+#. key: gx_saved_remove
+#. it: Rimuovi
+#: lab-js/i18n.js
+msgid "Remove"
+msgstr ""
+
+#. key: gx_saved_remove_named
+#. it: Rimuovi {name}
+#: lab-js/i18n.js
+msgid "Remove {name}"
+msgstr ""
+
+#. key: gx_saved_notice
+#. it: Salvato: {name}
+#: lab-js/i18n.js
+msgid "Saved: {name}"
+msgstr ""
+
+#. key: gx_info_docs
+#. it: Che cos’è un Ghostyle
+#: lab-js/i18n.js
+msgid "What a Ghostyle is"
+msgstr ""
+
+#. key: gx_info_author
+#. it: Autore
+#: lab-js/i18n.js
+msgid "Author"
+msgstr ""
+
+#. key: gx_info_version
+#. it: Versione
+#: lab-js/i18n.js
+msgid "Version"
+msgstr ""
+
+#. key: gx_info_released
+#. it: Pubblicato
+#: lab-js/i18n.js
+msgid "Released"
+msgstr ""
+
+#. key: gx_info_licence
+#. it: Licenza
+#: lab-js/i18n.js
+msgid "Licence"
+msgstr ""
+
+#. key: gx_info_source
+#. it: Origine
+#: lab-js/i18n.js
+msgid "Source"
+msgstr ""
+
+#. key: gx_info_source_default
+#. it: Incluso nel sito
+#: lab-js/i18n.js
+msgid "Included with the site"
+msgstr ""
+
+#. key: gx_info_source_api
+#. it: Caricato dall’elenco dei Ghostyle
+#: lab-js/i18n.js
+msgid "Loaded from the Ghostyle list"
+msgstr ""
+
+#. key: gx_info_measured
+#. it: Risultato del fuzzer
+#: lab-js/i18n.js
+msgid "Fuzzer result"
+msgstr ""
+
+#. key: gx_info_measured_value
+#. it: Sfuggito nel {rate}% delle pose di test con soglia {threshold}
+#: lab-js/i18n.js
+msgid "Escaped in {rate}% of test poses at threshold {threshold}"
+msgstr ""
+
+#. key: gx_colours_title
+#. it: Colori
+#: lab-js/i18n.js
+msgid "Colours"
+msgstr ""
+
+#. key: gx_colours_hue
+#. it: Tonalità
+#: lab-js/i18n.js
+msgid "Hue"
+msgstr ""
+
+#. key: gx_colours_default_state
+#. it: In uso i colori del Ghostyle.
+#: lab-js/i18n.js
+msgid "Using the Ghostyle's own colours."
+msgstr ""
+
+#. key: gx_colours_custom_state
+#. it: In uso il tuo colore su ogni Ghostyle.
+#: lab-js/i18n.js
+msgid "Using your colour on every Ghostyle."
+msgstr ""
+
+#. key: gx_colours_reset
+#. it: Colori del Ghostyle
+#: lab-js/i18n.js
+msgid "Ghostyle default"
+msgstr ""
+
+#. key: gx_colours_note
+#. it: Il tuo colore sostituisce quelli del Ghostyle. Le zone chiare e scure restano distinte. La lettura usa il tuo colore.
+#: lab-js/i18n.js
+msgid "Your colour replaces the Ghostyle's colours. Light and dark areas stay distinct. The reading is taken with your colour."
+msgstr ""
+
+#. key: gx_share_title
+#. it: Copia questo testo
+#: lab-js/i18n.js
+msgid "Copy this text"
+msgstr ""
+
+#. key: gx_share_text
+#. it: Ghostyle “{name}” su Ghostmaxxing. Provalo sul tuo volto:
+#: lab-js/i18n.js
+msgid "Ghostyle “{name}” on Ghostmaxxing. Try it on your face:"
+msgstr ""
+
+#. key: gx_copied
+#. it: Immagine negli appunti
+#: lab-js/i18n.js
+msgid "Image in clipboard"
+msgstr ""
+
+#. key: gx_makeup_on
+#. it: Modalità trucco attiva. Il Ghostyle fa da guida e si nasconde quando il volto è coperto.
+#: lab-js/i18n.js
+msgid "Makeup mode on. The Ghostyle is a guide and hides while your face is covered."
+msgstr ""
+
+#. key: gx_makeup_off
+#. it: Modalità trucco disattivata.
+#: lab-js/i18n.js
+msgid "Makeup mode off."
+msgstr ""
+
+#. key: gx_catalog_error
+#. it: Impossibile caricare i Ghostyle.
+#: lab-js/i18n.js
+msgid "The Ghostyles could not be loaded."
+msgstr ""
+
+#. key: gx_link_missing
+#. it: Il Ghostyle del link non è stato trovato.
+#: lab-js/i18n.js
+msgid "The linked Ghostyle was not found."
+msgstr ""
+
+#. key: gx_api_unavailable
+#. it: Impossibile caricare altri Ghostyle. Restano quelli inclusi.
+#: lab-js/i18n.js
+msgid "More Ghostyles could not be loaded. Showing the included ones."
+msgstr ""
+
+#. key: gx_load_error
+#. it: Impossibile caricare “{name}”.
+#: lab-js/i18n.js
+msgid "“{name}” could not be loaded."
+msgstr ""
+
+#. key: gx_draw_error
+#. it: Impossibile disegnare questo Ghostyle.
+#: lab-js/i18n.js
+msgid "This Ghostyle could not be drawn."
+msgstr ""
+
+#. key: gx_deck_restart
+#. it: Hai visto tutti i Ghostyle. Si ricomincia.
+#: lab-js/i18n.js
+msgid "You have seen every Ghostyle. Starting again."
 msgstr ""

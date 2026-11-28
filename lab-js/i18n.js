@@ -2685,6 +2685,346 @@ export const messages = {
       pt: 'Retrato dividido entre overlay de reconhecimento facial e camuflagem adversarial.',
       notes: 'Glossary: face recognition, overlay, adversarial camouflage.',
    },
+   gx_reading_label: {
+      en: "Recognition reading",
+      it: "Lettura del riconoscimento",
+      pt: "Leitura do reconhecimento",
+   },
+   gx_state_empty: {
+      en: "No baseline yet",
+      it: "Nessun riferimento",
+      pt: "Sem referência",
+   },
+   gx_state_lost: {
+      en: "Not detected with this Ghostyle",
+      it: "Non rilevato con questo Ghostyle",
+      pt: "Não detectado com este Ghostyle",
+   },
+   gx_state_lost_makeup: {
+      en: "Face not detected",
+      it: "Volto non rilevato",
+      pt: "Rosto não detectado",
+   },
+   gx_mode_makeup: {
+      en: "Makeup mode: reading your real face",
+      it: "Modalità trucco: lettura del tuo volto reale",
+      pt: "Modo maquiagem: leitura do seu rosto real",
+   },
+   gx_camera_label: {
+      en: "Camera",
+      it: "Webcam",
+      pt: "Câmera",
+   },
+   gx_stamp_save: {
+      en: "Save",
+      it: "Salva",
+      pt: "Salvar",
+   },
+   gx_stamp_next: {
+      en: "Next",
+      it: "Avanti",
+      pt: "Próximo",
+   },
+   gx_invite_title: {
+      en: "Look at the point and keep your face centred.",
+      it: "Guarda il punto e tieni il volto al centro.",
+      pt: "Olhe para o ponto e mantenha o rosto centralizado.",
+   },
+   gx_invite_local: {
+      en: "No data is sent, it only runs locally.",
+      it: "Nessun dato viene inviato, tutto gira in locale.",
+      pt: "Nenhum dado é enviado, tudo roda localmente.",
+   },
+   gx_start: {
+      en: "Start camera",
+      it: "Avvia la webcam",
+      pt: "Iniciar câmera",
+   },
+   gx_skip_baseline: {
+      en: "Continue without a reading",
+      it: "Continua senza lettura",
+      pt: "Continuar sem leitura",
+   },
+   gx_hint_hold: {
+      en: "Hold still for two seconds.",
+      it: "Resta fermo per due secondi.",
+      pt: "Fique parado por dois segundos.",
+   },
+   gx_hint_retry: {
+      en: "The reading was not steady. Trying again.",
+      it: "La lettura non era stabile. Nuovo tentativo.",
+      pt: "A leitura não ficou estável. Tentando de novo.",
+   },
+   gx_hint_detection: {
+      en: "No clear face yet. Face the camera.",
+      it: "Nessun volto chiaro. Guarda la webcam.",
+      pt: "Nenhum rosto nítido ainda. Olhe para a câmera.",
+   },
+   gx_hint_scale: {
+      en: "Move closer.",
+      it: "Avvicinati.",
+      pt: "Aproxime-se.",
+   },
+   gx_hint_framing: {
+      en: "Move your face to the centre.",
+      it: "Porta il volto al centro.",
+      pt: "Leve o rosto para o centro.",
+   },
+   gx_hint_roll: {
+      en: "Keep your head level.",
+      it: "Tieni la testa dritta.",
+      pt: "Mantenha a cabeça reta.",
+   },
+   gx_hint_yaw: {
+      en: "Face the camera.",
+      it: "Guarda dritto verso la webcam.",
+      pt: "Olhe de frente para a câmera.",
+   },
+   gx_hint_dark: {
+      en: "Too dark. Add light.",
+      it: "Troppo buio. Aggiungi luce.",
+      pt: "Muito escuro. Adicione luz.",
+   },
+   gx_hint_bright: {
+      en: "Too bright. Reduce direct light.",
+      it: "Troppa luce. Riduci la luce diretta.",
+      pt: "Muito claro. Reduza a luz direta.",
+   },
+   gx_coach_title: {
+      en: "Swipe to choose",
+      it: "Scorri per scegliere",
+      pt: "Deslize para escolher",
+   },
+   gx_coach_right: {
+      en: "Right",
+      it: "Destra",
+      pt: "Direita",
+   },
+   gx_coach_right_text: {
+      en: "saves this Ghostyle.",
+      it: "salva questo Ghostyle.",
+      pt: "salva este Ghostyle.",
+   },
+   gx_coach_left: {
+      en: "Left",
+      it: "Sinistra",
+      pt: "Esquerda",
+   },
+   gx_coach_left_text: {
+      en: "shows the next one.",
+      it: "mostra il prossimo.",
+      pt: "mostra o próximo.",
+   },
+   gx_coach_close: {
+      en: "Got it",
+      it: "Ho capito",
+      pt: "Entendi",
+   },
+   gx_next: {
+      en: "Next",
+      it: "Avanti",
+      pt: "Próximo",
+   },
+   gx_save: {
+      en: "Save",
+      it: "Salva",
+      pt: "Salvar",
+   },
+   gx_dock_label: {
+      en: "Ghostyle actions",
+      it: "Azioni sul Ghostyle",
+      pt: "Ações do Ghostyle",
+   },
+   gx_dock_saved: {
+      en: "Saved",
+      it: "Salvati",
+      pt: "Salvos",
+   },
+   gx_dock_makeup: {
+      en: "Makeup",
+      it: "Trucco",
+      pt: "Maquiagem",
+   },
+   gx_dock_info: {
+      en: "Info",
+      it: "Info",
+      pt: "Info",
+   },
+   gx_dock_colours: {
+      en: "Colours",
+      it: "Colori",
+      pt: "Cores",
+   },
+   gx_dock_copy: {
+      en: "Copy",
+      it: "Copia",
+      pt: "Copiar",
+   },
+   gx_saved_title: {
+      en: "Saved Ghostyles",
+      it: "Ghostyle salvati",
+      pt: "Ghostyles salvos",
+   },
+   gx_saved_empty: {
+      en: "Nothing saved yet. Swipe right to save a Ghostyle.",
+      it: "Ancora niente. Scorri a destra per salvare un Ghostyle.",
+      pt: "Nada salvo ainda. Deslize para a direita para salvar um Ghostyle.",
+   },
+   gx_saved_note: {
+      en: "The list is kept in this browser only.",
+      it: "L’elenco resta solo in questo browser.",
+      pt: "A lista fica apenas neste navegador.",
+   },
+   gx_saved_remove: {
+      en: "Remove",
+      it: "Rimuovi",
+      pt: "Remover",
+   },
+   gx_saved_remove_named: {
+      en: "Remove {name}",
+      it: "Rimuovi {name}",
+      pt: "Remover {name}",
+   },
+   gx_saved_notice: {
+      en: "Saved: {name}",
+      it: "Salvato: {name}",
+      pt: "Salvo: {name}",
+   },
+   gx_info_docs: {
+      en: "What a Ghostyle is",
+      it: "Che cos’è un Ghostyle",
+      pt: "O que é um Ghostyle",
+   },
+   gx_info_author: {
+      en: "Author",
+      it: "Autore",
+      pt: "Autor",
+   },
+   gx_info_version: {
+      en: "Version",
+      it: "Versione",
+      pt: "Versão",
+   },
+   gx_info_released: {
+      en: "Released",
+      it: "Pubblicato",
+      pt: "Publicado",
+   },
+   gx_info_licence: {
+      en: "Licence",
+      it: "Licenza",
+      pt: "Licença",
+   },
+   gx_info_source: {
+      en: "Source",
+      it: "Origine",
+      pt: "Origem",
+   },
+   gx_info_source_default: {
+      en: "Included with the site",
+      it: "Incluso nel sito",
+      pt: "Incluído no site",
+   },
+   gx_info_source_api: {
+      en: "Loaded from the Ghostyle list",
+      it: "Caricato dall’elenco dei Ghostyle",
+      pt: "Carregado da lista de Ghostyles",
+   },
+   gx_info_measured: {
+      en: "Fuzzer result",
+      it: "Risultato del fuzzer",
+      pt: "Resultado do fuzzer",
+   },
+   gx_info_measured_value: {
+      en: "Escaped in {rate}% of test poses at threshold {threshold}",
+      it: "Sfuggito nel {rate}% delle pose di test con soglia {threshold}",
+      pt: "Escapou em {rate}% das poses de teste com limiar {threshold}",
+   },
+   gx_colours_title: {
+      en: "Colours",
+      it: "Colori",
+      pt: "Cores",
+   },
+   gx_colours_hue: {
+      en: "Hue",
+      it: "Tonalità",
+      pt: "Matiz",
+   },
+   gx_colours_default_state: {
+      en: "Using the Ghostyle's own colours.",
+      it: "In uso i colori del Ghostyle.",
+      pt: "Usando as cores do próprio Ghostyle.",
+   },
+   gx_colours_custom_state: {
+      en: "Using your colour on every Ghostyle.",
+      it: "In uso il tuo colore su ogni Ghostyle.",
+      pt: "Usando a sua cor em todos os Ghostyles.",
+   },
+   gx_colours_reset: {
+      en: "Ghostyle default",
+      it: "Colori del Ghostyle",
+      pt: "Cores do Ghostyle",
+   },
+   gx_colours_note: {
+      en: "Your colour replaces the Ghostyle's colours. Light and dark areas stay distinct. The reading is taken with your colour.",
+      it: "Il tuo colore sostituisce quelli del Ghostyle. Le zone chiare e scure restano distinte. La lettura usa il tuo colore.",
+      pt: "A sua cor substitui as cores do Ghostyle. Áreas claras e escuras continuam distintas. A leitura usa a sua cor.",
+   },
+   gx_share_title: {
+      en: "Copy this text",
+      it: "Copia questo testo",
+      pt: "Copie este texto",
+   },
+   gx_share_text: {
+      en: "Ghostyle “{name}” on Ghostmaxxing. Try it on your face:",
+      it: "Ghostyle “{name}” su Ghostmaxxing. Provalo sul tuo volto:",
+      pt: "Ghostyle “{name}” no Ghostmaxxing. Experimente no seu rosto:",
+   },
+   gx_copied: {
+      en: "Image in clipboard",
+      it: "Immagine negli appunti",
+      pt: "Imagem na área de transferência",
+   },
+   gx_makeup_on: {
+      en: "Makeup mode on. The Ghostyle is a guide and hides while your face is covered.",
+      it: "Modalità trucco attiva. Il Ghostyle fa da guida e si nasconde quando il volto è coperto.",
+      pt: "Modo maquiagem ativo. O Ghostyle serve de guia e some quando o rosto está coberto.",
+   },
+   gx_makeup_off: {
+      en: "Makeup mode off.",
+      it: "Modalità trucco disattivata.",
+      pt: "Modo maquiagem desativado.",
+   },
+   gx_catalog_error: {
+      en: "The Ghostyles could not be loaded.",
+      it: "Impossibile caricare i Ghostyle.",
+      pt: "Não foi possível carregar os Ghostyles.",
+   },
+   gx_link_missing: {
+      en: "The linked Ghostyle was not found.",
+      it: "Il Ghostyle del link non è stato trovato.",
+      pt: "O Ghostyle do link não foi encontrado.",
+   },
+   gx_api_unavailable: {
+      en: "More Ghostyles could not be loaded. Showing the included ones.",
+      it: "Impossibile caricare altri Ghostyle. Restano quelli inclusi.",
+      pt: "Não foi possível carregar mais Ghostyles. Mostrando os incluídos.",
+   },
+   gx_load_error: {
+      en: "“{name}” could not be loaded.",
+      it: "Impossibile caricare “{name}”.",
+      pt: "Não foi possível carregar “{name}”.",
+   },
+   gx_draw_error: {
+      en: "This Ghostyle could not be drawn.",
+      it: "Impossibile disegnare questo Ghostyle.",
+      pt: "Não foi possível desenhar este Ghostyle.",
+   },
+   gx_deck_restart: {
+      en: "You have seen every Ghostyle. Starting again.",
+      it: "Hai visto tutti i Ghostyle. Si ricomincia.",
+      pt: "Você viu todos os Ghostyles. Recomeçando.",
+   },
 };
 
 export function normalizeLocale(locale, fallback = DEFAULT_LOCALE) {

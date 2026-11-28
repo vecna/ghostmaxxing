@@ -144,17 +144,21 @@ export async function recordClip(stream, { durationMs = CLIP_DURATION_MS, Record
  * @param {HTMLVideoElement} video Source camera.
  * @param {HTMLCanvasElement} canvas Target that can also hold a footer below the frame.
  * @param {HTMLCanvasElement[]} layers Canvas layers ordered from back to front.
+ * @param {number[]} [opacities] Optional visible opacity for each layer.
  * @returns {void}
  */
-export function drawCameraLayers(video, canvas, layers) {
+export function drawCameraLayers(video, canvas, layers, opacities) {
    const { videoWidth: width, videoHeight: height } = video;
    const context = canvas.getContext('2d');
    context.save();
    context.translate(width, 0);
    context.scale(-1, 1);
    context.drawImage(video, 0, 0, width, height);
-   for (const layer of layers) {
-      if (!layer.hidden && layer.width && layer.height) context.drawImage(layer, 0, 0, width, height);
+   for (const [index, layer] of layers.entries()) {
+      if (!layer.hidden && layer.width && layer.height) {
+         context.globalAlpha = opacities?.[index] ?? 1;
+         context.drawImage(layer, 0, 0, width, height);
+      }
    }
    context.restore();
 }

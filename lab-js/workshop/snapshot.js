@@ -9,9 +9,10 @@ const CREDIT = 'Ghostmaxxing · https://ghostmaxxing.vecna.eu/';
  * @param {HTMLVideoElement} video Live camera.
  * @param {HTMLCanvasElement[]} layers Visible layers in compositing order.
  * @param {string} [detail] Available match or Ghostyle information.
+ * @param {number[]} [opacities] Optional visible opacity for each layer.
  * @returns {Promise<'copied'|'shared'|'downloaded'|'cancelled'>} Delivery outcome.
  */
-export function copySnapshot(video, layers, detail) {
+export function copySnapshot(video, layers, detail, opacities) {
    const lines = detail ? [CREDIT, detail] : [CREDIT];
    const { videoWidth: width, videoHeight: height } = video;
    const fontSize = Math.max(12, Math.min(28, Math.round(width / 42)));
@@ -20,7 +21,7 @@ export function copySnapshot(video, layers, detail) {
    const canvas = document.createElement('canvas');
    canvas.width = width;
    canvas.height = height + margin * 2 + lineHeight * lines.length;
-   drawCameraLayers(video, canvas, layers);
+   drawCameraLayers(video, canvas, layers, opacities);
 
    const context = canvas.getContext('2d');
    context.fillStyle = '#100d0a';
