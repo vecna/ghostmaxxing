@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
-import { createCanvas, loadImage } from 'canvas';
+import { createCanvas, loadImage } from '@napi-rs/canvas';
 
 const fixtures = 'tests/fixtures/synthetic-faces';
 const cleanPhoto = fixtures + '/figure3-clean.jpeg';

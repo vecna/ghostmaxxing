@@ -889,7 +889,7 @@ function cropFromBox(box, bounds, options) {
 
 /** Resize a screenshot buffer to the requested width and write it. */
 async function writeImage(buffer, file, options) {
-   const { createCanvas, loadImage } = require('canvas');
+   const { createCanvas, loadImage } = require('@napi-rs/canvas');
    const image = await loadImage(buffer);
    const width = options.width;
    const height = Math.round((width / image.width) * image.height);
@@ -897,7 +897,7 @@ async function writeImage(buffer, file, options) {
    surface.getContext('2d').drawImage(image, 0, 0, width, height);
    const encoded = options.format === 'png'
       ? surface.toBuffer('image/png')
-      : surface.toBuffer('image/jpeg', { quality: options.quality / 100 });
+      : surface.toBuffer('image/jpeg', options.quality);
    fs.mkdirSync(path.dirname(file), { recursive: true });
    fs.writeFileSync(file, encoded);
    return { file, width, height, bytes: encoded.length };
@@ -1141,7 +1141,7 @@ function printMeasure(result) {
  * message, not for publication.
  */
 async function writeVisualLog(result, options) {
-   const { createCanvas, loadImage } = require('canvas');
+   const { createCanvas, loadImage } = require('@napi-rs/canvas');
    const loadOrNull = async (file) => {
       try { return await loadImage(file); } catch (error) { return null; }
    };
@@ -1220,7 +1220,7 @@ async function writeVisualLog(result, options) {
    label(`lab-capture ${VERSION} measure · ${result.measuredAt}`, width - margin, height - 12, '#6b7280', '14px monospace', 'right');
 
    const png = /\.png$/i.test(options.visualLog);
-   const encoded = png ? canvas.toBuffer('image/png') : canvas.toBuffer('image/jpeg', { quality: options.quality / 100 });
+   const encoded = png ? canvas.toBuffer('image/png') : canvas.toBuffer('image/jpeg', options.quality);
    fs.mkdirSync(path.dirname(options.visualLog), { recursive: true });
    fs.writeFileSync(options.visualLog, encoded);
    return { file: options.visualLog, width, height, bytes: encoded.length };

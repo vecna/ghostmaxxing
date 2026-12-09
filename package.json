@@ -71,10 +71,10 @@
     "@playwright/test": "^1.60.0"
   },
   "devDependencies": {
+    "@napi-rs/canvas": "^1.2.1",
     "@vitest/coverage-v8": "^4.1.8",
     "acorn": "^8.18.0",
     "acorn-walk": "^8.3.5",
-    "canvas": "^3.2.3",
     "clean-jsdoc-theme": "^4.3.3",
     "jsdoc": "^4.0.5",
     "jsdom": "^29.1.1",

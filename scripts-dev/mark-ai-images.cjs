@@ -9,7 +9,7 @@
 const fs = require('node:fs/promises');
 const path = require('node:path');
 const { randomUUID } = require('node:crypto');
-const { createCanvas, loadImage, registerFont } = require('canvas');
+const { createCanvas, loadImage, GlobalFonts } = require('@napi-rs/canvas');
 const VERSION = '1.1.0';
 const ROOT = path.resolve(__dirname, '..');
 const DEFAULT = path.join(ROOT, 'tests/fixtures/synthetic-faces');
@@ -17,8 +17,8 @@ let palette;
 
 /** Load the actual project font and colour tokens; do not silently use fallbacks. */
 async function setup() {
-  registerFont(path.join(ROOT, 'styles/vendor/atkinson-bold.ttf'), {
-    family: 'Ghostmaxxing Stamp', weight: 'bold',
+  GlobalFonts.registerFromPath(path.join(ROOT, 'styles/vendor/atkinson-bold.ttf'), 'Ghostmaxxing Stamp', {
+    weight: 'bold',
   });
   const css = await fs.readFile(path.join(ROOT, 'styles/tokens.css'), 'utf8');
   palette = Object.fromEntries(['gm-bg', 'gm-ink'].map(key => {
@@ -102,7 +102,7 @@ async function mark(file, size, dryRun, paddingRight = 0) {
   if (dryRun) return `WOULD MARK ${file} (${detail})`;
   const stamp = badge(w);
   ctx.drawImage(stamp, img.width - margin - paddingRight - stamp.width, img.height - margin - stamp.height);
-  const output = jpeg ? canvas.toBuffer('image/jpeg', { quality: 0.98, chromaSubsampling: false }) : canvas.toBuffer('image/png');
+  const output = jpeg ? canvas.toBuffer('image/jpeg', 98) : canvas.toBuffer('image/png');
   const temp = path.join(path.dirname(file), `.${path.basename(file)}.${randomUUID()}.tmp`);
   try {
     await fs.writeFile(temp, output, { flag: 'wx', mode: stat.mode });
