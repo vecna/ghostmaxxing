@@ -1,97 +1,240 @@
       <section class="content-page__header-area gm-prose" aria-labelledby="maintain-title">
-        <span class="content-page__kicker">Maintain the project</span>
-        <h1 id="maintain-title">Build and maintain Ghostmaxxing</h1>
-        <p class="content-page__lead">An operational index for documentation, tests, validation, source exports, generated assets, and packaging.</p>
-        <p class="content-page__deck">Run these commands from the repository root. Review generated diffs. A successful exit proves only that the script completed its own checks.</p>
-        <div class="content-page__actions">
-          <a class="docs-link docs-link--primary" href="https://github.com/vecna/ghostmaxxing/blob/main/scripts-dev/README.md">Full scripts-dev guide</a>
-          <a class="docs-link" href="https://github.com/vecna/ghostmaxxing/tree/main/scripts-dev">Browse scripts</a>
-        </div>
+        <h1 id="maintain-title">Maintain</h1>
+        <p class="content-page__lead">Each script: its command, its options and the files that it changes.</p>
+        <p class="content-page__deck">Use Node.js 24 or later. Run all commands from the repository root. <strong>When a script exits without an error, it completed its own checks only. Examine the changed files with <code>git diff</code>.</strong></p>
       </section>
 
       <div class="docs-reader">
         <article class="docs-article gm-prose">
           <section id="routine">
-            <span class="docs-eyebrow">Routine commands</span>
-            <h2>Implemented in <code>package.json</code></h2>
+            <h2>Commands in <code>package.json</code></h2>
             <table>
-              <thead><tr><th>Task</th><th>Command</th><th>Output or effect</th></tr></thead>
+              <thead><tr><th>Command</th><th>What it does</th><th>Files that it changes</th></tr></thead>
               <tbody>
-                <tr><td>Build functional pages</td><td><code>npm run docs:functional</code></td><td>Writes the public pages declared in <code>docs-src/en/pages.json</code> under <code>docs/</code>.</td></tr>
-                <tr><td>Capture guide screenshots</td><td><code>npm run docs:screenshots -- --locale en,it</code></td><td>Overwrites stable PNGs, manifest, and index under <code>docs/assets/screenshots/</code>.</td></tr>
-                <tr><td>Build API reference</td><td><code>npm run docs</code></td><td>Writes generated JSDoc under <code>docs/jsdoc/</code>.</td></tr>
-                <tr><td>Clean and rebuild API</td><td><code>npm run docs:rebuild</code></td><td>Deletes only <code>docs/jsdoc/</code>, then regenerates it.</td></tr>
-                <tr><td>Validate all Ghostyles</td><td><code>npm run validate:ghostyles</code></td><td>Reports errors and warnings; stops on the first failed file.</td></tr>
-                <tr><td>Run fast checks</td><td><code>npm run check</code></td><td>Validates Ghostyles, then runs unit tests.</td></tr>
-                <tr><td>Run all tests</td><td><code>npm test</code></td><td>Runs unit tests, then Playwright end-to-end tests.</td></tr>
-                <tr><td>Test the realtime workflow</td><td><code>npm run test:e2e:realtime</code></td><td>Runs the focused Chromium suite, including local-video upload and declared-step measurement.</td></tr>
-                <tr><td>Run the Local Fuzzer service</td><td><code>npm run localfuzzer</code></td><td>Serves the queue and job interface on <code>http://127.0.0.1:11111</code>; requires ffmpeg/ffprobe and Playwright Chromium outside Docker.</td></tr>
-                <tr><td>Build the script map</td><td><code>npm run codemap</code></td><td>Writes the JSON map, one Mermaid flowchart per script, and the HTML viewer.</td></tr>
-                <tr><td>Extract translations</td><td><code>npm run i18n:extract</code></td><td>Overwrites POT and pipe-delimited summary files.</td></tr>
+                <tr><td><code>npm start</code></td><td>Serves the repository on port 8080 and opens <code>/lab.html</code>.</td><td>None</td></tr>
+                <tr><td><code>npm run serve</code></td><td>Serves the repository on port 8080.</td><td>None</td></tr>
+                <tr><td><code>npm run check</code></td><td>Validates all Ghostyles, then runs the unit tests.</td><td>None</td></tr>
+                <tr><td><code>npm run test:unit</code></td><td>Runs the unit tests (Vitest).</td><td>None</td></tr>
+                <tr><td><code>npm run test:coverage</code></td><td>Runs the unit tests with coverage.</td><td><code>coverage/</code></td></tr>
+                <tr><td><code>npm run prepare:e2e</code></td><td>Installs Chromium for Playwright.</td><td>The Playwright cache, outside the repository</td></tr>
+                <tr><td><code>npm run test:e2e</code></td><td>Runs the browser tests (Playwright).</td><td><code>test-results/</code></td></tr>
+                <tr><td><code>npm test</code></td><td>Runs the unit tests, then the browser tests.</td><td><code>test-results/</code></td></tr>
+                <tr><td><code>npm run docs:functional</code></td><td>Builds these documentation pages.</td><td><code>docs/</code>, not <code>docs/jsdoc/</code></td></tr>
+                <tr><td><code>npm run docs</code></td><td>Builds the API reference with JSDoc.</td><td><code>docs/jsdoc/</code></td></tr>
+                <tr><td><code>npm run docs:rebuild</code></td><td>Deletes the API reference, then builds it again.</td><td><code>docs/jsdoc/</code></td></tr>
+                <tr><td><code>npm run update:projects</code></td><td>Validates and builds the related-projects page.</td><td><code>projects/index.html</code></td></tr>
+                <tr><td><code>npm run update:references</code></td><td>Validates and builds the references page.</td><td><code>references/index.html</code></td></tr>
+                <tr><td><code>npm run update:genealogy</code></td><td>Builds the genealogy chart. Needs Python 3.</td><td><code>genealogy.html</code>, <code>styles/genealogy.css</code></td></tr>
+                <tr><td><code>npm run codemap</code></td><td>Builds the script map.</td><td><code>codemap/codemap.json</code>, <code>codemap/mmd/</code>, <code>codemap/codemap.html</code></td></tr>
+                <tr><td><code>npm run i18n:extract</code></td><td>Exports the interface strings for translation.</td><td><code>translations/ghostmaxxing.pot</code>, <code>translations/ghostmaxxing-summary.csv</code></td></tr>
+                <tr><td><code>npm run update:coverage-badge</code></td><td>Writes the coverage value in the README.</td><td><code>README.md</code></td></tr>
+                <tr><td><code>npm run htmls</code></td><td>Runs all the builds above, with the unit tests.</td><td>All the files above</td></tr>
+                <tr><td><code>npm run htmls:install</code></td><td>Runs <code>htmls</code>, then installs the site in the backend.</td><td>All the files above and <code>../gstmxx-backend/client-interface/</code></td></tr>
+                <tr><td><code>npm run localfuzzer</code></td><td>Starts the Ghostyle Fuzzer page without Docker. Needs ffmpeg and Chromium.</td><td>The fuzzer data folder</td></tr>
               </tbody>
             </table>
           </section>
 
-          <section id="documentation">
-            <span class="docs-eyebrow">Documentation workflow</span>
-            <h2>Functional HTML and JSDoc are separate outputs.</h2>
-            <div class="docs-step-list">
-              <div class="docs-step"><span class="docs-step__number">01</span><div><h3>Edit source</h3><p>Update <code>docs-src/en/*.body.html</code> for functional pages, <code>JSDOC_index.md</code> for the technical home, or source comments and tutorials for API detail.</p></div></div>
-              <div class="docs-step"><span class="docs-step__number">02</span><div><h3>Generate</h3><p>Run <code>npm run docs:functional</code>. Run <code>npm run docs:rebuild</code> when JSDoc inputs changed.</p></div></div>
-              <div class="docs-step"><span class="docs-step__number">03</span><div><h3>Capture only when needed</h3><p>Use committed deterministic fixtures. The default screenshot run excludes the optional Face Brush sequence. A Transfer result requires the optional Before, After, and Target trio.</p></div></div>
-              <div class="docs-step"><span class="docs-step__number">04</span><div><h3>Review evidence</h3><p>Inspect dimensions, capture region, and provenance in <code>manifest.json</code>. Do not publish synthetic states as observed experiments.</p></div></div>
-              <div class="docs-step"><span class="docs-step__number">05</span><div><h3>Verify routes and copy</h3><p>Open the landing page, every changed guide, one JSDoc module, mobile layout, and missing-image behaviour. Extract visible text for editorial review.</p></div></div>
-            </div>
-            <!--
-            <div class="docs-warning"><p><strong>Current screenshot backlog:</strong> replace the injected full-screen “Escaped” example with clean and physically painted fixtures. Replace the broad Face Brush strokes with small landmark-guided paths before that optional figure enters the public guide.</p></div> -->
-          </section>
-
-          <section id="scripts">
-            <span class="docs-eyebrow">scripts-dev inventory</span>
-            <h2>Script inputs and outputs</h2>
-            <div class="docs-maintenance-list">
-              <article class="docs-maintenance-item"><h3>build-functional-docs.cjs</h3><p>Wraps English body fragments in shared site chrome and documentation navigation. Writes the static pages declared in <code>docs-src/en/pages.json</code> under <code>docs/</code>. It does not translate content or generate JSDoc.</p></article>
-              <article class="docs-maintenance-item"><h3>localfuzzer/server.cjs and ghostyle-fuzz.cjs</h3><p>The local service validates videos, queues jobs, resumes them after restarts, and invokes the atlas, trial, report, and comparison commands. The generated HTML report is self-contained; its print layout expands every recipe and includes the reading guidance once, beneath the first recipe.</p></article>
-              <article class="docs-maintenance-item"><h3>capture-doc-screenshots.cjs</h3><p>Drives Lab and Video Loader with Playwright fixtures. Writes stable screenshots and records pixel dimensions, aspect ratio, crop, viewport, and provenance in the manifest. Brush is an optional path.</p></article>
-              <article class="docs-maintenance-item"><h3>build-codemap.js</h3><p>Parses every directly runnable maintainer script (the <code>node …</code> and <code>python3 …</code> commands in <code>package.json</code>, plus the executables in <code>scripts-dev/</code>) into <code>codemap/codemap.json</code> and <code>codemap/mmd/*.mmd</code>: options, subcommands, the functions <code>main()</code> calls, and the files, folders and programs each one reads, writes, deletes or runs. It is static analysis one call deep, not a runtime trace.</p></article>
-              <article class="docs-maintenance-item"><h3>build-codemap-html.js</h3><p>Injects the JSON map into <code>codemap/codemap-template.html</code> and writes the viewer, one flowchart per script. It fails when the template marker is missing. Mermaid is loaded from a CDN at view time; offline the flow is shown as text.</p></article>
-              <article class="docs-maintenance-item"><h3>validate-plugin.js</h3><p>Checks one Ghostyle header and supported export patterns without executing the module. Its regular-expression checks cover only a subset of the full authoring policy.</p></article>
-              <article class="docs-maintenance-item"><h3>extract-i18n-pot.cjs</h3><p>Evaluates the translation catalogue and overwrites the POT and summary files. It extracts interface strings, not functional documentation prose.</p></article>
-              <article class="docs-maintenance-item"><h3>extract-text-only.js</h3><p>Extracts reviewable visible copy, metadata, and accessibility attributes from public HTML and structured data. It is an editorial aid, not a complete DOM or localisation audit.</p></article>
-              <article class="docs-maintenance-item"><h3>code2prompt.js</h3><p>Builds filtered source bundles for design, runtime, tests, copy, map, or broad review. Its include and exclude rules are executable configuration; inspect the produced bundle instead of relying only on the estimated tree.</p></article>
-              <article class="docs-maintenance-item"><h3>update-coverage-badge.js</h3><p>Reads Vitest JSON statement coverage and rewrites the marked badge block in <code>README.md</code>. Run coverage first and inspect for an <code>UNKNOWN</code> result.</p></article>
-              <article class="docs-maintenance-item"><h3>install-client-interface.cjs</h3><p>Clears and repopulates the fixed sibling backend client-interface directory. This is the destructive support command: verify the resolved target before running it.</p></article>
-              <article class="docs-maintenance-item"><h3>test-upload-consent-post.cjs</h3><p>Sends a multipart test clip with <code>CHANNEL=makeup</code> or <code>CHANNEL=ghostyles</code>. Run <code>npm run test:upload-channels</code> in the backend checkout to simulate moderation and ActivityPub attribution.</p></article>
-              <article class="docs-maintenance-item"><h3>build-logo.py</h3><p>Overwrites the named SVG logo set and, when CairoSVG works, PNG icon variants. Reconcile its current geometry and touch-icon output path with the live brand system before regeneration.</p></article>
-            </div>
-          </section>
-
-          <section id="release-check">
-            <span class="docs-eyebrow">Before hand-off</span>
-            <h2>Release checks</h2>
+          <section id="more">
+            <h2>Pages for the complex scripts</h2>
             <ul>
-              <li>Run the relevant unit and end-to-end tests, not only <code>npm run check</code>.</li>
-              <li>Validate every Ghostyle and inspect warnings.</li>
-              <li>Generate functional docs, JSDoc, references, and the codemap when their sources changed.</li>
-              <li>Check English copy and translation catalogues separately.</li>
-              <li>Open Lab, Loader, Transfer, the docs landing, one guide, and one API page through the same server path used for deployment.</li>
-              <li>Inspect the packaged client directory and all “skip missing” messages before deployment.</li>
+              <li><a href="/docs/maintain/lab-capture.html">lab-capture.cjs</a>: draw the lab layers on a picture, measure a distance, make the workshop screenshots.</li>
+              <li><a href="/docs/maintain/ghostyle-fuzzer.html">Ghostyle Fuzzer</a>: the Docker image, its build and its publication.</li>
+              <li><a href="/docs/maintain/globaleaks-channels.html">GlobaLeaks channels</a>: the questionnaires of the reporting channel at NINA.</li>
+              <li><a href="/docs/maintain/receiving-submissions.html">Receiving submissions</a>: how the recipients handle a report.</li>
             </ul>
           </section>
 
-          <nav class="docs-next" aria-label="Continue reading">
-            <a class="docs-link" href="/docs/develop/">&#8592; Build and inspect</a>
-            <a class="docs-link" href="/docs/">Return to documentation home &#8594;</a>
-          </nav>
+          <section id="scripts">
+            <h2>Scripts</h2>
+            <div class="docs-maintenance-list">
+
+              <article class="docs-maintenance-item" id="static-server"><h3>static-server.cjs</h3>
+                <p><code>node scripts-dev/static-server.cjs [folder] [options]</code></p>
+                <ul>
+                  <li><code>-p, --port &lt;n&gt;</code>: port. Default: 8080.</li>
+                  <li><code>-a, --host &lt;addr&gt;</code>: address. Default: 127.0.0.1. Use 0.0.0.0 to test from a phone on the same network.</li>
+                  <li><code>-o, --open [path]</code>: open the browser on this path.</li>
+                  <li><code>-s, --silent</code>: do not log the requests.</li>
+                </ul>
+                <p>Changes: no files.</p></article>
+
+              <article class="docs-maintenance-item" id="build-functional-docs"><h3>build-functional-docs.cjs</h3>
+                <p><code>npm run docs:functional</code>. No options.</p>
+                <p>Reads <code>docs-src/en/pages.json</code> and the <code>*.body.html</code> files. Adds the site header, the documentation menu and the footer.</p>
+                <p>Changes: each <code>output</code> file in <code>pages.json</code>, below <code>docs/</code>. Git ignores these files.</p></article>
+
+              <article class="docs-maintenance-item" id="jsdoc"><h3>JSDoc and enrich-jsdoc-seo.cjs</h3>
+                <p><code>npm run docs</code>. No options. The configuration is <code>jsdoc.clean.json</code>. The home page is <code>JSDOC_index.md</code>. The files in <code>tutorials/</code> become tutorial pages.</p>
+                <p>Changes: <code>docs/jsdoc/</code>. <code>npm run docs:clean</code> deletes that folder only.</p></article>
+
+              <article class="docs-maintenance-item" id="capture-doc-screenshots"><h3>capture-doc-screenshots.cjs</h3>
+                <p><code>npm run docs:screenshots -- [options]</code></p>
+                <ul>
+                  <li><code>--output &lt;path&gt;</code>: output folder. Default: <code>docs/assets/screenshots</code>.</li>
+                  <li><code>--locale &lt;value&gt;</code>: <code>en</code>, <code>it</code>, <code>pt</code> or <code>all</code>. Default: <code>all</code>.</li>
+                  <li><code>--viewport &lt;value&gt;</code>: <code>desktop</code>, <code>mobile</code> or <code>all</code>. Default: <code>desktop</code>.</li>
+                  <li><code>--only &lt;value&gt;</code>: <code>lab</code>, <code>player</code>, <code>loader</code> or <code>all</code>. Default: <code>all</code>.</li>
+                  <li><code>--loader-time &lt;sec&gt;</code>: time of the Video Analyser frame. Default: 3.</li>
+                  <li><code>--include-brush</code>: add the brush screenshot.</li>
+                  <li><code>--base-url &lt;url&gt;</code>: use a server that is already on.</li>
+                  <li><code>--headed</code>: show the browser.</li>
+                </ul>
+                <p>Changes: the PNG files, <code>manifest.json</code> and the index in the output folder. It replaces the files with the same names.</p></article>
+
+              <article class="docs-maintenance-item" id="validate-plugin"><h3>validate-plugin.js</h3>
+                <p><code>npm run validate:ghostyle -- ghostyles/&lt;file&gt;.js</code> for one file. <code>npm run validate:ghostyles</code> for all files: it stops at the first file that fails.</p>
+                <p>It reads the file and does not run it. It needs the header block, <code>@name</code>, <code>@description</code>, and an exported <code>onDraw</code> or <code>paintUV</code> function. It does not check <code>@slug</code>, <code>@version</code>, <code>@author</code> or <code>@license</code>.</p>
+                <p>Changes: no files. Exit status 1 on an error. Warnings give exit status 0.</p></article>
+
+              <article class="docs-maintenance-item" id="projects-references"><h3>Projects, references and genealogy</h3>
+                <ul>
+                  <li><code>npm run validate:projects</code> checks <code>projects/PROJECTS.json</code> and the images in <code>images/projects/</code>. Changes: no files.</li>
+                  <li><code>npm run update:projects</code> validates, then fills <code>projects/templates/projects.template.html</code>. Changes: <code>projects/index.html</code>.</li>
+                  <li><code>npm run update:references</code> validates <code>references/REFERENCES.json</code>, then fills <code>references/templates/references.template.html</code>. Changes: <code>references/index.html</code>.</li>
+                  <li><code>npm run update:genealogy</code> runs <code>scripts-dev/build-genealogy.py</code>. It reads the two JSON files. It stops if an entry has a <code>target</code> that the script does not know. Changes: <code>genealogy.html</code>, <code>styles/genealogy.css</code>.</li>
+                </ul>
+                <p>No options. Edit the JSON files and the templates, not the output files.</p></article>
+
+              <article class="docs-maintenance-item" id="codemap"><h3>build-codemap.js and build-codemap-html.js</h3>
+                <p><code>npm run codemap</code>, or:</p>
+                <p><code>node scripts-dev/build-codemap.js [--out &lt;file&gt;] [--mmd-dir &lt;folder&gt;] [--only &lt;text&gt;]</code><br><code>node scripts-dev/build-codemap-html.js [codemap.json] [codemap.html]</code></p>
+                <ul>
+                  <li><code>--out</code>: JSON output. Default: <code>codemap/codemap.json</code>.</li>
+                  <li><code>--mmd-dir</code>: folder of the Mermaid files. Default: <code>codemap/mmd</code>.</li>
+                  <li><code>--only</code>: map only the scripts with this text in their path.</li>
+                </ul>
+                <p>The map reads the source of each script and does not run it. It follows one level of functions below <code>main()</code>.</p>
+                <p>Changes: <code>codemap/codemap.json</code>, <code>codemap/mmd/*.mmd</code>, <code>codemap/codemap.html</code>.</p></article>
+
+              <article class="docs-maintenance-item" id="extract-i18n-pot"><h3>extract-i18n-pot.cjs</h3>
+                <p><code>npm run i18n:extract</code>. No options.</p>
+                <p>Reads the <code>messages</code> object in <code>lab-js/i18n.js</code>. It does not import translations and does not read the documentation pages. The delimiter of the CSV file is <code>|</code>.</p>
+                <p>Changes: <code>translations/ghostmaxxing.pot</code>, <code>translations/ghostmaxxing-summary.csv</code>.</p></article>
+
+              <article class="docs-maintenance-item" id="extract-text-only"><h3>extract-text-only.js</h3>
+                <p><code>node scripts-dev/extract-text-only.js [--out &lt;file&gt;]</code></p>
+                <p>Writes the visible text of a fixed list of pages into one Markdown file, for a text review. It ignores a page that is not there. Add new pages to the list in the script.</p>
+                <p>Changes: <code>EXTRACTED-text-YYYY-MM-DD.md</code> in the current folder, or the <code>--out</code> file.</p></article>
+
+              <article class="docs-maintenance-item" id="code2prompt"><h3>code2prompt.js</h3>
+                <p><code>npm run c2p -- &lt;preset&gt; [--output &lt;file&gt;]</code></p>
+                <p>Presets: <code>c2p:design</code>, <code>c2p:lab</code>, <code>c2p:lab-test</code>, <code>c2p:copy</code>, <code>c2p:map</code>, <code>c2p:full</code>. It needs the external <code>code2prompt</code> program. No preset is a full backup.</p>
+                <p>Changes: <code>C2P-&lt;preset&gt;-YYYY-MM-DD.txt</code> in the current folder, or the <code>--output</code> file.</p></article>
+
+              <article class="docs-maintenance-item" id="update-coverage-badge"><h3>update-coverage-badge.js</h3>
+                <p><code>npm run test:coverage &amp;&amp; npm run update:coverage-badge</code>. No options.</p>
+                <p>Reads <code>coverage/coverage-final.json</code>. If that file is not there, it writes an <code>UNKNOWN</code> badge and exits without an error.</p>
+                <p>Changes: the lines between <code>coverage-badge:start</code> and <code>coverage-badge:end</code> in <code>README.md</code>.</p></article>
+
+              <article class="docs-maintenance-item" id="install-client-interface"><h3>install-client-interface.cjs</h3>
+                <p><code>npm run build:client-interface</code>. No options.</p>
+                <div class="docs-warning"><p><strong>This script deletes all files in <code>../gstmxx-backend/client-interface/</code> before it copies.</strong> There is no dry run. To use a different folder, set the environment variable <code>GSTMXX_CLIENT_BUILD_DIR</code>.</p></div>
+                <p>Copies the root HTML files, <code>ghostyles.json</code>, the folders <code>images</code>, <code>styles</code>, <code>lab-js</code>, <code>pages-js</code>, <code>projects</code>, <code>references</code>, <code>ghostyles</code>, <code>docs</code>, <code>data</code>, <code>codemap</code> and <code>coverage</code>, and the files of <code>web-files/</code> in its <code>COPY_WEB_FILES</code> list. It prints <code>skip missing</code> for a source that is not there and continues.</p>
+                <p>Changes: the target folder only. It does not build the pages: run <code>npm run htmls</code> first.</p></article>
+
+              <article class="docs-maintenance-item" id="test-integrated-gallery"><h3>test-integrated-gallery.cjs</h3>
+                <p><code>npm run test:integration</code>. No options. Needs the backend repository in <code>../gstmxx-backend</code>.</p>
+                <p>Installs the site in a temporary folder, starts the backend there, then tests upload, moderation and gallery.</p>
+                <p>Changes: a temporary folder only.</p></article>
+
+              <article class="docs-maintenance-item" id="test-upload-consent-post"><h3>test-upload-consent-post.cjs</h3>
+                <p><code>node scripts-dev/test-upload-consent-post.cjs</code>, with environment variables.</p>
+                <ul>
+                  <li>Necessary: <code>UPLOAD_ENDPOINT</code>, <code>CLIP_PATH</code>, <code>CONSENT_VERSION</code>, <code>APP_VERSION</code>.</li>
+                  <li>Optional: <code>CLIP_FILENAME</code>, <code>CLIP_MIME_TYPE</code>, <code>KIND</code> (default <code>video</code>), <code>CHANNEL</code> (<code>makeup</code> or <code>ghostyles</code>), <code>GHOSTYLE_ID</code>, <code>USER_NOTE</code>, <code>METRICS_JSON</code>.</li>
+                </ul>
+                <p><strong>It sends the video file to the endpoint.</strong> There is no dry run. It prints the delete token: do not publish the log.</p>
+                <p>Changes: no local files. It makes one upload on the server.</p></article>
+
+              <article class="docs-maintenance-item" id="video-loader"><h3>video-loader.cjs</h3>
+                <p><code>npm run analyze:video -- &lt;video&gt; [options]</code><br><code>node scripts-dev/video-loader.cjs replay-log &lt;log&gt; [--output &lt;folder&gt;]</code><br><code>node scripts-dev/video-loader.cjs extract-clips &lt;log&gt; &lt;video&gt; [options]</code></p>
+                <ul>
+                  <li><code>--output &lt;folder&gt;</code>: output folder. Default: <code>video-analysis/&lt;source&gt;</code>.</li>
+                  <li><code>--sample-interval &lt;seconds&gt;</code>: default 0.5.</li>
+                  <li><code>--start</code>, <code>--end &lt;seconds&gt;</code>: the part of the video to examine.</li>
+                  <li><code>--baseline-time &lt;seconds&gt;</code>: use the frame at this time as the baseline.</li>
+                  <li><code>--base-url &lt;url&gt;</code>: use a server that is already on.</li>
+                  <li><code>--headed</code>: show the browser.</li>
+                  <li><code>--clips</code>, <code>--clip-before</code> (default 2), <code>--clip-after</code> (default 3): also write clips. Needs ffmpeg.</li>
+                </ul>
+                <p>Changes: <code>report.json</code>, <code>report.html</code>, <code>timeline.svg</code>, <code>frames/</code> and <code>analysis.ndjson</code> in the output folder. It does not change the video. <a href="/docs/develop/video-analyser.html">How the Video Analyser measures</a>.</p></article>
+
+              <article class="docs-maintenance-item" id="mark-ai-images"><h3>mark-ai-images.cjs</h3>
+                <p><code>node scripts-dev/mark-ai-images.cjs [options] [file|folder ...]</code></p>
+                <ul>
+                  <li><code>--size &lt;width&gt;</code>: width of the badge, in pixels or as a percentage of the image width. Default: 15%.</li>
+                  <li><code>--padding-right &lt;px&gt;</code>: more space on the right of the badge. Default: 0.</li>
+                  <li><code>--dry-run</code>: show the result and write nothing.</li>
+                </ul>
+                <p>Puts a visible &ldquo;AI Gen&rdquo; badge in the bottom-right corner of JPEG and PNG images. It does not change an image that has the badge. It adds no metadata.</p>
+                <p>Changes: <strong>it replaces each image</strong>. Default folder: <code>tests/fixtures/synthetic-faces/</code>. To change the size of a badge, restore the image from Git first.</p></article>
+
+              <article class="docs-maintenance-item" id="build-social-cards"><h3>build-social-cards.cjs</h3>
+                <p><code>node scripts-dev/build-social-cards.cjs [options]</code></p>
+                <ul>
+                  <li><code>--format jpg|png</code>: default <code>jpg</code>.</li>
+                  <li><code>--only &lt;cards&gt;</code>: <code>glasses</code>, <code>pole</code>, <code>canopy</code>, <code>generic</code>, <code>gallery</code>. Default: all five.</li>
+                  <li><code>--variants &lt;layouts&gt;</code>: <code>landscape</code> (1200 × 630), <code>square</code> (1200 × 1200), <code>wide</code> (1500 × 500). Default: all three.</li>
+                  <li><code>--output &lt;folder&gt;</code>: default <code>images/social</code>.</li>
+                  <li><code>--update-docs</code>: write the card list in <code>scripts-dev/FOLDER-DESCRIPTION.md</code> and <code>images/social/FOLDER-DESCRIPTION.md</code>. It makes no images.</li>
+                </ul>
+                <p>The source of the cards is <code>scripts-dev/social-cards.html</code>. To see it, start <code>npm run serve</code> and open <code>/scripts-dev/social-cards.html?card=generic&amp;variant=wide</code>. Needs <code>npm run prepare:e2e</code>.</p>
+                <p>Changes: the selected images and <code>cards-manifest.json</code> in the output folder. A page uses a card only if its <code>og:image</code> and <code>twitter:image</code> tags name the file.</p></article>
+
+              <article class="docs-maintenance-item" id="python-assets"><h3>build-logo.py, build-illustrations.py, export-camera-icons.py</h3>
+                <p><code>python3 scripts-dev/&lt;script&gt;.py</code>. No options: the settings are in the source.</p>
+                <ul>
+                  <li><code>build-logo.py</code> changes the SVG files in <code>images/logo/</code>. With CairoSVG, it also changes the PNG icons and <code>apple-touch-icon.png</code> in the repository root. <strong>Do not run it before you compare its shapes with the current logo: the script draws an older logo.</strong></li>
+                  <li><code>build-illustrations.py</code> changes the SVG files in <code>illustrations/</code>.</li>
+                  <li><code>export-camera-icons.py</code> exports the camera icons as WebP files of 600 × 600. Needs Inkscape and Pillow.</li>
+                </ul></article>
+            </div>
+          </section>
+
+          <section id="navigation">
+            <h2>Header and footer copies</h2>
+            <p>Each page has its own copy of the header and the footer. No script makes them. When you change a menu, change all these files in the same commit:</p>
+            <ul>
+              <li>Pages: <code>index.html</code>, <code>about.html</code>, <code>fediverse.html</code>, <code>gallery.html</code>, <code>data-protection.html</code>.</li>
+              <li>Templates: <code>projects/templates/projects.template.html</code>, <code>references/templates/references.template.html</code>.</li>
+              <li>Generators: <code>HEADER</code> and <code>FOOTER</code> in <code>scripts-dev/build-genealogy.py</code>; <code>siteHeader()</code> and <code>siteFooter()</code> in <code>scripts-dev/build-functional-docs.cjs</code>.</li>
+              <li>Tool pages, which have a short menu: <code>lab.html</code>, <code>realtime.html</code>, <code>loader.html</code>, <code>ghostyle-player.html</code>, <code>ghostyle-transfer.html</code>.</li>
+            </ul>
+            <p>Then run <code>npm run docs:functional</code>, <code>npm run update:projects</code>, <code>npm run update:references</code> and <code>npm run update:genealogy</code>. The tool names are in <code>tutorials/brand-voice.md</code>.</p>
+          </section>
+
+          <section id="ci">
+            <h2>GitHub Actions</h2>
+            <ul>
+              <li><code>.github/workflows/ci.yml</code> runs on each pull request to <code>main</code> and each push to <code>main</code>. It runs <code>npm ci</code>, <code>npm run test:coverage</code> and <code>npm run test:e2e</code> on Node.js 24. After a push to <code>main</code>, it also reports if the coverage badge in the README is out of date. It does not change the README: run <code>npm run update:coverage-badge</code> locally.</li>
+              <li><code>.github/workflows/docker.yml</code> builds and tests the Ghostyle Fuzzer image. See <a href="/docs/maintain/ghostyle-fuzzer.html">Ghostyle Fuzzer</a>.</li>
+            </ul>
+            <p>The workflow does not stop a merge by itself. Enable branch protection for <code>main</code> in the GitHub settings.</p>
+          </section>
+
+          <section id="release-check">
+            <h2>Before a release</h2>
+            <ol>
+              <li>Run <code>npm test</code>.</li>
+              <li>Run <code>npm run validate:ghostyles</code> and read the warnings.</li>
+              <li>Run <code>npm run htmls</code>.</li>
+              <li>Run <code>npm run i18n:extract</code> if the interface strings changed.</li>
+              <li>Open each tool, the documentation home, one guide and one API page through the server that you deploy.</li>
+              <li>Read all <code>skip missing</code> messages of the install script.</li>
+            </ol>
+          </section>
         </article>
 
         <aside class="docs-toc">
           <h2>On this page</h2>
           <nav>
-            <a href="#routine">Routine commands</a>
-            <a href="#documentation">Documentation workflow</a>
-            <a href="#scripts">Script inventory</a>
-            <a href="#release-check">Before hand-off</a>
+            <a href="#routine">Commands</a>
+            <a href="#more">Complex scripts</a>
+            <a href="#scripts">Scripts</a>
+            <a href="#navigation">Header and footer</a>
+            <a href="#ci">GitHub Actions</a>
+            <a href="#release-check">Before a release</a>
           </nav>
         </aside>
       </div>

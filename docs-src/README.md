@@ -1,8 +1,5 @@
 # Functional documentation source
 
-Version: 1.3.0<br>
-Last updated: 22 November 2026
-
 The public functional documentation is hand-authored here and generated into `docs/` by `npm run docs:functional`.
 
 `en/pages.json` is the page index. Each record declares a body fragment, output path, page title, description, and active documentation-navigation section. Body fragments contain only the content inserted inside the shared page shell.
@@ -11,10 +8,9 @@ Do not edit generated HTML under `docs/` as the source of a lasting change.
 
 ## Documentation layers
 
-- Functional and usability guides: `docs-src/<locale>/`, translatable.
-- Technical orientation: `JSDOC_index.md`, English.
-- Generated symbol reference: source JSDoc under `docs/jsdoc/`, English.
-- Maintainer operations: `scripts-dev/README.md`, English.
+- Guides, and the Develop and Maintain pages: `docs-src/<locale>/`, translatable.
+- Home page of the API reference: `JSDOC_index.md`, English.
+- API reference: the JSDoc comments in the source code, built into `docs/jsdoc/`, English.
 
 ## Translation contract
 
@@ -22,7 +18,7 @@ English is the first source locale. A future locale should preserve:
 
 - the same page IDs and information hierarchy;
 - the same heading fragment IDs where cross-language links depend on them;
-- glossary concept IDs such as `#match-threshold` and `#matte`;
+- glossary IDs such as `#match-threshold` and `#descriptor`;
 - screenshot IDs and documented state, unless a localised interface capture is intentionally substituted;
 - evidence labels that distinguish observed, synthetic, and planned figures.
 

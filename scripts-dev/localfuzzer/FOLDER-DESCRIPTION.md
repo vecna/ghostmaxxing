@@ -6,7 +6,7 @@ video, pick a preset or edit every option of atlas/trial/report, queue, watch,
 download the Ghostyles). It is what the Docker image runs (`Dockerfile`,
 `docker/`). User documentation: `/docs/guides/localfuzzer.html` and
 `/docs/guides/localfuzzer-report.html`; image maintainer notes:
-`tutorials/localfuzzer-docker.md`.
+`docs-src/en/maintain-ghostyle-fuzzer.body.html`.
 
 - `server.cjs` — zero-dependency HTTP server: uploads (checked with ffprobe),
   the job queue (one job at a time, resumed after a restart), the fuzzer as a

@@ -1,0 +1,178 @@
+      <section class="content-page__header-area gm-prose" aria-labelledby="page-title">
+        <span class="content-page__kicker">Maintain · Ghostyle Fuzzer</span>
+        <h1 id="page-title">Ghostyle Fuzzer image</h1>
+        <p class="content-page__lead">The Docker image of the Ghostyle Fuzzer: what it contains, how to build it, how to test it and how GitHub Actions publishes it.</p>
+        <p class="content-page__deck"><strong>The <code>/data</code> volume contains videos, face images and descriptors. Do not publish it.</strong> The <a href="/docs/guides/localfuzzer.html">user guide</a> shows how to run a job.</p>
+      </section>
+
+      <div class="docs-reader">
+        <article class="docs-article gm-prose">
+          <h2 id="image-and-platforms">Image and platforms</h2>
+          <p>Published image: <code>ghcr.io/vecna/ghostmaxxing</code>.</p>
+          <p>The release workflow publishes one multi-architecture manifest for:</p>
+          <ul>
+          <li><code>linux/amd64</code>;</li>
+          <li><code>linux/arm64</code>, including native execution through Docker Desktop on Apple
+Silicon.</li>
+          </ul>
+          <p>Release tags follow the Git tag: <code>v1.2.3</code> publishes <code>:1.2.3</code>, <code>:1.2</code>, and
+          <code>:latest</code>. Branch builds publish their branch tag, such as <code>:main</code> or
+          <code>:fuzzer</code>. Do not move a release tag; publish a new patch version.</p>
+          <h2 id="what-the-image-contains">What the image contains</h2>
+          <p>The base is <code>node:24-bookworm-slim</code>. The image adds:</p>
+          <ul>
+          <li>Node 24 and the production dependency in <code>package-lock.json</code>;</li>
+          <li>Playwright's Chromium headless shell and its system libraries;</li>
+          <li>ffmpeg and ffprobe for probing and extracting exact video frames;</li>
+          <li><code>zip</code> for downloadable archives;</li>
+          <li><code>tini</code> as PID 1;</li>
+          <li><code>setpriv</code> from <code>util-linux</code>, used by the entrypoint to hand <code>/data</code> to the
+unprivileged <code>node</code> user;</li>
+          <li>the repository source required by <code>scripts-dev/localfuzzer/server.cjs</code>,
+          <code>scripts-dev/ghostyle-fuzz.cjs</code>, the browser harness, recipes, models, UV
+data, and report generator.</li>
+          </ul>
+          <p>The build sets <code>NPM_CONFIG_OMIT=dev</code> and runs <code>npm ci --omit=dev</code>. Vitest,
+JSDoc, jsdom, canvas, and other website/test tooling are not installed in the
+runtime image. This separation is intentional; the report generator and local
+service use the production Playwright dependency only.</p>
+          <p>The container listens on port <code>11111</code>, stores mutable state beneath <code>/data</code>,
+and starts:</p>
+<pre class="docs-pre"><code>tini -- docker/entrypoint.sh npm run localfuzzer
+          </code></pre>
+          <p>The entrypoint creates or adopts the data directory, drops privileges, and
+then replaces itself with the command. <code>tini</code> forwards <code>docker stop</code>'s
+SIGTERM; the service lets the current trial finish before exiting so the job
+can resume at the next start.</p>
+          <h2 id="pull-and-inspect">Pull and inspect</h2>
+<pre class="docs-pre"><code>docker pull ghcr.io/vecna/ghostmaxxing:latest
+docker image inspect ghcr.io/vecna/ghostmaxxing:latest
+docker buildx imagetools inspect ghcr.io/vecna/ghostmaxxing:latest
+          </code></pre>
+          <p>The last command should show both supported platforms. A normal local launch
+for a release check is:</p>
+<pre class="docs-pre"><code>docker run -d --name ghostmaxxing \
+  -p 127.0.0.1:11111:11111 \
+  --shm-size=1g --stop-timeout 120 \
+  -v ghostmaxxing-data:/data \
+  ghcr.io/vecna/ghostmaxxing:latest
+          </code></pre>
+          <p>Keep the loopback bind. The service has no authentication and is not designed
+to be published directly on a network.</p>
+          <h2 id="rebuild-locally">Rebuild locally</h2>
+          <p>From the repository root:</p>
+<pre class="docs-pre"><code>docker build --pull -t ghostmaxxing-local .
+bash docker/smoke-test.sh ghostmaxxing-local tests/fixtures/my-moving-face.mp4
+          </code></pre>
+          <p>The build verifies the fuzzer version, <code>tini</code>, <code>setpriv</code>, ffprobe, zip, and the
+installed Chromium shell. The smoke test starts the exact image, uploads the
+fixture, runs a small multi-cell job, checks the summary, WebGL backend,
+download, signal handling, and restart path, then cleans up its test container
+and temporary data.</p>
+          <p>To exercise the service manually after a successful build:</p>
+<pre class="docs-pre"><code>docker run -d --name ghostmaxxing-local \
+  -p 127.0.0.1:11111:11111 \
+  --shm-size=1g --stop-timeout 120 \
+  -v ghostmaxxing-local-data:/data \
+  ghostmaxxing-local
+docker logs -f ghostmaxxing-local
+          </code></pre>
+          <p>For a multi-architecture build without publishing:</p>
+<pre class="docs-pre"><code>docker buildx build \
+  --platform linux/amd64,linux/arm64 \
+  --tag ghostmaxxing-local:multi \
+  .
+          </code></pre>
+          <p>Building the non-native platform requires a configured buildx builder and
+emulation or native workers. A multi-platform result cannot be loaded into the
+classic local image store as one image; use a registry output or test each
+native build separately.</p>
+          <h2 id="compose-build-and-run">Compose build and run</h2>
+          <p><code>compose.yaml</code> uses the published image and a bind-mounted
+          <code>./ghostmaxxing-data</code> directory. To use a local rebuild instead, change the
+service temporarily to <code>build: .</code> and an appropriate local tag, then run:</p>
+<pre class="docs-pre"><code>docker compose build --pull
+docker compose up -d
+docker compose logs -f
+docker compose down
+          </code></pre>
+          <p>Do not commit a local-only image name to the release configuration.</p>
+          <h2 id="ci-and-publishing">CI and publishing</h2>
+          <p><code>.github/workflows/docker.yml</code> is the publication source of truth.</p>
+          <p>Each run builds and tests the image for amd64 and arm64. What it publishes depends on the event:</p>
+          <ul>
+          <li>pull request that changes the image inputs: nothing;</li>
+          <li>push to <code>main</code> or <code>fuzzer</code>: the branch tag;</li>
+          <li>tag <code>vX.Y.Z</code>: <code>:X.Y.Z</code>, <code>:X.Y</code> and <code>:latest</code>;</li>
+          <li>manual run: a tag from the selected branch or tag.</li>
+          </ul>
+          <p>Each architecture is built and tested natively before the publish job creates
+the multi-architecture manifest. GitHub Actions authenticates to GHCR with the
+run-scoped <code>GITHUB_TOKEN</code>; no long-lived registry secret is required. The
+image labels connect the package to this repository, and the publish job emits
+build-provenance attestations.</p>
+          <p>First publication setup:</p>
+          <ol>
+          <li>Confirm the repository package has Actions write access.</li>
+          <li>Run the Docker workflow from the intended release branch.</li>
+          <li>In the GitHub package settings, make the package public.</li>
+          <li>Pull the resulting tag from a logged-out machine.</li>
+          <li>Verify provenance:</li>
+          </ol>
+<pre class="docs-pre"><code>gh attestation verify \
+  oci://ghcr.io/vecna/ghostmaxxing:latest \
+  --owner vecna
+          </code></pre>
+          <h2 id="build-inputs-and-cache-invalidation">Build inputs and cache invalidation</h2>
+          <p>The package manifests are copied before the repository so dependency and
+browser layers remain cached when application files change. Changes to
+          <code>package.json</code>, <code>package-lock.json</code>, the Node base version, Playwright version,
+or apt packages invalidate the expensive dependency layer. Changes to fuzzer,
+service, recipe, model, or report files invalidate the final source layer.</p>
+          <p><code>.dockerignore</code> excludes generated and local state. When adding a runtime file,
+confirm that it is not ignored and that the Docker workflow path filters include
+the change where appropriate.</p>
+          <h2 id="runtime-data-and-permissions">Runtime data and permissions</h2>
+          <p><code>/data</code> contains settings, uploads, job state, videos, clean atlas frames,
+descriptors, generated Ghostyles, reports, logs, and comparisons. Treat the
+volume as sensitive biometric-adjacent data.</p>
+          <p>The entrypoint supports a root-owned new volume because Docker commonly creates
+mount points as root. It changes ownership only for the configured data path,
+then runs the service as <code>node</code>. Test both a named volume and a bind mount when
+changing entrypoint permissions.</p>
+          <p>The healthcheck calls <code>http://127.0.0.1:11111/api/info</code> inside the container.
+It proves the HTTP service responds; it does not prove Chromium, ffmpeg, or a
+full fuzz job works. That is the smoke test's role.</p>
+          <h2 id="public-research-endpoint">Public Research endpoint</h2>
+          <p>After a job, the page can publish a summary to <code>https://ghostmaxxing.vecna.eu/api/fuzzer-results</code>, if the user gives consent. To test with a staging server, set <code>LOCALFUZZER_FEEDBACK_URL</code> to its endpoint. The two research pages must be on the same origin as the endpoint. The <a href="/data-protection.html#fuzzer">data protection page</a> lists what the summary contains.</p>
+          <h2 id="release-checklist">Release checklist</h2>
+          <ol>
+          <li>Run unit tests for fuzzer and local-service plan logic.</li>
+          <li>Build the image locally with <code>--pull</code>.</li>
+          <li>Run <code>docker/smoke-test.sh</code> against the local image.</li>
+          <li>Stop a manual job during a trial and confirm it exits after that trial and
+resumes from the next seed.</li>
+          <li>Inspect the image for both target platforms in CI.</li>
+          <li>Pull the published digest and rerun the smoke test.</li>
+          <li>Confirm the package is public and the provenance attestation verifies.</li>
+          <li>Open the <a href="/docs/guides/localfuzzer.html">Ghostyle Fuzzer guide</a> and the <a href="/docs/guides/localfuzzer-report.html">report guide</a> and check that the release
+command and report behaviour still match the image.</li>
+          </ol>
+        </article>
+
+        <aside class="docs-toc">
+          <h2>On this page</h2>
+          <nav>
+            <a href="#image-and-platforms">Image and platforms</a>
+            <a href="#what-the-image-contains">What the image contains</a>
+            <a href="#pull-and-inspect">Pull and inspect</a>
+            <a href="#rebuild-locally">Rebuild locally</a>
+            <a href="#compose-build-and-run">Compose build and run</a>
+            <a href="#ci-and-publishing">CI and publishing</a>
+            <a href="#build-inputs-and-cache-invalidation">Build inputs and cache invalidation</a>
+            <a href="#runtime-data-and-permissions">Runtime data and permissions</a>
+            <a href="#public-research-endpoint">Public Research endpoint</a>
+            <a href="#release-checklist">Release checklist</a>
+          </nav>
+        </aside>
+      </div>

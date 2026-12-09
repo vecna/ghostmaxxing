@@ -1,88 +1,63 @@
       <section class="content-page__header-area gm-prose" aria-labelledby="loader-guide-title">
-        <span class="content-page__kicker">Functional guide · Video Loader</span>
-        <h1 id="loader-guide-title">Analyse makeup in a recorded video</h1>
-        <p class="content-page__lead">Inspect a frame at an exact timestamp or track changes across a sampled segment of a local video.</p>
-        <p class="content-page__deck">Measurements use the video playhead time. Model outputs may vary across browsers, hardware and inference backends.</p>
+        <span class="content-page__kicker">Guide · Video Analyser</span>
+        <h1 id="loader-guide-title">Use the Video Analyser</h1>
+        <p class="content-page__lead">Compare moments of a recorded makeup video. The video stays on your device.</p>
         <div class="content-page__actions">
-          <a class="docs-link docs-link--primary" href="/loader.html">Open the Loader &#8599;</a>
-          <a class="docs-link" href="/docs/glossary/#baseline">What is a baseline?</a>
+          <a class="docs-link docs-link--primary" href="/loader.html">Open &#8599;</a>
         </div>
       </section>
 
       <div class="docs-reader">
         <article class="docs-article gm-prose">
-          <section id="purpose">
-            <span class="docs-eyebrow">Purpose</span>
-            <h2>Test makeup videos</h2>
-            <p>The Loader lets you pause an MP4 and repeat a test at the same timestamp.
-              For live camera input, use the <a href="/lab.html">Lab</a>.</p>
-            <div class="docs-note"><p>The file stays local to the browser. Selecting a video does not upload it.</p></div>
-          </section>
-
           <section id="procedure">
-            <span class="docs-eyebrow">Minimum procedure</span>
-            <h2>Inspect a frame or analyse a sequence</h2>
+            <h2>How to use the analyser</h2>
             <ol>
-              <li>Wait for the local models to load, then choose <strong>Select local video</strong>.</li>
-              <li>Scrub to the frame you want to inspect and select <strong>Analyse this frame</strong>.</li>
-              <li>For a sequence, scrub to a clear reference frame, select <strong>Select base at</strong> the displayed time, choose a sample interval and select <strong>Analyse video</strong>.</li>
-              <li>Read the timeline and results in <strong>Evidence and story order</strong>. Use <strong>Download report</strong> or <strong>Download technical log</strong> to keep a local copy.</li>
+              <li>Wait until the models are loaded. Then choose <strong>Select local video</strong>.</li>
+              <li>To examine one frame, move the video to that frame and select <strong>Analyse this frame</strong>.</li>
+              <li>To examine a sequence, move the video to a frame with a clean face and select <strong>Select base at</strong>. Then select a sample interval and select <strong>Analyse video</strong>.</li>
+              <li>Read the timeline and the results in <strong>Evidence and story order</strong>.</li>
+              <li>To keep a copy, select <strong>Download report</strong> or <strong>Download technical log</strong>.</li>
             </ol>
+            <p>For a live camera, use the <a href="/docs/guides/lab.html">Makeup Lab</a> or the <a href="/docs/guides/realtime.html">Makeup Inspector</a>.</p>
 
             <figure class="docs-figure">
-              <div class="docs-figure__frame"><img src="/docs/assets/screenshots/en/desktop/loader-01-empty.png" width="1384" height="1045" alt="Empty Ghostmaxxing Video Loader stage with the Select local video control and disabled timeline" /></div>
-              <figcaption>The Loader before a file is selected. Face actions remain unavailable until the models and video are ready.<span class="docs-figure__provenance">Element capture · loader stage</span></figcaption>
-            </figure>
-
-            <figure class="docs-figure">
-              <div class="docs-figure__frame"><img src="/docs/assets/screenshots/en/desktop/loader-02-video-loaded.png" width="1384" height="1045" alt="Video Loader with a local MP4 visible at three seconds and the timeline enabled" /></div>
-              <figcaption>A local MP4 at a controlled playhead time. The documentation fixture uses 00:03.000; choose times appropriate to your own test.<span class="docs-figure__provenance">Element capture · requested timestamp 3 seconds</span></figcaption>
+              <div class="docs-figure__frame"><img src="/docs/assets/screenshots/en/desktop/loader-02-video-loaded.png" width="1384" height="1045" alt="Video Analyser with a video at three seconds and the timeline available" /></div>
+              <figcaption>A video at 00:03.000, before the analysis.</figcaption>
             </figure>
           </section>
 
-          <section id="actions">
-            <h2>Read the model lanes</h2>
-            <p>The report keeps MediaPipe coverage, experimental ImageEmbedder similarity, and face-api distance in separate lanes. A lower face-api Euclidean distance means a closer match. A higher ImageEmbedder cosine similarity means more similar visual input.</p>
-
-            <figure class="docs-figure">
-              <div class="docs-figure__frame"><img src="/docs/assets/screenshots/en/desktop/loader-03-record-result.png" width="1384" height="1520" alt="Video Loader report showing separate model lanes after a video analysis" /></div>
-              <figcaption>The report after sampling a short segment of the documentation fixture.</figcaption>
-            </figure>
-          </section>
-
-          <section id="repeatability">
-            <span class="docs-eyebrow">Repeatability</span>
-            <h2>Control the frame. Record the environment.</h2>
+          <section id="results">
+            <h2>Read the results</h2>
+            <p>The report shows three values. Each comes from a different model:</p>
             <ul>
-              <li>Pause before pressing an action. Confirm the playhead after the seek completes.</li>
-              <li>Use the same file and timestamp when comparing revisions of the application.</li>
-              <li>Record browser, model files, hardware backend, and thresholds for consequential comparisons.</li>
-              <li>Use the video position when referring to a result.</li>
-              <li>A frame with no detected face is a valid observation, but it does not produce an identity comparison.</li>
+              <li><strong>face-api distance:</strong> the distance between the base frame and the sampled frame. A lower value means a nearer match. The <a href="/docs/glossary/#match-threshold">match threshold</a> is 0.60.</li>
+              <li><strong>ImageEmbedder similarity:</strong> how much the two images look the same, from a general image model. A higher value means more similar. This value is experimental.</li>
+              <li><strong>MediaPipe coverage:</strong> the frames where MediaPipe found the face mesh.</li>
+            </ul>
+            <p><strong>A frame with no detected face is a valid result. It has no distance.</strong></p>
+
+            <figure class="docs-figure">
+              <div class="docs-figure__frame"><img src="/docs/assets/screenshots/en/desktop/loader-03-record-result.png" width="1384" height="1520" alt="Video Analyser report with one row for each model" /></div>
+              <figcaption>The report for a short segment of the test video.</figcaption>
+            </figure>
+          </section>
+
+          <section id="repeat">
+            <h2>Repeat a test</h2>
+            <ul>
+              <li>Pause the video before you select an action.</li>
+              <li>Use the same file and the same time to compare two versions of the tool.</li>
+              <li>The results can change with the browser and the hardware. <a href="/docs/understand/#report">Record the test conditions</a>.</li>
             </ul>
           </section>
-
-          <section id="limits">
-            <span class="docs-eyebrow">Limits</span>
-            <h2>This is a work in progress.</h2>
-            <div class="docs-warning"><p>
-            For Ghostyle extraction from a pair of photos, use <a href="/docs/guides/ghostyle-transfer.html">Ghostyle Transfer</a>. Proposed Loader features include additional before-and-after diagnostics. Discuss them in the <a href="https://github.com/vecna/ghostmaxxing/issues">github issues</a>.
-            </p></div>
-          </section>
-
-          <nav class="docs-next" aria-label="Continue reading">
-            <a class="docs-link" href="/docs/guides/lab.html">&#8592; Browser Lab guide</a>
-          </nav>
         </article>
 
         <aside class="docs-toc">
           <h2>On this page</h2>
           <nav>
-            <a href="#purpose">Purpose</a>
-            <a href="#procedure">Minimum procedure</a>
-            <a href="#actions">Read the model lanes</a>
-            <a href="#repeatability">Repeatability</a>
-            <a href="#limits">Limits</a>
+            <a href="#procedure">How to use the analyser</a>
+            <a href="#results">Read the results</a>
+            <a href="#repeat">Repeat a test</a>
           </nav>
         </aside>
       </div>

@@ -59,7 +59,7 @@ The source list and generation notes live in `images/social/cards-manifest.json`
 Every indexed page has exactly one parseable Schema.org JSON-LD block.
 
 - Homepage: `WebSite`, the author `Person`, and `SoftwareApplication`.
-- Use tool-specific metadata. The Lab declares a `WebApplication`. Describe Realtime as makeup-session measurement, Player as live Ghostyle editing, Transfer as photo-pair extraction, and Video Analyser as recorded-video diagnostics.
+- Use tool-specific metadata and the tool names in `tutorials/brand-voice.md`. The Makeup Lab declares a `WebApplication`. Describe the Makeup Inspector as measurement of makeup steps, the Ghostyle Player as a tool to try and edit Ghostyles, Ghostyle Transfer as a tool to make a Ghostyle from two photos, and the Video Analyser as a tool for recorded video.
 - About: `AboutPage`, the Ghostmaxxing `Project`, and vecna as author.
 - Projects, references and genealogy: `CollectionPage` and generated `ItemList`, with vecna as author.
 - Gallery: `CollectionPage` with an `ImageGallery`, vecna as author, and links to the gallery RSS feed and ActivityPub actor.

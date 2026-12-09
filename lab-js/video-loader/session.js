@@ -2,7 +2,7 @@
  * @module video-loader/session
  * @description
  * Versioned analysis session, technical journal, and reversible editorial
- * commands for the Video Loader. The technical journal is intentionally
+ * commands for the Video Analyser. The technical journal is intentionally
  * independent from the report so it can later drive clip extraction or other
  * post-processing without rendering the editorial output again.
  */

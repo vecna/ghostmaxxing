@@ -1,67 +1,81 @@
       <section class="content-page__header-area gm-prose" aria-labelledby="results-title">
-        <span class="content-page__kicker">Understand the results</span>
-        <h1 id="results-title">Interpret your results</h1>
-        <p class="content-page__lead">Failures can occur in <i>detection</i>, <i>face alignment</i> or <i>identity comparison</i>.</p>
-        <!-- <p class="content-page__deck"></p> -->
+        <h1 id="results-title">Understand the results</h1>
+        <p class="content-page__lead"><strong>Each tool gives a distance between two faces. A lower distance means a nearer match under the local model.</strong></p>
         <div class="content-page__actions">
-          <a class="docs-link docs-link--primary" href="/docs/understand/face-recognition.html">Follow the pipeline</a>
-          <a class="docs-link" href="/docs/glossary/">Open the glossary</a>
+          <a class="docs-link docs-link--primary" href="/docs/understand/face-recognition.html">How face recognition works</a>
+          <a class="docs-link" href="/docs/glossary/">Glossary</a>
         </div>
       </section>
 
       <div class="docs-reader">
         <article class="docs-article gm-prose">
-          <section id="anatomy">
-            <h2>Read the Lab history</h2>
-            <p>The Lab compares each usable camera observation with the numbered faces saved in this browser. The top bar shows the nearest reference number and its Euclidean descriptor distance. Lower distances mean closer matches under the local model.</p>
-            <table>
-              <thead><tr><th>Color</th><th>Meaning</th></tr></thead>
-              <tbody>
-                <tr><td>Red</td><td>Distance at or below 0.58.</td></tr>
-                <tr><td>Yellow</td><td>Distance above 0.58 and at or below 0.63.</td></tr>
-                <tr><td>Green</td><td>Distance above 0.63.</td></tr>
-                <tr><td>Gray stripes</td><td>The current observation has no usable face descriptor.</td></tr>
-              </tbody>
-            </table>
-            <p>The view shows eight seconds of history. Compare the reported reference number with the expected person, especially if you saved several faces. Missing observations carry no distance.</p>
+          <section id="distance">
+            <h2>The distance and the match threshold</h2>
+            <p>The model changes each face into a <a href="/docs/glossary/#descriptor">descriptor</a> of 128 numbers. The distance is the <a href="/docs/glossary/#euclidean-distance">Euclidean distance</a> between two descriptors: the saved face and the face in the camera.</p>
+            <p>All the tools use the same <a href="/docs/glossary/#match-threshold">match threshold</a>: 0.60. At 0.60 or below, the model says that the two faces are the same person. Above 0.60, it says that they are different persons.</p>
+            <p>Recognition can stop at three steps: detection, alignment or comparison. If the detector finds no face, there is no descriptor and no distance.</p>
           </section>
 
-          <section id="thresholds">
-            <h2>Read each tool on its own terms</h2>
+          <section id="colours">
+            <h2>The colours</h2>
             <ul>
-              <li><strong>Lab</strong> measures live camera frames and compares them with saved face references. Its 2D landmarks and 3D mesh show face geometry.</li>
-              <li><strong>Realtime</strong> follows descriptor drift and distances across the marked steps of one physical-makeup session.</li>
-              <li><strong>Ghostyle Player</strong> previews the digital design. Use the <a href="/docs/guides/localfuzzer-report.html">Local Fuzzer report</a> to interpret pose-level tests of generated designs.</li>
-              <li><strong>Video Loader</strong> exposes both face-api distance and experimental image-embedding similarity in its diagnostic details. These measures use different scales.</li>
+              <li><strong>Red:</strong> the distance is 0.60 or below. The model matches the face.</li>
+              <li><strong>Yellow:</strong> the distance is above 0.60 and not above 0.65. The face is near the threshold.</li>
+              <li><strong>Green:</strong> the distance is above 0.65. The model does not match the face.</li>
+              <li><strong>Grey stripes:</strong> the detector found no face. There is no distance.</li>
             </ul>
+          </section>
+
+          <section id="tools">
+            <h2>What each tool measures</h2>
+            <ul>
+              <li><strong>Makeup Lab:</strong> the distance between the live camera and the nearest saved face.</li>
+              <li><strong>Makeup Inspector:</strong> the distance between the live camera and your own baseline, after each makeup step.</li>
+              <li><strong>Video Analyser:</strong> the distance between two moments of a recorded video. It also shows an image similarity from a different model. That value has a different scale: do not compare it with the distance.</li>
+              <li><strong>Ghostyle Fuzzer:</strong> the distance between each clean pose of your video and the same pose with a Ghostyle on it. The <a href="/docs/guides/localfuzzer-report.html">report guide</a> gives the details.</li>
+              <li><strong>Ghostyle Player</strong> and <strong>Ghostyle Transfer</strong> show a Ghostyle. They do not measure a distance.</li>
+            </ul>
+          </section>
+
+          <section id="limits">
+            <h2>Why a result is not a guarantee</h2>
+            <p><strong>A result is true for one model, one face and one set of conditions. It is not a guarantee against other face-recognition systems.</strong> There are three reasons:</p>
+            <ol>
+              <li><strong>We do not know the technology of the adversary.</strong> Each surveillance system has its own models and thresholds, and its operators keep them secret. If you know how a system in use works, tell it through the <a href="https://sindacato.nina.watch/en/ghostati/report/">confidential reporting channel at NINA ↗</a>.</li>
+              <li><strong>Each face is different.</strong> Makeup that works on one face can fail on another face.</li>
+              <li><strong>Other signals can identify you:</strong> your clothes, the way you move, and digital signals such as those of your phone.</li>
+            </ol>
+            <p>We do it anyway. Biometric mass surveillance treats each face in the street as a suspect. The campaign <a href="https://reclaimyourface.eu/">Reclaim Your Face ↗</a> asked the European Union to ban it, and the lobby of the surveillance industry was stronger. We did not win in the law. We can still win in the culture: when more persons paint their faces, face recognition becomes less reliable for those who operate it.</p>
           </section>
 
           <section id="report">
-            <span class="docs-eyebrow">Record a useful result</span>
             <h2>Record the test conditions</h2>
+            <p>A result that another person cannot repeat has little value. Record:</p>
             <ul>
-              <li>Tool and application revision.</li>
-              <li>Input file or camera, resolution, frame rate, and controlled timestamp where available.</li>
-              <li>Model files, browser, and inference environment.</li>
-              <li>Baseline identity within the test, without publishing the raw biometric descriptor.</li>
-              <li>Makeup step or Ghostyle and parameters, pose, camera distance, light, and threshold.</li>
-              <li>Whether detection returned a face and which input produced the displayed value.</li>
-              <li>A series or range of observations, not only one favourable frame.</li>
+              <li>the tool and its version;</li>
+              <li>the camera or the video file, with resolution and frame rate;</li>
+              <li>the browser;</li>
+              <li>the makeup step, or the Ghostyle and its parameters;</li>
+              <li>the pose, the distance from the camera and the light;</li>
+              <li>if the detector found a face;</li>
+              <li>a series of readings, not only the best one.</li>
             </ul>
+            <p>Do not publish the descriptor of a face.</p>
           </section>
 
           <nav class="docs-next" aria-label="Continue reading">
-            <a class="docs-link" href="/docs/guides/lab.html">&#8592; Browser Lab guide</a>
-            <a class="docs-link" href="/docs/understand/face-recognition.html">Next: how recognition works &#8594;</a>
+            <a class="docs-link" href="/docs/understand/face-recognition.html">Next: how face recognition works &#8594;</a>
           </nav>
         </article>
 
         <aside class="docs-toc">
           <h2>On this page</h2>
           <nav>
-            <a href="#anatomy">Lab history</a>
-            <a href="#thresholds">Tool measurements</a>
-            <a href="#report">Record a result</a>
+            <a href="#distance">Distance and threshold</a>
+            <a href="#colours">Colours</a>
+            <a href="#tools">What each tool measures</a>
+            <a href="#limits">Not a guarantee</a>
+            <a href="#report">Test conditions</a>
           </nav>
         </aside>
       </div>

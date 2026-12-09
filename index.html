@@ -59,17 +59,12 @@
       "applicationSubCategory": "Research instrument",
       "operatingSystem": "Web",
       "browserRequirements": "A modern browser with webcam permission, WebGL and WebAssembly",
-      "description": "Use Lab and Realtime to test physical makeup locally. Use Ghostyle Player, Ghostyle Transfer and the Docker-based Local Fuzzer to preview, extract and measure digital Ghostyles.",
+      "description": "Use the Makeup Lab and the Makeup Inspector to test real makeup in the browser. Use the Ghostyle Player, Ghostyle Transfer and the Ghostyle Fuzzer to try, make and find Ghostyles.",
       "license": "https://spdx.org/licenses/AGPL-3.0-or-later.html",
       "isAccessibleForFree": true,
       "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
       "codeRepository": "https://github.com/vecna/ghostmaxxing",
       "programmingLanguage": "JavaScript",
-      "author": {
-        "@type": "Person",
-        "name": "Claudio Agosti",
-        "url": "https://me.vecna.eu/"
-      },
       "author": { "@id": "https://me.vecna.eu/#vecna" },
       "sameAs": ["https://github.com/vecna/ghostmaxxing"],
       "keywords": "facial recognition, adversarial makeup, anti-biometric, computer vision, CV Dazzle, web AR",
@@ -95,23 +90,23 @@
   <body>
 
     <!-- Static navigation; keep generator copies in sync. -->
-    <!-- NAVIGATION: intentionally duplicated in pages and generators. See tutorials/navigation-maintenance.md. -->
+    <!-- NAVIGATION: intentionally duplicated in pages and generators. See /docs/maintain/#navigation (docs-src/en/maintain.body.html). -->
 <header class="gm-site-header">
   <a class="gm-site-wordmark" href="/" aria-label="Ghostmaxxing homepage">
     <img class="gm-site-wordmark__mark" src="/images/logo/mark-color.svg" width="40" height="40" alt="" aria-hidden="true">
-    <span class="gm-site-wordmark__text"><span class="gm-site-wordmark__title">Ghostmaxxing</span><span class="gm-site-wordmark__sub">A public lab for testing camouflage</span></span>
+    <span class="gm-site-wordmark__text"><span class="gm-site-wordmark__title">Ghostmaxxing</span><span class="gm-site-wordmark__sub">Try makeup that confuses face recognition</span></span>
   </a>
   <button class="gm-site-nav-toggle" type="button" aria-expanded="false" aria-controls="gmPrimaryNav" hidden>Menu</button>
   <nav class="gm-site-nav" id="gmPrimaryNav" aria-label="Primary">
 <details class="gm-site-nav__group gm-site-nav__group--tools">
   <summary class="gm-site-nav__trigger" aria-controls="gmToolsMenu">Tools <span aria-hidden="true">▾</span></summary>
   <div class="gm-site-menu" id="gmToolsMenu"><ul>
-  <li><a href="/lab.html">Workshop Lab</a><small>Save faces and compare live recognition results.</small></li>
-  <li><a href="/realtime.html">Makeup Explorer</a><small>Measure descriptor drift across makeup steps.</small></li>
-  <li><a href="/ghostyle-player.html">Ghostyle Player</a><small>Preview and edit Ghostyles beside the camera.</small></li>
+  <li><a href="/lab.html">Makeup Lab</a><small>Save faces and compare live recognition results.</small></li>
+  <li><a href="/realtime.html">Makeup Inspector</a><small>Measure the change after each makeup step.</small></li>
+  <li><a href="/ghostyle-player.html">Ghostyle Player</a><small>Try and edit Ghostyles on your face.</small></li>
   <li><a href="/ghostyle-transfer.html">Ghostyle Transfer</a><small>Extract a Ghostyle from two photos.</small></li>
-  <li><a href="/docs/guides/localfuzzer.html">Local Fuzzer</a><small>Search Ghostyles locally with Docker.</small></li>
-  <li><a href="/loader.html">Video analyser</a><small>Compare frames from a recorded video.</small></li>
+  <li><a href="/docs/guides/localfuzzer.html">Ghostyle Fuzzer</a><small>Find new Ghostyles on your computer with Docker.</small></li>
+  <li><a href="/loader.html">Video Analyser</a><small>Compare frames from a recorded video.</small></li>
 </ul></div>
 </details>
 <details class="gm-site-nav__group ">
@@ -139,7 +134,7 @@
 </ul></div></div>
 </details>
   </nav>
-  <a class="gm-site-cta" href="/lab.html">Open the lab</a>
+  <a class="gm-site-cta" href="/ghostyle-player.html">Try a Ghostyle</a>
 </header>
 
     <!-- ======================================================================
@@ -158,7 +153,8 @@
 
        and typed in by hand. There is no data file behind this and there
        should not be one: the cards are chosen, not generated. The readings,
-       all against the lab's threshold of 0.58:
+       all against the match threshold of 0.60 (the homepage calls it the
+       "match line"):
 
          naomiwu    Ghostyle 1   no face found          card 2
          balotelli  Ghostyle 1   0.33  still recognised  card 5
@@ -169,6 +165,10 @@
        Measure first and write the captions afterwards. If a reading changes,
        the caption changes shape with it; it does not keep the sentence and
        swap the number.
+
+       THE LIMITS. Card 9 is the only place on this page that says a result is
+       not a guarantee. It links to /docs/understand/#limits, where the full
+       statement lives. Do not repeat it on other cards.
 
        THE METER. A card that carries a reading also carries a .story__meter:
        the threshold tick, the reading dot, and the verdict in words. The
@@ -187,6 +187,7 @@
     <section class="story" aria-labelledby="storyTitle">
       <div class="story__head">
         <h1 class="story__title" id="storyTitle">Tools to challenge face recognition</h1>
+        <p class="story__lede"><strong>Test makeup against a face-recognition model in your browser.</strong></p>
       </div>
 
       <div class="story__viewport">
@@ -198,8 +199,8 @@
                 width="1024" height="1280" decoding="async" />
               <figcaption class="story__caption">
                 <p class="story__state">Define a baseline</p>
-                <p class="story__text">The clean face is saved as the identity.
-                  Every distance after this is measured against this frame.</p>
+                <p class="story__text">Save the clean face. Each later reading
+                  is the distance from this face.</p>
               </figcaption>
             </figure>
           </li>
@@ -211,12 +212,11 @@
                 width="1024" height="1301" decoding="async" />
               <figcaption class="story__caption">
                 <p class="story__state">Paint the face</p>
-                <p class="story__text">Ghostyle 1 goes on, and the system cannot
-                  even find a face any more. That is the cleanest way to
-                  <i>win this game</i>.</p>
+                <p class="story__text">Ghostyle 1 is on the face. The system
+                  cannot find a face. This is the strongest result.</p>
                 <p class="story__meter story__meter--lost">
                   <span class="story__meter-bar" aria-hidden="true"></span>
-                  <span class="story__meter-threshold">threshold 0.58</span>
+                  <span class="story__meter-threshold">match line 0.60</span>
                   <span class="story__meter-verdict">no face found</span>
                 </p>
               </figcaption>
@@ -230,9 +230,10 @@
                 width="800" height="1000" decoding="async" />
               <figcaption class="story__caption">
                 <p class="story__state">This pattern is a Ghostyle</p>
-                <p class="story__text">A reusable pattern. Apply it as an AR
-                  overlay in the lab, paint it for real, share it, and try it
-                  on another face.</p>
+                <p class="story__text">A Ghostyle is a makeup pattern that you
+                  can use again. Try it as a camera overlay in the
+                  <a href="/ghostyle-player.html">Ghostyle Player</a>, paint it
+                  for real, share it, and try it on another face.</p>
               </figcaption>
             </figure>
           </li>
@@ -244,8 +245,8 @@
                 width="558" height="711" loading="lazy" decoding="async" />
               <figcaption class="story__caption">
                 <p class="story__state">A second face tests the Ghostyle</p>
-                <p class="story__text">A darker skin takes the previous success:
-                  save the baseline, load Ghostyle 1, paint the face, and&hellip;</p>
+                <p class="story__text">A second face, with darker skin. Save the
+                  baseline, load Ghostyle 1, paint the face, and&hellip;</p>
               </figcaption>
             </figure>
           </li>
@@ -257,14 +258,16 @@
                 width="1024" height="1305" loading="lazy" decoding="async" />
               <figcaption class="story__caption">
                 <p class="story__state">It failed</p>
-                <p class="story__text">This colour combination did not fool the
-                  system. A Ghostyle that works on one face can fail on another,
-                  and skin tone is one of the reasons. But a Ghostyle is a
-                  starting point: it can be adapted.</p>
+                <p class="story__text">Face recognition measures similarity, not
+                  yes or no. Below 0.60 the system says &ldquo;same
+                  person&rdquo;. Makeup must push the reading past that match
+                  line. Here the reading is 0.33. Skin tone is
+                  <a href="/docs/jsdoc/tutorial-TODO-research.html#skin-tone">one possible cause</a>.
+                  You can adapt a Ghostyle.</p>
                 <p class="story__meter story__meter--matched" style="--reading: 0.33">
                   <span class="story__meter-bar" aria-hidden="true"></span>
                   <span class="story__meter-reading">distance <b>0.33</b></span>
-                  <span class="story__meter-threshold">threshold 0.58</span>
+                  <span class="story__meter-threshold">match line 0.60</span>
                   <span class="story__meter-verdict">still recognised</span>
                 </p>
               </figcaption>
@@ -278,12 +281,11 @@
                 width="1024" height="1305" loading="lazy" decoding="async" />
               <figcaption class="story__caption">
                 <p class="story__state">Smaller shapes, lighter pigments</p>
-                <p class="story__text">Ghostyle 2 keeps the idea, drops the lines
-                  on the forehead and lightens the colours. The detector no
-                  longer finds a face at all.</p>
+                <p class="story__text">Ghostyle 2 has no lines on the forehead
+                  and has lighter colours. The system cannot find a face.</p>
                 <p class="story__meter story__meter--lost">
                   <span class="story__meter-bar" aria-hidden="true"></span>
-                  <span class="story__meter-threshold">threshold 0.58</span>
+                  <span class="story__meter-threshold">match line 0.60</span>
                   <span class="story__meter-verdict">no face found</span>
                 </p>
               </figcaption>
@@ -297,8 +299,8 @@
                 width="552" height="849" loading="lazy" decoding="async" />
               <figcaption class="story__caption">
                 <p class="story__state">Does Ghostyle 1 work on every light skin?</p>
-                <p class="story__text">A third face. In Ghostmaxxing you can test
-                  with the digital overlay or by painting for real. And,
+                <p class="story__text">A third face. You can test with the
+                  camera overlay or with real makeup. And,
                   surprisingly&hellip;</p>
               </figcaption>
             </figure>
@@ -311,14 +313,14 @@
                 width="1011" height="1555" loading="lazy" decoding="async" />
               <figcaption class="story__caption">
                 <p class="story__state">Not reusable yet</p>
-                <p class="story__text">Ghostyle 1 on this face measures 0.52,
-                  under the 0.58 threshold: the face is still matched. For
-                  scale, simply turning your head moves the reading by about
-                  0.15.</p>
+                <p class="story__text">Ghostyle 1 on this face reads 0.52. This
+                  is below the match line: the face is still matched. For
+                  scale, a head turn alone moves the reading by
+                  <a href="/docs/jsdoc/tutorial-TODO-research.html#head-turn">about 0.15</a>.</p>
                 <p class="story__meter story__meter--matched" style="--reading: 0.52">
                   <span class="story__meter-bar" aria-hidden="true"></span>
                   <span class="story__meter-reading">distance <b>0.52</b></span>
-                  <span class="story__meter-threshold">threshold 0.58</span>
+                  <span class="story__meter-threshold">match line 0.60</span>
                   <span class="story__meter-verdict">still recognised</span>
                 </p>
               </figcaption>
@@ -332,14 +334,15 @@
                 width="1011" height="1555" loading="lazy" decoding="async" />
               <figcaption class="story__caption">
                 <p class="story__state">Same shape, new colours</p>
-                <p class="story__text">Ghostyle 3 reads 0.61, above the
-                  threshold: the biometric points no longer match what is saved.
-                  See <a href="https://sindacato.nina.watch/en/blog/ghostati-workshop-october-2026/">how these were made</a>, or
-                  <a href="/lab.html">open the lab</a> and compare your own makeup.</p>
+                <p class="story__text">Ghostyle 3 reads 0.61, above the match
+                  line: the system no longer matches this face with the saved
+                  face. This result is for this model and this face.
+                  <a href="/docs/understand/#limits">Other systems can give a different result</a>.
+                  Test your own makeup in the <a href="/lab.html">Makeup Lab</a>.</p>
                 <p class="story__meter story__meter--escaped" style="--reading: 0.61">
                   <span class="story__meter-bar" aria-hidden="true"></span>
                   <span class="story__meter-reading">distance <b>0.61</b></span>
-                  <span class="story__meter-threshold">threshold 0.58</span>
+                  <span class="story__meter-threshold">match line 0.60</span>
                   <span class="story__meter-verdict">escaped</span>
                 </p>
               </figcaption>
@@ -355,7 +358,7 @@
                 and handles confidential reports about biometric surveillance.</p>
               <ul class="story__outro-links">
                 <li><a href="https://sindacato.nina.watch/en/blog/ghostati-new-software/">Read about the lab</a>
-                  <p>How the tools work and what their measurements mean.</p></li>
+                  <p>Why the tools exist and how they work.</p></li>
                 <li><a href="https://sindacato.nina.watch/en/blog/ghostati-workshop-october-2026/">Run a Ghòstati! workshop</a>
                   <p>Materials, steps and a network for facilitators.</p></li>
                 <li><a href="https://sindacato.nina.watch/en/blog/ghostati-workshop-may-2026/">Read the first workshop report</a>
@@ -390,14 +393,6 @@
           </svg>
         </button>
       </div>
-
-      <!--
-      <p class="story__conditions">Distances are measured in the browser lab
-        against its own face-recognition model, on frontal frames in even
-        light. A distance past the threshold means that model stopped matching
-        that frame. It is not protection, and it does not transfer to other
-        systems. The faces are synthetic and carry the AI Gen label.</p>
-      -->
     </section>
 
     <section class="gm-prose" aria-labelledby="homeExampleTitle"
@@ -417,8 +412,8 @@
             src="/images/home/how-save-baseline.svg"
             alt="Stylised face framed as a saved local baseline" width="220"
             height="220" />
-          <p class="gm-how-text">Save your face while it's clean. A private
-            baseline, kept on your device, to test camouflage against.</p>
+          <p class="gm-how-text">Save your clean face. The baseline stays on
+            your device.</p>
         </div>
         <div class="gm-how-step">
           <span class="gm-how-icon" aria-hidden="true">
@@ -433,7 +428,7 @@
           <img class="gm-how-image" src="/images/home/how-paint.svg"
             alt="Stylised face with asymmetric paint around the eyes, cheek and mouth"
             width="220" height="220" />
-          <p class="gm-how-text">Apply makeup, then compare the live reading with your saved reference.</p>
+          <p class="gm-how-text">Apply makeup. Then compare the live reading with your baseline.</p>
         </div>
         <div class="gm-how-step">
           <span class="gm-how-icon" aria-hidden="true">
@@ -444,61 +439,52 @@
               <path d="M4 20h16"></path>
             </svg>
           </span>
-          <p class="gm-how-title">3. (Optional) Upload</p>
+          <p class="gm-how-title">3. Upload (optional)</p>
           <img class="gm-how-image" src="/images/home/how-upload.svg"
             alt="Stylised face card with an upload arrow and an explicit optional consent control"
             width="220" height="220" />
-          <p class="gm-how-text">Submit your clip for review and possible publication.</p>
+          <p class="gm-how-text">Send your clip for review and possible publication. Read <a href="/data-protection.html">what we receive</a>.</p>
         </div>
       </div>
     </section>
 
+    <!-- Tool tiles. Two backgrounds only: home-tool--makeup for the two makeup
+         labs, home-tool--ghostyle for the three Ghostyle tools. Each tile has
+         one description with one link to its guide, and one Open button. -->
     <section class="home-tools gm-prose" aria-labelledby="homeToolsTitle">
-      <h2 class="home-tools__kicker" id="homeToolsTitle">Test physical makeup</h2>
+      <h2 class="home-tools__kicker" id="homeToolsTitle">Test real makeup</h2>
       <div class="home-tools__grid">
-        <a class="home-tool home-tool--lab" href="/lab.html">
-          <span class="home-tool__index" aria-hidden="true">01</span>
-          <span class="home-tool__copy">
-            <strong class="home-tool__title">Open the lab</strong>
-            <span class="home-tool__description">Save numbered face references and compare physical makeup live in a workshop.</span>
-          </span>
-          <span class="home-tool__arrow" aria-hidden="true">↗</span>
-        </a>
-        <a class="home-tool home-tool--realtime" href="/realtime.html">
-          <span class="home-tool__index" aria-hidden="true">02</span>
-          <span class="home-tool__copy">
-            <strong class="home-tool__title">Realtime analysis</strong>
-            <span class="home-tool__description">Watch descriptor drift and distance thresholds live - best for individual makeup researcher.</span>
-          </span>
-          <span class="home-tool__arrow" aria-hidden="true">↗</span>
-        </a>
+        <article class="home-tool home-tool--makeup">
+          <h3 class="home-tool__title">Makeup Lab</h3>
+          <p class="home-tool__description">Save a clean face. Then compare your makeup with it on the live camera. Use it in a workshop with other persons. <a href="/docs/guides/lab.html">Read the guide</a>.</p>
+          <a class="home-tool__open" href="/lab.html" target="_blank" rel="noopener" aria-label="Open the Makeup Lab in a new tab">Open <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
+        </article>
+        <article class="home-tool home-tool--makeup">
+          <h3 class="home-tool__title">Makeup Inspector</h3>
+          <p class="home-tool__description">Measure the change after each makeup step. Use it alone, during a full makeup session. <a href="/docs/guides/realtime.html">Read the guide</a>.</p>
+          <a class="home-tool__open" href="/realtime.html" target="_blank" rel="noopener" aria-label="Open the Makeup Inspector in a new tab">Open <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
+        </article>
       </div>
     </section>
 
     <section class="home-tools gm-prose" aria-labelledby="homeGhostylesTitle">
       <h2 class="home-tools__kicker" id="homeGhostylesTitle">Work with Ghostyles</h2>
       <div class="home-tools__grid home-tools__grid--ghostyles">
-        <a class="home-tool" href="/ghostyle-player.html">
-          <span class="home-tool__copy">
-            <strong class="home-tool__title">Ghostyle Player</strong>
-            <span class="home-tool__description">Draw on the live camera or edit a Ghostyle in JavaScript.</span>
-          </span>
-          <span class="home-tool__arrow" aria-hidden="true">↗</span>
-        </a>
-        <a class="home-tool" href="/ghostyle-transfer.html">
-          <span class="home-tool__copy">
-            <strong class="home-tool__title">Ghostyle Transfer</strong>
-            <span class="home-tool__description">Turn clean and painted photos into a downloadable Ghostyle.</span>
-          </span>
-          <span class="home-tool__arrow" aria-hidden="true">↗</span>
-        </a>
-        <a class="home-tool" href="/docs/guides/localfuzzer.html">
-          <span class="home-tool__copy">
-            <strong class="home-tool__title">Local Fuzzer</strong>
-            <span class="home-tool__description">Search Ghostyle designs on a local video with Docker.</span>
-          </span>
-          <span class="home-tool__arrow" aria-hidden="true">↗</span>
-        </a>
+        <article class="home-tool home-tool--ghostyle">
+          <h3 class="home-tool__title">Ghostyle Player</h3>
+          <p class="home-tool__description">Try a Ghostyle on your face with the camera. You can also draw one or edit its code. <a href="/docs/guides/ghostyle-player.html">Read the guide</a>.</p>
+          <a class="home-tool__open" href="/ghostyle-player.html" target="_blank" rel="noopener" aria-label="Open the Ghostyle Player in a new tab">Open <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
+        </article>
+        <article class="home-tool home-tool--ghostyle">
+          <h3 class="home-tool__title">Ghostyle Transfer</h3>
+          <p class="home-tool__description">Make a Ghostyle from two photos of the same face: one clean, one painted. <a href="/docs/guides/ghostyle-transfer.html">Read the guide</a>.</p>
+          <a class="home-tool__open" href="/ghostyle-transfer.html" target="_blank" rel="noopener" aria-label="Open the Ghostyle Transfer in a new tab">Open <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
+        </article>
+        <article class="home-tool home-tool--ghostyle">
+          <h3 class="home-tool__title">Ghostyle Fuzzer</h3>
+          <p class="home-tool__description">Find new Ghostyles for your face. It runs on your computer with Docker and tests many patterns on your video.</p>
+          <a class="home-tool__open" href="/docs/guides/localfuzzer.html">Read the guide</a>
+        </article>
       </div>
     </section>
 
@@ -525,10 +511,10 @@
             style="font-family:'JetBrains Mono',monospace;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;opacity:.65;margin:0 0 .6rem">Workshops</p>
           <p
             style="font-family:Newsreader,Georgia,serif;font-size:1.5rem;margin:0 0 .6rem">How and where to run a workshop</p>
-          <p style="font-size:.92rem;margin:0 0 1rem;opacity:.85">Hands-on
-            sessions testing local recognition behavior together. No biometric
-            data is uploaded by the browser lab.</p>
-          <a href="https://sindacato.nina.watch/en/blog/ghostati-workshop-october-2026/"
+          <p style="font-size:.92rem;margin:0 0 1rem;opacity:.85">In a workshop,
+            persons paint their faces and test the result together. The face
+            comparison runs in the browser. Upload is optional.</p>
+          <a href="https://sindacato.nina.watch/en/initiatives/ghostati/"
             style="text-decoration:none;font-weight:700;font-size:.9rem">See how we
             run them →</a>
         </div>
@@ -557,12 +543,12 @@
     <a class="gm-site-footer__brand" href="/"><img src="/images/logo/mark-ondark.svg" width="32" height="32" alt="" aria-hidden="true">Ghostmaxxing</a>
     <nav class="gm-site-footer__columns" aria-label="Footer">
 <section><h2>Tools</h2><ul>
-  <li><a href="/lab.html">Workshop Lab</a></li>
-  <li><a href="/realtime.html">Makeup Explorer</a></li>
+  <li><a href="/lab.html">Makeup Lab</a></li>
+  <li><a href="/realtime.html">Makeup Inspector</a></li>
   <li><a href="/ghostyle-player.html">Ghostyle Player</a></li>
   <li><a href="/ghostyle-transfer.html">Ghostyle Transfer</a></li>
-  <li><a href="/docs/guides/localfuzzer.html">Local Fuzzer</a></li>
-  <li><a href="/loader.html">Video analyser</a></li>
+  <li><a href="/docs/guides/localfuzzer.html">Ghostyle Fuzzer</a></li>
+  <li><a href="/loader.html">Video Analyser</a></li>
 </ul></section>
 <section><h2>Research</h2><ul>
   <li><a href="/genealogy.html">Genealogy</a></li>
@@ -578,6 +564,7 @@
   <li><a href="/fediverse.html">Fediverse integration</a></li>
   <li><a href="https://github.com/vecna/ghostmaxxing">Source code ↗</a></li>
   <li><a href="https://github.com/vecna/gstmxx-backend">Backend source ↗</a></li>
+  <li><a href="/data-protection.html">Data protection</a></li>
 </ul></section>
 <section><h2>Ghòstati! at NINA</h2><ul>
   <li><a href="https://sindacato.nina.watch/it/blog/">Union blog · Italiano ↗</a></li>

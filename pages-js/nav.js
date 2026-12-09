@@ -1,5 +1,5 @@
 /* Static navigation enhancement. Native details work before/without this file.
-   Keep HTML copies in sync: tutorials/navigation-maintenance.md. */
+   Keep HTML copies in sync: docs-src/en/maintain.body.html, section "Header and footer copies". */
 (function () {
   'use strict';
   var header = document.querySelector('.gm-site-header');

@@ -1,0 +1,389 @@
+      <section class="content-page__header-area gm-prose" aria-labelledby="page-title">
+        <span class="content-page__kicker">Maintain · Reporting channel at NINA</span>
+        <h1 id="page-title">Receiving submissions</h1>
+        <p class="content-page__lead">For the recipients on the NINA GlobaLeaks node: why the questionnaires have this form, and how to handle a report.</p>
+        <p class="content-page__deck"><strong>The handling protocol in part 2 is a draft for discussion.</strong></p>
+      </section>
+
+      <div class="docs-reader">
+        <article class="docs-article gm-prose">
+          <p>For the journalists, researchers and activists who are recipients on the
+NINA GlobaLeaks node. Version 1, September 2026. Companion to
+the <a href="/docs/maintain/globaleaks-channels.html">GlobaLeaks channels</a> page (the field-level specification) and to the
+public page <a href="https://sindacato.nina.watch/en/ghostati/report/">NINA reporting guidance</a>, whose promises this document exists to keep.</p>
+          <p>Two parts. The first explains the design, so that you can defend it to a
+source, to a colleague, or to yourself when a report arrives that does not fit.
+The second is a working protocol for handling and, eventually, communicating
+what we learn. The protocol is a draft: it is written to be argued with before
+the first real report, not after.</p>
+          <hr>
+          <h2 id="part-1-why-five-questionnaires-and-why-these">Part 1. Why five questionnaires, and why these</h2>
+          <h3 id="the-problem-we-were-solving">The problem we were solving</h3>
+          <p>The first version had eight channels organised by <em>type of evidence</em>: a
+system overview, a weak spot, a contract, a sighting, and so on. It looked
+thorough and it asked the source to do our taxonomy for us. Someone who
+installs cameras for a living does not know whether what they hold is &quot;a
+system overview&quot; or &quot;a weak spot&quot;; they know they installed the thing and it
+does not work the way the brochure said. A form that makes people classify
+their own knowledge before they can tell it loses the people we most want.</p>
+          <p>The second version organises by <strong>position</strong>. There are four positions from
+which a face-recognition system can be known first hand, and they are also
+the four kinds of knowledge an investigation needs:</p>
+          <table>
+          <thead>
+          <tr>
+          <th>Position</th>
+          <th>What only they can tell us</th>
+          <th>Why we need it</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr>
+          <td>The person it stopped</td>
+          <td>That it happens, to whom, with what consequences, how it was justified on the spot</td>
+          <td>Harm is the reason the project exists. It is also the only evidence that does not depend on anyone inside</td>
+          </tr>
+          <tr>
+          <td>The person who built, integrated or tested it</td>
+          <td>What is actually deployed (models, thresholds, databases, cloud or edge), where it is weaker than sold, and how camouflage performs against it</td>
+          <td>The lab tests a browser pipeline. Only this position can say whether anything we find transfers</td>
+          </tr>
+          <tr>
+          <td>The person who operates it</td>
+          <td>The gap between procedure and practice: watchlists, overrides, false matches, what staff are told to say</td>
+          <td>This is where &quot;human in the loop&quot; is either real or a checkbox</td>
+          </tr>
+          <tr>
+          <td>The person who bought, sold or signed it off</td>
+          <td>Who paid, how it was awarded, what assessments exist, what oversight was promised</td>
+          <td>The commercial and administrative layer is the least visible and the most actionable</td>
+          </tr>
+          </tbody>
+          </table>
+          <p>The fifth questionnaire is not a position. It is a <strong>safety valve</strong>: sightings
+from the street, and anything from anyone who does not recognise themselves
+in the other four. A channel that accepts only what we anticipated will never
+receive what we did not. Its one mandatory field is a free text box on
+purpose.</p>
+          <h3 id="specific-and-generic-at-the-same-time">Specific and generic at the same time</h3>
+          <p>The tension the design has to hold: a questionnaire should be specific enough
+to pre-filter for <strong>motivated and informed</strong> sources (a person who can answer
+&quot;what is the match threshold&quot; or &quot;who adds people to the watchlist&quot; is a
+different source from one who cannot), yet generic enough not to turn away
+someone with something we did not think to ask about.</p>
+          <p>The compromises made:</p>
+          <ul>
+          <li><strong>Specificity lives in optional fields.</strong> Every questionnaire has pointed
+questions (threshold, retention, award procedure, override policy). None of
+them is mandatory. An informed source answers them and thereby identifies
+themselves as informed; an uninformed or casual source skips them, and the
+receiver sees the blanks. The filter works without a gate.</li>
+          <li><strong>Genericity lives in the free text and in the fifth channel.</strong> Every
+questionnaire opens or closes with an open box, and channel 5 is nothing
+but an open box with a location.</li>
+          <li><strong>Questionnaire 2 branches instead of splitting.</strong> Builders, weak-spot
+reporters and people who have tested our camouflage are the same
+population with three things to say. One mandatory multiple-choice question
+(&quot;What can you tell us about?&quot;) reveals only the relevant section. The old
+version had three channels for this and one of them was hidden because &quot;we
+do not have the test bundle yet&quot;. The bundle exists now: it is every
+published Ghostyle and every approved result in the <code>@ghostyles</code> feed. A
+tester picks one and reports what happened.</li>
+          <li><strong>The feedback loop is named on the card.</strong> The public copy for channel 2
+says explicitly &quot;you have run a Ghostyle or a workshop look against a real
+system and can tell us how it performed&quot;. That sentence is the most
+important recruitment line on the page. Everything the lab publishes is
+local, conditional and temporary until someone with a real system says
+otherwise, in either direction. A report that says &quot;your pattern did
+nothing against our product&quot; is as valuable as one that says it worked, and
+the form says so.</li>
+          </ul>
+          <h3 id="the-closing-step-is-where-evidence-is-made">The closing step is where evidence is made</h3>
+          <p>Every questionnaire ends with the same four questions. They are the part of
+the form written for you rather than for the source.</p>
+          <p><strong>How do you know this?</strong> Distinguishes first-hand knowledge, direct
+testimony, inference from documents, and hearsay. This is the single most
+useful field for triage. A first-hand operator account and a second-hand
+rumour can contain the same sentence; they are not the same evidence.</p>
+          <p><strong>What would confirm it?</strong> Asks the source to do the first step of
+corroboration for us: name roles (not people), documents that exist, places
+to look. A source who can answer this is usually reliable; one who cannot may
+still be right, but the report is a lead, not a finding.</p>
+          <p><strong>Anything we must not do with this?</strong> Gives the source control over
+publication before we have anything to publish. The options are concrete
+(lead only; do not quote; do not name country or city; do not name the
+organisation; ask before contacting anyone). These are binding on us. The
+public page says &quot;we follow these even when they weaken the story&quot;. A report
+whose restrictions make it unusable is still a report we read and honour.</p>
+          <p><strong>Will you come back?</strong> Sets expectations on both sides. GlobaLeaks
+conversations through the receipt are where most investigations actually
+happen; a one-off drop is rarely enough on its own.</p>
+          <h3 id="what-we-deliberately-do-not-ask">What we deliberately do not ask</h3>
+          <p>Names of colleagues or individuals, except roles. Exact timestamps paired
+with locations. Employee identifiers. Anything that would let a report be
+matched to an access log. Where a document is requested, the hint suggests
+describing it instead. The public page tells sources not to go and obtain new
+material, and not to exceed their normal access: an offence committed to help
+us is a trail that leads to them and a liability for everyone.</p>
+          <hr>
+          <h2 id="part-2-handling-protocol-draft-for-discussion">Part 2. Handling protocol (draft for discussion)</h2>
+          <h3 id="who-receives-what">Who receives what</h3>
+          <p>GlobaLeaks assigns recipients per context. Proposed starting configuration:</p>
+          <table>
+          <thead>
+          <tr>
+          <th>Context</th>
+          <th>Recipients</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr>
+          <td>1 Stopped, flagged, misidentified</td>
+          <td>Core editorial pair + one advocate with experience of supporting affected people</td>
+          </tr>
+          <tr>
+          <td>2 Build, integrate, test</td>
+          <td>Core editorial pair + the lab maintainer (for the camouflage-performance branch)</td>
+          </tr>
+          <tr>
+          <td>3 Operators</td>
+          <td>Core editorial pair</td>
+          </tr>
+          <tr>
+          <td>4 Contracts, tenders, sign-off</td>
+          <td>Core editorial pair + one journalist partner</td>
+          </tr>
+          <tr>
+          <td>5 Sightings and everything else</td>
+          <td>Core editorial pair</td>
+          </tr>
+          </tbody>
+          </table>
+          <p>&quot;Core editorial pair&quot; means two named people who see everything, so that no
+report depends on one person's availability and no one is alone with a
+difficult decision. Every recipient is named on the submission screen before a
+source sends; GlobaLeaks does this by default, keep it on.</p>
+          <h3 id="recipient-hygiene">Recipient hygiene</h3>
+          <ul>
+          <li>Recipient accounts with two-factor authentication. A PGP key on the account
+so that email notifications are encrypted or, better, notifications reduced
+to &quot;a new report exists&quot; with no content.</li>
+          <li>Read reports inside GlobaLeaks. Do not download attachments onto a work or
+shared machine; if you must, use a dedicated device and delete after use.
+Do not forward content by email, do not paste it into Signal groups, do not
+screenshot it into a chat. The reporting system is the only place a report
+lives in full.</li>
+          <li>Notes about a report (your own analysis, who you asked, what you checked)
+go in the GlobaLeaks internal comments for that report, not in a shared
+document. When the report expires, the notes expire with it.</li>
+          <li>Never try to identify a source, even out of curiosity, and never confirm
+or deny to a third party that a report exists.</li>
+          </ul>
+          <h3 id="cadence">Cadence</h3>
+          <ul>
+          <li>New reports are read within seven days. That number is on the public page;
+if it stops being true, change the page.</li>
+          <li>Acknowledge every report through the receipt conversation, even with one
+line. Silence is the main reason sources do not return.</li>
+          <li>Expiration is 180 days by default (also on the public page). Postpone only
+for a report that is actively being worked on. Ask the source, through the
+receipt, before extending.</li>
+          </ul>
+          <h3 id="triage-grading-a-report">Triage: grading a report</h3>
+          <p>The site uses a claims ladder for everything it publishes (see
+          <code>brand-voice.md</code>). Reports get the same discipline, applied to evidence rather
+than to claims:</p>
+          <table>
+          <thead>
+          <tr>
+          <th>Grade</th>
+          <th>What it means</th>
+          <th>What you may do with it</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr>
+          <td><strong>Lead</strong></td>
+          <td>Single source, or second-hand, or unverifiable as it stands</td>
+          <td>Investigate. Design a test. Ask the source questions. Publish nothing from it, not even in aggregate</td>
+          </tr>
+          <tr>
+          <td><strong>Corroborated</strong></td>
+          <td>Confirmed by an independent second source, or consistent with public documents you have located yourself</td>
+          <td>May inform public findings in aggregate, without detail that identifies the source or that only the source could know</td>
+          </tr>
+          <tr>
+          <td><strong>Documented</strong></td>
+          <td>Supported by a document or record whose existence and content you have verified, and whose circulation is wide enough that citing it does not identify the source</td>
+          <td>May be cited, with the source's restrictions applied</td>
+          </tr>
+          </tbody>
+          </table>
+          <p>Two rules that override the grades. <strong>A detail only one person could know
+is never published</strong>, whatever its grade. <strong>A restriction set by the source
+is never overridden</strong>, whatever the grade.</p>
+          <h3 id="verification-by-channel">Verification by channel</h3>
+          <p>Channel 1, affected people: corroborate the <em>system</em>, not the person. Was
+face recognition in use at that place at that time (signage, procurement
+records, press, the operator's own marketing, other reports)? Look for
+patterns across reports before treating a single account as representative.
+Never ask a source for identity documents. If they want to be connected with
+a journalist or advocate, that is their choice at the end of the form; make
+the introduction through the receipt conversation, never by passing on
+anything that identifies them.</p>
+          <p>Channel 2, builders and testers: technical claims can often be verified
+without the source. Vendor documentation, model cards, public tenders and
+conference talks confirm or contradict architecture claims. For camouflage
+performance reports, treat the result exactly as the lab treats its own: a
+local, conditional observation. Record the stated conditions. A report with
+no conditions is a lead. Offer to send test material through the receipt
+only if it cannot identify the source or the system (a published Ghostyle
+already is public; that is why it is the default test object).</p>
+          <p>Channel 3, operators: procedure documents, training materials and job
+descriptions are often public or obtainable by freedom-of-information
+request, and confirm or contradict what an operator describes. Two operators
+at different sites describing the same workaround is a pattern.</p>
+          <p>Channel 4, contracts: this is the most verifiable channel. Public
+procurement portals, transparency registers, council minutes, freedom-of-
+information requests and company registries exist for exactly this. The
+source often only needs to point; you can then obtain the public version
+yourself and cite that, which protects them.</p>
+          <p>Channel 5, sightings: cross-reference with existing maps and datasets of
+camera deployments, local press, and the operator's own signage or privacy
+notices. A sighting becomes evidence when a second, independent sighting or
+a document lands on the same place.</p>
+          <h3 id="weakness-reports-are-dual-use">Weakness reports are dual-use</h3>
+          <p>Channel 2 asks where deployments are weak, and channel 3 asks what the manual
+does not say. Both can produce information that helps people evade a system,
+which is part of what this project does in public, and information that helps
+people attack it in ways we do not want (physical tampering, unauthorised
+access). Rule: <strong>what we publish about a weakness is what changes the
+reading</strong>, in the sense the lab uses (detection, matching, threshold), never
+how to gain access to a system, its network or its data. A report about poor
+physical security or exposed credentials is evidence for the accountability
+argument, not content for the lab, and is handled as documented misconduct:
+grade it, corroborate it, and consider whether responsible disclosure to the
+operator or a regulator is the right route. The vulnerability-disclosure
+practice in ISO/IEC 29147 is the reference frame, with the added constraint
+that a disclosure to the operator can itself expose the source; the source's
+restrictions and the &quot;only one person could know&quot; rule decide.</p>
+          <h3 id="the-protocol-for-external-communication-open-questions-first">The protocol for external communication (open questions first)</h3>
+          <p>We have not yet decided how findings from reports reach the outside. What
+follows is a proposal with the questions marked.</p>
+          <p><strong>Three exits, in increasing order of exposure.</strong></p>
+          <ol>
+          <li><em>Back into the lab.</em> A report changes a test: a new Ghostyle to try, a
+result to retest under stated conditions, a reference entry to correct.
+Nothing about the source or the deployment leaves the reporting system;
+only the research question does. This exit needs no consent beyond the
+source's stated restrictions and should be the default for channel 2.</li>
+          <li><em>Aggregated public finding.</em> Several reports agree, or a report is
+corroborated by public documents. The finding is published through the
+project's own channels (<code>@news</code>, the reference archive, an article) in
+aggregate, redacted, after editorial and security review. The brand voice
+already says confidential reports never go to the Fediverse directly;
+this is the only way they go there at all.</li>
+          <li><em>Handoff to a newsroom or an advocacy organisation.</em> A report is a story
+or a case, and it needs resources and legal cover we do not have. The
+source is asked first, through the receipt, and told what will be shared
+with whom. Nothing is passed on without a yes. The introduction is made in
+a way that lets the source decide whether to identify themselves to the
+partner; we do not do it for them.</li>
+          </ol>
+          <p><strong>Rules proposed for all three.</strong></p>
+          <ul>
+          <li>Two independent sources, or one source plus a document you verified
+yourself, before anything moves past exit 1.</li>
+          <li>Right of reply: an operator or vendor named in a public finding is
+contacted for comment before publication. Time the contact so that it
+cannot be traced to a moment when only one insider had the information
+(delay, aggregate, wait for a second source). If a right-of-reply request
+would plausibly trigger an internal hunt for a source, the finding is
+delayed or published without naming, and the source is told why.</li>
+          <li>Redaction is not only names. Dates paired with places, exact figures, verbatim
+phrasing from internal documents and the sequence in which things were
+learned all identify people. Reduce precision until the finding still
+stands and the source no longer does.</li>
+          <li>Findings carry their grade and their conditions, like everything else the
+project publishes. &quot;Operators at two sites report that overrides are
+discouraged&quot; is a finding. &quot;The system is unusable&quot; is a slogan.</li>
+          <li>One person signs off on each external communication and one other person
+reads it against this document first. The sign-off is recorded in the
+GlobaLeaks internal comments of the reports it draws on.</li>
+          </ul>
+          <p><strong>Questions to settle before the first real report.</strong></p>
+          <ul>
+          <li>Who are the two named core recipients, and who is the journalist partner
+for channel 4? These names appear on the public submission screen.</li>
+          <li>Do we accept reports about deployments outside Italy and the EU, and if
+so, do we have partners who can verify there?</li>
+          <li>What is our position when a report describes a crime in progress against
+a person (a specific misidentification with consequences unfolding)? The
+public page says we cannot intervene; we should decide what we do instead.</li>
+          <li>Legal: what are our own obligations as recipients of personal data in
+reports (GDPR, journalistic exemption where applicable, the Italian
+transposition of the whistleblowing directive), and who is the lawyer we
+call? The public page tells sources that reporting to us is usually not a
+legally protected route; we should be able to tell them what is.</li>
+          </ul>
+          <hr>
+          <h2 id="sources-and-further-reading">Sources and further reading</h2>
+          <p>On working with whistleblowers as a journalist or researcher:</p>
+          <ul>
+          <li>Perugia Principles for Journalists Working with Whistleblowers in the
+Digital Age (Blueprint for Free Speech, 2019). Twelve principles, from
+&quot;protect your sources, defend anonymity&quot; to &quot;explain the risks of digital
+exposure&quot;. The closest thing to a professional standard for what we are
+doing. https://www.blueprintforfreespeech.net/en/perugia-principles</li>
+          <li>Freedom of the Press Foundation, digital security guides for sources and
+for the people who receive them. https://freedom.press/digisec/</li>
+          <li>Global Investigative Journalism Network, resource centre on whistleblowers
+and secure communication. https://gijn.org/resource/</li>
+          <li>Whistleblowing International Network, directory of national support and
+legal-advice organisations. https://whistleblowingnetwork.org/</li>
+          </ul>
+          <p>On the tool:</p>
+          <ul>
+          <li>GlobaLeaks application security documentation: what the receipt is, what
+is encrypted, what the platform does and does not protect against.
+https://docs.globaleaks.org/en/stable/technical/security/application-security.html</li>
+          <li>GlobaLeaks user documentation for recipients (reading reports, comments,
+expiration, identity requests). https://docs.globaleaks.org/en/stable/user/</li>
+          </ul>
+          <p>On the legal frame:</p>
+          <ul>
+          <li>Directive (EU) 2019/1937 on the protection of persons who report breaches
+of Union law. Note Article 10 (external reporting to competent authorities)
+and Article 15 (public disclosure, conditional): reporting to an NGO or a
+research project is not itself one of the protected channels.
+https://eur-lex.europa.eu/eli/dir/2019/1937/oj</li>
+          <li>Italy: Decreto Legislativo 10 marzo 2023, n. 24, and ANAC's guidelines on
+external reporting. ANAC runs the national external channel.
+https://www.anticorruzione.it/-/whistleblowing</li>
+          <li>EDRi, how to fight biometric mass surveillance after the AI Act, for the
+regulatory context our findings feed into.
+https://edri.org/our-work/how-to-fight-biometric-mass-surveillance-after-the-ai-act-a-legal-and-practical-guide/</li>
+          </ul>
+          <p>On handling weaknesses responsibly:</p>
+          <ul>
+          <li>ISO/IEC 29147, vulnerability disclosure. The reference model for how a
+finding about a weakness reaches the party able to fix it. Adapt, do not
+adopt: our sources are more exposed than the typical security researcher.</li>
+          </ul>
+          <p>On the house rules:</p>
+          <ul>
+          <li><code>brand-voice.md</code>, sections &quot;Reporting closes the loop&quot;, &quot;Reporting
+anonymity and access&quot; and the claims ladder. Public copy about the
+reporting node must satisfy the publication checklist there.</li>
+          </ul>
+        </article>
+
+        <aside class="docs-toc">
+          <h2>On this page</h2>
+          <nav>
+            <a href="#part-1-why-five-questionnaires-and-why-these">Part 1. Why five questionnaires, and why these</a>
+            <a href="#part-2-handling-protocol-draft-for-discussion">Part 2. Handling protocol (draft for discussion)</a>
+            <a href="#sources-and-further-reading">Sources and further reading</a>
+          </nav>
+        </aside>
+      </div>

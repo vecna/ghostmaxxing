@@ -68,7 +68,7 @@ export const MEDIAPIPE_FACE_LANDMARKER_URL = new URL('./vendor/face_landmarker.t
  * Local URL of the MediaPipe ImageEmbedder model bundle (MobileNetV3 Small, float32).
  * Produces the embedding vector consumed by the 3D recognition pipeline.
  *
- * Used by the Video Loader visual comparison.
+ * Used by the Video Analyser visual comparison.
  */
 export const MEDIAPIPE_IMAGE_EMBEDDER_URL = new URL('./vendor/mobilenet_v3_small.tflite', import.meta.url).href;
 

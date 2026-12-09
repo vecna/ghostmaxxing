@@ -1,5 +1,5 @@
 /* Shared styling for intentionally duplicated static chrome.
-   Edit pages AND generators listed in tutorials/navigation-maintenance.md.
+   Edit pages AND generators listed in docs-src/en/maintain.body.html, section "Header and footer copies".
    Native details/summary keep destinations available without JavaScript. */
 .gm-site-header { display:flex; align-items:center; flex-wrap:wrap; gap:1.1rem; padding:1.5rem 2.5rem; position:relative; z-index:50; }
 .gm-site-wordmark { display:flex; align-items:center; gap:.7rem; text-decoration:none; color:var(--gm-ink); margin-right:auto; }

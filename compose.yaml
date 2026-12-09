@@ -4,7 +4,7 @@
 #   docker compose down         (jobs resume where they stopped on the next `up`)
 #
 # Results, logs and Ghostyles are written to ./ghostmaxxing-data next to this
-# file. See tutorials/localfuzzer-docker.md.
+# file. See docs-src/en/maintain-ghostyle-fuzzer.body.html.
 services:
   localfuzzer:
     image: ghcr.io/vecna/ghostmaxxing:latest

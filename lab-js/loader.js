@@ -1,7 +1,7 @@
 /**
  * @module loader
  * @description
- * User-interface adapter for the seekable Video Loader. This page analyses
+ * User-interface adapter for the seekable Video Analyser. This page analyses
  * existing local videos only; live camera assistance belongs to realtime.html.
  * The model pipeline and the serialisable session live in dedicated modules so
  * Playwright can drive exactly the same behaviour as a person using the page.

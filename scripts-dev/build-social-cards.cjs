@@ -5,6 +5,7 @@
  *   [--variants landscape,square,wide]
  * node scripts-dev/build-social-cards.cjs --update-docs
  * Uses existing @playwright/test; writes images/social/ and a capture manifest.
+ * Documentation: docs-src/en/maintain.body.html (#build-social-cards).
  */
 const fs=require('node:fs/promises');
 const path=require('node:path');
@@ -16,46 +17,6 @@ const VARIANTS={
  square:{width:1200,height:1200,suffix:'-square'},
  wide:{width:1500,height:500,suffix:'-wide'}
 };
-const DOCS=`## Social cards
-
-Edit \`scripts-dev/social-cards.html\` to change copy, layout, or the embedded SVG artwork.
-All five cards use the existing Newsreader Bold (700) font and project colour tokens.
-Each card has 1200 × 630 landscape, 1200 × 1200 square, and 1500 × 500 wide
-layouts. Export uses an element screenshot at 1× device scale after fonts load.
-The page is maintainer tooling and has \`noindex\`.
-
-\`\`\`sh
-npm ci
-npm run prepare:e2e
-node scripts-dev/build-social-cards.cjs
-node scripts-dev/build-social-cards.cjs --format png
-node scripts-dev/build-social-cards.cjs --only generic
-node scripts-dev/build-social-cards.cjs --variants square,wide
-\`\`\`
-
-Default output: \`images/social/ghostmaxxing-{glasses,pole,canopy,generic,gallery}.jpg\`,
-their \`-square\` and \`-wide\` variants, plus \`images/social/cards-manifest.json\`.
-\`--format png\` exports PNG instead. \`--variants\` limits the exported layouts.
-\`--output /path/to/folder\` changes the destination. Existing named output files
-are overwritten. Images of the other format and unselected cards are retained.
-The manifest describes only the most recent selected export.
-
-Preview the layout at \`/scripts-dev/social-cards.html\` using a local server;
-\`?card=generic\` shows one card and \`?card=generic&variant=wide\` selects a layout.
-Export starts its own temporary localhost server, so no separately running server
-is needed. All artwork is embedded in the page; fonts and CSS are loaded from this
-checkout. Nothing is downloaded at export time. Changes to icons elsewhere do not
-automatically update the embedded artwork.
-
-Set each page's \`og:image\` and \`twitter:image\` to an absolute HTTPS URL for the
-chosen exported image. Use the selected variant's dimensions, the appropriate MIME
-type, and each page's own canonical URL and \`og:url\`. The exporter does not rewrite
-public-page metadata. \`ghostmaxxing-generic.jpg\` is the default general-purpose card.
-
-\`--update-docs\` refreshes a marked section in this README and in the relevant
-folder descriptions, preserving all text outside those sections. It performs
-only documentation updates and does not launch a browser.
-`;
 const FOLDER='`social-cards.html` contains the editable landscape, square and wide social-card layouts: five cards with embedded project SVGs, Newsreader Bold typography and shared palette tokens. `build-social-cards.cjs` exports the card elements through Playwright after font readiness, writing JPEG/PNG files and a manifest under `images/social/`. It starts a local server, overwrites selected outputs, and supports `--update-docs` to refresh these documentation sections without replacing unrelated text. See `README.md` for commands.';
 async function section(file,text){
  const start='<!-- ghostmaxxing-social-cards:start -->',end='<!-- ghostmaxxing-social-cards:end -->';
@@ -66,10 +27,9 @@ async function section(file,text){
  await fs.writeFile(file,body);
 }
 async function updateDocs(){
- await section(path.join(ROOT,'scripts-dev/README.md'),DOCS);
  await section(path.join(ROOT,'scripts-dev/FOLDER-DESCRIPTION.md'),FOLDER);
  await section(path.join(ROOT,'images/social/FOLDER-DESCRIPTION.md'),'The `ghostmaxxing-{glasses,pole,canopy,generic,gallery}` JPEG/PNG files are generated social-preview cards. Edit `scripts-dev/social-cards.html`, then run `node scripts-dev/build-social-cards.cjs`. Landscape outputs are 1200 × 630, `-square` outputs are 1200 × 1200, and `-wide` outputs are 1500 × 500; the capture manifest records selected exports. The old root SVG cards are legacy assets, not inputs to this export. Public metadata must be switched to an absolute URL for one of the raster images separately.');
- console.log('Updated scripts-dev/README.md and both affected FOLDER-DESCRIPTION.md sections.');
+ console.log('Updated the social-card sections of scripts-dev/FOLDER-DESCRIPTION.md and images/social/FOLDER-DESCRIPTION.md.');
 }
 async function main(){
  let format='jpg',ids=IDS,variants=Object.keys(VARIANTS),output=path.join(ROOT,'images/social');const args=process.argv.slice(2);

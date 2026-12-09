@@ -627,3 +627,25 @@
     border: 0;
   }
 }
+
+/* Multi-line code blocks in the developer and maintainer pages. Same fill as
+   .docs-command, which holds one command. */
+.docs-pre {
+  margin-top: 1rem;
+  padding: 0.9rem 1rem;
+  overflow-x: auto;
+  border: 2px solid var(--gm-ink);
+  background: var(--gm-green-night);
+  color: var(--gm-cream);
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.docs-pre code {
+  font-family: inherit;
+}
+
+.docs-maintenance-item ul {
+  margin-top: 0.6rem;
+}

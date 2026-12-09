@@ -9,11 +9,11 @@ import { test, expect } from '@playwright/test';
 // and a card must not be reachable only by JavaScript.
 
 test.describe('Ghostmaxxing homepage story', () => {
-  test('presents the lab and realtime view as primary tools', async ({ page }) => {
+  test('presents the Makeup Lab and the Makeup Inspector as primary tools', async ({ page }) => {
     await page.goto('/index.html');
 
-    await expect(page.locator('a.home-tool[href="/lab.html"]')).toBeVisible();
-    await expect(page.locator('a.home-tool[href="/realtime.html"]')).toBeVisible();
+    await expect(page.locator('.home-tool a.home-tool__open[href="/lab.html"]')).toBeVisible();
+    await expect(page.locator('.home-tool a.home-tool__open[href="/realtime.html"]')).toBeVisible();
   });
 
   test('opens on the second card and keeps every card in the document', async ({ page }) => {
@@ -47,7 +47,7 @@ test.describe('Ghostmaxxing homepage story', () => {
 
     // Every caption is real text, not baked into the image.
     await expect(page.locator('.story__card').nth(1).locator('.story__text'))
-      .toContainText('cannot even find a face');
+      .toContainText('cannot find a face');
   });
 
   test('advances with the dots and the arrows', async ({ page }) => {

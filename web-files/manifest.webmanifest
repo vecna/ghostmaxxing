@@ -29,7 +29,7 @@
   ],
   "shortcuts": [
     {
-      "name": "Open the lab",
+      "name": "Open the Makeup Lab",
       "url": "/lab.html",
       "description": "Compare live recognition with saved faces"
     },

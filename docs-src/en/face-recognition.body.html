@@ -1,104 +1,81 @@
       <section class="content-page__header-area gm-prose" aria-labelledby="recognition-title">
-        <span class="content-page__kicker">Technical explainer</span>
         <h1 id="recognition-title">How face recognition works</h1>
-        <p class="content-page__lead">Inspect detection, landmarks, descriptors and matching in the Lab.</p>
-        <p class="content-page__deck">This guide describes the current Lab; historical methods are marked separately.</p>
+        <p class="content-page__lead">The tools use the face-api model. It goes from an image to a decision in five steps.</p>
         <div class="content-page__actions">
-          <a class="docs-link docs-link--primary" href="/docs/guides/lab.html">Run the Lab guide</a>
-          <a class="docs-link" href="/docs/glossary/">Look up a term</a>
+          <a class="docs-link docs-link--primary" href="/docs/understand/">Understand the results</a>
+          <a class="docs-link" href="/docs/glossary/">Glossary</a>
         </div>
       </section>
 
       <div class="docs-reader">
         <article class="docs-article gm-prose">
           <section id="pipeline">
-            <span class="docs-eyebrow">Primary 2D path</span>
-            <h2>The face-api pipeline</h2>
+            <h2>The five steps</h2>
             <div class="docs-pipeline">
-              <div class="docs-pipeline__stage"><strong>Image</strong><span>A frame from the camera, video, or composite canvas.</span></div>
-              <div class="docs-pipeline__stage"><strong>Detection</strong><span>TinyFaceDetector proposes one face box above its score threshold.</span></div>
-              <div class="docs-pipeline__stage"><strong>Landmarks</strong><span>face-api estimates 68 points used to locate facial structure.</span></div>
-              <div class="docs-pipeline__stage"><strong>Descriptor</strong><span>The recognition network produces a vector of 128 values.</span></div>
-              <div class="docs-pipeline__stage"><strong>Comparison</strong><span>Euclidean distance to saved baselines becomes a local match state.</span></div>
+              <div class="docs-pipeline__stage"><strong>Image</strong><span>One frame from the camera or from a video.</span></div>
+              <div class="docs-pipeline__stage"><strong>Detection</strong><span>The detector finds a box that contains a face.</span></div>
+              <div class="docs-pipeline__stage"><strong>Landmarks</strong><span>The model finds 68 points on the face.</span></div>
+              <div class="docs-pipeline__stage"><strong>Descriptor</strong><span>The model changes the face into 128 numbers.</span></div>
+              <div class="docs-pipeline__stage"><strong>Comparison</strong><span>The distance between two descriptors gives the decision.</span></div>
             </div>
-            <p>Each stage depends on the previous one. If detection returns no face, the current 2D path cannot produce landmarks or a face descriptor. A missing result is therefore different from a descriptor that exists but falls beyond the match threshold.</p>
+            <p>Each step needs the step before it. If the detector finds no face, there are no landmarks and no descriptor. Thus &ldquo;no face found&rdquo; and &ldquo;a face that does not match&rdquo; are two different results.</p>
           </section>
 
           <section id="detection">
-            <span class="docs-eyebrow">Stage 01</span>
-            <h2>Detection asks where a face might be.</h2>
-            <p>The current Lab uses face-api's TinyFaceDetector with an input size of <code>416</code> and a normal score threshold of <code>0.5</code>. A <a href="/docs/glossary/#bounding-box">bounding box</a> means that the detector found a candidate. It does not establish identity.</p>
-            <div class="docs-note"><p><strong>Historical context:</strong> Haar cascades and the high-contrast T-zone are useful for understanding early CV Dazzle tactics. They are not the detector used by the current Lab.</p></div>
+            <h2>Detection</h2>
+            <p>The detector is TinyFaceDetector from face-api, with an input size of <code>416</code> and a <a href="/docs/glossary/#detection-threshold">detection score threshold</a> of <code>0.5</code>. A <a href="/docs/glossary/#bounding-box">bounding box</a> means that the detector found a possible face. It says nothing about identity.</p>
+            <div class="docs-note"><p><strong>History:</strong> the first CV Dazzle designs worked against Haar cascade detectors, which looked for the contrast between the eyes, the nose and the forehead. The tools do not use that detector.</p></div>
           </section>
 
           <section id="geometry">
-            <span class="docs-eyebrow">Stage 02</span>
-            <h2>Landmarks estimate structure, not identity.</h2>
-            <p>The 2D path estimates <a href="/docs/glossary/#landmarks">68 face landmarks</a>. The Face Brush and 2D Ghostyles can use them to place marks around eyes, brows, nose, mouth and the outline of the face. The separate MediaPipe FaceLandmarker supplies 478 normalised landmarks for mesh and UV effects.</p>
-            <p>These points are model estimates. Pose, occlusion, expression, blur and lighting can move them or make them unstable. When a hidden feature receives an estimated position, that estimate is not direct evidence that the feature was observed.</p>
+            <h2>Landmarks</h2>
+            <p>face-api finds <a href="/docs/glossary/#landmarks">68 landmarks</a>: eyes, eyebrows, nose, mouth and the outline of the face. A different model, MediaPipe FaceLandmarker, finds 478 landmarks. The tools use these for the 3D mesh and to put a Ghostyle on the face.</p>
+            <p>Landmarks are estimates. Pose, light, blur and objects in front of the face can move them. The model also gives a position to a part of the face that it cannot see.</p>
             <figure class="docs-figure">
-              <div class="docs-figure__frame"><img src="/docs/assets/screenshots/en/desktop/lab-04-2d-points.png" width="1440" height="1000" alt="The Lab 2D points view showing estimated face landmarks" /></div>
-              <figcaption>The 2D view exposes the geometry used by face-api and landmark-anchored tools.<span class="docs-figure__provenance">Observed interface state · deterministic webcam fixture</span></figcaption>
+              <div class="docs-figure__frame"><img src="/docs/assets/screenshots/en/desktop/lab-04-2d-points.png" width="1440" height="1000" alt="Makeup Lab with the 68 landmarks on a face" /></div>
+              <figcaption>The <strong>2D</strong> view of the Makeup Lab shows the 68 landmarks.</figcaption>
             </figure>
           </section>
 
           <section id="identity">
-            <span class="docs-eyebrow">Stages 03 and 04</span>
-            <h2>Comparing face descriptors.</h2>
-            <p>A <a href="/docs/glossary/#face-descriptor">face descriptor</a> is a 128-value representation produced from the detected face. The Lab stores a descriptor as a local baseline, then measures the <a href="/docs/glossary/#euclidean-distance">Euclidean distance</a> from a new descriptor to the saved records.</p>
-            <table>
-              <thead><tr><th>Rule</th><th>Current value</th><th>Interpretation</th></tr></thead>
-              <tbody>
-                <tr><td>Distance is at or below threshold</td><td><code>&lt;= 0.58</code></td><td>The nearest saved baseline is classified as a match.</td></tr>
-                <tr><td>Distance is above threshold</td><td><code>&gt; 0.58</code></td><td>A descriptor exists, but it is classified outside the current match boundary.</td></tr>
-                <tr><td>No descriptor</td><td>None</td><td>The pipeline did not reach a comparable identity representation.</td></tr>
-              </tbody>
-            </table>
-            <p>The distance is not a probability. A result of <code>0.40</code> does not mean “40% the same person”, and a result beyond <code>0.58</code> does not demonstrate invisibility to other systems.</p>
+            <h2>Descriptor and distance</h2>
+            <p>A <a href="/docs/glossary/#descriptor">descriptor</a> is a list of 128 numbers that the model makes from the detected face. To compare two faces, the tools calculate the <a href="/docs/glossary/#euclidean-distance">Euclidean distance</a> between the two descriptors.</p>
+            <p>At 0.60 or below, the model says that the two faces match. Above 0.60, it says that they do not match. This value is the <a href="/docs/glossary/#match-threshold">match threshold</a>.</p>
+            <p><strong>The distance is not a probability.</strong> A distance of <code>0.40</code> does not mean &ldquo;40% the same person&rdquo;.</p>
           </section>
 
           <section id="parallel">
-            <span class="docs-eyebrow">Parallel experimental path</span>
-            <h2>The 3D label combines two different functions.</h2>
-            <p>MediaPipe FaceLandmarker produces 478 landmarks for geometry. Separately, MediaPipe ImageEmbedder with MobileNetV3 Small produces a general visual embedding. Ghostmaxxing compares those image embeddings with cosine similarity and currently uses <code>0.85</code> as its threshold.</p>
-            <p>This ImageEmbedder is sensitive to global image content, including colour and background. It is not a dedicated ArcFace-style face-recognition descriptor. The documentation therefore calls it an <strong>experimental visual embedding</strong>, even where the current interface uses the shorter “3D” label.</p>
-            <div class="docs-warning"><p>Do not compare <code>0.58</code> and <code>0.85</code> directly. Face-api uses distance, where lower is closer. ImageEmbedder uses cosine similarity, where higher is closer.</p></div>
-          </section>
-
-          <section id="ghostyle-pass">
-            <h2>Physical makeup and digital designs</h2>
-            <p>Lab and Realtime measure the face visible in the camera. Lab compares it against numbered references, and Realtime measures how its descriptor changes over a session.</p>
-            <p>Ghostyle Player uses facial geometry to place and preview digital designs. The Docker-based <a href="/docs/guides/localfuzzer.html">Local Fuzzer</a> measures generated designs on controlled video poses. Its <a href="/docs/guides/localfuzzer-report.html">report guide</a> explains detection loss and distance changes on rendered samples.</p>
+            <h2>The second model of the Video Analyser</h2>
+            <p>The Video Analyser also uses MediaPipe ImageEmbedder. This is a general image model, not a face-recognition model. It reacts to the full image, with colours and background. The analyser compares its output with cosine similarity, where a higher value means more similar.</p>
+            <div class="docs-warning"><p><strong>Do not compare the two values.</strong> For the face-api distance, lower is nearer. For the ImageEmbedder similarity, higher is nearer.</p></div>
           </section>
 
           <section id="security">
-            <span class="docs-eyebrow">Security boundary</span>
-            <h2>This is a local experiment, not an authentication system.</h2>
+            <h2>What the tools do not do</h2>
             <ul>
-              <li>The Lab tests model behaviour under current conditions. It does not establish performance against a named external deployment.</li>
-              <li>The current comparison is not presentation-attack detection and includes no liveness challenge.</li>
-              <li>A saved baseline is a local experimental reference, not proof of civil identity.</li>
-              <li>One favourable frame does not establish repeatable evasion. Test pose, light, distance, motion and multiple frames.</li>
-              <li>Face templates are sensitive biometric-derived data. Keep them local and do not publish raw descriptors.</li>
+              <li>They do not check that a face is a live person.</li>
+              <li>A saved face is a reference for a test. It is not proof of who the person is.</li>
+              <li>One good frame is not a result. Test more poses, lights, distances and frames.</li>
+              <li>A descriptor is biometric data. Keep it on your device and do not publish it.</li>
             </ul>
+            <p>The general limits are in <a href="/docs/understand/#limits">why a result is not a guarantee</a>.</p>
           </section>
 
           <nav class="docs-next" aria-label="Continue reading">
             <a class="docs-link" href="/docs/understand/">&#8592; Understand the results</a>
-            <a class="docs-link" href="/docs/glossary/">Next: technical glossary &#8594;</a>
+            <a class="docs-link" href="/docs/glossary/">Next: glossary &#8594;</a>
           </nav>
         </article>
 
         <aside class="docs-toc">
           <h2>On this page</h2>
           <nav>
-            <a href="#pipeline">Recognition pipeline</a>
+            <a href="#pipeline">The five steps</a>
             <a href="#detection">Detection</a>
             <a href="#geometry">Landmarks</a>
             <a href="#identity">Descriptor and distance</a>
-            <a href="#parallel">Experimental path</a>
-            <a href="#ghostyle-pass">Physical and digital tests</a>
-            <a href="#security">Security boundary</a>
+            <a href="#parallel">Second model</a>
+            <a href="#security">What the tools do not do</a>
           </nav>
         </aside>
       </div>

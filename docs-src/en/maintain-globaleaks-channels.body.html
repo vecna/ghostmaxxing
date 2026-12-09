@@ -1,0 +1,729 @@
+      <section class="content-page__header-area gm-prose" aria-labelledby="page-title">
+        <span class="content-page__kicker">Maintain · Reporting channel at NINA</span>
+        <h1 id="page-title">GlobaLeaks channels</h1>
+        <p class="content-page__lead">The five questionnaires of the confidential reporting channel: each name, description, field, hint and trigger to type into the GlobaLeaks admin panel.</p>
+        <p class="content-page__deck"><strong>NINA operates the channel. Ghostmaxxing does not receive the reports.</strong> This page is the specification for the persons who configure it.</p>
+      </section>
+
+      <div class="docs-reader">
+        <article class="docs-article gm-prose">
+          <p>Version 2, September 2026. Supersedes the eight-channel specification.</p>
+          <p>The current address of the channel, on HTTPS and as a Tor Onion Service, is on the <a href="https://sindacato.nina.watch/en/ghostati/report/">NINA reporting page</a>. This page does not copy it.</p>
+          <p>Five questionnaires. GlobaLeaks calls the object you attach to a <strong>Context</strong> a
+          <strong>Questionnaire</strong>, made of <strong>Steps</strong>, each holding <strong>Fields</strong>. This document
+gives, for each context: the name and description to type into the admin
+panel, then every field with its exact label, the hint shown under the field,
+the field type, whether it is mandatory, and which options reveal further
+fields (GlobaLeaks &quot;triggers&quot;).</p>
+          <h2 id="why-five-and-why-these-five">Why five, and why these five</h2>
+          <p>The previous eight channels were organised by <em>what kind of evidence</em> a
+person might hold (a contract, a weakness, a sighting). People do not know
+themselves that way. They know their <strong>position</strong> relative to the system:
+they were on the wrong side of the lens, they built it, they sit in front of
+its screen, or they signed the paper that paid for it. Four positions cover
+every informed source we can name. The fifth questionnaire exists because a
+channel that only accepts what we expected never receives what we did not.</p>
+          <table>
+          <thead>
+          <tr>
+          <th>#</th>
+          <th>Position</th>
+          <th>Card title on the NINA reporting page</th>
+          <th>Absorbs from v1</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr>
+          <td>1</td>
+          <td>Chi ha subito</td>
+          <td>You were stopped, flagged or misidentified.</td>
+          <td>8 Affected individuals</td>
+          </tr>
+          <tr>
+          <td>2</td>
+          <td>Chi implementa</td>
+          <td>You build, integrate or test the technology.</td>
+          <td>1 System overview, 2 Test our countermeasures, 3 Weak spots</td>
+          </tr>
+          <tr>
+          <td>3</td>
+          <td>Chi la usa</td>
+          <td>You operate it, day to day.</td>
+          <td>5 Operators, the inside half of 3 Weak spots</td>
+          </tr>
+          <tr>
+          <td>4</td>
+          <td>Chi fa contratti e bandi</td>
+          <td>You bought it, sold it or signed it off.</td>
+          <td>4 Contracts and market, 6 Procurement and officials</td>
+          </tr>
+          <tr>
+          <td>5</td>
+          <td>Chiunque altro</td>
+          <td>You noticed something, or none of the above fits.</td>
+          <td>7 Public sightings, plus a deliberate catch-all</td>
+          </tr>
+          </tbody>
+          </table>
+          <p>Two design rules carried over and one added:</p>
+          <ul>
+          <li><strong>Almost nothing is mandatory.</strong> A source who abandons the form at question
+3 is a source we never hear from. The only mandatory fields are the one
+that <em>is</em> the report (what happened, what you saw) and, in questionnaire 2,
+the branching question that decides which fields to show.</li>
+          <li><strong>Ask only what that position can answer.</strong> Every field below exists because
+a person in that position can plausibly answer it and because a receiver
+can act on the answer. If neither is true, the field is gone.</li>
+          <li><strong>Every questionnaire ends with the same closing step</strong>, &quot;About this
+report&quot;: how the person knows, what would corroborate it, what we must
+not do with it, and whether they will come back. Those four answers are
+what turns a message into evidence a receiver can grade, and what gives the
+source control over publication. See <a href="/docs/maintain/receiving-submissions.html">Receiving submissions</a> for how
+receivers use them.</li>
+          </ul>
+          <p>Questionnaire 2 is the one that does the most work. It replaces three old
+channels with one branching question (&quot;What can you tell us about?&quot;) whose
+options reveal three short sections. The section on <strong>how camouflage
+performs against real systems</strong> is the feedback loop the whole lab depends
+on: people who have run a published Ghostyle, a workshop look or their own
+variant through a system they have access to, and can say what happened,
+under which conditions. It sits with the builders because they are the people
+who have that access, but the copy on the card names it explicitly so a tester
+recognises themselves.</p>
+          <h2 id="globaleaks-field-type-quick-reference">GlobaLeaks field-type quick reference</h2>
+          <table>
+          <thead>
+          <tr>
+          <th>In this document</th>
+          <th>Pick in GlobaLeaks admin</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr>
+          <td>Short text</td>
+          <td>Single-line text</td>
+          </tr>
+          <tr>
+          <td>Long text</td>
+          <td>Multi-line text</td>
+          </tr>
+          <tr>
+          <td>Single choice</td>
+          <td>Multiple choice question, &quot;Allow multiple answers&quot; <strong>off</strong></td>
+          </tr>
+          <tr>
+          <td>Multiple choice</td>
+          <td>Multiple choice question, &quot;Allow multiple answers&quot; <strong>on</strong></td>
+          </tr>
+          <tr>
+          <td>Date</td>
+          <td>Date</td>
+          </tr>
+          <tr>
+          <td>File upload</td>
+          <td>File upload</td>
+          </tr>
+          </tbody>
+          </table>
+          <p><strong>Triggers.</strong> In a Single/Multiple choice field, each option has a &quot;Trigger&quot;
+setting that can reveal another field or a whole step when that option is
+selected. Fields marked <em>(shown when …)</em> below are hidden by default and
+revealed by the named option. Put triggered fields in the same step as their
+trigger, or trigger a whole step; both work.</p>
+          <p><strong>Order.</strong> Keep &quot;Other&quot;, &quot;I don't know&quot; and &quot;Not sure&quot; last.</p>
+          <p><strong>Context settings that matter</strong> (Admin → Contexts → the context):</p>
+          <ul>
+          <li>Description: paste the one-line description under each heading.</li>
+          <li>&quot;Allow the whistleblower to add attachments&quot;: on for all five.</li>
+          <li>&quot;Allow the whistleblower to write comments&quot; (the receipt conversation): on.</li>
+          <li>Recipients: see <a href="/docs/maintain/receiving-submissions.html">Receiving submissions</a>, &quot;Who receives what&quot;.</li>
+          <li>Report expiration: GlobaLeaks defaults to 90 days. Set <strong>180 days</strong>, and
+enable &quot;allow recipients to postpone expiration&quot; so an active case can be
+kept. Say the number on the NINA reporting page and keep the two in sync.</li>
+          <li>Order the five contexts as numbered here; the submission page lists them in
+that order.</li>
+          </ul>
+          <hr>
+          <h2 id="shared-closing-step-about-this-report">Shared closing step: &quot;About this report&quot;</h2>
+          <p>Add this as the <strong>last step of every questionnaire</strong>. Identical labels
+everywhere, so receivers read the same four answers in the same place.</p>
+          <table>
+          <thead>
+          <tr>
+          <th>Field label</th>
+          <th>Hint shown to submitter</th>
+          <th>Type</th>
+          <th>Mandatory</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr>
+          <td>How do you know this?</td>
+          <td>Pick the closest. It changes how we can use what you wrote, not whether we read it.</td>
+          <td>Single choice: I saw it or did it myself · Someone directly involved told me · I worked it out from documents or data I have seen · I read or heard it second-hand · Prefer not to say</td>
+          <td>No</td>
+          </tr>
+          <tr>
+          <td>What would confirm it?</td>
+          <td>Other people in a position to know (roles, not names), documents that exist, places one could look. We use this to corroborate before anything is used.</td>
+          <td>Long text</td>
+          <td>No</td>
+          </tr>
+          <tr>
+          <td>Anything we must not do with this?</td>
+          <td>Select everything that applies. We follow these even when they make the story weaker.</td>
+          <td>Multiple choice: Use it only as a lead, never publish any detail from it · Do not quote my words · Do not name the country or city · Do not name the organisation · Do not contact anyone about this before asking me through the receipt · No restrictions beyond your published rules</td>
+          <td>No</td>
+          </tr>
+          <tr>
+          <td>Will you come back with your receipt code?</td>
+          <td>We may have questions, and a source who keeps the thread open helps far more than a single message.</td>
+          <td>Single choice: Yes, I will check back · Maybe · No, this is a one-off</td>
+          <td>No</td>
+          </tr>
+          </tbody>
+          </table>
+          <hr>
+          <h2 id="you-were-stopped-flagged-or-misidentified">You were stopped, flagged or misidentified</h2>
+          <p>https://raccontaci.nina.watch/#/submission?context=7aa60cfe-9632-4d47-8c6a-884264e62751</p>
+          <p><strong>Context name:</strong> Stopped, flagged or misidentified
+          <strong>Context description:</strong> For anyone who was personally stopped, questioned,
+denied entry or service, or wrongly identified by a system that reads faces.
+You do not need technical details. Your experience is the evidence.</p>
+          <table>
+          <thead>
+          <tr>
+          <th>Field label</th>
+          <th>Hint shown to submitter</th>
+          <th>Type</th>
+          <th>Mandatory</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr>
+          <td>What happened?</td>
+          <td>In your own words: where you were, what was said or done, how it ended.</td>
+          <td>Long text</td>
+          <td><strong>Yes</strong></td>
+          </tr>
+          <tr>
+          <td>Where?</td>
+          <td>City, venue or address, as precise as you are comfortable with.</td>
+          <td>Short text</td>
+          <td>No</td>
+          </tr>
+          <tr>
+          <td>When?</td>
+          <td>An approximate date is fine.</td>
+          <td>Date</td>
+          <td>No</td>
+          </tr>
+          <tr>
+          <td>Who ran the system, if you know?</td>
+          <td>The shop, transport company, police force, stadium, employer, event.</td>
+          <td>Short text</td>
+          <td>No</td>
+          </tr>
+          <tr>
+          <td>How do you know face recognition was involved?</td>
+          <td>Pick the closest.</td>
+          <td>Single choice: Staff told me · A sign or notice said so · I saw the camera, screen or alert myself · I am not certain, but it looked like it · Other</td>
+          <td>No</td>
+          </tr>
+          <tr>
+          <td>What did they say, and who said it?</td>
+          <td>Their role is enough (security guard, police officer, ticket staff). Names are not needed.</td>
+          <td>Long text</td>
+          <td>No</td>
+          </tr>
+          <tr>
+          <td>What happened as a result?</td>
+          <td>Select everything that applies.</td>
+          <td>Multiple choice: Questioned or detained · Denied entry or service · Asked to show ID · Escorted out · Nothing further · Consequences are still ongoing · Other</td>
+          <td>No</td>
+          </tr>
+          <tr>
+          <td>Did you challenge or appeal it?</td>
+          <td></td>
+          <td>Single choice: Yes, successfully · Yes, unsuccessfully · Yes, still ongoing · No · I did not know I could</td>
+          <td>No</td>
+          </tr>
+          <tr>
+          <td>Did you see others treated the same way?</td>
+          <td>Same place, same day, or a pattern over time.</td>
+          <td>Long text</td>
+          <td>No</td>
+          </tr>
+          <tr>
+          <td>Attach anything you were given</td>
+          <td>A denial letter, an incident number, a photo of the sign. Check the file does not contain more about you than you intend.</td>
+          <td>File upload</td>
+          <td>No</td>
+          </tr>
+          <tr>
+          <td>Would you talk to a journalist or an advocate about this?</td>
+          <td></td>
+          <td>Single choice: Yes · Maybe, ask me through the receipt first · No</td>
+          <td>No</td>
+          </tr>
+          </tbody>
+          </table>
+          <p>Then the closing step.</p>
+          <hr>
+          <h2 id="you-build-integrate-or-test-the-technology">You build, integrate or test the technology</h2>
+          <p>https://raccontaci.nina.watch/#/submission?context=e377d24d-86e4-4d66-8baf-03e619f5f492</p>
+          <p><strong>Context name:</strong> Build, integrate or test
+          <strong>Context description:</strong> For anyone who knows how a specific face-recognition
+system is assembled or deployed, where one falls short of its spec sheet, or
+who has run a camouflage pattern against a real system and can tell us how it
+performed. Tell us which of those you can speak to and the form shows only
+those questions.</p>
+          <h3 id="step-1-your-position">Step 1: Your position</h3>
+          <table>
+          <thead>
+          <tr>
+          <th>Field label</th>
+          <th>Hint shown to submitter</th>
+          <th>Type</th>
+          <th>Mandatory</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr>
+          <td>What is your relationship to the technology?</td>
+          <td></td>
+          <td>Single choice: I work for a vendor (engineering, product, support) · I install or integrate systems for clients · I run in-house IT or security for an organisation that uses one · I research or audit these systems independently · I test systems professionally (red team, pentest, QA) · Other</td>
+          <td>No</td>
+          </tr>
+          <tr>
+          <td>What can you tell us about?</td>
+          <td>Select everything that applies. Each choice opens a short set of questions below.</td>
+          <td>Multiple choice: How a system is built and deployed → <em>reveals step 2a</em> · Where a deployment is weaker than it should be → <em>reveals step 2b</em> · How camouflage performs against a real system → <em>reveals step 2c</em></td>
+          <td><strong>Yes</strong></td>
+          </tr>
+          </tbody>
+          </table>
+          <h3 id="step-2a-how-it-is-built-shown-when-how-a-system-is-built-and-deployed">Step 2a: How it is built <em>(shown when &quot;How a system is built and deployed&quot;)</em></h3>
+          <table>
+          <thead>
+          <tr>
+          <th>Field label</th>
+          <th>Hint shown to submitter</th>
+          <th>Type</th>
+          <th>Mandatory</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr>
+          <td>Where is it deployed?</td>
+          <td>Pick the closest.</td>
+          <td>Single choice: Retail · Transport and transit · Policing · Airport or border · Stadium or events · Workplace or building access · Education · Smart glasses or consumer device · Other</td>
+          <td>No</td>
+          </tr>
+          <tr>
+          <td>Country or region</td>
+          <td>City is useful, country alone is still useful.</td>
+          <td>Short text</td>
+          <td>No</td>
+          </tr>
+          <tr>
+          <td>Vendor or product, if you know</td>
+          <td>Commercial name of the system or the company that built or sold it. You can add this later through the receipt if you prefer not to yet.</td>
+          <td>Short text</td>
+          <td>No</td>
+          </tr>
+          <tr>
+          <td>How does the pipeline work?</td>
+          <td>Camera type (visible, infrared, depth), the detection and matching models if known, on-device or cloud, the match threshold, what database it compares against.</td>
+          <td>Long text</td>
+          <td>No</td>
+          </tr>
+          <tr>
+          <td>Scale</td>
+          <td>Number of cameras, sites or people covered. Rough is fine.</td>
+          <td>Short text</td>
+          <td>No</td>
+          </tr>
+          <tr>
+          <td>Who sees the matches?</td>
+          <td>Roles or departments with access to alerts, footage or the watchlist. Job titles, not names.</td>
+          <td>Long text</td>
+          <td>No</td>
+          </tr>
+          <tr>
+          <td>How long is data kept?</td>
+          <td>Policy if you know it, otherwise your estimate.</td>
+          <td>Short text</td>
+          <td>No</td>
+          </tr>
+          <tr>
+          <td>Is there a human check before anyone acts on a match?</td>
+          <td></td>
+          <td>Single choice: Yes, always · Sometimes · No · I don't know</td>
+          <td>No</td>
+          </tr>
+          </tbody>
+          </table>
+          <h3 id="step-2b-where-it-is-weak-shown-when-where-a-deployment-is-weaker-than-it-should-be">Step 2b: Where it is weak <em>(shown when &quot;Where a deployment is weaker than it should be&quot;)</em></h3>
+          <table>
+          <thead>
+          <tr>
+          <th>Field label</th>
+          <th>Hint shown to submitter</th>
+          <th>Type</th>
+          <th>Mandatory</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr>
+          <td>What kind of weakness?</td>
+          <td>Select everything that applies.</td>
+          <td>Multiple choice: Misconfiguration · Outdated software or models · Poor physical security of the hardware · Data kept longer or wider than allowed · Missing or nominal human review · It does not work as sold (accuracy, false matches) · Other</td>
+          <td>No</td>
+          </tr>
+          <tr>
+          <td>Describe it</td>
+          <td>What specifically is wrong, and how you know.</td>
+          <td>Long text</td>
+          <td>No</td>
+          </tr>
+          <tr>
+          <td>How current is this?</td>
+          <td></td>
+          <td>Single choice: Confirmed recently · Confirmed a while ago, may have changed · Second-hand</td>
+          <td>No</td>
+          </tr>
+          <tr>
+          <td>How would someone recognise this deployment from outside?</td>
+          <td>Housing, mounting, branding, signage, indicator lights. What lets another person spot the same setup elsewhere.</td>
+          <td>Long text</td>
+          <td>No</td>
+          </tr>
+          <tr>
+          <td>Where else does the same setup exist?</td>
+          <td>Other sites, clients or cities using the same configuration.</td>
+          <td>Long text</td>
+          <td>No</td>
+          </tr>
+          <tr>
+          <td>Attach a photo, if it was safe to take</td>
+          <td>Only if you were not clearly recorded taking it.</td>
+          <td>File upload</td>
+          <td>No</td>
+          </tr>
+          </tbody>
+          </table>
+          <h3 id="step-2c-how-camouflage-performs-shown-when-how-camouflage-performs-against-a-real-system">Step 2c: How camouflage performs <em>(shown when &quot;How camouflage performs against a real system&quot;)</em></h3>
+          <table>
+          <thead>
+          <tr>
+          <th>Field label</th>
+          <th>Hint shown to submitter</th>
+          <th>Type</th>
+          <th>Mandatory</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr>
+          <td>What did you test?</td>
+          <td></td>
+          <td>Single choice: A Ghostyle from Ghostyle Player or the @ghostyles feed · A look from a workshop or photo · My own variant · Something else</td>
+          <td>No</td>
+          </tr>
+          <tr>
+          <td>Which one?</td>
+          <td>The Ghostyle name or slug, a link to the post, or a description of the pattern.</td>
+          <td>Short text</td>
+          <td>No</td>
+          </tr>
+          <tr>
+          <td>Against what?</td>
+          <td>Product or vendor if known, otherwise the kind of system and where it is used.</td>
+          <td>Short text</td>
+          <td>No</td>
+          </tr>
+          <tr>
+          <td>Which stage did it affect?</td>
+          <td>Select everything that applies.</td>
+          <td>Multiple choice: Detection (it did not find a face) · Alignment or landmarks · Matching against a known identity · Liveness or anti-spoofing · None, it worked as normal · Not sure</td>
+          <td>No</td>
+          </tr>
+          <tr>
+          <td>What happened?</td>
+          <td>Detected as usual, failed, behaved unpredictably. Confidence scores or distances if you can see them. A pattern that did nothing is as useful to us as one that worked.</td>
+          <td>Long text</td>
+          <td>No</td>
+          </tr>
+          <tr>
+          <td>Under which conditions?</td>
+          <td>Camera and distance, light, pose, whether the face was enrolled, threshold if known. Results without conditions cannot be compared.</td>
+          <td>Long text</td>
+          <td>No</td>
+          </tr>
+          <tr>
+          <td>Attach a redacted result, if you can</td>
+          <td>Screenshot or log. Remove your name, employee ID, and any exact timestamp paired with a location.</td>
+          <td>File upload</td>
+          <td>No</td>
+          </tr>
+          <tr>
+          <td>Could you test more through your receipt code?</td>
+          <td>We would send you nothing that could identify you or the system.</td>
+          <td>Single choice: Yes · Maybe · No</td>
+          <td>No</td>
+          </tr>
+          </tbody>
+          </table>
+          <p>Then the closing step.</p>
+          <hr>
+          <h2 id="you-operate-it-day-to-day">You operate it, day to day</h2>
+          <p>https://raccontaci.nina.watch/#/submission?context=9bb68569-5ff9-49b9-a1f9-fe364c40ac51</p>
+          <p><strong>Context name:</strong> Operators and frontline staff
+          <strong>Context description:</strong> For security staff, control-room operators, shop or
+venue managers, help-desk staff: anyone whose work involves watching, acting
+on, dismissing or logging what a face-recognition system flags.</p>
+          <table>
+          <thead>
+          <tr>
+          <th>Field label</th>
+          <th>Hint shown to submitter</th>
+          <th>Type</th>
+          <th>Mandatory</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr>
+          <td>What is your role in relation to the system?</td>
+          <td>Security guard, control-room operator, store manager, help desk, supervisor.</td>
+          <td>Short text</td>
+          <td>No</td>
+          </tr>
+          <tr>
+          <td>Where is it used?</td>
+          <td>Kind of place and, if you are comfortable, city or organisation.</td>
+          <td>Short text</td>
+          <td>No</td>
+          </tr>
+          <tr>
+          <td>What happens when it flags someone?</td>
+          <td>Walk us through it: who is notified, what the written procedure says, what actually happens.</td>
+          <td>Long text</td>
+          <td>No</td>
+          </tr>
+          <tr>
+          <td>How often is it wrong, in your experience?</td>
+          <td></td>
+          <td>Single choice: Often · Occasionally · Rarely · I don't know · We are not told</td>
+          <td>No</td>
+          </tr>
+          <tr>
+          <td>Can staff override or dismiss a match?</td>
+          <td></td>
+          <td>Single choice: Yes, easily · Yes, but it is discouraged · No · I don't know</td>
+          <td>No</td>
+          </tr>
+          <tr>
+          <td>Who is on the watchlist, and how do they get there?</td>
+          <td>Who adds people, on what grounds, whether anyone is ever removed.</td>
+          <td>Long text</td>
+          <td>No</td>
+          </tr>
+          <tr>
+          <td>What training or instructions did you receive?</td>
+          <td>Including what you were told about accuracy, and about what to say to people who are flagged.</td>
+          <td>Long text</td>
+          <td>No</td>
+          </tr>
+          <tr>
+          <td>Have you raised a concern internally?</td>
+          <td>What you raised, and what happened.</td>
+          <td>Long text</td>
+          <td>No</td>
+          </tr>
+          <tr>
+          <td>What does the manual not mention?</td>
+          <td>Workarounds, things that are switched off, things that are never checked.</td>
+          <td>Long text</td>
+          <td>No</td>
+          </tr>
+          <tr>
+          <td>Attach a redacted screenshot or document, if safe</td>
+          <td>Remove your name, employee ID and any exact timestamp paired with a location.</td>
+          <td>File upload</td>
+          <td>No</td>
+          </tr>
+          </tbody>
+          </table>
+          <p>Then the closing step.</p>
+          <hr>
+          <h2 id="you-bought-it-sold-it-or-signed-it-off">You bought it, sold it or signed it off</h2>
+          <p>https://raccontaci.nina.watch/#/submission?context=d61471f5-34b3-4b9f-8c79-ed0fa591f330</p>
+          <p><strong>Context name:</strong> Contracts, tenders and sign-off
+          <strong>Context description:</strong> For anyone who has seen the paperwork behind a
+face-recognition deployment, on either side of the table: sales and bid
+teams, procurement, budget holders, legal and data-protection officers,
+auditors and oversight bodies, consultants.</p>
+          <table>
+          <thead>
+          <tr>
+          <th>Field label</th>
+          <th>Hint shown to submitter</th>
+          <th>Type</th>
+          <th>Mandatory</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr>
+          <td>Which side were you on?</td>
+          <td></td>
+          <td>Single choice: Vendor sales, bid or partnership team · Buyer procurement or tender evaluation · Budget or political approval · Legal, compliance or data protection sign-off · Oversight body, auditor or ombudsman · Consultant or adviser · Other</td>
+          <td>No</td>
+          </tr>
+          <tr>
+          <td>What do you know about?</td>
+          <td>Select everything that applies.</td>
+          <td>Multiple choice: A contract or tender · A budget · A vendor pitch or lobbying · An impact assessment (DPIA, fundamental rights, ethics) or legal opinion · Oversight, audit or complaints after deployment · Verbal knowledge only, no document</td>
+          <td>No</td>
+          </tr>
+          <tr>
+          <td>Vendor or contractor</td>
+          <td></td>
+          <td>Short text</td>
+          <td>No</td>
+          </tr>
+          <tr>
+          <td>Buyer or client organisation</td>
+          <td></td>
+          <td>Short text</td>
+          <td>No</td>
+          </tr>
+          <tr>
+          <td>Value or budget, if known</td>
+          <td>Approximate is fine.</td>
+          <td>Short text</td>
+          <td>No</td>
+          </tr>
+          <tr>
+          <td>Dates or duration</td>
+          <td>Signing date, term, renewal or pilot end date.</td>
+          <td>Short text</td>
+          <td>No</td>
+          </tr>
+          <tr>
+          <td>What does the agreement cover?</td>
+          <td>Hardware, software licences, maintenance, data hosting, analytics, training, watchlist provision.</td>
+          <td>Long text</td>
+          <td>No</td>
+          </tr>
+          <tr>
+          <td>How was it awarded?</td>
+          <td></td>
+          <td>Single choice: Competitive tender · Tender with a single bidder · Direct award · Through a framework or another authority's contract · Free pilot or trial · I don't know</td>
+          <td>No</td>
+          </tr>
+          <tr>
+          <td>Was an impact assessment carried out?</td>
+          <td></td>
+          <td>Single choice: Yes, and I can share it · Yes, but I cannot share it · No · I don't know</td>
+          <td>No</td>
+          </tr>
+          <tr>
+          <td>What oversight exists after deployment?</td>
+          <td>Audits, public reporting, a complaints route, a review or renewal date. Or none.</td>
+          <td>Long text</td>
+          <td>No</td>
+          </tr>
+          <tr>
+          <td>How did the deal come together?</td>
+          <td>Competing bidders, exclusivity, prior relationships, lobbying, who pushed for it.</td>
+          <td>Long text</td>
+          <td>No</td>
+          </tr>
+          <tr>
+          <td>What about this concerned you?</td>
+          <td></td>
+          <td>Long text</td>
+          <td>No</td>
+          </tr>
+          <tr>
+          <td>Attach a document, if you can share it safely</td>
+          <td>Consider describing it instead if the document is something only a few people have seen.</td>
+          <td>File upload</td>
+          <td>No</td>
+          </tr>
+          </tbody>
+          </table>
+          <p>Then the closing step.</p>
+          <hr>
+          <h2 id="you-noticed-something-or-none-of-the-above-fits">You noticed something, or none of the above fits</h2>
+          <p>https://raccontaci.nina.watch/#/submission?context=3e5b86b0-cc9d-4cdc-90f4-614a2f254173</p>
+          <p><strong>Context name:</strong> Sightings and everything else
+          <strong>Context description:</strong> The lowest-barrier form. A camera, a kiosk, a sign,
+a badge, a pair of glasses you did not expect. Or something about face
+recognition that the other four questionnaires do not ask for. No inside
+access or technical knowledge needed.</p>
+          <table>
+          <thead>
+          <tr>
+          <th>Field label</th>
+          <th>Hint shown to submitter</th>
+          <th>Type</th>
+          <th>Mandatory</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr>
+          <td>What did you notice, or what do you want to tell us?</td>
+          <td>In your own words. If none of the other questionnaires fits you, say here how you relate to face recognition and what you know.</td>
+          <td>Long text</td>
+          <td><strong>Yes</strong></td>
+          </tr>
+          <tr>
+          <td>Where?</td>
+          <td>City, neighbourhood or address. Approximate is useful.</td>
+          <td>Short text</td>
+          <td>No</td>
+          </tr>
+          <tr>
+          <td>When?</td>
+          <td></td>
+          <td>Date</td>
+          <td>No</td>
+          </tr>
+          <tr>
+          <td>What did it look like?</td>
+          <td>Camera type, mounting, branding or model numbers, screens, signage, who seemed to operate it.</td>
+          <td>Long text</td>
+          <td>No</td>
+          </tr>
+          <tr>
+          <td>Was its use disclosed?</td>
+          <td></td>
+          <td>Single choice: Clear signage · Vague or hard to find signage · No signage · Did not check · Not applicable</td>
+          <td>No</td>
+          </tr>
+          <tr>
+          <td>Attach a photo, if it was safe to take one</td>
+          <td>Avoid your own face and bystanders' faces.</td>
+          <td>File upload</td>
+          <td>No</td>
+          </tr>
+          </tbody>
+          </table>
+          <p>Then the closing step.</p>
+        </article>
+
+        <aside class="docs-toc">
+          <h2>On this page</h2>
+          <nav>
+            <a href="#why-five-and-why-these-five">Why five, and why these five</a>
+            <a href="#globaleaks-field-type-quick-reference">GlobaLeaks field-type quick reference</a>
+            <a href="#shared-closing-step-about-this-report">Shared closing step: &quot;About this report&quot;</a>
+            <a href="#you-were-stopped-flagged-or-misidentified">You were stopped, flagged or misidentified</a>
+            <a href="#you-build-integrate-or-test-the-technology">You build, integrate or test the technology</a>
+            <a href="#you-operate-it-day-to-day">You operate it, day to day</a>
+            <a href="#you-bought-it-sold-it-or-signed-it-off">You bought it, sold it or signed it off</a>
+            <a href="#you-noticed-something-or-none-of-the-above-fits">You noticed something, or none of the above fits</a>
+          </nav>
+        </aside>
+      </div>

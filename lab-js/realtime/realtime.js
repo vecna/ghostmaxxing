@@ -1,7 +1,7 @@
 /**
  * @module realtime
  * @description
- * Entry point for the latent space visualizer. Owns the detection loop, the
+ * Entry point for the Makeup Inspector. Owns the detection loop, the
  * descriptor equalizer, the presence state machine and the page lifecycle;
  * everything else lives in the sibling realtime-* modules.
  *

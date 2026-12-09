@@ -315,9 +315,9 @@ export const messages = {
       pt: "Gravar 2 s",
    },
    player_lab: {
-      en: "Workshop Lab",
-      it: "Lab per workshop",
-      pt: "Lab para oficinas",
+      en: "Makeup Lab",
+      it: "Makeup Lab",
+      pt: "Makeup Lab",
    },
    player_tracking_error: {
       en: "2D face tracking unavailable.",
@@ -430,9 +430,9 @@ export const messages = {
       pt: "Código",
    },
    lab_about_guide: {
-      en: "Use the workshop Lab",
-      it: "Usare il Lab nei workshop",
-      pt: "Usar o Lab em oficinas",
+      en: "Use the Makeup Lab",
+      it: "Usare il Makeup Lab",
+      pt: "Usar o Makeup Lab",
    },
    lab_about_recognition: {
       en: "How face recognition works",
@@ -440,9 +440,9 @@ export const messages = {
       pt: "Como funciona o reconhecimento facial",
    },
    lab_about_video: {
-      en: "Video analyser",
-      it: "Analizzatore video",
-      pt: "Analisador de vídeo",
+      en: "Video Analyser",
+      it: "Video Analyser",
+      pt: "Video Analyser",
    },
    lab_about_workshops: {
       en: "Ghòstati! workshop guide",
@@ -2372,9 +2372,9 @@ export const messages = {
    },
    loader_page_title: {
       context: 'loader.html:7',
-      it: 'Loader video — Ghostmaxxing',
-      en: 'Video Loader — Ghostmaxxing',
-      pt: 'Carregador de vídeo — Ghostmaxxing',
+      it: 'Video Analyser — Ghostmaxxing',
+      en: 'Video Analyser — Ghostmaxxing',
+      pt: 'Video Analyser — Ghostmaxxing',
    },
    loader_meta_description: {
       context: 'loader.html:8',
@@ -2391,9 +2391,9 @@ export const messages = {
    },
    loader_subtitle: {
       context: 'loader.html:24',
-      it: 'Loader video interno',
-      en: 'Internal video loader',
-      pt: 'Carregador interno de vídeo',
+      it: 'Video Analyser',
+      en: 'Video Analyser',
+      pt: 'Video Analyser',
    },
    loader_loading_models_status: {
       context: 'loader.html:32',
@@ -2403,9 +2403,9 @@ export const messages = {
    },
    loader_title: {
       context: 'loader.html:37',
-      it: 'Loader di test video makeup',
-      en: 'Makeup Video Test Loader',
-      pt: 'Carregador de teste de vídeo de maquiagem',
+      it: 'Video Analyser',
+      en: 'Video Analyser',
+      pt: 'Video Analyser',
    },
    loader_stage_label: {
       context: 'loader.html:39',
@@ -2668,15 +2668,15 @@ export const messages = {
    },
    video_loader_link: {
       context: 'index.html',
-      it: 'Video Loader',
-      en: 'Video Loader',
-      pt: 'Video Loader',
+      it: 'Video Analyser',
+      en: 'Video Analyser',
+      pt: 'Video Analyser',
    },
   realtime_visualizer_link: {
       context: 'index.html',
-      it: 'Visualizzatore spazio latente',
-      en: 'Latent Space Visualizer',
-      pt: 'Visualizador de espaço latente',
+      it: 'Makeup Inspector',
+      en: 'Makeup Inspector',
+      pt: 'Makeup Inspector',
    },
    homepage_hero_alt: {
       context: 'index.html:65',

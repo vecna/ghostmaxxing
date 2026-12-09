@@ -25,7 +25,7 @@
  *
  * No dependency beyond Node, ffmpeg/ffprobe, zip (optional; tar.gz otherwise)
  * and what ghostyle-fuzz.cjs itself needs. Documentation:
- * tutorials/localfuzzer-docker.md.
+ * docs-src/en/maintain-ghostyle-fuzzer.body.html.
  */
 
 const crypto = require('node:crypto');
@@ -552,7 +552,7 @@ function streamArchive(res, job, what) {
 function ghostylesReadme(job) {
    const summary = readJson(summaryFile(job.id));
    const lines = [
-      `Ghostyles from the local fuzzer — job ${job.id}: ${job.label}`,
+      `Ghostyles from the Ghostyle Fuzzer — job ${job.id}: ${job.label}`,
       `video ${job.video.original}, preset ${job.plan.preset}, ${job.status}${job.finishedAt ? ` at ${job.finishedAt}` : ''}`,
       '',
       'Every number here is face-api\'s, measured on this video with the lab\'s own models. "Escaped" means escaped',
@@ -569,7 +569,7 @@ function ghostylesReadme(job) {
       '',
       'Trying a Ghostyle in the lab: copy the .js into ghostyles/ of a ghostmaxxing checkout, add an entry to',
       'ghostyles.json, and check it with `npm run validate-plugin -- ghostyles/<file>.js`',
-      '(see https://ghostmaxxing.vecna.eu/docs/guides/localfuzzer-report.html and tutorials/ghostyle-authoring.md).',
+      '(see https://ghostmaxxing.vecna.eu/docs/guides/localfuzzer-report.html and https://ghostmaxxing.vecna.eu/docs/develop/ghostyle-authoring.html).',
       '',
       'escape = lost + descriptor: "lost" is the share of poses where the detector found no face, "descriptor" the',
       'share where a face was found but its descriptor is ≥ 0.6 from every clean pose (the identity moved).',

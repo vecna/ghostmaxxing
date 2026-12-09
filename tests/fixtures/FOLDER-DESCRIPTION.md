@@ -47,4 +47,4 @@ folder for local Video Loader calibration. Common video extensions are
 git-ignored regardless of source ID or filename; the small committed
 `my-moving-face.mp4` is the explicit CI exception. Local research videos are
 never copied or modified by the analyser and are not required by CI. See
-`tutorials/video-loader.md` for the manual validation order.
+`docs-src/en/develop-video-analyser.body.html` for the manual validation order.

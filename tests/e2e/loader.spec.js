@@ -3,7 +3,7 @@ import path from 'node:path';
 
 /**
  * Installs deterministic model bundles so browser tests exercise the complete
- * Video Loader orchestration without spending CI time on real inference.
+ * Video Analyser orchestration without spending CI time on real inference.
  *
  * @param {import('@playwright/test').Page} page Playwright page.
  * @returns {Promise<void>}
@@ -76,14 +76,14 @@ async function mockModels(page) {
   });
 }
 
-test.describe('seekable Video Loader', () => {
+test.describe('seekable Video Analyser', () => {
   test.beforeEach(async ({ page }) => {
     await mockModels(page);
   });
 
   test('boots as an existing-video analyser without camera controls', async ({ page }) => {
     await page.goto('/loader.html');
-    await expect(page.getByRole('heading', { name: 'Makeup video analyser' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Video Analyser' })).toBeVisible();
     await expect(page.getByLabel('Local video source')).toBeVisible();
     await expect(page.getByLabel('Analysis controls')).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Evidence and story order' })).toBeVisible();

@@ -1,0 +1,403 @@
+      <section class="content-page__header-area gm-prose" aria-labelledby="page-title">
+        <span class="content-page__kicker">Maintain · lab-capture.cjs</span>
+        <h1 id="page-title">lab-capture.cjs</h1>
+        <p class="content-page__lead">Draw the lab layers or a Ghostyle on a picture, measure the distance between two pictures, and make the workshop screenshots. The script uses a picture or a video in place of the camera.</p>
+      </section>
+
+      <div class="docs-reader">
+        <article class="docs-article gm-prose">
+          <p>The script opens the Ghostyle Player to draw, or the Makeup Lab to measure and to make the consent screenshots. <strong>It is a development tool: it writes files only where you tell it, and <code>shots</code> writes into <code>images/workshops/</code>.</strong></p>
+          <p>Three subcommands, all taking explicit file names:</p>
+          <table>
+          <thead>
+          <tr>
+          <th>Command</th>
+          <th>In</th>
+          <th>Out</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr>
+          <td><code>render</code></td>
+          <td><code>--baseline &lt;file&gt;</code></td>
+          <td>one picture with the requested layers and/or Ghostyle drawn by the lab</td>
+          </tr>
+          <tr>
+          <td><code>measure</code></td>
+          <td><code>--baseline &lt;file&gt;</code> <code>--dazzled &lt;file&gt;</code></td>
+          <td>the distance the lab reports for the dazzled picture against the identity saved from the baseline; optional composite picture and JSON</td>
+          </tr>
+          <tr>
+          <td><code>shots</code></td>
+          <td><code>--baseline &lt;file&gt;</code> <code>--dazzled &lt;file&gt;</code></td>
+          <td>the three workshop screenshots in <code>images/workshops/</code></td>
+          </tr>
+          </tbody>
+          </table>
+          <p>It is a development tool. Nothing it writes ships unless you copy it into a
+page yourself.</p>
+          <h2 id="requirements">Requirements</h2>
+          <ul>
+          <li>The repository's development dependencies (<code>npm ci</code>). Playwright and
+          <code>canvas</code> are already declared, so no extra install is needed.</li>
+          <li>A Chromium build. On Linux the script looks for <code>/opt/pw-browsers/chromium</code>
+and the usual system paths; elsewhere, and as a fallback, it uses
+Playwright's own browser. If that is missing, run <code>npm run prepare:e2e</code>
+once; the script says so when it happens.</li>
+          <li><code>ffmpeg</code> on <code>PATH</code>, unless every input is already a <code>.y4m</code>.</li>
+          </ul>
+          <p>No server needs to be running. The script starts a static server on a free
+port and stops it at the end. Pass <code>--base-url http://localhost:8080</code> to use
+one you already have.</p>
+          <h2 id="expect-it-to-be-slow-but-never-silent">Expect it to be slow, but never silent</h2>
+          <p>A headless browser without a GPU runs face-api and MediaPipe on the CPU,
+through swiftshader, and the lab runs them on every frame. A <code>render</code> takes
+one to two minutes; a <code>measure</code>, which opens the lab twice and saves an
+identity, two to three. Every phase prints a timestamped line on stderr:</p>
+<pre class="docs-pre"><code>[   2.4s] opening http://127.0.0.1:38065/lab.html
+[  22.7s] face detected
+[  45.4s] layers box: view &quot;2d&quot;, overlay mode &quot;bbox&quot;
+[  61.4s] taking the picture
+          </code></pre>
+          <p>If a line has not appeared for two minutes, something is wrong; <code>--debug</code>
+prints the page state and the browser console at the end of each session,
+and <code>--headed</code> shows the browser.</p>
+          <h2 id="render-one-picture-in-one-picture-out">render: one picture in, one picture out</h2>
+<pre class="docs-pre"><code>node scripts-dev/lab-capture.cjs render --baseline original1.jpg \
+  --layers landmarks --output original1-with-landmarks.jpg
+node scripts-dev/lab-capture.cjs render --baseline original1.jpg \
+  --ghostyle cv-dazzle-1 --output original1-with-ghostyle.jpg
+          </code></pre>
+          <table>
+          <thead>
+          <tr>
+          <th>Option</th>
+          <th>Meaning</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr>
+          <td><code>--baseline &lt;file&gt;</code></td>
+          <td>A JPEG or PNG with one frontal face, a video, or a <code>.y4m</code>. Required.</td>
+          </tr>
+          <tr>
+          <td><code>--layers &lt;list&gt;</code></td>
+          <td>From <code>none</code>, <code>box</code>, <code>landmarks</code>, <code>mesh</code>; comma-separated. Default <code>none</code>. <code>box</code> outlines the detector box, <code>landmarks</code> draws the face-api points, and <code>mesh</code> draws the MediaPipe mesh.</td>
+          </tr>
+          <tr>
+          <td><code>--ghostyle &lt;id&gt;</code></td>
+          <td>Paint this Ghostyle, an id from <code>ghostyles.json</code>. Combines with <code>--layers</code>: both are drawn.</td>
+          </tr>
+          <tr>
+          <td><code>--output &lt;file&gt;</code></td>
+          <td>The picture to write. <code>.png</code> or <code>.jpg</code> decides the format. Default <code>scratch/&lt;input&gt;-&lt;layers&gt;[-&lt;ghostyle&gt;].jpg</code>.</td>
+          </tr>
+          <tr>
+          <td><code>--save-identity</code></td>
+          <td>Save the face as an identity before drawing, so the box label reads <code>Recognised · #0</code> rather than <code>face detected</code>. Adds about a minute. Off by default.</td>
+          </tr>
+          <tr>
+          <td><code>--crop face|frame</code></td>
+          <td><code>face</code> crops around the detected face (default); <code>frame</code> saves the whole 640x480 feed as the lab shows it.</td>
+          </tr>
+          <tr>
+          <td><code>--pad &lt;n&gt;</code></td>
+          <td>Crop padding as a fraction of the face box, default <code>0.6</code>. A fraction rather than a pixel count, so the head fills the same share of every picture whatever the source resolution.</td>
+          </tr>
+          <tr>
+          <td><code>--aspect &lt;w:h&gt;</code></td>
+          <td>Crop aspect, default <code>4:5</code>.</td>
+          </tr>
+          <tr>
+          <td><code>--width &lt;px&gt;</code></td>
+          <td>Output width, default <code>1024</code>.</td>
+          </tr>
+          <tr>
+          <td><code>--quality &lt;n&gt;</code></td>
+          <td>JPEG quality, default <code>82</code>.</td>
+          </tr>
+          <tr>
+          <td><code>--feed &lt;size&gt;</code></td>
+          <td>Resolution of the fake webcam frame, see below. Default <code>fit</code> for <code>render</code>.</td>
+          </tr>
+          </tbody>
+          </table>
+          <p><code>render</code> prints the face box and the crop it used and the file it wrote. It
+prints no distance: that is <code>measure</code>'s job. If face-api finds no face it
+stops and says so rather than writing an unannotated picture.</p>
+          <h2 id="measure-two-pictures-in-a-distance-out">measure: two pictures in, a distance out</h2>
+<pre class="docs-pre"><code>node scripts-dev/lab-capture.cjs measure --baseline original1.jpg \
+  --dazzled original1-with-ghostyle.jpg \
+  --output-visual-log dazzle1-test-1.jpg
+          </code></pre>
+          <p><code>measure</code> opens the lab twice. The first session loads <code>--baseline</code>, clicks
+Save and exports the lab's face database from <code>localStorage</code>. The second
+session seeds that database before loading <code>--dazzled</code>, waits for the lab's
+recognition loop to report, and reads the distance several times. It prints the
+readings, the threshold and a verdict:</p>
+<pre class="docs-pre"><code>baseline : original1.jpg  (saved, lab reported &quot;Recognised · #0&quot;)
+dazzled  : original1-with-ghostyle.jpg
+threshold: 0.6
+readings : 0.50 (Recognised · #0), 0.50 (Recognised · #0), 0.50 (Recognised · #0)
+distance : min 0.5  mean 0.5  max 0.5
+verdict  : still recognised: every reading is at or below the threshold 0.6
+          </code></pre>
+          <table>
+          <thead>
+          <tr>
+          <th>Option</th>
+          <th>Meaning</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr>
+          <td><code>--baseline &lt;file&gt;</code></td>
+          <td>The face whose identity is saved. Required.</td>
+          </tr>
+          <tr>
+          <td><code>--dazzled &lt;file&gt;</code></td>
+          <td>The picture measured against it. Required. <code>--dazzledfile</code> is accepted as an alias.</td>
+          </tr>
+          <tr>
+          <td><code>--samples &lt;n&gt;</code></td>
+          <td>Readings taken on the dazzled picture, default <code>4</code>.</td>
+          </tr>
+          <tr>
+          <td><code>--interval &lt;sec&gt;</code></td>
+          <td>Seconds between readings, default <code>1.2</code>.</td>
+          </tr>
+          <tr>
+          <td><code>--output-visual-log &lt;file&gt;</code></td>
+          <td>One composite picture: baseline and dazzled side by side, the readings, a distance bar against the threshold, the verdict. For a lab notebook or a message, not for publication.</td>
+          </tr>
+          <tr>
+          <td><code>--json &lt;file&gt;</code></td>
+          <td>Every reading, the threshold and the verdict as JSON.</td>
+          </tr>
+          </tbody>
+          </table>
+          <p>Read the verdict as follows. <code>still recognised</code> means every reading is at or below
+the threshold (<code>MATCH_THRESHOLD</code>, 0.60); <code>escaped</code> means every
+reading is above it; <code>unstable</code> means they straddle it. A face that the
+detector cannot find at all on the dazzled picture is reported as
+          <code>no face found</code>: the lab has no descriptor to compare, so there is no number,
+and that is the strongest result rather than a missing one.</p>
+          <p>Two cautions. A still fed as a webcam is the easiest possible case for a
+matcher: even light, frontal pose, no motion. And a picture that <code>render</code>
+wrote is a 4:5 crop at 1024 pixels, re-padded into the 640x480 feed, so
+measuring it against the original photograph also measures the crop: the
+baseline of the story face against its own clean crop reads 0.14 here. For a
+fair pair, compare the Ghostyle render with a render of the same photograph
+made with <code>--layers none</code>.</p>
+          <p>Inputs can be videos as well as stills (<code>--seconds</code> caps the clip). With a
+video the readings vary from sample to sample, which is what <code>--samples</code> and
+          <code>--interval</code> are for.</p>
+          <h2 id="shots-the-workshop-screenshots">shots: the workshop screenshots</h2>
+<pre class="docs-pre"><code>node scripts-dev/lab-capture.cjs shots \
+  --baseline tests/fixtures/synthetic-faces/figure9-clean.jpeg \
+  --dazzled tests/fixtures/synthetic-faces/figure9-painted.jpeg
+          </code></pre>
+          <p>Writes three full-page screenshots into <code>images/workshops/</code>, which
+the <a href="https://sindacato.nina.watch/en/blog/ghostati-workshop-october-2026/">Ghòstati! workshop article on NINA</a> displays (copy updated screenshots to sito-sindacato as needed):</p>
+          <table>
+          <thead>
+          <tr>
+          <th>File</th>
+          <th>What it shows</th>
+          <th>How it is produced</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr>
+          <td><code>ws-lab-save-id.jpg</code></td>
+          <td>a saved identity, readout at 0.00</td>
+          <td>baseline picture, Save clicked</td>
+          </tr>
+          <tr>
+          <td><code>ws-lab-save-id-plain.jpg</code></td>
+          <td>the landmark view</td>
+          <td>the same session, 2D tab</td>
+          </tr>
+          <tr>
+          <td><code>ws-lab-upload-consent.jpg</code></td>
+          <td>the upload consent screen with a clip ready</td>
+          <td>dazzled picture, Save, Record, Upload</td>
+          </tr>
+          </tbody>
+          </table>
+          <p>Options: <code>--output &lt;folder&gt;</code>, <code>--prefix</code>, <code>--format jpg|png</code>, <code>--quality</code>,
+          <code>--record &lt;sec&gt;</code>. Use <code>--prefix</code> when capturing more than one face into the
+same folder, otherwise each run overwrites the last.</p>
+          <h2 id="the-feed-resolution-decides-how-sharp-the-overlays-are">The feed resolution decides how sharp the overlays are</h2>
+          <p>Everything the lab draws, the box, the scaffold, the labels and a Ghostyle,
+is rasterised onto a canvas the size of the webcam frame and then scaled up
+to the screen. With the original 640x480 frame a portrait photograph such as
+1280x1706 was reduced to 360x480 pixels of picture, the label text was
+drawn at that size, and the screenshot then enlarged it about three times:
+that is why the labels in early renders were unreadable and the picture
+soft, whatever the source resolution. Changing the font size in the lab does
+not help, because the pixels are missing before the font is drawn.</p>
+          <p><code>--feed</code> sets the frame:</p>
+          <table>
+          <thead>
+          <tr>
+          <th>Value</th>
+          <th>Frame</th>
+          <th>Use</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr>
+          <td><code>fit</code></td>
+          <td>a 4:3 landscape frame as tall as the source, up to 1080 lines (<code>render</code> default)</td>
+          <td>pictures to read or publish</td>
+          </tr>
+          <tr>
+          <td><code>sd</code></td>
+          <td>640x480 (<code>measure</code> and <code>shots</code> default)</td>
+          <td>webcam conditions, comparable with earlier measurements</td>
+          </tr>
+          <tr>
+          <td><code>hd</code></td>
+          <td>1920x1080</td>
+          <td>the largest frame the lab asks a real camera for</td>
+          </tr>
+          <tr>
+          <td><code>WxH</code></td>
+          <td>any landscape size, for example <code>1440x1080</code></td>
+          <td></td>
+          </tr>
+          </tbody>
+          </table>
+          <p>The frame must be landscape: the lab lays the video out as a landscape frame
+and a portrait feed distorts the geometry. A portrait picture is fitted into
+the frame with neutral bars at the sides, which a wide crop can show; lower
+          <code>--pad</code> or use <code>--aspect 3:4</code> if that matters. A larger feed makes the run
+somewhat slower and the temporary clip larger (about 3.5 MB per frame at
+1440x1080, deleted at the end). Distances measured at different feed sizes
+are not directly comparable, so <code>measure</code> records the feed in its output and
+keeps <code>sd</code> unless told otherwise.</p>
+          <h2 id="common-options">Common options</h2>
+          <p><code>--feed &lt;size&gt;</code> (above), <code>--seconds</code> (clip length, default 8), <code>--settle</code> (seconds after the first
+detection, default 2), <code>--locale</code> (lab language, default <code>en</code>), <code>--base-url</code>,
+          <code>--lab</code> (page override), <code>--headed</code>, <code>--keep-open &lt;sec&gt;</code>,
+          <code>--debug</code>, <code>--version</code>, <code>--help</code>. The script carries its own version
+(<code>VERSION</code> at the top of the file, with a short history in the header
+comment); <code>--version</code> prints it, every run logs it on its first line, and
+          <code>measure --json</code> records it, so a measurement can always be tied to the
+script that produced it.</p>
+          <h2 id="the-synthetic-fixtures">The synthetic fixtures</h2>
+          <p><code>tests/fixtures/synthetic-faces/</code> holds <code>figureN-clean.jpeg</code> /
+          <code>figureN-painted.jpeg</code> pairs: the same generated face bare and with
+adversarial makeup. Nobody is depicted, so they can appear in documentation
+and be re-rendered at any time. Any of them is a valid <code>--baseline</code> or
+          <code>--dazzled</code>. <code>lab-capture.cjs</code> converts these inputs for its own specialised
+fake-camera workflow. The separate seekable Video Analyser does not use Y4M.</p>
+          <p>To measure the whole set, loop in the shell:</p>
+<pre class="docs-pre"><code>for n in 1 2 3 4 5 6 7 8; do
+  node scripts-dev/lab-capture.cjs measure \
+    --baseline tests/fixtures/synthetic-faces/figure$n-clean.jpeg \
+    --dazzled  tests/fixtures/synthetic-faces/figure$n-painted.jpeg \
+    --json scratch/measure-figure$n.json
+done
+          </code></pre>
+          <h2 id="one-implementation-note">One implementation note</h2>
+          <p>The lab runs face-api and MediaPipe on the render loop. Under a headless
+browser that starves <code>requestAnimationFrame</code>, and Playwright's own in-page
+pollers stall with it: <code>waitForSelector</code>, <code>waitForFunction</code>, <code>addStyleTag</code>
+and <code>page.screenshot</code> all wait for a page that never looks idle. Every wait
+in <code>lab-capture.cjs</code> therefore polls from Node with <code>page.evaluate</code>, treats an
+unanswered call as &quot;busy&quot; rather than &quot;missing&quot;, clicks through the DOM, and
+takes screenshots through the DevTools protocol (<code>Page.captureScreenshot</code>).
+If you extend the script, keep that pattern or the runs become intermittent.</p>
+          <h2 id="result-for-the-eight-fixture-pairs">Result for the eight fixture pairs</h2>
+          <p>Each pair was measured with <code>measure</code>: baseline from the clean face, then the painted face. Settings: <code>tiny_face_detector</code>, a still image as a 640x480 feed, frontal pose, no movement. The measurement used the earlier threshold of 0.58. With 0.60 the outcome is the same.</p>
+          <table>
+          <thead>
+          <tr>
+          <th>Pair</th>
+          <th>Painted face, peak distance</th>
+          <th>Outcome</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr>
+          <td>figure1</td>
+          <td>0.23</td>
+          <td>matched</td>
+          </tr>
+          <tr>
+          <td>figure2</td>
+          <td>0.26</td>
+          <td>matched</td>
+          </tr>
+          <tr>
+          <td>figure3</td>
+          <td>0.39</td>
+          <td>matched</td>
+          </tr>
+          <tr>
+          <td>figure4</td>
+          <td>0.46</td>
+          <td>matched</td>
+          </tr>
+          <tr>
+          <td>figure5</td>
+          <td>0.57</td>
+          <td>matched</td>
+          </tr>
+          <tr>
+          <td>figure6</td>
+          <td>0.51</td>
+          <td>matched</td>
+          </tr>
+          <tr>
+          <td>figure7</td>
+          <td>0.33</td>
+          <td>matched</td>
+          </tr>
+          <tr>
+          <td>figure8</td>
+          <td>0.44</td>
+          <td>matched</td>
+          </tr>
+          </tbody>
+          </table>
+          <p><strong>The model matches all eight painted faces.</strong> A still image is the easiest case for the model, thus these fixtures are not evidence that the makeup works. A screenshot of an &quot;escaped&quot; result must come from makeup that is above the threshold.</p>
+          <h2 id="why-a-synthetic-face">Why a synthetic face</h2>
+          <p>Every screenshot of the lab shows a face. Using a real one means either a
+participant who has to consent to their face appearing in documentation that
+outlives the workshop, or a stock photo whose licence has to be checked each
+time the page is rebuilt. The pairs in <code>tests/fixtures/synthetic-faces/</code> are
+synthetic: the same generated face twice, once bare and once with adversarial
+makeup applied. Nobody is depicted, so a picture can be regenerated at any
+time without asking anyone.</p>
+          <p>The second reason is repeatability. A person cannot hold still across eight
+runs. A file can, so a measurement taken today is comparable with one taken
+after a detector upgrade.</p>
+          <h2 id="adding-a-figure">Adding a figure</h2>
+          <p>Drop <code>figureN-clean.jpeg</code> and <code>figureN-painted.jpeg</code> into
+          <code>tests/fixtures/synthetic-faces/</code>, both showing the same face, ideally the same
+framing. Run <code>measure</code> on the pair, then add the row to the table below. No
+fixture build is needed: the script converts the JPEGs itself, and the
+temporary <code>.y4m</code> it makes is deleted at the end of the run.</p>
+        </article>
+
+        <aside class="docs-toc">
+          <h2>On this page</h2>
+          <nav>
+            <a href="#requirements">Requirements</a>
+            <a href="#expect-it-to-be-slow-but-never-silent">Expect it to be slow, but never silent</a>
+            <a href="#render-one-picture-in-one-picture-out">render: one picture in, one picture out</a>
+            <a href="#measure-two-pictures-in-a-distance-out">measure: two pictures in, a distance out</a>
+            <a href="#shots-the-workshop-screenshots">shots: the workshop screenshots</a>
+            <a href="#the-feed-resolution-decides-how-sharp-the-overlays-are">The feed resolution decides how sharp the overlays are</a>
+            <a href="#common-options">Common options</a>
+            <a href="#the-synthetic-fixtures">The synthetic fixtures</a>
+            <a href="#one-implementation-note">One implementation note</a>
+            <a href="#result-for-the-eight-fixture-pairs">Result for the eight fixture pairs</a>
+            <a href="#why-a-synthetic-face">Why a synthetic face</a>
+            <a href="#adding-a-figure">Adding a figure</a>
+          </nav>
+        </aside>
+      </div>

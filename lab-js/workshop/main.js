@@ -13,7 +13,7 @@ const SAMPLE_INTERVAL_MS = 120;
 const RENDER_INTERVAL_MS = 80;
 
 /**
- * Starts the workshop Lab, joining camera, archive, recognition and view.
+ * Starts the Makeup Lab, joining camera, archive, recognition and view.
  * @param {object} [dependencies] Optional local dependencies for deterministic fixtures.
  * @param {object} [dependencies.archive] Face archive.
  * @param {Performance} [dependencies.clock] Monotonic sampling clock.

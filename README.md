@@ -4,224 +4,97 @@
 <!-- coverage-badge:end -->
 
 [![CI](https://github.com/vecna/ghostmaxxing/actions/workflows/ci.yml/badge.svg)](https://github.com/vecna/ghostmaxxing/actions/workflows/ci.yml)
-[![Docs](https://img.shields.io/badge/docs-JSDoc-blue)](https://ghostmaxxing.vecna.eu/docs/)
-[![Source](https://img.shields.io/badge/source-GitHub-black)](https://github.com/vecna/ghostmaxxing)
+[![Docs](https://img.shields.io/badge/docs-guides-blue)](https://ghostmaxxing.vecna.eu/docs/)
+[![API](https://img.shields.io/badge/API-JSDoc-blue)](https://ghostmaxxing.vecna.eu/docs/jsdoc/)
 [![License](https://img.shields.io/badge/license-AGPL--3.0-blue)](#license)
 
-**Release:** 1.3.0
+Ghostmaxxing is free software to test face-recognition camouflage. The tools run in the browser, with your camera. One tool, the Ghostyle Fuzzer, runs on your computer with Docker.
 
-**Ghostmaxxing** is a static, browser-side lab and an optional Docker-packaged
-local fuzzer for testing face-recognition camouflage. Point a webcam at your
-face for an interactive test, or give the fuzzer a controlled face-turn video
-and search many Ghostyle recipes across its clean poses. The browser tools run
-on the device; the fuzzer keeps its video and outputs in the local Docker data
-volume unless you deliberately copy or share them.
-
-It is **not** a protection product and it does not promise anonymity. It makes
-parts of a face-recognition pipeline visible, testable, and discussable.
-
-## Who this README is for
-
-This page is the developer entry point. Three audiences, three documents:
-
-- **This README** — clone it, run it, test it, build the docs. (You are here.)
-- **[Technical documentation](https://ghostmaxxing.vecna.eu/docs/)** — module map,
-  runtime architecture, the Ghostyle plugin API, and the generated JSDoc reference.
-  Locally: run `npm run docs` and open `docs/`.
-- **[The public site](https://ghostmaxxing.vecna.eu/)** — the lab, the vision,
-  the research references, and the reporting channel, written for workshop
-  participants and curious readers rather than for developers.
-
-## Read the disclaimer first
-
-A result in this lab is a **local, conditional finding, not a general protection
-claim**. The detectors and models are open-source; results depend on the model,
-camera, lighting, pose, distance, thresholds, and context. A look that defeats
-the local match here may not affect any other system, and a human watching camera
-footage can often still recognise someone wearing makeup. Local evasion is not
-real-world protection. Use consenting test subjects, and never present an
-experimental overlay as an operational safety guarantee.
+A result is true for one model, one face and one set of conditions. Read [why a result is not a guarantee](https://ghostmaxxing.vecna.eu/docs/understand/#limits).
 
 ## Quickstart
+
+**You need Node.js 24 or later.**
 
 ```bash
 git clone https://github.com/vecna/ghostmaxxing.git
 cd ghostmaxxing
-npm install          # Playwright (the local fuzzer's runtime) + dev tooling (tests, docs, validation)
-npm start            # serves the repo and opens /lab.html
+npm ci
+npm start            # serves the repository on http://127.0.0.1:8080 and opens /lab.html
 ```
 
-`npm install --omit=dev` installs only what `npm run localfuzzer` needs (the
-Docker image does this). `npm start` runs a small dependency-free static file
-server (`scripts-dev/static-server.cjs`) bound to this machine only;
-`npm start -- --host 0.0.0.0` makes it reachable from a phone. There is no
-build step, and any static server works:
+The tools are static files: HTML, CSS and JavaScript modules. They have no build step. `npm start -- --host 0.0.0.0` makes the server available to a phone on the same network.
+
+## A Ghostyle
+
+A Ghostyle is a makeup pattern in a JavaScript file. The tools draw it on a face in the camera image. The file exports `onDraw` (2D, face-api landmarks), `paintUV` (texture on the MediaPipe mesh), or the two.
+
+To write one, copy [`ghostyles/00-template.js`](ghostyles/00-template.js), add an `{ "id", "url", "name" }` entry to [`ghostyles.json`](ghostyles.json), and read [Write a Ghostyle](https://ghostmaxxing.vecna.eu/docs/develop/ghostyle-authoring.html) and [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## The tools
+
+Test real makeup:
+
+- [Makeup Lab](https://ghostmaxxing.vecna.eu/lab.html): save a clean face, then compare your makeup with it on the live camera.
+- [Makeup Inspector](https://ghostmaxxing.vecna.eu/realtime.html): measure the change after each makeup step.
+- [Video Analyser](https://ghostmaxxing.vecna.eu/loader.html): compare moments of a recorded makeup video.
+
+Work with Ghostyles:
+
+- [Ghostyle Player](https://ghostmaxxing.vecna.eu/ghostyle-player.html): try a Ghostyle on your face, draw one or edit its code.
+- [Ghostyle Transfer](https://ghostmaxxing.vecna.eu/ghostyle-transfer.html): make a Ghostyle from two photos of the same face.
+- [Ghostyle Fuzzer](https://ghostmaxxing.vecna.eu/docs/guides/localfuzzer.html): find new Ghostyles for one face, with Docker.
+
+Each tool has a guide in the [documentation](https://ghostmaxxing.vecna.eu/docs/).
+
+## Common commands
 
 ```bash
-npm run serve        # http://localhost:8080/ (frontend only)
-npm run serve:integrated # stage the client, then serve it from gstmxx-backend
-npm run test:integration # isolated same-origin gallery lifecycle
-python3 -m http.server 8000
+npm run check              # validate the Ghostyles, then run the unit tests
+npm test                   # unit tests, then browser tests (run "npm run prepare:e2e" one time before)
+npm run docs:functional    # build the documentation pages into docs/
+npm run docs               # build the API reference into docs/jsdoc/
+npm run htmls              # build all generated pages
+npm run validate:ghostyle -- ghostyles/your-ghostyle.js
 ```
 
-### Test physical makeup
+[Maintain](https://ghostmaxxing.vecna.eu/docs/maintain/) lists each script, its options and the files that it changes. The source of that page is `docs-src/en/maintain.body.html`.
 
-- [Workshop Lab](https://ghostmaxxing.vecna.eu/lab.html) — Save numbered face references, compare live recognition and inspect landmarks.
-- [Realtime](https://ghostmaxxing.vecna.eu/realtime.html) — Mark makeup steps and measure descriptor drift over time from a camera or local video.
+To contribute, read [CONTRIBUTING.md](CONTRIBUTING.md). Coding agents: read [AGENTS.md](AGENTS.md).
 
-### Work with Ghostyles
+## Translations
 
-- [Ghostyle Player](https://ghostmaxxing.vecna.eu/ghostyle-player.html) — Preview and edit Ghostyles, draw with the brush and capture composite clips.
-- [Ghostyle Transfer](https://ghostmaxxing.vecna.eu/ghostyle-transfer.html) — Extract and download a Ghostyle from clean and painted photos of the same face.
-- [Local Fuzzer](https://ghostmaxxing.vecna.eu/docs/guides/localfuzzer.html) — Use Docker to search Ghostyle designs across poses from a controlled video. See the [report guide](https://ghostmaxxing.vecna.eu/docs/guides/localfuzzer-report.html).
+The interface strings for English, Italian and Portuguese are in `lab-js/i18n.js`. After you add a string, run `npm run i18n:extract`. [`translations/README.md`](translations/README.md) has the procedure.
 
-### Other entry points
+## Data
 
-- `/` (`index.html`) — public landing page.
-- `/about.html` — project vision and context.
-- [NINA reporting guidance](https://sindacato.nina.watch/en/ghostati/report/) — confidential whistleblowing, managed by NINA’s Universal Union.
-- [Ghòstati! workshops](https://sindacato.nina.watch/en/blog/ghostati-workshop-october-2026/) — NINA’s facilitator guide and Signal group.
-- `/loader.html` — internal MP4 loader for repeatable 2D/3D video tests.
-- `/projects/` — products, prototypes, and practices pursuing complementary anti-surveillance approaches.
-- `/references/` — cultural and technical source archive reached through the related-projects section.
-- `/docs/` — technical documentation (after `npm run docs:functional`).
+- The camera image, the face detection and the face comparison stay in the browser.
+- The models and the libraries are in `lab-js/vendor/`. The tools do not load them from a CDN.
+- Saved faces and upload receipts are in the browser `localStorage`. The captures of the Makeup Inspector are in IndexedDB.
+- The Makeup Lab and the Ghostyle Player can upload a clip to the server, after consent. The Ghostyle Fuzzer can publish a summary without images, after consent.
 
-## Common tasks
+[Data protection](https://ghostmaxxing.vecna.eu/data-protection.html) lists what the server receives.
 
-```bash
-npm run check              # validator + unit tests (run before proposing changes)
-npm run test:unit          # Vitest unit tests
-npm run test:unit -- --coverage
-npm run test:e2e           # Playwright browser tests
-npm run test:e2e:realtime  # Focused realtime camera/video workflow
-npm run localfuzzer        # Local service on http://127.0.0.1:11111 (Node/ffmpeg setup)
-npm run docs               # generate the JSDoc site into docs/jsdoc/
-npm run docs:functional    # generate the public task guides into docs/
-npm run validate:ghostyles # validate every ghostyle in ghostyles/
-npm run validate:ghostyle -- ghostyles/your-slug.js   # validate one
-npm run update:references  # rebuild references/index.html from REFERENCES.json
-npm run update:genealogy   # redraw genealogy.html from REFERENCES.json + PROJECTS.json (python3)
-npm run update:projects    # rebuild projects/index.html from PROJECTS.json
-npm run i18n:extract       # regenerate the .pot / summary CSV for translation
-npm run docs:screenshots -- --locale en,it --loader-time 3 # regenerate screenshots for functionality docs, also with --include-brush
-```
+## Reports about face recognition in public space
 
-New to contributing a Ghostyle? See **[CONTRIBUTING.md](CONTRIBUTING.md)** and the
-[Ghostyle Authoring Guide](https://ghostmaxxing.vecna.eu/docs/) (first tutorial in
-the docs sidebar).
+Ghostmaxxing does not receive reports. NINA's Universal Union operates a confidential reporting channel: read the [NINA reporting guidance](https://sindacato.nina.watch/en/ghostati/report/).
 
-## What a Ghostyle is
+## Datasets
 
-A **Ghostyle** is a small JavaScript module that draws a face-anchored overlay
-and can be tested live against the recognition pipeline. It exposes `onDraw`
-(2D, face-api landmarks) and/or `paintUV` (UV/3D, MediaPipe mesh). Start from the
-heavily commented [`ghostyles/00-template.js`](ghostyles/00-template.js), then add
-your `{ id, url }` line to [`ghostyles.json`](ghostyles.json).
+- [`projects/PROJECTS.json`](projects/PROJECTS.json): related products, prototypes and practices. Rules: [`projects/CONTRIBUTING-PROJECTS.md`](projects/CONTRIBUTING-PROJECTS.md). Build the page with `npm run update:projects`.
+- [`references/REFERENCES.json`](references/REFERENCES.json): research, artworks and campaigns. Rules: [`references/NOTES.md`](references/NOTES.md). Build the page with `npm run update:references`.
+- The two datasets also make [`genealogy.html`](genealogy.html). After you change one of them, run `npm run update:genealogy`.
 
-The plugin contract, capability detection, and header-metadata policy are
-documented in the **[technical docs](https://ghostmaxxing.vecna.eu/docs/)** and the
-authoring guide — kept there so they live in one place only.
+## Host the tools on another domain
 
-## Internationalization
-
-Runtime translations for English, Italian, and Portuguese are shipped through
-`lab-js/i18n.js` (a single inline message catalog + `data-i18n*` attributes +
-`t()` in JS). There is no `locales/` directory and no build step. Translated
-pages with runtime translation bindings include the home page, Lab, Realtime,
-Video Loader, Ghostyle Player and Ghostyle Transfer. See
-`translations/README.md` for the add-a-string / add-a-language workflow, and run
-`npm run i18n:extract` after adding user-facing strings.
-
-## Privacy, data, and limitations
-
-- Face descriptors and test state are stored locally in the browser (IndexedDB),
-  not posted to a server by the default app flow.
-- Webcam access is governed by the browser permission model.
-- Local descriptors persist until you clear them; screenshots, recordings, and
-  exports are sensitive biometric-adjacent material.
-- CDN-loaded libraries and model weights still create external network requests.
-  For workshops or higher-risk demos, prefer self-hosting the model and library
-  assets rather than relying on third-party CDNs.
-- Detection failure, landmark instability, and match failure are different
-  outcomes — they must not be collapsed into "anonymity".
-
-## Field reports: public-space face recognition
-
-If you know of a place where facial recognition is being deployed, tested,
-procured, or hidden in public infrastructure, the project runs a third-party
-[GlobaLeaks](https://www.globaleaks.org) node. See **[NINA reporting guidance](https://sindacato.nina.watch/en/ghostati/report/)**
-for how to report safely and what happens next. Reports about suppliers,
-technology, data access, deployment context, limits, and abuses are project
-inputs, not side notes.
-
-## References dataset
-
-[`projects/PROJECTS.json`](projects/PROJECTS.json) is the deliberately compact
-catalogue of related products, prototypes, and public practices. Run
-`npm run update:projects` to regenerate [`projects/`](projects/). Its maintainer
-and LLM-agent ingestion contract lives in
-[`projects/CONTRIBUTING-PROJECTS.md`](projects/CONTRIBUTING-PROJECTS.md).
-
-[`references/REFERENCES.json`](references/REFERENCES.json) is a curated,
-schema-validated dataset of artistic, research, and activism references around
-face obfuscation and adversarial appearance design. The curation protocol and
-maintenance notes live in [`references/NOTES.md`](references/NOTES.md);
-`npm run update:references` regenerates the browsable
-[`references/`](references/) page. Browse it live at
-[ghostmaxxing.vecna.eu/references/](https://ghostmaxxing.vecna.eu/references/).
-
-Both datasets also feed [`genealogy.html`](genealogy.html): every reference and
-every project is drawn at its year, in the row its `target` tags select. Run
-`npm run update:genealogy` after editing either file.
-
-## CHANGELOG
-
-### 1.3.0
-
-- Rebuilt the Workshop Lab for live physical-makeup tests with numbered face
-  references, an eight-second recognition history, and independent 2D and 3D
-  landmark overlays. Lab and Realtime share local face references.
-- Added the standalone Ghostyle Player with live previews, a JavaScript editor,
-  a face-anchored brush that can generate reusable source, and composite clips.
-- Added Ghostyle Transfer to extract a downloadable Ghostyle from a clean and
-  painted photo, adjust sensitivity, and preview the result on another face.
-- Organized the documentation around physical-makeup tests and Ghostyle workflows.
-
-### 1.1.0 (1 November 2026)
-
-- Added the Docker-packaged Local Fuzzer, its browser interface, reproducible
-  Ghostyle search recipes, comparison workflow, and detailed HTML reports.
-- Added two measured, generated Ghostyles and expanded the fuzzer documentation
-  with guidance for interpreting scores, pose coverage, and limitations.
-- Reworked site navigation and project attribution, clarified the boundary
-  between Ghostmaxxing and NINA's Ghòstati! initiative, and fixed the homepage
-  carousel.
-- Moved the supported runtime to Node.js 24, reduced dependencies, refreshed CI
-  and Docker workflows, and expanded the generated code map.
-
-### 1.0.0 (15 October 2026)
-
-- Published the first stable release of the browser lab, documentation,
-  Ghostyle interface, reference archive, and local analysis tools.
+You can serve the tools from a subfolder. NINA serves them below `/ghostati/`. `lab-js/backend-url.js` selects the backend: `http://localhost:4040` on localhost, the same origin on the production host, and `https://ghostmaxxing.vecna.eu` on all other hosts. The models stay with the tools. A private receipt link stays on the site that made it, and its delete request goes to the backend. The backend must permit cross-origin `POST` and `DELETE` and the `X-Delete-Token` header.
 
 ## Provenance
 
-Ghostmaxxing is the international evolution of **Ghòstati**, a NINA.watch
-adversarial-makeup workshop. The original Italian-only workshop deployment
-remains frozen and live at
-[sindacato.nina.watch/ghostati/](https://sindacato.nina.watch/ghostati/); it is
-legacy and is not maintained as part of this repository.
+Ghostmaxxing comes from Ghòstati, a workshop on adversarial makeup by NINA.watch. The first Italian workshop version is frozen at [sindacato.nina.watch/ghostati/](https://sindacato.nina.watch/ghostati/) and is not part of this repository.
+
+The list of changes is in [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 
-AGPL-3.0-or-later. Ghostyles are individually copyable modules — keep the license
-header travelling with the file.
-
-## Hosting the lab on another domain
-
-The browser lab may be served from a subdirectory. NINA imports it under `/ghostati/`.
-Public API and media URLs use `lab-js/backend-url.js`: localhost (including loopback IPs)
-uses `http://localhost:4040`, the backend default; the production hostname keeps its origin;
-all other hosts use `https://ghostmaxxing.vecna.eu`. Recognition models remain local.
-Private receipt links stay on the frontend that created them; their deletion requests use the backend.
-The backend must allow cross-origin POST/DELETE and the `X-Delete-Token` preflight header.
+AGPL-3.0-or-later. A Ghostyle is a file that a person can copy alone: keep the license in its header.

@@ -1,5 +1,8 @@
-/** @module ghostyle-player/brush
- * Landmark-relative geometry adapted from the Face Brush by vecna (AGPL-3.0-only).
+/**
+ * @module ghostyle-player/brush
+ * @description Brush of the Ghostyle Player: converts strokes to coordinates
+ * relative to the face landmarks, and back. The geometry comes from the earlier
+ * Face Brush tool by vecna (AGPL-3.0-only).
  */
 const LEFT_EYE = [36, 37, 38, 39, 40, 41];
 const RIGHT_EYE = [42, 43, 44, 45, 46, 47];

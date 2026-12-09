@@ -1,41 +1,11 @@
 {
-  "ghostyle-authoring": {
-    "title": "Ghostyle Authoring Guide"
-  },
-  "consent-and-ownership": {
-    "title": "Consent And Ownership"
-  },
   "brand-voice": {
-    "title": "(internal) Voice/Tone"
-  },
-  "international-copy": {
-    "title": "(internal) International copy"
-  },
-  "globaleaks-submission-channels": {
-    "title": "(internal) Leaking channels"
-  },
-  "receiving-submissions": {
-    "title": "(internal) Receiving submissions"
-  },
-  "abuse-dossier-live-lenses": {
-    "title": "(internal) List of abuses w/ cameras"
-  },
-  "github-actions": {
-    "title": "(internal) GitHub actions"
-  },
-  "lab-screenshots": {
-     "title": "(internal) Lab screenshots and distance measurements"
-  },
-  "video-loader": {
-     "title": "(internal) Seekable Video Loader architecture"
-  },
-  "realtime": {
-     "title": "Realtime Visualizer: How It Works and Why"
-  },
-  "aigen-image-labeler": {
-     "title": "(internal) AI Gen image labeler"
+    "title": "Brand voice: names and writing rules"
   },
   "seo": {
-     "title": "(internal) SEO metadata and HTML build"
+    "title": "SEO metadata and HTML build"
+  },
+  "research-to-be-done": {
+    "title": "Research to do"
   }
 }

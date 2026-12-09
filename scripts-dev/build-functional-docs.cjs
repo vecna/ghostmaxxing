@@ -42,23 +42,23 @@ function current(section, candidate) {
 
 function siteHeader() {
   return `
-  <!-- NAVIGATION: intentionally duplicated in pages and generators. See tutorials/navigation-maintenance.md. -->
+  <!-- NAVIGATION: intentionally duplicated in pages and generators. See /docs/maintain/#navigation (docs-src/en/maintain.body.html). -->
 <header class="gm-site-header">
   <a class="gm-site-wordmark" href="/" aria-label="Ghostmaxxing homepage">
     <img class="gm-site-wordmark__mark" src="/images/logo/mark-color.svg" width="40" height="40" alt="" aria-hidden="true">
-    <span class="gm-site-wordmark__text"><span class="gm-site-wordmark__title">Ghostmaxxing</span><span class="gm-site-wordmark__sub">A public lab for testing camouflage</span></span>
+    <span class="gm-site-wordmark__text"><span class="gm-site-wordmark__title">Ghostmaxxing</span><span class="gm-site-wordmark__sub">Try makeup that confuses face recognition</span></span>
   </a>
   <button class="gm-site-nav-toggle" type="button" aria-expanded="false" aria-controls="gmPrimaryNav" hidden>Menu</button>
   <nav class="gm-site-nav" id="gmPrimaryNav" aria-label="Primary">
 <details class="gm-site-nav__group gm-site-nav__group--tools">
   <summary class="gm-site-nav__trigger" aria-controls="gmToolsMenu">Tools <span aria-hidden="true">▾</span></summary>
   <div class="gm-site-menu" id="gmToolsMenu"><ul>
-  <li><a href="/lab.html">Workshop Lab</a><small>Save faces and compare live recognition results.</small></li>
-  <li><a href="/realtime.html">Makeup Explorer</a><small>Measure descriptor drift across makeup steps.</small></li>
-  <li><a href="/ghostyle-player.html">Ghostyle Player</a><small>Preview and edit Ghostyles beside the camera.</small></li>
+  <li><a href="/lab.html">Makeup Lab</a><small>Save faces and compare live recognition results.</small></li>
+  <li><a href="/realtime.html">Makeup Inspector</a><small>Measure the change after each makeup step.</small></li>
+  <li><a href="/ghostyle-player.html">Ghostyle Player</a><small>Try and edit Ghostyles on your face.</small></li>
   <li><a href="/ghostyle-transfer.html">Ghostyle Transfer</a><small>Extract a Ghostyle from two photos.</small></li>
-  <li><a href="/docs/guides/localfuzzer.html">Local Fuzzer</a><small>Search Ghostyles locally with Docker.</small></li>
-  <li><a href="/loader.html">Video analyser</a><small>Compare frames from a recorded video.</small></li>
+  <li><a href="/docs/guides/localfuzzer.html">Ghostyle Fuzzer</a><small>Find new Ghostyles on your computer with Docker.</small></li>
+  <li><a href="/loader.html">Video Analyser</a><small>Compare frames from a recorded video.</small></li>
 </ul></div>
 </details>
 <details class="gm-site-nav__group ">
@@ -85,7 +85,7 @@ function siteHeader() {
 </ul></div></div>
 </details>
   </nav>
-  <a class="gm-site-cta" href="/lab.html">Open the lab</a>
+  <a class="gm-site-cta" href="/ghostyle-player.html">Try a Ghostyle</a>
 </header>`;
 }
 
@@ -96,8 +96,8 @@ function docsNav(section) {
       <a href="/docs/"${current(section, 'tools')}>Use the tools</a>
       <a href="/docs/understand/"${current(section, 'understand')}>Understand the results</a>
       <a href="/docs/glossary/"${current(section, 'glossary')}>Glossary</a>
-      <a href="/docs/develop/"${current(section, 'develop')}>Build and inspect</a>
-      <a href="/docs/maintain/"${current(section, 'maintain')}>Maintain the project</a>
+      <a href="/docs/develop/"${current(section, 'develop')}>Develop</a>
+      <a href="/docs/maintain/"${current(section, 'maintain')}>Maintain</a>
     </div>
   </nav>`;
 }
@@ -112,12 +112,16 @@ function siteFooter() {
     <a class="gm-site-footer__brand" href="/"><img src="/images/logo/mark-ondark.svg" width="32" height="32" alt="" aria-hidden="true">Ghostmaxxing</a>
     <nav class="gm-site-footer__columns" aria-label="Footer">
 <section><h2>Tools</h2><ul>
-  <li><a href="/lab.html">Camouflage lab</a></li>
-  <li><a href="/loader.html">Video analyser</a></li>
-  <li><a href="/realtime.html">Makeup Explorer</a></li>
+  <li><a href="/lab.html">Makeup Lab</a></li>
+  <li><a href="/realtime.html">Makeup Inspector</a></li>
+  <li><a href="/ghostyle-player.html">Ghostyle Player</a></li>
+  <li><a href="/ghostyle-transfer.html">Ghostyle Transfer</a></li>
+  <li><a href="/docs/guides/localfuzzer.html">Ghostyle Fuzzer</a></li>
+  <li><a href="/loader.html">Video Analyser</a></li>
 </ul></section>
 <section><h2>Research</h2><ul>
   <li><a href="/genealogy.html">Genealogy</a></li>
+  <li><a href="/research.html">Public Research</a></li>
   <li><a href="/references/">Research references</a></li>
   <li><a href="/projects/">Related projects</a></li>
 </ul></section>
@@ -129,6 +133,7 @@ function siteFooter() {
   <li><a href="/fediverse.html">Fediverse integration</a></li>
   <li><a href="https://github.com/vecna/ghostmaxxing">Source code ↗</a></li>
   <li><a href="https://github.com/vecna/gstmxx-backend">Backend source ↗</a></li>
+  <li><a href="/data-protection.html">Data protection</a></li>
 </ul></section>
 <section><h2>Ghòstati! at NINA</h2><ul>
   <li><a href="https://sindacato.nina.watch/it/blog/">Union blog · Italiano ↗</a></li>

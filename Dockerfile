@@ -10,7 +10,7 @@
 #
 # Multi-arch (linux/amd64, linux/arm64): Node, ffmpeg and Playwright's Chromium
 # exist natively for both, so Apple Silicon runs it without emulation.
-# Documentation: tutorials/localfuzzer-docker.md.
+# Documentation: docs-src/en/maintain-ghostyle-fuzzer.body.html.
 
 ARG NODE_VERSION=24
 FROM node:${NODE_VERSION}-bookworm-slim

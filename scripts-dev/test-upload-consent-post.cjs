@@ -11,7 +11,7 @@
  * - optional channel, ghostyle_id, user_note, metrics_json
  *
  * Uploaded content provenance (same app flow):
- * - Workshop Lab and Ghostyle Player use lab-js/workshop/media.js to capture
+ * - Makeup Lab and Ghostyle Player use lab-js/workshop/media.js to capture
  *   a media stream and emit the resulting clip in the clipRecorded event.
  * - This standalone script cannot access the browser's in-memory Blob, so it uses
  *   CLIP_PATH as a file-backed equivalent of clip.blob and CLIP_FILENAME as the

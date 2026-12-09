@@ -38,7 +38,7 @@ test('browses the beta overview and opens a public submission by ID', async ({ p
    expect(await page.locator('body').evaluate(body => body.scrollWidth)).toBe(390);
 });
 
-test('the Local Fuzzer keeps a public receipt and checks recorded research after reload', async ({ page }) => {
+test('the Ghostyle Fuzzer keeps a public receipt and checks recorded research after reload', async ({ page }) => {
    const pagePath = '/scripts-dev/localfuzzer/public/';
    const jobId = 'fixture-job';
    const job = {

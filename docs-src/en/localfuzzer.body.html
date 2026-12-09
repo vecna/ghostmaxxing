@@ -1,109 +1,96 @@
       <section class="content-page__header-area gm-prose" aria-labelledby="localfuzzer-title">
-        <span class="content-page__kicker">Functional guide · Local Fuzzer</span>
-        <h1 id="localfuzzer-title">Search many Ghostyles on your own video.</h1>
-        <p class="content-page__lead">Run the packaged fuzzer locally with Docker, upload one controlled face-turn video, and let it compare random Ghostyle recipes across the poses it can measure.</p>
-        <p class="content-page__deck">The video, biometric-derived descriptors, generated images, logs, and report stay in the local Docker data volume. A separate package of experiment results becomes public only if you choose to publish it.</p>
+        <span class="content-page__kicker">Guide · Ghostyle Fuzzer</span>
+        <h1 id="localfuzzer-title">Use the Ghostyle Fuzzer</h1>
+        <p class="content-page__lead">Find new Ghostyles for one face. The fuzzer runs on your computer with Docker. It draws many random Ghostyles on your video and measures each one.</p>
+        <p class="content-page__deck"><strong>The video, the face images and the report stay on your computer.</strong> Only a summary without images becomes public, and only if you publish it.</p>
         <div class="content-page__actions">
-          <a class="docs-link docs-link--primary" href="#start">Start with Docker</a>
-          <a class="docs-link" href="/docs/guides/localfuzzer-report.html">How to read the report</a>
+          <a class="docs-link docs-link--primary" href="#start">Start</a>
+          <a class="docs-link" href="/docs/guides/localfuzzer-report.html">Read the report guide</a>
         </div>
       </section>
 
       <div class="docs-reader">
         <article class="docs-article gm-prose">
           <section id="before">
-            <span class="docs-eyebrow">Before you start</span>
-            <h2>Install and start Docker</h2>
-            <p>The Local Fuzzer is distributed as a Linux container. Docker supplies Node, ffmpeg, a headless Chromium browser, the face models, recipes, and the web interface, so you do not have to install those parts separately.</p>
-            <table>
-              <thead><tr><th>Platform</th><th>Official installation guide</th><th>What “running” looks like</th></tr></thead>
-              <tbody>
-                <tr><td>macOS</td><td><a href="https://docs.docker.com/desktop/setup/install/mac-install/">Install Docker Desktop on Mac &#8599;</a></td><td>Docker Desktop is open and its status says the engine is running.</td></tr>
-                <tr><td>Windows</td><td><a href="https://docs.docker.com/desktop/setup/install/windows-install/">Install Docker Desktop on Windows &#8599;</a></td><td>Docker Desktop is open and its engine has finished starting.</td></tr>
-                <tr><td>Linux</td><td><a href="https://docs.docker.com/engine/install/">Install Docker Engine &#8599;</a></td><td>The Docker service is active and your account can run <code>docker</code>.</td></tr>
-              </tbody>
-            </table>
-            <p>Open Terminal, PowerShell, or your Linux shell and run <code>docker version</code>. Continue when it prints both a Client and Server section. If it prints only the client or cannot connect to the daemon, start Docker first.</p>
+            <h2>Install Docker</h2>
+            <p>The fuzzer is a Linux container. Docker supplies all the parts that it needs.</p>
+            <ul>
+              <li>macOS: <a href="https://docs.docker.com/desktop/setup/install/mac-install/">install Docker Desktop on Mac &#8599;</a></li>
+              <li>Windows: <a href="https://docs.docker.com/desktop/setup/install/windows-install/">install Docker Desktop on Windows &#8599;</a></li>
+              <li>Linux: <a href="https://docs.docker.com/engine/install/">install Docker Engine &#8599;</a></li>
+            </ul>
+            <p>Open a terminal and run <code>docker version</code>. Continue when the output has a Client section and a Server section. If there is no Server section, start Docker first.</p>
           </section>
 
           <section id="start">
-            <span class="docs-eyebrow">Start the service</span>
-            <h2><code>docker</code> and local web page</h2>
+            <h2>Start the fuzzer</h2>
             <div class="docs-command"><code>docker pull ghcr.io/vecna/ghostmaxxing:latest</code></div>
             <div class="docs-command"><code>docker run -d --name ghostmaxxing -p 127.0.0.1:11111:11111 --shm-size=1g --stop-timeout 120 -v ghostmaxxing-data:/data ghcr.io/vecna/ghostmaxxing:latest</code></div>
-            <p>When the command returns a container ID, open <a href="http://localhost:11111">http://localhost:11111</a> in a browser on the same computer. You should see the Ghostmaxxing Local Fuzzer page with an upload area, a preset selector, and no jobs yet.</p>
-            <div class="docs-note"><p><strong>Keep it local.</strong> The command binds the page to <code>127.0.0.1</code>. The service has no login and must not be exposed on <code>0.0.0.0</code> or a public network.</p></div>
-            <p>If you already created the container, use <code>docker start ghostmaxxing</code>. To watch its service log, use <code>docker logs -f ghostmaxxing</code>. To stop cleanly, use <code>docker stop ghostmaxxing</code>; an unfinished job resumes when the container starts again.</p>
+            <p>Then open <a href="http://localhost:11111">http://localhost:11111</a> in a browser on the same computer.</p>
+            <div class="docs-note"><p><strong>Do not make the page available on a network.</strong> The page has no login. The command makes it available on your computer only (<code>127.0.0.1</code>).</p></div>
+            <ul>
+              <li>Start it again: <code>docker start ghostmaxxing</code></li>
+              <li>Read the log: <code>docker logs -f ghostmaxxing</code></li>
+              <li>Stop it: <code>docker stop ghostmaxxing</code>. A job that is not complete continues at the next start.</li>
+            </ul>
           </section>
 
           <section id="video">
-            <span class="docs-eyebrow">Prepare the input</span>
-            <h2>Record one person turning slowly</h2>
-            <p>Use a 15–60 second video containing one consenting person. Keep the whole face large and sharp in the frame while the person turns slowly left and right, then looks slightly up and down. Return through the frontal pose. A phone video is suitable; MP4 is the simplest choice, and the container accepts other formats that ffmpeg can read.</p>
+            <h2>Record the video</h2>
+            <p>Record 15 to 60 seconds of one person who agrees to the test. The person turns the head slowly to the left and to the right, then a small angle up and down, and goes back to the front. A phone video in MP4 format is sufficient.</p>
             <ul>
-              <li>Use steady, even light and a simple background.</li>
-              <li>Keep camera distance, zoom, and orientation fixed.</li>
-              <li>Avoid fast motion, motion blur, cuts, filters, and other faces.</li>
-              <li>Do not begin with makeup if the clean video is intended to become the atlas.</li>
-              <li>Do not include more extreme poses than the clean face detector can recognise: unrecognised poses cannot be scored.</li>
+              <li>Keep the face large and sharp in the frame.</li>
+              <li>Use stable, even light and a simple background.</li>
+              <li>Do not change the camera distance, the zoom or the orientation.</li>
+              <li>Do not record fast movement, cuts, filters or other faces.</li>
+              <li>Record a clean face, without makeup.</li>
+              <li>Do not turn the head too far. The fuzzer cannot use a pose where the detector does not find the clean face.</li>
             </ul>
-            <div class="docs-warning"><p><strong>The video determines the experiment.</strong> A blurry, distant, dark, or narrow-pose clip changes the atlas and therefore changes every number in the report. It cannot be corrected by running more trials.</p></div>
+            <div class="docs-warning"><p><strong>The video decides the quality of the test.</strong> A video that is dark, not sharp or has few poses changes all the numbers in the report. More trials do not correct it.</p></div>
           </section>
 
           <section id="run">
-            <span class="docs-eyebrow">Run a job</span>
-            <h2>Upload, choose a preset, and start</h2>
+            <h2>Run a job</h2>
             <div class="docs-step-list">
-              <div class="docs-step"><span class="docs-step__number">01</span><div><h3>Upload the video</h3><p>The page checks it with ffprobe. The upload is a copy into the local Docker data volume, not an internet upload.</p></div></div>
-              <div class="docs-step"><span class="docs-step__number">02</span><div><h3>Choose Quick first</h3><p>Quick uses coarser pose bins and fewer trials. Use it to check framing and runtime before committing hours to Standard or Deep.</p></div></div>
-              <div class="docs-step"><span class="docs-step__number">03</span><div><h3>Review the plan</h3><p>The page shows the exact atlas, trial, and report commands. Advanced settings change the pose atlas or individual recipe cells; changing either changes what the numbers mean.</p></div></div>
-              <div class="docs-step"><span class="docs-step__number">04</span><div><h3>Start and leave Docker running</h3><p>The job first builds a clean pose atlas, then sweeps each recipe. Jobs run one at a time. The estimate becomes more accurate after the first measured trials.</p></div></div>
-              <div class="docs-step"><span class="docs-step__number">05</span><div><h3>Inspect and download</h3><p>Open the full HTML report, download the selected Ghostyles and their images, or download logs for later analysis. Use <strong>Run again on this video</strong> to reuse an unchanged atlas.</p></div></div>
+              <div class="docs-step"><span class="docs-step__number">01</span><div><h3>Give the video to the page</h3><p>The page copies the video into the Docker data volume on your computer and examines it.</p></div></div>
+              <div class="docs-step"><span class="docs-step__number">02</span><div><h3>Select the Quick preset first</h3><p>Quick uses fewer poses and fewer trials. Use it to check the video and the duration. Then use Standard or Deep, which can take hours.</p></div></div>
+              <div class="docs-step"><span class="docs-step__number">03</span><div><h3>Read the plan</h3><p>The page shows the commands that it will run. If you change the advanced settings, you change the meaning of the numbers.</p></div></div>
+              <div class="docs-step"><span class="docs-step__number">04</span><div><h3>Start the job and keep Docker on</h3><p>The job first makes the <a href="/docs/glossary/#atlas">atlas</a> of the clean poses. Then it tests each recipe. The page runs one job at a time.</p></div></div>
+              <div class="docs-step"><span class="docs-step__number">05</span><div><h3>Read the report and download</h3><p>Open the report, or download the Ghostyles or the logs. <strong>Run again on this video</strong> uses the same atlas again.</p></div></div>
             </div>
-            <p>A trial seed reproduces a design only with the same recipe and atlas conditions. Paired seeds keep stroke geometry aligned across compatible recipe cells and videos; the face, palette, pose atlas, and measured outcome can still differ.</p>
-          </section>
-
-          <section id="feedback">
-            <span class="docs-eyebrow">Optional sharing</span>
-            <h2>Contribute results to Public Research</h2>
-            <p>From the completed job, select <strong>Download package to inspect</strong> to see what you can share. To publish it in the <a href="/research.html">Public Research beta</a>, check the consent box and select <strong>Publish results</strong>.</p>
-            <p>The package contains the runtime, pose sampling and quality summaries, trial counts, recipe parameters, and aggregate results. You can also include the seed, palette, and scores of selected trials. Video, face images, descriptors, custom names, free text, Ghostyle source, logs, and per-pose profiles stay local.</p>
-            <p>After publishing, the page shows a link for the public submission ID and attempts to download a JSON copy. Open that link to see the experiment in detail. Use <strong>Check research use</strong> in the same job panel to see whether maintainers have linked a study. Published links and maintainer notes also appear on the submission page.</p>
+            <p>A seed gives the same Ghostyle only with the same recipe and the same atlas.</p>
           </section>
 
           <section id="outputs">
-            <span class="docs-eyebrow">What you receive</span>
-            <h2>Report, Ghostyles, and evidence</h2>
-            <table>
-              <thead><tr><th>Output</th><th>Use</th><th>Sensitive content</th></tr></thead>
-              <tbody>
-                <tr><td>Full HTML report</td><td>Compare recipes and trials; print every recipe with the reading guide included under the first recipe.</td><td>Embeds an anchor image and detailed measurements.</td></tr>
-                <tr><td>Ghostyles archive</td><td>Generated <code>.js</code> modules, previews, pose sheets, CSV profiles, and report.</td><td>Contains face images and derived results.</td></tr>
-                <tr><td>Logs archive</td><td>Reproduce or audit the atlas and trials.</td><td>Contains descriptors, frames, configuration, and command history.</td></tr>
-              </tbody>
-            </table>
-            <p>Deleting a job removes its job folder from the Docker data volume. Removing the volume deletes every job. Downloaded copies remain wherever you saved them.</p>
+            <h2>What you get</h2>
+            <ul>
+              <li><strong>Report (HTML):</strong> compares the recipes and the trials. <strong>It contains an image of the face.</strong></li>
+              <li><strong>Ghostyles archive:</strong> the Ghostyle <code>.js</code> files, with images of each Ghostyle on each pose. <strong>It contains face images.</strong></li>
+              <li><strong>Logs archive:</strong> the data to repeat or examine the job. <strong>It contains face descriptors and frames.</strong></li>
+            </ul>
+            <p>When you delete a job, the page deletes its folder from the Docker data volume. The files that you downloaded stay where you saved them.</p>
+            <p>To see a Ghostyle on the live camera, <a href="/docs/guides/ghostyle-player.html#source">load the file in the Ghostyle Player</a>.</p>
           </section>
 
           <section id="problems">
-            <span class="docs-eyebrow">Troubleshooting</span>
-            <h2>Common startup and input problems</h2>
-            <table>
-              <thead><tr><th>What you see</th><th>What to check</th></tr></thead>
-              <tbody>
-                <tr><td>The local page does not open</td><td>Run <code>docker ps</code>, then <code>docker logs ghostmaxxing</code>. Confirm that Docker is running and port 11111 is free.</td></tr>
-                <tr><td>“name is already in use”</td><td>The container already exists. Run <code>docker start ghostmaxxing</code> instead of another <code>docker run</code>.</td></tr>
-                <tr><td>Chromium crashes during a long run</td><td>Confirm the container was created with <code>--shm-size=1g</code>.</td></tr>
-                <tr><td>Atlas fails or has few imprints</td><td>Use a larger, sharper face; steadier light; slower turns; and a visible frontal pose.</td></tr>
-                <tr><td>The computer becomes slow</td><td>The fuzzer is CPU-intensive. Let Quick finish first and allocate additional CPUs to Docker Desktop if appropriate.</td></tr>
-              </tbody>
-            </table>
+            <h2>Problems</h2>
+            <ul>
+              <li><strong>The page does not open.</strong> Run <code>docker ps</code>, then <code>docker logs ghostmaxxing</code>. Make sure that Docker is on and that port 11111 is free.</li>
+              <li><strong>&ldquo;name is already in use&rdquo;.</strong> The container exists. Run <code>docker start ghostmaxxing</code>.</li>
+              <li><strong>The browser in the container stops during a long job.</strong> Make sure that you made the container with <code>--shm-size=1g</code>.</li>
+              <li><strong>The atlas fails or has few poses.</strong> Record a new video: larger and sharper face, stable light, slower turns.</li>
+              <li><strong>The computer becomes slow.</strong> The fuzzer uses much processor time. Run Quick first. In Docker Desktop, you can give more processors to Docker.</li>
+            </ul>
           </section>
 
-          <p>Open a downloaded module in the <a href="/docs/guides/face-brush.html">Ghostyle Player workflow</a> to inspect its source and live preview. To start from photos of an existing makeup design, use <a href="/docs/guides/ghostyle-transfer.html">Ghostyle Transfer</a>.</p>
+          <section id="feedback">
+            <h2>Optional: publish a summary</h2>
+            <p>After a job, select <strong>Download package to inspect</strong> to see the summary. To publish it to <a href="/research.html">Public Research</a>, select the consent box and then <strong>Publish results</strong>.</p>
+            <p>The summary has the settings, the statistics of the poses and the scores. It has no video, no face images and no descriptors. <a href="/data-protection.html#fuzzer">Data protection</a> gives the full list. <strong>A published summary is public and you cannot delete it.</strong></p>
+            <p>After you publish, the page shows a link with the identifier of your submission. <strong>Check research use</strong> shows if a study uses it.</p>
+          </section>
 
           <nav class="docs-next" aria-label="Continue reading">
-            <a class="docs-link" href="/docs/">&#8592; Documentation home</a>
             <a class="docs-link" href="/docs/guides/localfuzzer-report.html">Next: read the report &#8594;</a>
           </nav>
         </article>
@@ -112,12 +99,12 @@
           <h2>On this page</h2>
           <nav>
             <a href="#before">Install Docker</a>
-            <a href="#start">Start the service</a>
+            <a href="#start">Start the fuzzer</a>
             <a href="#video">Record the video</a>
             <a href="#run">Run a job</a>
-            <a href="#feedback">Contribute to Public Research</a>
-            <a href="#outputs">Outputs</a>
-            <a href="#problems">Troubleshooting</a>
+            <a href="#outputs">What you get</a>
+            <a href="#problems">Problems</a>
+            <a href="#feedback">Publish a summary</a>
           </nav>
         </aside>
       </div>

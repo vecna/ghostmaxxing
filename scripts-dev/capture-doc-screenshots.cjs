@@ -40,7 +40,7 @@ Options:
   --only <value>        lab, player, loader, comma-separated values, or all
                         (default: all)
   --loader-time <sec>   Loader frame timestamp in seconds (default: 3)
-  --include-brush       Add the optional scripted Face Brush capture
+  --include-brush       Add the optional scripted brush capture
   --base-url <url>      Use an already-running site instead of starting a server
   --headed              Show the browser while capturing
   --help                Show this help

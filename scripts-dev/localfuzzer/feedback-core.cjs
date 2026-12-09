@@ -1,5 +1,5 @@
 /**
- * Privacy-preserving feedback payloads for the Local Fuzzer beta.
+ * Privacy-preserving feedback payloads for the Ghostyle Fuzzer beta.
  *
  * Keep shared records reproducible using experiment parameters and aggregate
  * measurements. Custom labels, free text and generated source stay local.

@@ -18,12 +18,12 @@ const faces = [
 
 describe('workshop recognition', () => {
    it.each([
-      [0.58, 'matched', 0],
-      [0.581, 'near', 0],
-      [0.63, 'near', 0],
-      [0.64, 'far', 0],
+      [0.6, 'matched', 0],
+      [0.601, 'near', 0],
+      [0.65, 'near', 0],
+      [0.66, 'far', 0],
       [1.9, 'matched', 7],
-      [1.35, 'far', 7],
+      [1.3, 'far', 7],
       [1, 'far', 0],
    ])('classifies %s as %s and reports the actual candidate ID', (value, status, id) => {
       const verdict = classifyRecognition({ descriptor: descriptor(value), faces });
@@ -43,7 +43,7 @@ describe('workshop recognition', () => {
    it('preserves a same-color ID change, coalesces repeats and clips to a real eight seconds', () => {
       const readings = [
          [100, 0], [1000, 0], [1500, 2], [2800, 2], [4000, null], [5000, null],
-         [6000, 0.60], [7000, 0.60], [8000, 0.70], [9000, 0.70],
+         [6000, 0.62], [7000, 0.62], [8000, 0.70], [9000, 0.70],
       ];
       const end = 9200;
       const history = readings.reduce((current, [at, value]) => {

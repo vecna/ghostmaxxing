@@ -1,119 +1,89 @@
       <section class="content-page__header-area gm-prose" aria-labelledby="develop-title">
-        <span class="content-page__kicker">Build and inspect</span>
-        <h1 id="develop-title">Improving Ghostmaxxing.</h1>
-        <p class="content-page__lead">For Ghostyle authors, researchers, and contributors who need more than the functional guides.</p>
-        <p class="content-page__deck">Ghostmaxxing is a static browser application. The production interface loads HTML, CSS, JavaScript modules, model assets, and the Ghostyle manifest directly. Node scripts support tests, documentation, validation, and project maintenance.</p>
+        <h1 id="develop-title">Develop</h1>
+        <p class="content-page__lead">For persons who write Ghostyles or change the code of the tools.</p>
+        <p class="content-page__deck"><strong>The site is static: HTML, CSS and JavaScript modules, with no build step for the tools.</strong> The Node.js scripts are for the tests, the documentation and maintenance.</p>
         <div class="content-page__actions">
-          <a class="docs-link docs-link--primary" href="/docs/jsdoc/">Browse generated API</a>
-          <a class="docs-link" href="/codemap/codemap.html">Open script map</a>
-          <a class="docs-link" href="https://github.com/vecna/ghostmaxxing">Browse source</a>
+          <a class="docs-link docs-link--primary" href="/docs/jsdoc/">API reference</a>
+          <a class="docs-link" href="/codemap/codemap.html">Script map</a>
+          <a class="docs-link" href="https://github.com/vecna/ghostmaxxing">Source code &#8599;</a>
         </div>
       </section>
 
       <div class="docs-reader">
         <article class="docs-article gm-prose">
           <section id="routes">
-            <span class="docs-eyebrow">Choose a route</span>
-            <h2>Choose a starting point</h2>
+            <h2>Where to start</h2>
             <table>
-              <thead><tr><th>If you need to</th><th>Start with</th><th>Then inspect</th></tr></thead>
+              <thead><tr><th>To do this</th><th>Read</th><th>Then look at</th></tr></thead>
               <tbody>
-                <tr><td>Create or modify a Ghostyle</td><td><a href="/docs/jsdoc/tutorial-ghostyle-authoring.html">Ghostyle Authoring Guide</a></td><td><a href="https://github.com/vecna/ghostmaxxing/blob/main/ghostyles/00-template.js"><code>ghostyles/00-template.js</code></a></td></tr>
-                <tr><td>Call or integrate a runtime module</td><td><a href="/docs/jsdoc/">Generated JSDoc</a></td><td><a href="https://github.com/vecna/ghostmaxxing/tree/main/lab-js"><code>lab-js/</code> source</a></td></tr>
-                <tr><td>See what a maintainer script reads, writes and runs</td><td><a href="/codemap/codemap.html">Script map</a></td><td>The script's header comment and <code>scripts-dev/README.md</code></td></tr>
-                <tr><td>Use the public browser API</td><td><a href="https://github.com/vecna/ghostmaxxing/blob/main/lab-js/Ghostmaxxing.d.ts"><code>Ghostmaxxing.d.ts</code></a></td><td><code>window.gstmxx</code> in <code>ghostyle-player/main.js</code></td></tr>
-                <tr><td>Run and inspect the realtime measurement method</td><td><a href="/docs/jsdoc/tutorial-realtime.html">Realtime guide and methodology</a></td><td><a href="https://github.com/vecna/ghostmaxxing/tree/main/lab-js/realtime"><code>lab-js/realtime/</code> source</a></td></tr>
-                <tr><td>Search Ghostyles across a controlled face-turn video</td><td><a href="/docs/guides/localfuzzer.html">Local Fuzzer guide</a></td><td><a href="https://github.com/vecna/ghostmaxxing/tree/main/scripts-dev/localfuzzer"><code>scripts-dev/localfuzzer/</code> and <code>scripts-dev/ghostyle-fuzz.cjs</code></a></td></tr>
-                <tr><td>Regenerate or package the project</td><td><a href="/docs/maintain/">Maintainer guide</a></td><td><a href="https://github.com/vecna/ghostmaxxing/tree/main/scripts-dev"><code>scripts-dev/</code></a></td></tr>
-              </tbody>
-            </table>
-          </section>
-
-          <section id="entry-points">
-            <span class="docs-eyebrow">Released interfaces</span>
-            <h2>Available interfaces</h2>
-
-            <table>
-              <thead><tr><th>Page</th><th>Controller</th><th>Functional role</th></tr></thead>
-              <tbody>
-                <tr><td><code>lab.html</code></td><td><code>lab-js/workshop/main.js</code></td><td>Live workshop camera, shared face references, recognition history, and independent 2D and 3D overlays.</td></tr>
-                <tr><td><code>ghostyle-player.html</code></td><td><code>lab-js/ghostyle-player/main.js</code></td><td>Live Ghostyle playback, source editing, and native brush.</td></tr>
-                <tr><td><code>ghostyle-transfer.html</code></td><td><code>lab-js/ghostyle-transfer/main.js</code></td><td>Aligns two photos in UV space, traces the differences and exports a Ghostyle module.</td></tr>
-                <tr><td><code>loader.html</code></td><td><code>lab-js/loader.js</code></td><td>Repeatable comparison of frames from a local MP4.</td></tr>
-                <tr><td><code>realtime.html</code></td><td><code>lab-js/realtime/realtime.js</code></td><td>Temporal baseline and operator-declared makeup-step measurements from a camera or local video.</td></tr>
-                <tr><td><code>http://localhost:11111</code></td><td><code>scripts-dev/localfuzzer/server.cjs</code></td><td>Docker-packaged local service for creating a pose atlas, sweeping Ghostyle recipes, and reading or downloading reports.</td></tr>
+                <tr><td>Write or change a Ghostyle</td><td><a href="/docs/develop/ghostyle-authoring.html">Write a Ghostyle</a></td><td><a href="https://github.com/vecna/ghostmaxxing/blob/main/ghostyles/00-template.js"><code>ghostyles/00-template.js</code></a></td></tr>
+                <tr><td>Use a module of the tools</td><td><a href="/docs/jsdoc/">API reference</a></td><td><a href="https://github.com/vecna/ghostmaxxing/tree/main/lab-js"><code>lab-js/</code></a></td></tr>
+                <tr><td>Use the drawing helpers</td><td><a href="https://github.com/vecna/ghostmaxxing/blob/main/lab-js/Ghostmaxxing.d.ts"><code>Ghostmaxxing.d.ts</code></a></td><td><code>window.gstmxx</code> in <code>lab-js/ghostyle-player/main.js</code></td></tr>
+                <tr><td>Change how the Makeup Inspector measures</td><td><a href="/docs/develop/makeup-inspector.html">How the Makeup Inspector measures</a></td><td><a href="https://github.com/vecna/ghostmaxxing/tree/main/lab-js/realtime"><code>lab-js/realtime/</code></a></td></tr>
+                <tr><td>Change how the Video Analyser measures</td><td><a href="/docs/develop/video-analyser.html">How the Video Analyser measures</a></td><td><a href="https://github.com/vecna/ghostmaxxing/tree/main/lab-js/video-loader"><code>lab-js/video-loader/</code></a></td></tr>
+                <tr><td>Change the upload of a clip</td><td><a href="/docs/develop/upload-and-receipts.html">Upload, consent and receipts</a></td><td><code>lab-js/upload-consent.js</code></td></tr>
+                <tr><td>Change the Ghostyle Fuzzer</td><td><a href="/docs/maintain/ghostyle-fuzzer.html">Ghostyle Fuzzer image</a></td><td><a href="https://github.com/vecna/ghostmaxxing/tree/main/scripts-dev/localfuzzer"><code>scripts-dev/localfuzzer/</code>, <code>scripts-dev/ghostyle-fuzz.cjs</code></a></td></tr>
+                <tr><td>Run a script or build the site</td><td><a href="/docs/maintain/">Maintain</a></td><td><a href="/codemap/codemap.html">Script map</a></td></tr>
               </tbody>
             </table>
           </section>
 
           <section id="lab-runtime">
-            <span class="docs-eyebrow">Lab runtime</span>
-            <h2>Runtime modules</h2>
+            <h2>Modules of the tools</h2>
+            <p>All paths are below <code>lab-js/</code>.</p>
             <table>
-              <thead><tr><th>Area</th><th>Primary modules</th><th>Responsibility</th></tr></thead>
+              <thead><tr><th>Tool</th><th>Modules</th><th>What they do</th></tr></thead>
               <tbody>
-                <tr><td>Workshop recognition</td><td><code>workshop/recognition.js</code>, <code>face-archive.js</code></td><td>Comparison, timed history, and numbered browser references shared with Realtime.</td></tr>
-                <tr><td>Camera and clips</td><td><code>workshop/media.js</code>, <code>upload-consent.js</code></td><td>Camera access, recording, clipboard delivery, upload and receipts.</td></tr>
-                <tr><td>Player</td><td><code>ghostyle-player/catalog.js</code>, <code>preview.js</code>, <code>brush.js</code></td><td>Loads code, applies editor drafts, renders face geometry and reprojects native brush strokes.</td></tr>
-                <tr><td>UV extensions</td><td><code>ghostyle3d-uv-renderer.js</code></td><td>Projects a Ghostyle texture onto MediaPipe landmarks.</td></tr>
-                <tr><td>Realtime experiment</td><td><code>realtime.js</code>, <code>realtime-capture.js</code>, <code>realtime-graph.js</code>, <code>realtime-radial.js</code></td><td>2D-only temporal capture, comparable-condition filtering, phase timeline, and 128-value descriptor views.</td></tr>
+                <tr><td>Makeup Lab</td><td><code>workshop/main.js</code>, <code>workshop/recognition.js</code>, <code>face-archive.js</code></td><td>Compare the camera with the saved faces. Keep the history. Keep the saved faces that the Makeup Inspector and Ghostyle Transfer also use.</td></tr>
+                <tr><td>Makeup Lab, Ghostyle Player</td><td><code>workshop/media.js</code>, <code>upload-consent.js</code></td><td>Camera, recording, copy to the clipboard, upload and receipts.</td></tr>
+                <tr><td>Makeup Inspector</td><td><code>realtime/realtime.js</code> and the <code>realtime-*.js</code> files</td><td>Baseline, frame filter, makeup steps, timeline, equalizer and radial view.</td></tr>
+                <tr><td>Ghostyle Player</td><td><code>ghostyle-player/catalog.js</code>, <code>preview.js</code>, <code>brush.js</code></td><td>Load a Ghostyle, apply the changes of the editor, draw it on the face, draw the brush lines.</td></tr>
+                <tr><td>Ghostyle Player, Ghostyle Transfer</td><td><code>ghostyle3d-uv-renderer.js</code></td><td>Put the texture of a Ghostyle on the MediaPipe mesh.</td></tr>
+                <tr><td>Ghostyle Transfer</td><td><code>ghostyle-transfer/main.js</code></td><td>Put two photos on the UV map, find the differences, export a Ghostyle.</td></tr>
+                <tr><td>Video Analyser</td><td><code>loader.js</code>, <code>video-loader/</code></td><td>Sample a recorded video, find the events, write the report and the log.</td></tr>
               </tbody>
             </table>
+            <p>The match threshold is 0.60 in all the tools: <code>MATCH_THRESHOLD</code> in <code>workshop/recognition.js</code> and <code>realtime/realtime.js</code>, <code>DEFAULT_FACE_DISTANCE_THRESHOLD</code> in <code>video-loader/analysis.js</code>, and <code>MATCH_THRESHOLD</code> in <code>scripts-dev/ghostyle-fuzz/fuzz-core.mjs</code>. If you change it, change all four.</p>
           </section>
 
           <section id="plugin-contract">
-            <span class="docs-eyebrow">Ghostyle plugin contract</span>
-            <h2>Capabilities come from exports.</h2>
-            <p>A Ghostyle is an ES module listed in <code>ghostyles.json</code>. Runtime capability is detected from exported functions, not from descriptive header tags.</p>
+            <h2>The Ghostyle file</h2>
+            <p>A Ghostyle is an ES module with an entry in <code>ghostyles.json</code>. The tools find what it can do from its exported functions, not from its header.</p>
             <table>
-              <thead><tr><th>Export</th><th>Capability</th><th>Runtime constraint</th></tr></thead>
+              <thead><tr><th>Export</th><th>What it does</th><th>Rule</th></tr></thead>
               <tbody>
-                <tr><td><code>onDraw(ctx, landmarks, box)</code></td><td>2D canvas intervention anchored to face-api geometry.</td><td>Runs on the rendering hot path. Keep it synchronous and guard missing landmarks.</td></tr>
-                <tr><td><code>paintUV(...)</code></td><td>Texture painting for the MediaPipe mesh and UV renderer.</td><td>Use the renderer contract documented by the template and generated API.</td></tr>
-                <tr><td><code>onInit()</code></td><td>Optional setup.</td><td>Pair resource allocation with cleanup.</td></tr>
-                <tr><td><code>onClear(ctx)</code></td><td>Optional cleanup when the effect is cleared.</td><td>Remove listeners and reset owned state.</td></tr>
-                <tr><td><code>params</code></td><td>Optional parameter controls for supported plugin paths.</td><td>Keep defaults deterministic and labels intelligible.</td></tr>
+                <tr><td><code>onDraw(ctx, landmarks, box)</code></td><td>Draws in 2D on the camera image, with the face-api landmarks.</td><td>It runs for each frame. Keep it synchronous. Return if the landmarks are missing.</td></tr>
+                <tr><td><code>paintUV(ctx, params, helpers)</code></td><td>Paints a texture that the tools put on the MediaPipe mesh.</td><td>Use texture coordinates, not screen coordinates.</td></tr>
+                <tr><td><code>onInit()</code></td><td>Optional setup.</td><td>Also export <code>onClear</code>.</td></tr>
+                <tr><td><code>onClear(ctx)</code></td><td>Optional cleanup.</td><td>Remove the listeners and the state that the Ghostyle made.</td></tr>
+                <tr><td><code>params</code></td><td>Optional controls for the user.</td><td>Keep the names stable.</td></tr>
               </tbody>
             </table>
-            <p>The header between <code>==Ghostyle==</code> and <code>==/Ghostyle==</code> records name, description, authorship, version, licence, technique, supported paths, regions, evidence, and references. The current validator checks only part of that editorial policy. Passing validation is not proof that every recommended field is present.</p>
             <div class="docs-command"><code>npm run validate:ghostyle -- ghostyles/your-ghostyle.js</code></div>
+            <p>The full format is in <a href="/docs/develop/ghostyle-authoring.html">Write a Ghostyle</a>.</p>
           </section>
 
-          <section id="two-detectors">
-            <h2>Face geometry and comparison</h2>
-            <p>Ghostyle Player uses landmarks to position paint. Model comparisons and saved face references are available in the Workshop Lab and Realtime.</p>
-          </section>
-
-          <section id="documentation-layers">
-            <span class="docs-eyebrow">Documentation layers</span>
-            <h2>Documentation sources and generated output.</h2>
-            <table>
-              <thead><tr><th>Layer</th><th>Source</th><th>Audience</th></tr></thead>
-              <tbody>
-                <tr><td>Functional guides</td><td><code>docs-src/en/*.body.html</code></td><td>People using a released interface. Translatable.</td></tr>
-                <tr><td>Technical orientation</td><td><code>JSDOC_index.md</code> and JSDoc tutorials</td><td>Contributors choosing an entry point or learning a contract.</td></tr>
-                <tr><td>API reference</td><td>JSDoc comments in source</td><td>Developers inspecting modules, functions, parameters, and events.</td></tr>
-                <tr><td>Maintainer operations</td><td><code>scripts-dev/README.md</code></td><td>People regenerating, validating, or packaging the project.</td></tr>
-              </tbody>
-            </table>
-            <p>Do not place functional instructions only inside generated API pages. Do not duplicate complete symbol reference in the functional guide. Link across layers using stable terms and routes.</p>
+          <section id="documentation-sources">
+            <h2>Where the documentation comes from</h2>
+            <ul>
+              <li>These pages: <code>docs-src/en/*.body.html</code> and <code>docs-src/en/pages.json</code>. Build them with <code>npm run docs:functional</code>.</li>
+              <li>The API reference: the JSDoc comments in the source code and <code>JSDOC_index.md</code>. Build it with <code>npm run docs</code>.</li>
+              <li>The rules for names, text and metadata: <code>tutorials/brand-voice.md</code> and <code>tutorials/seo.md</code>.</li>
+            </ul>
           </section>
 
           <nav class="docs-next" aria-label="Continue reading">
-            <a class="docs-link" href="/docs/glossary/">&#8592; Technical glossary</a>
-            <a class="docs-link" href="/docs/maintain/">Next: maintain the project &#8594;</a>
+            <a class="docs-link" href="/docs/maintain/">Next: maintain &#8594;</a>
           </nav>
         </article>
 
         <aside class="docs-toc">
           <h2>On this page</h2>
           <nav>
-            <a href="#routes">Choose a route</a>
-            <a href="#entry-points">Released interfaces</a>
-            <a href="#lab-runtime">Lab runtime</a>
-            <a href="#plugin-contract">Plugin contract</a>
-            <a href="#two-detectors">Architecture invariant</a>
-            <a href="#documentation-layers">Documentation layers</a>
+            <a href="#routes">Where to start</a>
+            <a href="#lab-runtime">Modules</a>
+            <a href="#plugin-contract">The Ghostyle file</a>
+            <a href="#documentation-sources">Documentation sources</a>
           </nav>
         </aside>
       </div>

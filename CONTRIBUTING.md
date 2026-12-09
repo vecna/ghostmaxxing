@@ -1,51 +1,88 @@
 # Contributing to Ghostmaxxing
 
-Right now there is exactly one kind of external contribution with a defined
-process: **a new Ghostyle**. This page is the whole process. There is no CI bot,
-no governance layer, and no plugin-signing scheme — deliberately. Those arrive
-only if and when real external PRs start showing up.
+**Open an issue before you start a change that is larger than one Ghostyle, one page of text or one bug.** Then the maintainer can tell you if the change fits the project.
+
+If a coding agent writes part of your change, it must follow [AGENTS.md](AGENTS.md). You are responsible for all of the change.
+
+## Set up
+
+You need Node.js 24 or later.
+
+```bash
+git clone https://github.com/vecna/ghostmaxxing.git
+cd ghostmaxxing
+npm ci
+npm start          # serves the repository on http://127.0.0.1:8080
+npm run check      # validates the Ghostyles, then runs the unit tests
+```
+
+## What you can contribute
+
+| Contribution | Files to change | Rules | Check before the pull request |
+|---|---|---|---|
+| A Ghostyle | `ghostyles/`, `ghostyles.json` | [Write a Ghostyle](https://ghostmaxxing.vecna.eu/docs/develop/ghostyle-authoring.html) | `npm run validate:ghostyle -- ghostyles/<file>.js` |
+| Text of a page or a guide | Root `*.html`, `docs-src/en/*.body.html` | [`tutorials/brand-voice.md`](tutorials/brand-voice.md) | `npm run docs:functional`, then read the page in the browser |
+| Code of a tool | `lab-js/`, `styles/`, `tests/` | [Develop](https://ghostmaxxing.vecna.eu/docs/develop/) | `npm test` |
+| A maintenance script | `scripts-dev/`, `docs-src/en/maintain.body.html` | [Maintain](https://ghostmaxxing.vecna.eu/docs/maintain/) | `npm run check`, `npm run codemap` |
+| A translation | `lab-js/i18n.js` | [`translations/README.md`](translations/README.md) | `npm run i18n:extract` |
+| A related project | `projects/PROJECTS.json` | [`projects/CONTRIBUTING-PROJECTS.md`](projects/CONTRIBUTING-PROJECTS.md) | `npm run update:projects` |
+| A reference | `references/REFERENCES.json` | [`references/NOTES.md`](references/NOTES.md) | `npm run update:references`, `npm run update:genealogy` |
+
+These things do not come through a pull request:
+
+- A security problem: read [SECURITY.md](SECURITY.md).
+- A result of the Ghostyle Fuzzer: publish the summary from the fuzzer page to [Public Research](https://ghostmaxxing.vecna.eu/research.html).
+- A clip of your makeup: upload it from the Makeup Lab or the Ghostyle Player.
+- Information about a face-recognition system in use: Ghostmaxxing does not receive it. Read the [NINA reporting guidance](https://sindacato.nina.watch/en/ghostati/report/).
 
 ## Add a Ghostyle
 
-1. **Fork** the repository and create a branch.
-2. **Copy the template.** Start from
-   [`ghostyles/00-template.js`](ghostyles/00-template.js) and save it as
-   `ghostyles/your-slug.js`. Keep the `==Ghostyle==` header and fill in the
-   required tags (`@name`, `@description`, `@slug`, `@version`, `@author`,
-   `@license`). Export at least one of `onDraw` (2D) or `paintUV` (UV/3D).
-   The full authoring contract is in the
-   [Ghostyle Authoring Guide](https://ghostmaxxing.vecna.eu/docs/jsdoc/tutorial-ghostyle-authoring.html).
-3. **Validate.** It must pass:
+1. Copy [`ghostyles/00-template.js`](ghostyles/00-template.js) to `ghostyles/your-slug.js`.
+2. Fill in the header: `@name`, `@description`, `@slug`, `@version`, `@author`, `@license`.
+3. Export `onDraw` (2D), `paintUV` (texture on the face mesh), or the two.
+4. Run the validator. Correct each `✗` error. Correct each `⚠` warning, or explain it in the pull request.
    ```bash
    npm run validate:ghostyle -- ghostyles/your-slug.js
    ```
-   Fix every `✗` error. Address `⚠` warnings unless you can explain why not.
-4. **Register it.** Add one `{ "id": "...", "url": "ghostyles/your-slug.js" }`
-   line to [`ghostyles.json`](ghostyles.json). Keep the manifest in its current
-   minimal shape — do not add richer fields; that belongs to the (not-yet-built)
-   archive track.
-5. **Open a PR** with a **screenshot or a short clip of the style on a real
-   face** — your own face, or a consenting person's. This is how a reviewer sees
-   what the code actually does.
+5. Add one line to [`ghostyles.json`](ghostyles.json). Do not add other fields.
+   ```json
+   { "id": "your-slug", "url": "ghostyles/your-slug.js", "name": "Your name for it" }
+   ```
+6. Try it in the Ghostyle Player: `http://127.0.0.1:8080/ghostyle-player.html`.
+7. Open a pull request with a screenshot or a short clip of the Ghostyle on a face.
 
-## What review looks like
+Rules for a Ghostyle:
 
-A maintainer reads the **whole file** (Ghostyles are arbitrary JavaScript that
-runs in the browser — the threat model already treats them that way), runs it
-locally against the lab, checks the header, and merges. That's it.
+- Keep `onDraw` synchronous and light. It runs for each frame: no `await` and no large allocation. Return if the landmarks are missing.
+- Do not load remote files and do not make network requests.
+- Do not read the camera, the storage or the page outside the drawing context.
 
-## House rules
+## Change text
 
-- **Consent first.** Only submit imagery of people who agreed to it. Never submit
-  a look derived from someone who did not consent.
-- **No real-world protection claims.** A Ghostyle is an experiment. Describe what
-  it does to the local pipeline, not what it "protects against". See the
-  disclaimer in the README.
-- **Keep `onDraw` synchronous and light.** It runs on the render hot path — no
-  `await`, no heavy per-frame allocation. Guard landmark access.
-- **New user-facing strings go through i18n.** Use `t()` / `data-i18n*` with
-  `en`, `it`, `pt`, then re-run `npm run i18n:extract`.
-- **Run `npm run check`** (validator + unit tests) before opening the PR.
+- Use the tool names and the writing rules in [`tutorials/brand-voice.md`](tutorials/brand-voice.md).
+- The guides are in `docs-src/en/`. Do not edit the files in `docs/`: `npm run docs:functional` builds them.
+- Each page has its own copy of the header and the footer. If you change a menu, change all the copies. [Maintain](https://ghostmaxxing.vecna.eu/docs/maintain/#navigation) has the list.
+- Write the limits statement in one place only: [why a result is not a guarantee](https://ghostmaxxing.vecna.eu/docs/understand/#limits). Other pages link to it.
 
-If you want to help with something other than a Ghostyle, open an issue first so
-we can point you at the right milestone.
+## Change code
+
+- Add or change a test with the code. `npm run test:unit` runs the unit tests. `npm run prepare:e2e` installs the browser one time, then `npm run test:e2e` runs the browser tests.
+- Put each new interface string in `lab-js/i18n.js` with `en`, `it` and `pt`. Then run `npm run i18n:extract`.
+- Do not add a dependency or a file from a CDN without an issue first. The models and the libraries are in `lab-js/vendor/`.
+- The camera image and the face descriptors stay in the browser. The only upload is in `lab-js/upload-consent.js`, after consent.
+- The match threshold is 0.60 in all the tools. [Develop](https://ghostmaxxing.vecna.eu/docs/develop/#lab-runtime) lists the four places.
+- If you change what a tool does, change its guide in the same pull request.
+
+## The pull request
+
+- One subject for each pull request.
+- Say what you changed, why, and how you tested it.
+- **Use the image of a person only if that person agreed to this publication.** The synthetic faces in `tests/fixtures/synthetic-faces/` are available for tests and screenshots.
+- Describe the measured result only: the tool, the threshold and the conditions. Do not claim that a Ghostyle protects a person.
+- Do not commit the generated files that Git ignores: `docs/`, `codemap/`, `coverage/`, `test-results/`.
+- `projects/index.html`, `references/index.html` and `genealogy.html` are generated and are in the repository. Build them and commit them with the JSON file that you changed.
+- Your contribution has the license of the project: AGPL-3.0-or-later.
+
+## Review
+
+A maintainer reads the full change. A Ghostyle is JavaScript that runs in the browser, thus the maintainer reads the full file, runs it in the Ghostyle Player and checks the header before the merge.

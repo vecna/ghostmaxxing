@@ -1,0 +1,686 @@
+      <section class="content-page__header-area gm-prose" aria-labelledby="page-title">
+        <span class="content-page__kicker">Develop · Video Analyser</span>
+        <h1 id="page-title">How the Video Analyser measures</h1>
+        <p class="content-page__lead">The design of the Video Analyser: the baseline, the three model signals, the events, the report, the technical log and the command-line tool.</p>
+        <p class="content-page__deck"><strong>The analyser reads a recorded video. It must not request the camera.</strong> The <a href="/docs/guides/video-loader.html">guide</a> shows how to use it. Code: <code>lab-js/loader.js</code>, <code>lab-js/video-loader/</code>, <code>scripts-dev/video-loader.cjs</code>.</p>
+      </section>
+
+      <div class="docs-reader">
+        <article class="docs-article gm-prose">
+          <h2 id="purpose-and-product-boundary">Purpose and product boundary</h2>
+          <p>The Video Analyser analyses an existing, seekable local video. It is not a live
+camera application and it must never request <code>getUserMedia()</code>. Its output is an
+evidence-oriented account of how face-model signals changed over media time:</p>
+          <ul>
+          <li>a visual timeline below the video;</li>
+          <li>a baseline frame and selected high-resolution evidence frames;</li>
+          <li>an editorial report intended for a person to read and revise;</li>
+          <li>a separate, versioned technical log intended for software to replay;</li>
+          <li>optional short clips derived later from the original source and logged media
+timestamps.</li>
+          </ul>
+          <p><code>realtime.html</code> has a different purpose: it gives immediate feedback to a
+person applying makeup in front of a webcam. Realtime latency, gaps, and camera
+state are different from deterministic processing of a seekable file. The two
+applications may share pure mathematics or model adapters, but they must not
+share UI state, scheduling state, or assumptions about whether old frames can
+be recovered.</p>
+          <p>Ghostyle Transfer accepts a clean and a painted photo of the same face and exports a reusable module. Ghostyle Player previews and edits that module. The Loader performs the long-video scan.</p>
+          <h2 id="baseline-acquisition">Baseline acquisition</h2>
+          <p>The first decoded frame is not automatically trusted. Browser interaction and
+automatic CLI analysis deliberately use two different baseline modes.</p>
+          <p>Makeup tutorials often open with a finished-look teaser. The UI asks a person
+to scrub the normal video player and press Select base at… on the frame
+that must become the reference. Analyse video remains unavailable
+until that deliberate choice has been made. The selected base is reserved as
+the first evidence-story item and cannot be moved behind derived evidence. The
+button becomes
+Replace base with… after the person moves to another frame, so correcting
+the choice never requires synchronising a numeric field with the player.</p>
+          <p>Internally and in the Playwright API this value is <code>baselineTime</code> with
+          <code>baselineSelectionMode: 'anchored'</code>. The visible JPEG, ImageEmbedder vector,
+and face-api descriptor all come from that exact decoded timestamp. The
+controller may inspect nearby frames for noise calibration, but it cannot move
+the baseline. An unusable selected frame produces an actionable error instead
+of silently selecting a later scene. After acquisition, the controller rewinds
+and scans the complete requested range, so a teaser before the bare-face
+baseline can still appear as evidence.</p>
+          <p>The CLI equivalent is <code>--baseline-time</code>, which also selects anchored mode.
+When automation omits that option, the CLI uses automatic-search mode from the
+analysis-range start. Automatic search still requires a continuous stable run
+and chooses medoid vectors because no person has identified an authoritative
+frame.</p>
+          <p>A sample is comparable when:</p>
+          <ul>
+          <li>FaceLandmarker returns one mesh;</li>
+          <li>the face occupies a useful portion of the frame;</li>
+          <li>roll and approximate yaw remain within broad bounds;</li>
+          <li>exposure is neither nearly black nor heavily clipped;</li>
+          <li>ImageEmbedder returns a float vector.</li>
+          </ul>
+          <p>An anchored baseline requires the selected ImageEmbedder vector plus three
+comparable neighbours and three face-api descriptors. Neighbours are sampled
+within the following three seconds at no more than 0.25-second intervals.
+Abrupt pose, appearance, or comparability changes skip that neighbour and are
+recorded as <code>anchored-baseline-neighbour-skipped</code>; they never replace the
+selected frame. The selected frame itself must be comparable and must return a
+face-api descriptor.</p>
+          <p>Automatic search requires eight ImageEmbedder vectors and three face-api
+descriptors. Its candidates are sampled at no more than 0.25-second
+intervals even when the coarse scan uses a wider interval; this prevents a
+two-second long-video cadence from stretching one baseline across many scene
+changes. A candidate run is reset when an 8 × 8 RGB crop signature changes too
+abruptly, when pose or scale jumps, when a non-comparable frame breaks the run,
+or when the eventual face descriptors have excessive spread. Generic
+ImageEmbedder distance is deliberately not the stability gate: calibration on
+real tutorial footage showed that it can vary strongly between neighbouring
+frames that still depict the same face. face-api
+does not run for every failed candidate: it verifies the three sharpest frames
+only after eight lightweight samples have formed a continuous run. Automatic
+baselines are medoids: real observed vectors with the
+smallest total distance to their peers. A medoid is preferred to a mean because
+it remains a genuine model output and is robust to one unusual sample.</p>
+          <p>For an anchored baseline, the selected vectors remain the actual references.
+Nearby vectors only estimate noise. Automatic descriptor spread must be at
+most <code>0.3000</code>; an explicitly selected baseline can be accepted up to <code>0.5000</code>,
+but the UI displays an elevated-variation warning above <code>0.3000</code>. The identity
+decision threshold remains <code>0.6000</code>; the looser anchored calibration limit does
+not change it.</p>
+          <p>For baseline visual drifts <code>d_i</code>, the adaptive trigger threshold is:</p>
+<pre class="docs-pre"><code>median(d_i) + max(minimumDelta, MAD(d_i) × madMultiplier)
+          </code></pre>
+          <p><code>MAD</code> is median absolute deviation. The defaults are hypotheses that must be
+validated against real makeup videos; they are configuration, not scientific
+constants.</p>
+          <p>The anchored frame is captured at the selected timestamp, keeping the visible
+baseline and both numeric references aligned. In automatic mode the frame is
+captured at the ImageEmbedder medoid timestamp. Either way, one native-resolution
+JPEG is retained and all neighbouring baseline pixels are discarded.</p>
+          <p>Baseline failure is a visible product state, not only a header status or log
+record. The run controls retain a <code>role=&quot;alert&quot;</code> explanation that translates
+stable failure codes into an action. In particular,
+          <code>selected-frame-neighbours-insufficient</code> states how many of the four required
+comparable local frames were found. This distinguishes “the selected frame is
+unusable” from “the selected frame may be usable, but the following three
+seconds change too rapidly to estimate local noise”. Makeup already being
+present is not itself a baseline error: stability and detector availability
+are the requirements. <code>selected-frame-descriptors-insufficient</code> separately
+reports a usable MediaPipe calibration for which fewer than three nearby
+frames returned face-api descriptors. The NDJSON record keeps
+accepted/required embedding and descriptor counts for later diagnosis.</p>
+          <h2 id="control-ownership-seeking-and-pausing">Control ownership, seeking, and pausing</h2>
+          <p>The controls have three explicit responsibilities. Source shows the full
+local filename, decoded dimensions, duration, file size, and current seek
+position. Analysis plan owns baseline selection and sampling cadence.
+Run owns the mutually exclusive Analyse/Resume/Restart and Pause actions,
+plus sample progress. The visible filename matters when several locally
+downloaded tutorials have similar content; it is not inferred from a video ID.</p>
+          <p>Pause replaces the primary run action instead of leaving a disabled Pause and
+another active action side by side. Report actions are grouped by intent:
+Undo/Redo are edit history, while report/log downloads are exports.</p>
+          <p>While analysis runs, the controller owns <code>video.currentTime</code>. Native video
+interaction, file replacement, the precise source slider, baseline selection,
+sampling cadence, and report timestamp links are therefore inert and visually
+muted. The player remains visible because watching decoded checkpoints is
+useful; a notice explains why its controls are unavailable. The pause button
+remains active.</p>
+          <p>The native player bar and the custom source slider have different jobs. The
+native controls provide familiar playback. The custom slider provides a
+millisecond-labelled position for baseline selection and later evidence review.
+It does not claim to show encoded frame numbers: HTML video does not expose a
+stable random-access frame index, and the source may use variable frame rate.
+The separate analysis bar therefore reports the truthful unit available to the
+analyser: processed scan samples, for example <code>42 / 601 samples · 7%</code>.</p>
+          <p>Pausing sets a cancellation flag and finishes the current sample. The
+controller stores <code>lastScanMediaTime</code>, seeks the visible player to that
+checkpoint, and leaves both the source slider and sample-progress bar there.
+The primary action becomes Resume analysis. Resume preserves the baseline,
+observations, events, and journal, then continues at one sampling interval
+after the checkpoint. A pause during initial baseline calibration restarts that
+small bounded calibration window because no image-vector queue is retained.</p>
+          <p>Sampling cadence is part of a scan's identity. Changing Sample every while
+a run is paused changes the primary action to Restart with new sampling.
+That action starts a fresh scan, rebuilds the baseline at the selected source
+timestamp, and recalculates the total as
+          <code>ceil((rangeEnd - rangeStart) / interval) + 1</code>. A true resume deliberately keeps
+the original interval, total, journal, and next checkpoint; mixing two cadences
+inside one progress denominator would make both the count and technical log
+ambiguous.</p>
+          <p>Replacing the selected baseline while paused follows the same rule. The action
+becomes Restart with new baseline, or Restart with new settings when the
+baseline and cadence both changed. A resume cannot reuse old observations with
+a new reference because every stored descriptor distance and visual drift was
+computed from the previous baseline.</p>
+          <p>Every baseline or evidence-card timestamp is a seek button when analysis is
+idle. Clicking it pauses ordinary playback and moves the source player to the
+recorded frame. These links become inert and muted while the controller owns
+media time.</p>
+          <h2 id="timeline-semantics">Timeline semantics</h2>
+          <p>The report timeline has three independent lanes:</p>
+          <ol>
+          <li>MediaPipe coverage — high means a comparable mesh, middle means a mesh
+exists but its crop is unusable, and low means no mesh. This is context, not
+evidence by itself.</li>
+          <li>ImageEmbedder drift — frequent <code>1 - cosine</code> samples and an adaptive
+dashed threshold. It is generic aligned-crop change, not identity distance.</li>
+          <li>face-api L2 — sparse numeric verification points and the fixed 0.6
+dashed threshold. An × above the threshold label at the right is
+categorical: face-api returned no 2D face, so no descriptor and no numeric
+distance exist.</li>
+          </ol>
+          <p>Missing values create gaps; they are never converted into zeros or invented
+L2 values. Numeric face-api points use a data-aware vertical range instead of
+being clamped at <code>1.0</code>. ImageEmbedder and face-api values are not overlaid or
+normalised into one synthetic score. The dashed ImageEmbedder line is labelled
+with the session's four-decimal adaptive trigger; the dashed face-api line is
+labelled with the four-decimal identity threshold. The browser canvas and the
+exported SVG use the same labels, so a screenshot remains interpretable when
+removed from the surrounding page.</p>
+          <h2 id="person-requested-frame-checks">Person-requested frame checks</h2>
+          <p>After a baseline exists, Analyse frame at… compares the source position
+currently shown by the player. This differs from automatic event confirmation:
+a person asked a question about one exact frame, so no second divergence vote
+is required and the card is labelled Manual frame check. It never claims
+to be a repeated automatic transition.</p>
+          <p>The explicit check runs MediaPipe and face-api immediately. MediaPipe still
+controls whether the frame is considered comparable; face-api is also run when
+it is not, because a direct request should return the available diagnostic
+distance rather than silently do nothing. The interpretation is one of:</p>
+          <ul>
+          <li><code>below-threshold</code>: comparable frame and face-api L2 below <code>0.6000</code>;</li>
+          <li><code>above-threshold</code>: comparable frame and L2 at or above <code>0.6000</code>;</li>
+          <li><code>no-2d-face</code>: comparable MediaPipe crop but no face-api descriptor;</li>
+          <li><code>not-comparable</code>: MediaPipe geometry or exposure rejected the crop, so any
+face-api value is diagnostic context only.</li>
+          </ul>
+          <p>The exact native-resolution frame becomes an editable story card with source
+timestamp, caption, ordering, rejection, download, and recommended clip
+window. A <code>phase: &quot;manual&quot;</code> sample, a sparse <code>face-api-result</code>, and a
+          <code>manual-frame-checked</code> journal record make the decision reprocessable without
+placing JPEG bytes in the log. Manual cards increment <code>manualChecks</code>, not
+          <code>confirmedEvents</code>, and automatic observations never merge into them.</p>
+          <h2 id="reversible-editorial-choices">Reversible editorial choices</h2>
+          <p>Automatic observations are append-only. User choices are reversible commands:</p>
+          <ul>
+          <li>promote an event into the story;</li>
+          <li>reject an event;</li>
+          <li>edit its caption.</li>
+          <li>move an evidence frame earlier or later in the story.</li>
+          </ul>
+          <p>Each command records before/after state. Undo and redo change editorial state;
+they do not delete automatic observations or rewrite the technical history.</p>
+          <h3 id="source-chronology-is-not-story-chronology">Source chronology is not story chronology</h3>
+          <p>Makeup videos often open with the finished look, cut back to a bare face, and
+then show the transformation. Media timestamps therefore cannot define
+“before” and “after”. The Video Analyser preserves two independent orders:</p>
+          <ul>
+          <li>source time is immutable evidence and remains attached to every frame,
+observation, log record, and clip window;</li>
+          <li>story order is a human-editable sequence used by the browser report and the
+portable HTML export.</li>
+          </ul>
+          <p>The computational baseline is pinned as the first story card. Confirmed
+events enter after it in source-time order; an early finished-look teaser no
+longer displaces the reference merely because its source timestamp is smaller.
+Events remain reorderable among themselves, but no event can cross the
+baseline boundary. Candidates remain only in the technical log until a second
+divergent observation confirms them.</p>
+          <h2 id="session-report-and-technical-log">Session, report, and technical log</h2>
+          <p>The mutable browser session owns all observations and editorial decisions.
+The report and technical log are projections with different audiences.</p>
+          <h3 id="editorial-report">Editorial report</h3>
+          <p>The report contains:</p>
+          <ul>
+          <li>source and model provenance;</li>
+          <li>configuration;</li>
+          <li>baseline metrics;</li>
+          <li>confirmed, non-rejected events;</li>
+          <li>captions and promotion state;</li>
+          <li>compact face-api and ImageEmbedder-drift evidence;</li>
+          <li>event classification and whether human review is required;</li>
+          <li>references to separately written image files.</li>
+          </ul>
+          <p>An empty human caption receives a conservative fallback chosen from the event
+classification. Identity-distance text names the threshold crossing;
+detector-divergence text states that MediaPipe retained a comparable mesh while
+face-api returned no 2D face and explicitly asks for pose/occlusion review.
+The fallback is fixed explanatory copy, not another model inference, and an
+edited caption always replaces it.</p>
+          <p>CLI output also includes <code>timeline.svg</code>, referenced by <code>report.html</code> and by the
+          <code>artifacts.timeline</code> field in <code>report.json</code>. It is regenerated from the
+technical records rather than captured from the browser canvas, so it remains
+scalable and preserves categorical × markers for missing face-api detections.</p>
+          <p>It deliberately excludes raw embeddings, raw image data URLs, and diagnostic
+errors unrelated to the story.</p>
+          <h3 id="technical-log">Technical log</h3>
+          <p><code>analysis.ndjson</code> is newline-delimited JSON with a versioned header, sample
+records, journal records, evidence-event records, and a footer. It excludes
+image bytes but keeps exact media timestamps and recommended clip windows.</p>
+          <p>Schema version 4 records whether a baseline was an exact selected frame or an
+automatic medoid, its selected timestamp, skipped anchored neighbours,
+          <code>lastScanMediaTime</code>, and <code>analysis-resumed</code> journal entries. These fields let a
+later processor distinguish deliberate human reference selection from
+automatic search and reconstruct pause boundaries without video pixels. It
+also records person-requested frame checks, their four-way interpretation,
+compact model results, and native-frame metadata without image bytes.</p>
+          <p>The technical log is downloaded separately from the report. This separation
+allows a user to share the report without accidentally sharing detailed model
+telemetry, while retaining a machine-readable research artifact locally.</p>
+          <p>The CLI writes both artifacts even when analysis fails after the source has
+loaded. A failed run is precisely when the reset reasons, last successful
+sample, and model diagnostics are most valuable.</p>
+          <p>The log can be replayed even when the UI layout changes. Its source fingerprint
+lets tooling warn if a different video is supplied later.</p>
+          <p><code>replay-log</code> is intentionally a derivation operation, not another analysis. It
+reads <code>analysis.ndjson</code> and writes <code>report.replayed.json</code> plus <code>timeline.svg</code> in
+the chosen output directory. It does not write a second NDJSON file, seek the
+video, or run any model. The replayed JSON includes diagnostic candidates as
+well as confirmed events, so it demonstrates that archived telemetry remains
+processable but does not replace the original editorial report.</p>
+          <h2 id="three-distinct-model-signals">Three distinct model signals</h2>
+          <h3 id="facelandmarker-frequent-presence-and-geometry">FaceLandmarker: frequent presence and geometry</h3>
+          <p>FaceLandmarker is the light, frequent sensor. For every sampled media timestamp
+it answers whether a mesh is present and supplies geometry for crop alignment.
+It is not used as an identity matcher.</p>
+          <p>A missing mesh is coverage information, not evidence that makeup affected a
+recogniser. Hands, brushes, pose, framing, motion, and ordinary cuts can all
+remove the mesh temporarily. The technical log and coverage lane retain these
+gaps so a person can understand what the analyser did while unattended, but a
+gap cannot create an evidence event or invoke face-api.</p>
+          <p>The Video Analyser uses MediaPipe in <code>IMAGE</code> mode rather than <code>VIDEO</code> mode. A
+seekable analysis may revisit timestamps during refinement. <code>VIDEO</code> mode
+requires monotonically increasing timestamps, while <code>IMAGE</code> mode describes the
+actual contract: independent decoded frames selected from a file.</p>
+          <h3 id="imageembedder-aligned-visual-drift">ImageEmbedder: aligned visual drift</h3>
+          <p>ImageEmbedder is a generic image-similarity model, not a facial-recognition
+model. It can react to makeup, texture, expression, light, occlusion, and crop
+errors. Its output must be treated as a trigger signal, never proof of identity
+or protection.</p>
+          <p>Before embedding, the 478-point mesh is used to:</p>
+          <ol>
+          <li>find the face extent;</li>
+          <li>find the outer eye landmarks;</li>
+          <li>remove roll;</li>
+          <li>normalise face scale;</li>
+          <li>exclude most background;</li>
+          <li>draw a 224 × 224 aligned crop.</li>
+          </ol>
+          <p>The small crop canvas is produced only at the configured sample cadence. The
+application does not copy every decoded video frame to a canvas.</p>
+          <p>For embedding <code>e_t</code> and baseline embedding <code>e_0</code>, the displayed signal is:</p>
+<pre class="docs-pre"><code>similarity(t) = cosine(e_t, e_0)
+visualDrift(t) = 1 - similarity(t)
+          </code></pre>
+          <p>Smaller drift means more similar visual features. This numeric scale is not
+the face-api L2 scale and is displayed in a separate timeline lane.</p>
+          <h3 id="face-api-sparse-identity-verification">face-api: sparse identity verification</h3>
+          <p>face-api performs detection, 68-point alignment, and a 128-dimensional face
+descriptor. It first runs on the bounded baseline candidates. During the later
+scan it runs only when MediaPipe returns a geometrically and photometrically
+comparable crop and one of these reasons exists:</p>
+          <ul>
+          <li>a MediaPipe face returning after an absence;</li>
+          <li>sustained ImageEmbedder drift;</li>
+          <li>a sudden ImageEmbedder drift jump;</li>
+          <li>a bounded heartbeat that prevents gradual changes from escaping checks.</li>
+          </ul>
+          <p>Only one face-api pass is awaited at a time. The controller stores no pending
+bitmap queue. A cooldown prevents several trigger reasons on adjacent samples
+from producing an uncontrolled burst of work.</p>
+          <p>An <code>async</code> function does not automatically make TensorFlow computation run on
+another CPU thread. The current implementation serialises expensive work and
+yields between samples; this is sufficient for an offline, paused, seekable
+video. A Web Worker should only be introduced after measuring actual UI stalls
+and verifying the vendored backend in a worker environment.</p>
+          <h3 id="multi-person-sources-current-limitation">Multi-person sources: current limitation</h3>
+          <p>The current pipeline is intentionally single-subject but does not yet enforce
+that contract. FaceLandmarker is configured with <code>numFaces: 1</code> and the scan
+reads <code>faceLandmarks[0]</code>. The vendored face-api call is
+          <code>detectSingleFace(...)</code>: despite the underlying detector finding candidates,
+that API returns only the candidate with the highest detection score, or
+          <code>null</code>, rather than an array. The two models select independently from the
+full source frame. With two visible people, MediaPipe's chosen mesh and
+face-api's highest-score detection may therefore refer to different people.
+No bounding-box association, subject identifier, or cross-sample track
+currently distinguishes them, so an apparent descriptor transition in a
+multi-person interval is not trustworthy.</p>
+          <p>The safest first multi-person policy is to configure the frequent detector to
+report more than one mesh, store only compact face counts and boxes, and mark
+every multi-face sample as non-comparable. Such samples would remain technical
+coverage context and could not confirm an event. A later subject-lock design
+could let a person choose the baseline subject and associate candidates by
+box continuity across samples and cuts. Descriptor distance must not be the
+only association rule because that is the very signal the Video Analyser is
+trying to measure. This decision is deliberately left out of the current
+implementation rather than silently guessing a subject.</p>
+          <h2 id="trigger-state-and-event-confirmation">Trigger state and event confirmation</h2>
+          <p>A lightweight sample becomes eligible for face-api verification when at least
+one trigger reason exists:</p>
+          <ul>
+          <li><code>identity-heartbeat</code>;</li>
+          <li><code>mediapipe-face-returned</code>;</li>
+          <li><code>visual-drift-sustained</code>;</li>
+          <li><code>visual-drift-jump</code>.</li>
+          </ul>
+          <p>Sustained drift currently means at least two above-threshold samples in a
+three-sample window. A lost MediaPipe face is logged immediately but does not
+invoke face-api when no crop exists. A return transition invokes face-api only
+after the returned crop is comparable; a mesh with excessive pose, unusable
+exposure, or invalid geometry remains diagnostic coverage rather than report
+evidence.</p>
+          <p>A face-api observation is divergent when either:</p>
+          <ul>
+          <li>MediaPipe has a comparable face crop but face-api returns no detection; or</li>
+          <li>face-api returns a descriptor with L2 distance greater than or equal to 0.6.</li>
+          </ul>
+          <p>One divergent result creates a candidate. Two divergent observations within a
+three-second media window confirm the event. This confirmation rule rejects
+isolated decode glitches without requiring a pixel queue.</p>
+          <p>Confirmation does not by itself claim that makeup defeated recognition. Every
+confirmed event receives one of these classifications:</p>
+          <ul>
+          <li><code>identity-distance</code>: at least two descriptors meet or exceed the configured
+L2 threshold. This is the strongest current identity-change signal;</li>
+          <li><code>detector-divergence</code>: at least two comparable frames contain a MediaPipe
+mesh while face-api returns no face. This requires human review because a hand,
+applicator, pose, or partial occlusion can cause it;</li>
+          <li><code>mixed-divergence</code>: two divergent checks exist, but they do not form either
+homogeneous case above. This also requires review.</li>
+          </ul>
+          <p>The report says “detector divergence — review” rather than calling that event a
+successful transformation. A person may still promote it after inspecting the
+frame or an extracted source clip.</p>
+          <p>Confirmation starts a bounded evidence-refinement pass. FaceLandmarker revisits
+the event interval plus one second on either side at 0.2-second steps and keeps
+only timestamps and quality metrics. It does not retain those frame pixels.
+The three sharpest comparable timestamps are then checked by face-api, in
+order, until one preserves the event's classification: a distance crossing for
+          <code>identity-distance</code>, or a missing face-api detection while MediaPipe still has
+a mesh for <code>detector-divergence</code>. The controller then re-seeks exactly that
+timestamp and captures one native-resolution JPEG. If no refined timestamp
+preserves the signal, it falls back to the sharpest original divergent
+observation rather than substituting a prettier but contradictory image.</p>
+          <p>Candidate events remain in the technical log even when they never reach the
+report. Refinement checks and the final selection reason are journal records,
+so a later tool can reconstruct why that image was chosen.</p>
+          <h2 id="sampling-and-memory-policy">Sampling and memory policy</h2>
+          <p>The scan seeks through media time at a configurable interval. The default is
+0.5 seconds, with UI choices from 0.25 to 2 seconds. This is a coarse analysis,
+not a frame-perfect decoder.</p>
+          <p>For every sample, the session stores only:</p>
+          <ul>
+          <li>media timestamp;</li>
+          <li>face presence;</li>
+          <li>comparison eligibility;</li>
+          <li>visual drift and its active threshold;</li>
+          <li>compact geometry metrics;</li>
+          <li>compact quality metrics.</li>
+          </ul>
+          <p>It does not store raw landmarks, model embeddings, source pixels, canvases,
+          <code>ImageBitmap</code> objects, or a ring buffer. Because a local source is seekable,
+the video itself is the recoverable frame store.</p>
+          <p>Native-resolution JPEG pixels are retained only for:</p>
+          <ul>
+          <li>the selected baseline;</li>
+          <li>confirmed divergence events.</li>
+          </ul>
+          <p>If a later pass needs neighbouring frames, it should seek to neighbouring
+timestamps rather than cache the original scan.</p>
+          <h2 id="files-and-responsibilities">Files and responsibilities</h2>
+          <table>
+          <thead>
+          <tr>
+          <th>File</th>
+          <th>Responsibility</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr>
+          <td><code>loader.html</code></td>
+          <td>Accessible video, analysis controls, timeline, and report shell.</td>
+          </tr>
+          <tr>
+          <td><code>styles/loader.css</code></td>
+          <td>Video Analyser layout only. No Realtime selectors.</td>
+          </tr>
+          <tr>
+          <td><code>lab-js/loader.js</code></td>
+          <td>UI rendering, downloads, editing, and public Playwright API.</td>
+          </tr>
+          <tr>
+          <td><code>lab-js/video-loader/controller.js</code></td>
+          <td>Model lifecycle, seeking, sampling, baseline acquisition, and verification.</td>
+          </tr>
+          <tr>
+          <td><code>lab-js/video-loader/analysis.js</code></td>
+          <td>Pure metrics, robust baselines, and trigger policy.</td>
+          </tr>
+          <tr>
+          <td><code>lab-js/video-loader/session.js</code></td>
+          <td>Versioned session, report projection, technical journal, undo/redo.</td>
+          </tr>
+          <tr>
+          <td><code>scripts-dev/video-loader.cjs</code></td>
+          <td>Specialized Playwright CLI and optional clip post-processing.</td>
+          </tr>
+          </tbody>
+          </table>
+          <p>Every JavaScript and CommonJS function added for this application uses English
+JSDoc. Inline comments explain reasons and constraints rather than restating
+syntax. This tutorial records architectural decisions that would be too broad
+for local source comments.</p>
+          <h2 id="why-the-source-remains-a-normal-video">Why the source remains a normal video</h2>
+          <p>Chromium can decode MP4 and WebM files assigned to an ordinary
+          <code>HTMLVideoElement</code>. Playwright can populate the page's real file input with
+          <code>page.setInputFiles()</code>. There is therefore no reason to convert a long video to
+Y4M or present it as a fake webcam.</p>
+          <p>The source is represented by a Blob URL in the browser. The Blob URL is local
+to the page and is revoked when another file is selected. The analysis session
+stores only source metadata and a bounded provenance fingerprint; it does not
+copy the source into the output directory.</p>
+          <p>The CLI fingerprint is <code>sampled-sha256</code>: SHA-256 over the file size, first MiB,
+and last MiB. This is intentionally bounded for multi-gigabyte recordings. It
+is a provenance guard, not a cryptographic claim over every source byte.</p>
+          <h2 id="model-provenance">Model provenance</h2>
+          <p>The repository vendors the following browser assets:</p>
+          <ul>
+          <li><code>@vladmandic/face-api</code> as a classic global <code>faceapi</code> bundle;</li>
+          <li>MediaPipe Tasks Vision <code>0.10.35</code>;</li>
+          <li>FaceLandmarker <code>float16/1</code> with 478 landmarks;</li>
+          <li>ImageEmbedder MobileNetV3 Small <code>float32/1</code>.</li>
+          </ul>
+          <p>Both MediaPipe tasks explicitly use the CPU delegate. The sampled offline
+workflow does not need continuous GPU throughput, and the CPU path remains
+reliable in headless Playwright, software-rendered documentation captures, and
+machines without a usable WebGL delegate. The chosen delegate is recorded with
+the session model provenance.</p>
+          <p>The face-api bundle currently comes from a floating package URL in the vendor
+refresh documentation. A future vendor refresh should pin the package version
+or record a digest. Reports record model labels so results are not silently
+presented as timeless or implementation-independent.</p>
+          <p>The vendored FaceMatcher default is <code>0.6</code> and accepts a match when the L2
+distance is strictly below that threshold. The Video Analyser therefore uses
+          <code>0.6</code> as its default identity-distance threshold. The threshold and the
+baseline spread are recorded in each report and technical log.</p>
+          <h2 id="browser-automation-contract">Browser automation contract</h2>
+          <p>The UI and Playwright use the same file input and the same browser API. The
+stable entry point is <code>window.gstmxxVideoLoader</code>:</p>
+<pre class="docs-pre"><code>window.gstmxxVideoLoader.isModelsReady();
+window.gstmxxVideoLoader.isSourceLoaded();
+window.gstmxxVideoLoader.isAnalysisRunning();
+window.gstmxxVideoLoader.setSourceMetadata({ fingerprint });
+await window.gstmxxVideoLoader.analyze({
+  start: 0,
+  end: 120,
+  baselineTime: 18,
+  baselineSelectionMode: 'anchored',
+  sampleIntervalSeconds: 0.5,
+});
+window.gstmxxVideoLoader.cancel();
+await window.gstmxxVideoLoader.resume();
+await window.gstmxxVideoLoader.analyzeFrame(83.417);
+window.gstmxxVideoLoader.getSession();
+window.gstmxxVideoLoader.exportBundle();
+          </code></pre>
+          <p>The page also dispatches <code>gstmxx-video-loader:*</code> events for model readiness,
+source readiness, samples, baseline readiness, confirmed events, completion,
+and errors. Automation should prefer this contract over button text or screen
+coordinates.</p>
+          <h2 id="cli-workflow">CLI workflow</h2>
+          <p>Analyse a video:</p>
+<pre class="docs-pre"><code>node scripts-dev/video-loader.cjs analyze \
+  &quot;tests/fixtures/10 Minute Makeup Tutorial For Beginners [PD-Cc5XpY5w].webm&quot; \
+  --output /tmp/beginner-analysis \
+  --baseline-time 18 \
+  --sample-interval 0.5
+          </code></pre>
+          <p>Limit an exploratory pass:</p>
+<pre class="docs-pre"><code>node scripts-dev/video-loader.cjs analyze tests/fixtures/my-moving-face.mp4 \
+  --output /tmp/loader-smoke \
+  --end 20 \
+  --sample-interval 1
+          </code></pre>
+          <p>Generate clips during the same invocation:</p>
+<pre class="docs-pre"><code>node scripts-dev/video-loader.cjs analyze video.webm \
+  --output /tmp/video-report \
+  --clips \
+  --clip-before 2 \
+  --clip-after 3
+          </code></pre>
+          <p>Rebuild diagnostic artifacts without the source video or model inference:</p>
+<pre class="docs-pre"><code>node scripts-dev/video-loader.cjs replay-log \
+  /tmp/video-report/analysis.ndjson \
+  --output /tmp/video-report/replayed
+          </code></pre>
+          <p>Or reprocess a log later:</p>
+<pre class="docs-pre"><code>node scripts-dev/video-loader.cjs extract-clips \
+  /tmp/video-report/analysis.ndjson \
+  video.webm \
+  --output /tmp/video-report/clips
+          </code></pre>
+          <p><code>ffmpeg</code> is used only by <code>extract-clips</code>. The browser analysis path itself has
+no ffmpeg or Y4M dependency.</p>
+          <h2 id="clip-extraction">Clip extraction</h2>
+          <p>Every evidence event records:</p>
+<pre class="docs-pre"><code>{
+  &quot;anchorMediaTime&quot;: 83.417,
+  &quot;recommendedClip&quot;: {
+    &quot;start&quot;: 81.417,
+    &quot;end&quot;: 86.417
+  }
+}
+          </code></pre>
+          <p>The post-processor opens the original source, seeks by media time, and writes a
+short H.264/AAC MP4. Re-encoding is intentional: WebM, MKV, and unusual source
+codecs should produce a broadly usable report clip. The operation is optional
+and does not alter report validity. Before extraction, the source byte size and
+bounded sampled fingerprint must match the provenance stored in the log.</p>
+          <p>The clip extractor has been exercised by replaying real tutorial logs:
+seven-second windows were generated from confirmed event records without
+rerunning MediaPipe, ImageEmbedder, or face-api.</p>
+          <h2 id="real-video-test-corpus">Real-video test corpus</h2>
+          <p>Large research videos under <code>tests/fixtures/</code> are local-only and git-ignored by
+video extension rather than source ID or title. <code>my-moving-face.mp4</code> is an
+explicit exception because it is the small committed browser fixture.
+They include makeup tutorials and event recordings. Automated CI must continue
+to use the small committed fixture; the large corpus is for manual calibration,
+performance tests, and qualitative review.</p>
+          <p>Recommended progression:</p>
+          <ol>
+          <li><code>my-moving-face.mp4</code> for a short smoke test;</li>
+          <li>the 39 MiB romantic-vampire recording for a realistic makeup pass;</li>
+          <li>longer tutorials to test baseline search and gradual transformations;</li>
+          <li>the 1.8 GiB screencast only after bounded tests pass.</li>
+          </ol>
+          <p>Tests must never overwrite, transcode, move, or copy these sources.</p>
+          <p>The 39 MiB MKV decoded successfully in Chromium during a bounded 30-second
+pass. That run also demonstrated why the reference cannot be inferred from
+chronology alone: the default search selected the stable finished-look title
+card at six seconds. Later detector divergences included a product held in
+front of the face and application in progress, so they were correctly marked
+for review. A person should scrub past the intro and select an exact reference
+frame before a substantive analysis.</p>
+          <p>The <code>hpAi9PM0uAM</code> fixture was also analysed with an explicitly selected
+baseline at <code>00:06.000</code>. The exact 1920 × 1080 frame, ImageEmbedder vector, and
+face-api descriptor remained at <code>6.000</code>; two unstable neighbours were skipped,
+the accepted face-api spread was reported as <code>0.3919</code>, and the story order was
+          <code>baseline</code> followed by the confirmed event. This case is the regression target
+for both “do not drift to 16 seconds” and “do not let a one-second teaser
+automatically precede the baseline”.</p>
+          <p>The 17.361-second <code>ye3W-_tr4fw</code> fixture demonstrates two distinct baseline
+failures. At exactly <code>00:00.000</code>, FaceLandmarker returns no mesh even though a
+face is visible shortly afterwards, so the selected frame itself is reported
+as non-comparable. At <code>00:03.000</code>, MediaPipe supplies enough comparable local
+samples, but only two of the required three nearby frames return face-api
+descriptors while pose, hands, and appearance change rapidly. The latter is
+reported as <code>selected-frame-descriptors-insufficient</code>, not as a claim that
+makeup was already present or that no face existed throughout the clip.</p>
+          <h2 id="known-limitations">Known limitations</h2>
+          <ul>
+          <li>The coarse seek interval can miss a very brief transition. A later refinement
+pass already revisits confirmed-event neighbourhoods at a smaller interval,
+but it cannot recover an event that the coarse trigger never observed.</li>
+          <li>Browser codec support determines whether a given MKV can be decoded.</li>
+          <li>Generic ImageEmbedder drift has not yet been calibrated as a reliable makeup
+signal; it remains a trigger hypothesis.</li>
+          <li>Lighting and expression can still affect the aligned crop.</li>
+          <li>A selected baseline is exact but still cannot provide semantic knowledge of
+“before”. If a person chooses a frame where makeup is already visible, the
+models correctly use that frame and cannot infer that an earlier moment was
+editorially preferable.</li>
+          <li>face-api work is serialised but currently runs in the page's execution
+context, not a dedicated worker.</li>
+          <li>The current report exports single evidence frames and portable HTML/JSON.
+The Loader’s evidence report and the two-photo Ghostyle Transfer workflow have separate inputs and outputs.</li>
+          </ul>
+          <h2 id="test-strategy">Test strategy</h2>
+          <p>Pure unit tests cover:</p>
+          <ul>
+          <li>Euclidean and cosine metrics;</li>
+          <li>medoid selection and robust noise;</li>
+          <li>anchored-reference calibration;</li>
+          <li>trigger cooldown and sustained-vote logic;</li>
+          <li>event merging and confirmation;</li>
+          <li>technical-log exclusion of image bytes;</li>
+          <li>editorial undo and redo.</li>
+          </ul>
+          <p>Browser tests mock model runtimes to verify:</p>
+          <ul>
+          <li>the page never requests a camera;</li>
+          <li>Playwright can use <code>setInputFiles()</code>;</li>
+          <li>the public automation API becomes ready;</li>
+          <li>source metadata, progress, report, and log stay separately addressable.</li>
+          <li>cancellation preserves a visible checkpoint and resume does not rebuild the
+baseline.</li>
+          </ul>
+          <p>Manual real-video validation records duration, sampling interval, wall-clock
+time, sample count, face-api count, confirmed events, false positives, and
+missed visually obvious transitions. Threshold changes require evidence from
+that calibration rather than adjustment by appearance alone.</p>
+        </article>
+
+        <aside class="docs-toc">
+          <h2>On this page</h2>
+          <nav>
+            <a href="#purpose-and-product-boundary">Purpose and product boundary</a>
+            <a href="#baseline-acquisition">Baseline acquisition</a>
+            <a href="#control-ownership-seeking-and-pausing">Control ownership, seeking, and pausing</a>
+            <a href="#timeline-semantics">Timeline semantics</a>
+            <a href="#person-requested-frame-checks">Person-requested frame checks</a>
+            <a href="#reversible-editorial-choices">Reversible editorial choices</a>
+            <a href="#session-report-and-technical-log">Session, report, and technical log</a>
+            <a href="#three-distinct-model-signals">Three distinct model signals</a>
+            <a href="#trigger-state-and-event-confirmation">Trigger state and event confirmation</a>
+            <a href="#sampling-and-memory-policy">Sampling and memory policy</a>
+            <a href="#files-and-responsibilities">Files and responsibilities</a>
+            <a href="#why-the-source-remains-a-normal-video">Why the source remains a normal video</a>
+            <a href="#model-provenance">Model provenance</a>
+            <a href="#browser-automation-contract">Browser automation contract</a>
+            <a href="#cli-workflow">CLI workflow</a>
+            <a href="#clip-extraction">Clip extraction</a>
+            <a href="#real-video-test-corpus">Real-video test corpus</a>
+            <a href="#known-limitations">Known limitations</a>
+            <a href="#test-strategy">Test strategy</a>
+          </nav>
+        </aside>
+      </div>

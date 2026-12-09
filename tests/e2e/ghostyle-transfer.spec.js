@@ -108,7 +108,7 @@ test('recovers from an invalid photo on mobile and shares its saved reference wi
    expect(archive.faces[0]).toEqual(archiveBeforeSave.faces[0]);
    expect(archive.faces[1].descriptor).toHaveLength(128);
    expect(archive.faces[1].thumbnail).toMatch(/^data:image\/jpeg;base64,/);
-   await page.getByRole('link', { name: 'Workshop Lab' }).click();
+   await page.getByRole('link', { name: 'Makeup Lab' }).click();
    await page.getByRole('button', { name: /Faces/ }).click();
    await expect(page.getByRole('img', { name: 'Saved face #5' })).toBeVisible();
 });

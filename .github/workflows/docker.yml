@@ -8,7 +8,7 @@
 #
 # Publishing uses only the workflow's own GITHUB_TOKEN (no secret to create or
 # rotate) and attaches a signed build-provenance attestation to the image.
-# Procedure and first-time setup: tutorials/localfuzzer-docker.md §5.
+# Procedure and first-time setup: docs-src/en/maintain-ghostyle-fuzzer.body.html, "CI and publishing".
 name: Docker image
 
 on:

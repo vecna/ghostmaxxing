@@ -22,4 +22,4 @@ review classifications, report projection, separately downloadable NDJSON
 technical log, and reversible editorial actions.
 
 The detailed product boundary, signal semantics, calibration decisions, CLI
-contract, and test policy live in `../../tutorials/video-loader.md`.
+contract, and test policy live in `docs-src/en/develop-video-analyser.body.html`.

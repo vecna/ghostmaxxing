@@ -51,7 +51,7 @@ Keys must stay lowercase with underscores, for example `face_saved_status`.
 
 8. Upload the refreshed `translations/ghostmaxxing.pot` to Crowdin.
 9. Export/import completed Crowdin translations back into `lab-js/i18n.js` or the future build pipeline.
-10. Test the language selector in the home page, Lab, Realtime, and Video Loader. Verify translated controls in Ghostyle Player and Ghostyle Transfer.
+10. Test the language selector in the home page, the Makeup Lab, the Makeup Inspector and the Video Analyser. Verify translated controls in Ghostyle Player and Ghostyle Transfer.
 
 ## Language Selection Persistence
 

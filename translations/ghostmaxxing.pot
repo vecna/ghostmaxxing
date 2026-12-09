@@ -5,7 +5,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Ghostmaxxing 1.3.0\n"
-"POT-Creation-Date: 2026-11-28\n"
+"POT-Creation-Date: 2026-12-08\n"
 "Language-Team: NotYetExisting <translators at vecna dot eu>\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 
@@ -358,9 +358,9 @@ msgid "Record 2s"
 msgstr ""
 
 #. key: player_lab
-#. it: Lab per workshop
+#. it: Makeup Lab
 #: lab-js/i18n.js
-msgid "Workshop Lab"
+msgid "Makeup Lab"
 msgstr ""
 
 #. key: player_tracking_error
@@ -496,9 +496,9 @@ msgid "Code"
 msgstr ""
 
 #. key: lab_about_guide
-#. it: Usare il Lab nei workshop
+#. it: Usare il Makeup Lab
 #: lab-js/i18n.js
-msgid "Use the workshop Lab"
+msgid "Use the Makeup Lab"
 msgstr ""
 
 #. key: lab_about_recognition
@@ -508,9 +508,9 @@ msgid "How face recognition works"
 msgstr ""
 
 #. key: lab_about_video
-#. it: Analizzatore video
+#. it: Video Analyser
 #: lab-js/i18n.js
-msgid "Video analyser"
+msgid "Video Analyser"
 msgstr ""
 
 #. key: lab_about_workshops
@@ -2505,9 +2505,9 @@ msgid "[auto-find-loop] tick error:"
 msgstr ""
 
 #. key: loader_page_title
-#. it: Loader video — Ghostmaxxing
+#. it: Video Analyser — Ghostmaxxing
 #: loader.html:7
-msgid "Video Loader — Ghostmaxxing"
+msgid "Video Analyser — Ghostmaxxing"
 msgstr ""
 
 #. Glossary: MP4, face engines, 2D, 3D.
@@ -2524,9 +2524,9 @@ msgid "Ghostmaxxing homepage"
 msgstr ""
 
 #. key: loader_subtitle
-#. it: Loader video interno
+#. it: Video Analyser
 #: loader.html:24
-msgid "Internal video loader"
+msgid "Video Analyser"
 msgstr ""
 
 #. key: loader_loading_models_status
@@ -2536,9 +2536,9 @@ msgid "loading models"
 msgstr ""
 
 #. key: loader_title
-#. it: Loader di test video makeup
+#. it: Video Analyser
 #: loader.html:37
-msgid "Makeup Video Test Loader"
+msgid "Video Analyser"
 msgstr ""
 
 #. key: loader_stage_label
@@ -2807,15 +2807,15 @@ msgid "Internal tools"
 msgstr ""
 
 #. key: video_loader_link
-#. it: Video Loader
+#. it: Video Analyser
 #: index.html
-msgid "Video Loader"
+msgid "Video Analyser"
 msgstr ""
 
 #. key: realtime_visualizer_link
-#. it: Visualizzatore spazio latente
+#. it: Makeup Inspector
 #: index.html
-msgid "Latent Space Visualizer"
+msgid "Makeup Inspector"
 msgstr ""
 
 #. Glossary: face recognition, overlay, adversarial camouflage.

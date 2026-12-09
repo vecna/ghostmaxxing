@@ -1,137 +1,125 @@
       <section class="content-page__header-area gm-prose" aria-labelledby="fuzzer-report-title">
-        <span class="content-page__kicker">Local Fuzzer · Report guide</span>
-        <h1 id="fuzzer-report-title">Read the report as a conditional experiment.</h1>
-        <p class="content-page__lead">The report shows how random Ghostyle designs changed one face-api pipeline across the clean poses extracted from one video.</p>
-        <p class="content-page__deck">“Escaped” means that this local detector either lost the face or placed its descriptor at or beyond the report threshold. It does not mean anonymous, safe, or protected from another system.</p>
+        <span class="content-page__kicker">Guide · Ghostyle Fuzzer report</span>
+        <h1 id="fuzzer-report-title">Read a Ghostyle Fuzzer report</h1>
+        <p class="content-page__lead">The report shows how each random Ghostyle changed the result of the face-api model, on the clean poses of one video.</p>
+        <p class="content-page__deck"><strong>&ldquo;Escaped&rdquo; means one of two things: the detector found no face, or the distance was at or above the match threshold of 0.60. It does not mean anonymous or safe.</strong> Read <a href="/docs/understand/#limits">why a result is not a guarantee</a>.</p>
         <div class="content-page__actions">
-          <a class="docs-link docs-link--primary" href="#numbers">Start with the numbers</a>
-          <a class="docs-link" href="/docs/guides/localfuzzer.html">Run the Local Fuzzer</a>
+          <a class="docs-link docs-link--primary" href="#numbers">The numbers</a>
+          <a class="docs-link" href="/docs/guides/localfuzzer.html">Use the Ghostyle Fuzzer</a>
         </div>
       </section>
 
       <div class="docs-reader">
         <article class="docs-article gm-prose">
           <section id="conditions">
-            <span class="docs-eyebrow">Read this first</span>
-            <h2>The conditions are part of every result</h2>
-            <p>Two reports can show different numbers even when they use the same recipe. The result changes with the person, video, pose range, light, blur, face size, clean detection confidence, number of atlas imprints, model files, threshold, recipe settings, random seed, pruning, and inference backend.</p>
+            <h2>The conditions change the numbers</h2>
+            <p>Two reports with the same recipe can show different numbers. Compare two reports only if these conditions are the same.</p>
             <table>
-              <thead><tr><th>Condition</th><th>How it changes the report</th></tr></thead>
+              <thead><tr><th>Condition</th><th>Effect on the report</th></tr></thead>
               <tbody>
-                <tr><td>Face size and sharpness</td><td>A large, crisp face gives the recognition model more texture. A small or blurred face may make detector loss easier while limiting measurable descriptor movement.</td></tr>
-                <tr><td>Pose range</td><td>More extreme poses add fragile views. Poses that face-api cannot recognise cleanly are grey and cannot be scored.</td></tr>
-                <tr><td>Number of imprints</td><td><code>dAtlas</code> uses the nearest clean descriptor. A denser atlas gives a modified face more clean poses it might still match, so headline escape rates from differently sized atlases are not directly comparable.</td></tr>
-                <tr><td>Threshold</td><td>A row escapes identity comparison when <code>dAtlas</code> is at or above the threshold. Moving the threshold can change escape, descriptor, worst-case, and margin values without changing an image.</td></tr>
-                <tr><td>Recipe and seed</td><td>The recipe defines the family of shapes, colours, opacity, zones, and constraints. The seed selects one random design inside that family.</td></tr>
-                <tr><td>Pruning</td><td>A pruned trial was stopped after a subset of poses. It remains useful as search history but is not a complete sweep and should not be compared as though every imprint was measured.</td></tr>
-                <tr><td>Backend and model revision</td><td>GPU and software rendering, browser revisions, and different model files can shift landmarks or descriptors. Compare runs made under the same environment and check control drift.</td></tr>
+                <tr><td>Face size and sharpness</td><td>A large, sharp face gives the model more detail. With a small or blurred face, the detector fails more easily and the distance moves less.</td></tr>
+                <tr><td>Pose range</td><td>Poses far from the front are less stable. The fuzzer cannot score a pose where face-api does not recognise the clean face: the report shows it in grey.</td></tr>
+                <tr><td>Number of imprints</td><td><code>dAtlas</code> uses the nearest clean pose. An atlas with more imprints gives the painted face more clean poses to match. Thus the escape rate becomes lower.</td></tr>
+                <tr><td>Threshold</td><td>A different threshold changes the escape rate, the worst case and the margin for the same images.</td></tr>
+                <tr><td>Recipe and seed</td><td>The recipe sets the shapes, the colours, the opacity and the areas. The seed selects one random Ghostyle from the recipe.</td></tr>
+                <tr><td>Pruning</td><td>The fuzzer stops a pruned trial after some of the poses. Do not compare it with a complete trial.</td></tr>
+                <tr><td>Hardware and model version</td><td>A different graphics processor, browser version or model file can move the landmarks and the descriptors.</td></tr>
               </tbody>
             </table>
           </section>
 
           <section id="numbers">
-            <span class="docs-eyebrow">Core quantities</span>
-            <h2>Distance is not a percentage</h2>
+            <h2>The numbers</h2>
+            <p>A distance is not a percentage. The <a href="/docs/glossary/">glossary</a> defines atlas, imprint, <code>dPair</code>, <code>dAtlas</code>, escape rate, margin and Pareto front.</p>
             <table>
               <thead><tr><th>Number</th><th>Definition</th><th>How to read it</th></tr></thead>
               <tbody>
-                <tr><td><code>dPair</code></td><td>Distance from the modified imprint to the clean descriptor of that same frame.</td><td>How far the overlay moved this exact pose.</td></tr>
-                <tr><td><code>dAtlas</code></td><td>Smallest distance from the modified imprint to any clean descriptor in the atlas.</td><td>The stricter identity result. It is never greater than <code>dPair</code>.</td></tr>
-                <tr><td><code>escape rate</code></td><td>Share of measured imprints where the face was lost or <code>dAtlas</code> reached the threshold.</td><td>Pose coverage within this video, not protection probability.</td></tr>
-                <tr><td><code>lost rate</code></td><td>Share where no face was found even by the weak detection pass.</td><td>Detector failure. No identity distance exists for these rows.</td></tr>
-                <tr><td><code>descriptor escape</code></td><td>Share where a face was found but <code>dAtlas</code> reached the threshold.</td><td>Measured identity movement. <code>escape = lost + descriptor</code>.</td></tr>
-                <tr><td><code>descriptor | detected</code></td><td>Descriptor escapes divided only by rows where a face was detected.</td><td>How often identity moved when the detector still saw a face.</td></tr>
-                <tr><td><code>worst case</code></td><td>Smallest available <code>dAtlas</code> in the trial.</td><td>The easiest pose for this atlas to recognise. One recognised frame may be enough for a camera sequence.</td></tr>
-                <tr><td><code>median margin</code></td><td>Median of <code>dAtlas − threshold</code> over rows with distances.</td><td>Positive is typically beyond the line; negative is typically within it. It is not reported meaningfully when most rows are lost.</td></tr>
-                <tr><td><code>coverage</code></td><td>Share of the anchor face oval beneath at least one stroke.</td><td>Painted area, not efficacy.</td></tr>
+                <tr><td><code>dPair</code></td><td>Distance from the painted imprint to the clean imprint of the same frame.</td><td>How far the Ghostyle moved this pose.</td></tr>
+                <tr><td><code>dAtlas</code></td><td>Smallest distance from the painted imprint to all the clean imprints of the atlas.</td><td>The stricter result. It is never larger than <code>dPair</code>.</td></tr>
+                <tr><td><code>escape rate</code></td><td>Part of the imprints where the face was lost or <code>dAtlas</code> was at or above the threshold.</td><td>How many poses of this video escaped.</td></tr>
+                <tr><td><code>lost rate</code></td><td>Part of the imprints where the detector found no face.</td><td>A failure of detection. These rows have no distance.</td></tr>
+                <tr><td><code>descriptor escape</code></td><td>Part of the imprints where the detector found a face and <code>dAtlas</code> was at or above the threshold.</td><td>A failure of comparison. <code>escape = lost + descriptor</code>.</td></tr>
+                <tr><td><code>descriptor | detected</code></td><td>Descriptor escapes divided by the rows with a detected face.</td><td>How frequently the comparison failed when the detector found a face.</td></tr>
+                <tr><td><code>worst case</code></td><td>Smallest <code>dAtlas</code> of the trial.</td><td>The pose that the model recognises most easily. One recognised frame can be sufficient for a camera.</td></tr>
+                <tr><td><code>median margin</code></td><td>Median of <code>dAtlas − threshold</code>.</td><td>Positive: most poses are above the threshold. Negative: most poses are below it.</td></tr>
+                <tr><td><code>coverage</code></td><td>Part of the face oval that has paint on it.</td><td>Painted area. It is not a measure of the effect.</td></tr>
               </tbody>
             </table>
             <div class="docs-report-example">
-              <span class="docs-report-example__label">Worked example · illustrative values</span>
+              <span class="docs-report-example__label">Example</span>
               <p><strong>escape 42% = lost 18% + descriptor 24%</strong></p>
-              <p>Across 50 clean poses, about 21 escaped: 9 because no face was detected and 12 because a detected descriptor crossed the threshold. If <code>descriptor | detected</code> is 29%, that means 12 of the 41 detected rows moved beyond the threshold. A <code>worst case</code> of 0.31 still leaves at least one readily recognisable pose when the threshold is 0.60.</p>
+              <p>Of 50 clean poses, 21 escaped: 9 with no detected face and 12 with a distance at or above the threshold. <code>descriptor | detected</code> is 29%: 12 of the 41 rows with a detected face. A <code>worst case</code> of 0.31 means that the model easily recognises one pose or more.</p>
             </div>
           </section>
 
           <section id="header-summary">
-            <span class="docs-eyebrow">Before the charts</span>
-            <h2>Read the atlas facts and recipe summary</h2>
-            <p>The header identifies the source video, frame size, frame rate, duration, clean imprints, pose gaps, skin swatch, threshold, and number of runs. The recipe summary then reports complete sweeps, mean escape split into detector loss and descriptor movement, conditional descriptor movement, and mean coverage.</p>
-            <p>Do not start with the largest escape number. First check whether the atlas is sharp and broad enough for the question, how much of escape is detector loss, and whether all recipes used the same atlas and threshold.</p>
+            <h2>Start with the atlas and the summary</h2>
+            <p>The top of the report shows the video, the number of clean imprints, the gaps in the poses, the threshold and the number of runs. The recipe summary shows the mean escape rate, divided into lost and descriptor.</p>
+            <p>Before you read the largest escape rate, check three things: the atlas is sharp and has sufficient poses, how much of the escape is &ldquo;lost&rdquo;, and all the recipes used the same atlas and threshold.</p>
           </section>
 
           <section id="two-criteria">
-            <span class="docs-eyebrow">Report view</span>
             <h2>1 · Two criteria</h2>
-            <p>Each point is one trial. Escape rate is the share of clean poses that escaped; worst case is the smallest measured dAtlas in that trial. Higher and farther right are stronger in this test. The gold Pareto front contains trials that no other trial beats on both numbers.</p>
-            <div class="docs-report-example"><span class="docs-report-example__label">Example</span><p>A trial at 80% escape and 0.22 worst case covers many poses but still has an easy recognised pose. A trial at 55% and 0.51 covers fewer poses but has no equally easy failure. Neither automatically dominates the other.</p></div>
+            <p>Each point is one trial. The two axes are the escape rate and the worst case. The escape rate is the part of the clean poses that escaped. The worst case is the smallest dAtlas of the trial. Higher and more to the right is stronger in this test. The gold line is the Pareto front: the trials that no other trial beats on the two numbers.</p>
+            <div class="docs-report-example"><span class="docs-report-example__label">Example</span><p>A trial with 80% escape and a worst case of 0.22 escapes on many poses, but one pose is easy to recognise. A trial with 55% and 0.51 escapes on fewer poses and has no easy pose. Neither is better on the two criteria.</p></div>
           </section>
 
           <section id="leaderboard">
-            <span class="docs-eyebrow">Report view</span>
             <h2>2 · Leaderboard</h2>
-            <p>Read escape as lost + descr. Lost means the detector returned no face; descr means it found a face but the descriptor was at or beyond the identity threshold from every clean pose. Worst is the smallest dAtlas, margin is the typical distance above or below the threshold, and coverage is the share of the face oval painted.</p>
-            <p>A Pareto badge marks a non-dominated trial. Sorting is a way to ask a question, not a universal ranking: sort by descriptor movement when identity change matters, by lost rate when studying detector fragility, or by worst case when looking for designs without one obvious recognised pose.</p>
+            <p>Escape is lost + descr. Lost: the detector found no face. Descr: the detector found a face and its distance from all the clean poses was at or above the threshold. Worst is the smallest dAtlas. Margin is the median distance above or below the threshold. Coverage is the part of the face oval that has paint on it.</p>
+            <p>A Pareto badge shows a trial on the Pareto front.</p>
+            <p>Sort by the column that answers your question: descriptor escape for a change of identity, lost rate for a failure of detection, worst case for a Ghostyle with no easy pose.</p>
           </section>
 
           <section id="trial">
-            <span class="docs-eyebrow">Report view</span>
             <h2>3 · Trial</h2>
-            <p>This is the selected trial: its seed makes the random design reproducible with the same atlas and recipe. The preview, palette, coverage, crossed regions and command describe the input; the scores describe only this face, video, model and threshold.</p>
-            <p>A materialised trial links to its Ghostyle module, per-pose CSV, and pose sheet. The anchor preview is not the result by itself; read it together with the evasion profile and pose map.</p>
+            <p>This is the selected trial. Its seed gives the same Ghostyle again with the same atlas and recipe. The image, the colours, the coverage and the command describe the input. The scores are for this face, video, model and threshold only.</p>
+            <p>A saved trial has links to its Ghostyle file, a CSV file with one row for each pose, and a sheet of pose images.</p>
 
             <h3 id="profile">Evasion profile</h3>
-            <p>Each mark is one clean pose placed at its video time. dAtlas is the distance to the nearest clean pose and dPair is the distance to the same frame. Values at or above the threshold escape identity matching; a triangle means no face was detected, so no distance exists. The grey band is ordinary clean-pose drift.</p>
-            <p>When <code>dPair</code> crosses the line but <code>dAtlas</code> does not, the overlay moved away from its own clean frame but remained close to another clean pose in the atlas. This is why denser atlases can produce lower escape rates.</p>
+            <p>Each mark is one clean pose at its time in the video. dAtlas is the distance to the nearest clean pose. dPair is the distance to the same frame. A value at or above the threshold escapes. A triangle means that the detector found no face, thus there is no distance. The grey band is the normal change between clean poses.</p>
+            <p>If <code>dPair</code> is above the threshold and <code>dAtlas</code> is not, the Ghostyle moved the face away from its own clean frame but near a different clean pose.</p>
 
             <h3 id="pose-map">Pose map</h3>
-            <p>Each cell is one yaw × pitch bin. Red is below the identity threshold, teal is at or above it, × means the detector lost the face, and grey means the pose was visible to MediaPipe but face-api could not recognise it cleanly, so the fuzzer cannot score it.</p>
-            <p>Look for contiguous regions rather than one isolated teal cell. A design that works only at a single extreme pose is less repeatable than one that changes neighbouring frontal and turned poses.</p>
+            <p>Each cell is one head angle: left-right by up-down. Red is below the threshold. Teal is at or above it. × means that the detector found no face. Grey means that face-api did not recognise the clean pose, thus the fuzzer cannot score it.</p>
+            <p>Look for areas of teal cells that touch. A Ghostyle that works on one extreme pose only is less reliable.</p>
           </section>
 
           <section id="matrix">
-            <span class="docs-eyebrow">Report view</span>
             <h2>4 · Fuzz matrix</h2>
-            <p>Rows are trials and columns are clean pose imprints. Colour uses the same dAtlas scale as the pose map. Bright teal rows are broadly successful trials; persistent red columns are poses that defeat many designs. A missing or grey cell is not evidence of escape.</p>
-            <p>A vertical red band suggests a hard pose or an atlas imprint that is insensitive to the recipe. A teal row suggests a broadly effective trial within this atlas. Re-sort rows by escape rate or worst case and columns by yaw or time to see whether the structure follows design, pose, or recording order.</p>
+            <p>The rows are trials and the columns are clean imprints. The colours are those of the pose map. A teal row is a trial that works on many poses. A red column is a pose that defeats many Ghostyles. A grey or empty cell is not an escape.</p>
+            <p>Sort the rows by escape rate or worst case, and the columns by angle or time. Then you can see if the pattern follows the Ghostyle, the pose or the time of the recording.</p>
           </section>
 
           <section id="what-matters">
-            <span class="docs-eyebrow">Report view</span>
             <h2>5 · What matters</h2>
-            <p>Each point is one complete trial, comparing a design property with an outcome. Pearson r ranges from −1 to +1 and describes linear co-movement in this recipe only. It does not establish that the property caused the result; small samples and clustered points make r unstable.</p>
-            <div class="docs-report-example"><span class="docs-report-example__label">Example</span><p><code>r = 0.48, n = 80</code> for eye coverage against lost rate means trials with more painted eye area tended to lose detection more often in these 80 complete trials. It does not prove that eye coverage caused the loss or that the relation transfers to another face or recipe.</p></div>
+            <p>Each point is one complete trial. The view compares one property of the Ghostyle with one result. Pearson r is between −1 and +1. It shows that two values change together in this recipe. It does not show a cause. With few trials, r is not stable.</p>
+            <div class="docs-report-example"><span class="docs-report-example__label">Example</span><p><code>r = 0.48, n = 80</code> for eye coverage and lost rate: in these 80 trials, more paint on the eyes came with more lost faces.</p></div>
           </section>
 
           <section id="compare">
-            <span class="docs-eyebrow">Report view</span>
             <h2>6 · Compare</h2>
-            <p>The lines place up to four trials on the same video timeline. Compare where their dAtlas profiles cross the threshold and where detection is lost. This view compares designs inside one atlas; headline escape rates from atlases with different pose ranges or numbers of imprints are not directly comparable.</p>
-            <p>For several videos, use the Local Fuzzer’s <strong>Compare selected</strong> result. Prefer paired seeds and inspect the same design face by face, together with scale, sharpness, clean score, noise floor, pose range, and unrecognised bins.</p>
+            <p>The lines show a maximum of four trials on the timeline of the video. Compare where each dAtlas line goes above the threshold and where the face is lost. This view compares Ghostyles in one atlas. Do not compare the escape rates of atlases that have different poses or a different number of imprints.</p>
+            <p>To compare videos, use <strong>Compare selected</strong> in the fuzzer page, with the same seeds. Check the conditions in the first table.</p>
           </section>
 
           <section id="print">
-            <span class="docs-eyebrow">PDF and paper</span>
-            <h2>The printed report expands every recipe</h2>
-            <p>In a browser, the report menu switches between recipes and links back to this guide. When printed or saved as PDF, the interactive menu is removed and every recipe is rendered in sequence. The explanatory boxes from this page appear below the visualizations of the first recipe only; scroll back to that first recipe when reading later recipes.</p>
-            <p>Enable background graphics in the browser’s print dialog if you want the red–teal scales to retain their full visual distinction. The labels and numeric values remain the authoritative reading.</p>
+            <h2>Print the report</h2>
+            <p>The printed report or PDF shows all the recipes, one after the other. The reading notes are below the first recipe only. In the print dialog, enable background graphics to keep the colours.</p>
           </section>
 
           <section id="limits">
-            <span class="docs-eyebrow">Limits</span>
-            <h2>What the report cannot establish</h2>
+            <h2>Limits of the report</h2>
             <ul>
-              <li>It does not test a named commercial or public-space recognition system.</li>
-              <li>It does not establish transfer to another person, camera, distance, light, model, or future frame.</li>
-              <li>It cannot score poses that face-api did not recognise cleanly.</li>
-              <li>It does not measure human recognition, liveness checks, gait, body tracking, or other biometric signals.</li>
-              <li>A high detector-lost rate and a high descriptor-escape rate are different mechanisms and should not be collapsed into one claim.</li>
+              <li>It cannot score a pose where face-api does not recognise the clean face.</li>
+              <li>Lost rate and descriptor escape are two different failures. Do not add them into one claim.</li>
+              <li>The general limits are in <a href="/docs/understand/#limits">why a result is not a guarantee</a>.</li>
             </ul>
           </section>
 
           <nav class="docs-next" aria-label="Continue reading">
-            <a class="docs-link" href="/docs/guides/localfuzzer.html">&#8592; Run the Local Fuzzer</a>
-            <a class="docs-link" href="/docs/understand/">Understand the Browser Lab &#8594;</a>
+            <a class="docs-link" href="/docs/guides/localfuzzer.html">&#8592; Use the Ghostyle Fuzzer</a>
+            <a class="docs-link" href="/docs/understand/">Understand the results &#8594;</a>
           </nav>
         </article>
 
@@ -139,14 +127,14 @@
           <h2>On this page</h2>
           <nav>
             <a href="#conditions">Conditions</a>
-            <a href="#numbers">Core numbers</a>
+            <a href="#numbers">The numbers</a>
             <a href="#two-criteria">Two criteria</a>
             <a href="#leaderboard">Leaderboard</a>
             <a href="#trial">Trial and pose views</a>
             <a href="#matrix">Fuzz matrix</a>
             <a href="#what-matters">What matters</a>
             <a href="#compare">Compare</a>
-            <a href="#print">Printing</a>
+            <a href="#print">Print</a>
             <a href="#limits">Limits</a>
           </nav>
         </aside>

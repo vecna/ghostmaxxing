@@ -24,7 +24,7 @@ Related-project generation lives beside its data in `projects/`, mirroring the e
 
 - `code2prompt.js` — generates filtered prompt bundles for AI tooling. It defines namespace-based include/exclude rules for design work, lab/runtime work, testing, copy review, repo map summaries, and a full snapshot safety-net export.
 
-- `capture-doc-screenshots.cjs` — drives the released Lab and Video Loader interfaces with Playwright and committed media fixtures. It writes localized, repeatable screenshots plus `manifest.json` and a Markdown index under `docs/assets/screenshots/`. Each manifest entry records the PNG dimensions, aspect ratio, byte size, capture crop, and source viewport. Pass `--include-brush` to add a separate, scripted Face Brush example; it is excluded from the default documentation run because it demonstrates an optional authoring workflow rather than a core result.
+- `capture-doc-screenshots.cjs` — drives the released Lab and Video Analyser interfaces with Playwright and committed media fixtures. It writes localized, repeatable screenshots plus `manifest.json` and a Markdown index under `docs/assets/screenshots/`. Each manifest entry records the PNG dimensions, aspect ratio, byte size, capture crop, and source viewport. Pass `--include-brush` to add a separate, scripted Face Brush example; it is excluded from the default documentation run because it demonstrates an optional authoring workflow rather than a core result.
 
 - `extract-i18n-pot.cjs` — extracts the translation strings from `lab-js/i18n.js` and writes the POT and CSV summary files into `translations/`. It is intentionally excluded from the main prompt bundles because it operates on the localization catalog and translation-maintenance artifacts, not on the live app logic.
 

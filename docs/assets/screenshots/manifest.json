@@ -1,11 +1,12 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-22T21:01:17.361Z",
+  "generatedAt": "2026-12-08T22:58:03.789Z",
   "generator": "scripts-dev/capture-doc-screenshots.cjs",
   "output": "docs/assets/screenshots",
   "locales": [
     "en",
-    "it"
+    "it",
+    "pt"
   ],
   "viewports": [
     "desktop"
@@ -16,7 +17,7 @@
     "loader"
   ],
   "loaderTimestampSeconds": 3,
-  "includeBrush": true,
+  "includeBrush": false,
   "fixtures": {
     "fakeCamera": "tests/fixtures/mock-face.y4m",
     "loaderVideo": "tests/fixtures/my-moving-face.mp4"
@@ -31,7 +32,7 @@
       "widthPx": 1440,
       "heightPx": 1000,
       "aspectRatio": 1.44,
-      "fileSizeBytes": 394880,
+      "fileSizeBytes": 371721,
       "capture": {
         "kind": "viewport"
       },
@@ -52,7 +53,7 @@
       "widthPx": 1440,
       "heightPx": 1000,
       "aspectRatio": 1.44,
-      "fileSizeBytes": 396918,
+      "fileSizeBytes": 375361,
       "capture": {
         "kind": "viewport"
       },
@@ -73,7 +74,7 @@
       "widthPx": 1440,
       "heightPx": 1000,
       "aspectRatio": 1.44,
-      "fileSizeBytes": 404565,
+      "fileSizeBytes": 407276,
       "capture": {
         "kind": "viewport"
       },
@@ -94,7 +95,7 @@
       "widthPx": 1440,
       "heightPx": 1000,
       "aspectRatio": 1.44,
-      "fileSizeBytes": 465775,
+      "fileSizeBytes": 442268,
       "capture": {
         "kind": "viewport"
       },
@@ -115,7 +116,7 @@
       "widthPx": 1440,
       "heightPx": 1000,
       "aspectRatio": 1.44,
-      "fileSizeBytes": 253798,
+      "fileSizeBytes": 248467,
       "capture": {
         "kind": "viewport"
       },
@@ -136,7 +137,7 @@
       "widthPx": 1440,
       "heightPx": 1000,
       "aspectRatio": 1.44,
-      "fileSizeBytes": 285571,
+      "fileSizeBytes": 279063,
       "capture": {
         "kind": "viewport"
       },
@@ -149,27 +150,6 @@
       "stateSource": "live interface with committed fixtures"
     },
     {
-      "id": "player-02-brush",
-      "page": "ghostyle-player.html",
-      "locale": "en",
-      "viewport": "desktop",
-      "file": "en/desktop/player-02-brush.png",
-      "widthPx": 1440,
-      "heightPx": 1000,
-      "aspectRatio": 1.44,
-      "fileSizeBytes": 282672,
-      "capture": {
-        "kind": "viewport"
-      },
-      "sourceViewport": {
-        "widthCssPx": 1440,
-        "heightCssPx": 1000,
-        "deviceScaleFactor": 1
-      },
-      "purpose": "A face-anchored stroke from the native brush.",
-      "stateSource": "live interface with committed fixtures"
-    },
-    {
       "id": "loader-01-empty",
       "page": "loader.html",
       "locale": "en",
@@ -178,7 +158,7 @@
       "widthPx": 1384,
       "heightPx": 1045,
       "aspectRatio": 1.3244,
-      "fileSizeBytes": 438874,
+      "fileSizeBytes": 417763,
       "capture": {
         "kind": "element",
         "selector": ".loader-stage"
@@ -200,7 +180,7 @@
       "widthPx": 1384,
       "heightPx": 1045,
       "aspectRatio": 1.3244,
-      "fileSizeBytes": 398187,
+      "fileSizeBytes": 378124,
       "capture": {
         "kind": "element",
         "selector": ".loader-stage"
@@ -222,7 +202,7 @@
       "widthPx": 1384,
       "heightPx": 1520,
       "aspectRatio": 0.9105,
-      "fileSizeBytes": 545219,
+      "fileSizeBytes": 534966,
       "capture": {
         "kind": "element",
         "selector": ".loader-report"
@@ -244,7 +224,7 @@
       "widthPx": 1440,
       "heightPx": 1000,
       "aspectRatio": 1.44,
-      "fileSizeBytes": 394735,
+      "fileSizeBytes": 378898,
       "capture": {
         "kind": "viewport"
       },
@@ -265,7 +245,7 @@
       "widthPx": 1440,
       "heightPx": 1000,
       "aspectRatio": 1.44,
-      "fileSizeBytes": 399844,
+      "fileSizeBytes": 371684,
       "capture": {
         "kind": "viewport"
       },
@@ -286,7 +266,7 @@
       "widthPx": 1440,
       "heightPx": 1000,
       "aspectRatio": 1.44,
-      "fileSizeBytes": 401191,
+      "fileSizeBytes": 399426,
       "capture": {
         "kind": "viewport"
       },
@@ -307,7 +287,7 @@
       "widthPx": 1440,
       "heightPx": 1000,
       "aspectRatio": 1.44,
-      "fileSizeBytes": 465536,
+      "fileSizeBytes": 379940,
       "capture": {
         "kind": "viewport"
       },
@@ -328,7 +308,7 @@
       "widthPx": 1440,
       "heightPx": 1000,
       "aspectRatio": 1.44,
-      "fileSizeBytes": 253508,
+      "fileSizeBytes": 239401,
       "capture": {
         "kind": "viewport"
       },
@@ -349,7 +329,7 @@
       "widthPx": 1440,
       "heightPx": 1000,
       "aspectRatio": 1.44,
-      "fileSizeBytes": 287003,
+      "fileSizeBytes": 276116,
       "capture": {
         "kind": "viewport"
       },
@@ -362,27 +342,6 @@
       "stateSource": "live interface with committed fixtures"
     },
     {
-      "id": "player-02-brush",
-      "page": "ghostyle-player.html",
-      "locale": "it",
-      "viewport": "desktop",
-      "file": "it/desktop/player-02-brush.png",
-      "widthPx": 1440,
-      "heightPx": 1000,
-      "aspectRatio": 1.44,
-      "fileSizeBytes": 274702,
-      "capture": {
-        "kind": "viewport"
-      },
-      "sourceViewport": {
-        "widthCssPx": 1440,
-        "heightCssPx": 1000,
-        "deviceScaleFactor": 1
-      },
-      "purpose": "A face-anchored stroke from the native brush.",
-      "stateSource": "live interface with committed fixtures"
-    },
-    {
       "id": "loader-01-empty",
       "page": "loader.html",
       "locale": "it",
@@ -391,7 +350,7 @@
       "widthPx": 1384,
       "heightPx": 1045,
       "aspectRatio": 1.3244,
-      "fileSizeBytes": 438874,
+      "fileSizeBytes": 417763,
       "capture": {
         "kind": "element",
         "selector": ".loader-stage"
@@ -413,7 +372,7 @@
       "widthPx": 1384,
       "heightPx": 1045,
       "aspectRatio": 1.3244,
-      "fileSizeBytes": 397754,
+      "fileSizeBytes": 378542,
       "capture": {
         "kind": "element",
         "selector": ".loader-stage"
@@ -435,7 +394,199 @@
       "widthPx": 1384,
       "heightPx": 1520,
       "aspectRatio": 0.9105,
-      "fileSizeBytes": 545219,
+      "fileSizeBytes": 534966,
+      "capture": {
+        "kind": "element",
+        "selector": ".loader-report"
+      },
+      "sourceViewport": {
+        "widthCssPx": 1440,
+        "heightCssPx": 1000,
+        "deviceScaleFactor": 1
+      },
+      "purpose": "The model-separated timeline and report after a bounded local-video analysis.",
+      "stateSource": "live interface with committed fixtures"
+    },
+    {
+      "id": "lab-01-camera",
+      "page": "lab.html",
+      "locale": "pt",
+      "viewport": "desktop",
+      "file": "pt/desktop/lab-01-camera.png",
+      "widthPx": 1440,
+      "heightPx": 1000,
+      "aspectRatio": 1.44,
+      "fileSizeBytes": 378960,
+      "capture": {
+        "kind": "viewport"
+      },
+      "sourceViewport": {
+        "widthCssPx": 1440,
+        "heightCssPx": 1000,
+        "deviceScaleFactor": 1
+      },
+      "purpose": "The workshop camera and recognition history.",
+      "stateSource": "live interface with committed fixtures"
+    },
+    {
+      "id": "lab-02-recognised",
+      "page": "lab.html",
+      "locale": "pt",
+      "viewport": "desktop",
+      "file": "pt/desktop/lab-02-recognised.png",
+      "widthPx": 1440,
+      "heightPx": 1000,
+      "aspectRatio": 1.44,
+      "fileSizeBytes": 390580,
+      "capture": {
+        "kind": "viewport"
+      },
+      "sourceViewport": {
+        "widthCssPx": 1440,
+        "heightCssPx": 1000,
+        "deviceScaleFactor": 1
+      },
+      "purpose": "A saved reference and its current match.",
+      "stateSource": "live interface with committed fixtures"
+    },
+    {
+      "id": "lab-04-2d-points",
+      "page": "lab.html",
+      "locale": "pt",
+      "viewport": "desktop",
+      "file": "pt/desktop/lab-04-2d-points.png",
+      "widthPx": 1440,
+      "heightPx": 1000,
+      "aspectRatio": 1.44,
+      "fileSizeBytes": 398811,
+      "capture": {
+        "kind": "viewport"
+      },
+      "sourceViewport": {
+        "widthCssPx": 1440,
+        "heightCssPx": 1000,
+        "deviceScaleFactor": 1
+      },
+      "purpose": "The Lab camera with the 2D landmarks enabled.",
+      "stateSource": "live interface with committed fixtures"
+    },
+    {
+      "id": "lab-05-3d-mesh",
+      "page": "lab.html",
+      "locale": "pt",
+      "viewport": "desktop",
+      "file": "pt/desktop/lab-05-3d-mesh.png",
+      "widthPx": 1440,
+      "heightPx": 1000,
+      "aspectRatio": 1.44,
+      "fileSizeBytes": 447277,
+      "capture": {
+        "kind": "viewport"
+      },
+      "sourceViewport": {
+        "widthCssPx": 1440,
+        "heightCssPx": 1000,
+        "deviceScaleFactor": 1
+      },
+      "purpose": "The Lab camera with the 3D mesh enabled.",
+      "stateSource": "live interface with committed fixtures"
+    },
+    {
+      "id": "lab-08-saved-faces",
+      "page": "lab.html",
+      "locale": "pt",
+      "viewport": "desktop",
+      "file": "pt/desktop/lab-08-saved-faces.png",
+      "widthPx": 1440,
+      "heightPx": 1000,
+      "aspectRatio": 1.44,
+      "fileSizeBytes": 239838,
+      "capture": {
+        "kind": "viewport"
+      },
+      "sourceViewport": {
+        "widthCssPx": 1440,
+        "heightCssPx": 1000,
+        "deviceScaleFactor": 1
+      },
+      "purpose": "The shared local face archive.",
+      "stateSource": "live interface with committed fixtures"
+    },
+    {
+      "id": "player-01-source",
+      "page": "ghostyle-player.html",
+      "locale": "pt",
+      "viewport": "desktop",
+      "file": "pt/desktop/player-01-source.png",
+      "widthPx": 1440,
+      "heightPx": 1000,
+      "aspectRatio": 1.44,
+      "fileSizeBytes": 276504,
+      "capture": {
+        "kind": "viewport"
+      },
+      "sourceViewport": {
+        "widthCssPx": 1440,
+        "heightCssPx": 1000,
+        "deviceScaleFactor": 1
+      },
+      "purpose": "The selected Ghostyle beside its editable source.",
+      "stateSource": "live interface with committed fixtures"
+    },
+    {
+      "id": "loader-01-empty",
+      "page": "loader.html",
+      "locale": "pt",
+      "viewport": "desktop",
+      "file": "pt/desktop/loader-01-empty.png",
+      "widthPx": 1384,
+      "heightPx": 1045,
+      "aspectRatio": 1.3244,
+      "fileSizeBytes": 417763,
+      "capture": {
+        "kind": "element",
+        "selector": ".loader-stage"
+      },
+      "sourceViewport": {
+        "widthCssPx": 1440,
+        "heightCssPx": 1000,
+        "deviceScaleFactor": 1
+      },
+      "purpose": "The Loader before selecting a local video.",
+      "stateSource": "live interface with committed fixtures"
+    },
+    {
+      "id": "loader-02-video-loaded",
+      "page": "loader.html",
+      "locale": "pt",
+      "viewport": "desktop",
+      "file": "pt/desktop/loader-02-video-loaded.png",
+      "widthPx": 1384,
+      "heightPx": 1045,
+      "aspectRatio": 1.3244,
+      "fileSizeBytes": 378314,
+      "capture": {
+        "kind": "element",
+        "selector": ".loader-stage"
+      },
+      "sourceViewport": {
+        "widthCssPx": 1440,
+        "heightCssPx": 1000,
+        "deviceScaleFactor": 1
+      },
+      "purpose": "The committed MP4 loaded at 3.000 seconds with active controls.",
+      "stateSource": "live interface with committed fixtures"
+    },
+    {
+      "id": "loader-03-record-result",
+      "page": "loader.html",
+      "locale": "pt",
+      "viewport": "desktop",
+      "file": "pt/desktop/loader-03-record-result.png",
+      "widthPx": 1384,
+      "heightPx": 1520,
+      "aspectRatio": 0.9105,
+      "fileSizeBytes": 534966,
       "capture": {
         "kind": "element",
         "selector": ".loader-report"

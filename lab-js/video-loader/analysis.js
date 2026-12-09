@@ -11,7 +11,7 @@
 export const DEFAULT_FACE_DISTANCE_THRESHOLD = 0.6;
 
 /**
- * Computes Euclidean distance between equal-length vectors. The Video Loader
+ * Computes Euclidean distance between equal-length vectors. The Video Analyser
  * uses this metric for face-api descriptors: `buildFaceBaseline()` uses it to
  * choose the representative descriptor and measure baseline spread, while the
  * controller uses it to compare later face-api checks with that baseline and
@@ -165,7 +165,7 @@ export function buildFaceBaseline(descriptors) {
 
 /**
  * Uses the human-selected ImageEmbedder vector as the actual baseline while
- * nearby vectors estimate normal visual noise. The Video Loader uses this
+ * nearby vectors estimate normal visual noise. The Video Analyser uses this
  * variant only for an explicitly anchored baseline, ensuring that later
  * visual drift is computed from the frame the person selected rather than a
  * medoid several seconds later.
@@ -197,7 +197,7 @@ export function buildAnchoredEmbeddingBaseline(embeddings, referenceIndex, optio
 
 /**
  * Uses the face-api descriptor from the human-selected frame as the identity
- * baseline and measures nearby descriptor spread around it. The Video Loader
+ * baseline and measures nearby descriptor spread around it. The Video Analyser
  * uses this for explicit baseline selection so every later L2 distance truly
  * originates from the visible baseline card.
  *

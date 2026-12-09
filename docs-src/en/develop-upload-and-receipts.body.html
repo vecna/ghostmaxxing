@@ -1,0 +1,158 @@
+      <section class="content-page__header-area gm-prose" aria-labelledby="page-title">
+        <span class="content-page__kicker">Develop · Upload</span>
+        <h1 id="page-title">Upload, consent and receipts</h1>
+        <p class="content-page__lead">The contract between the browser and the server for a clip: recording, consent, upload, receipt and deletion.</p>
+        <p class="content-page__deck"><strong>The browser sends a clip only after the user selects the consent box.</strong> The <a href="/data-protection.html">data protection page</a> tells users the same facts.</p>
+      </section>
+
+      <div class="docs-reader">
+        <article class="docs-article gm-prose">
+          <h2 id="purpose">Purpose</h2>
+          <p>The upload flow is not a generic file picker. The browser records a short clip,
+keeps the resulting video <code>Blob</code> local, asks for explicit consent, and only then
+posts the clip to the backend moderation queue.</p>
+          <p>The ownership object is the receipt. A receipt gives the user:</p>
+          <ul>
+          <li>the upload id assigned by the backend;</li>
+          <li>the future public URL candidate, if moderation approves publication;</li>
+          <li>the private delete token needed to revoke the upload;</li>
+          <li>a copyable private receipt URL that can restore the receipt on this browser.</li>
+          </ul>
+          <p>Makeup Lab records one second of the camera stream. Ghostyle Player records two seconds of the composited camera and visible layers. The browser chooses the supported recording format.</p>
+          <h2 id="browser-sequence">Browser sequence</h2>
+<pre class="docs-pre"><code>Record button
+  -&gt; MediaRecorder captures the Lab camera stream or the Player canvas stream
+  -&gt; MediaRecorder stops after the tool’s recording duration
+  -&gt; chunks become a video Blob
+  -&gt; the tool dispatches &quot;clipRecorded&quot; on its local EventTarget
+  -&gt; upload-consent.js stores the Blob in the in-memory queue
+  -&gt; upload panel shows preview, metadata, note, and consent checkbox
+  -&gt; explicit consent enables &quot;Submit to moderation&quot;
+  -&gt; FormData POST /api/uploads
+  -&gt; backend returns { ok, uploadId, deleteToken }
+  -&gt; client writes a durable receipt log entry
+          </code></pre>
+          <p><code>FileReader</code> is not part of the normal video path. The app uploads the binary
+          <code>Blob</code> directly with <code>FormData.append('video', blob, filename)</code>. <code>FileReader</code>
+would only be useful if the UI needed a base64 data URL, which is unnecessary
+and less efficient for video.</p>
+          <h2 id="before-consent">Before consent</h2>
+          <p>Before consent, the video is only a browser object:</p>
+<pre class="docs-pre"><code>const blob = new Blob(chunks, { type: mimeType });
+const previewUrl = URL.createObjectURL(blob);
+          </code></pre>
+          <p>The preview URL is local to the page session. It is not a public URL and does
+not send the clip over the network. The current implementation keeps pending
+clips in memory; reloading the page drops unsubmitted clips. Durable storage is
+reserved for receipts, because those are the long-lived ownership records.</p>
+          <h2 id="upload-payload">Upload payload</h2>
+          <p>The backend accepts multipart uploads at:</p>
+<pre class="docs-pre"><code>POST /api/uploads
+          </code></pre>
+          <p>The client sends:</p>
+<pre class="docs-pre"><code>video            Blob, field name required by multer
+kind             &quot;video&quot;
+consent_version  &quot;2026-07-v1&quot;
+app_version      current client version
+channel          makeup for Lab, ghostyles for Player
+ghostyle_id      optional active Ghostyle id
+user_note        optional moderator note
+metrics_json     optional compact local match metrics
+          </code></pre>
+          <p><code>consent_version</code> is a hard gate. The backend rejects uploads that omit it. The
+client constant must therefore move in lockstep with any consent-copy revision.</p>
+          <h2 id="consent-text">Consent text</h2>
+          <p>Consent must describe the real behavior:</p>
+          <ul>
+          <li>the displayed clip is sent to the Ghostmaxxing server;</li>
+          <li>the server stores it in a pending moderation queue;</li>
+          <li>a human moderator may approve or reject it;</li>
+          <li>approved uploads may become reachable on the web, in feeds, and over
+ActivityPub;</li>
+          <li>the private receipt token can ask the origin server to delete the upload;</li>
+          <li>remote copies, caches, screenshots, or federated copies may outlive origin
+deletion.</li>
+          </ul>
+          <p>Describe the Lab clip as camera footage and the Player clip as a composite.</p>
+          <h2 id="receipt">Receipt</h2>
+          <p>The backend returns the upload ID and delete token. The client builds and stores a local receipt with those values, tool-specific links and consent metadata. Its ownership fields include:</p>
+<pre class="docs-pre"><code>{
+  &quot;uploadId&quot;: &quot;uuid&quot;,
+  &quot;deleteToken&quot;: &quot;opaque-secret&quot;
+}
+          </code></pre>
+          <p>The client turns that into a receipt:</p>
+<pre class="docs-pre"><code>{
+  &quot;receiptCode&quot;: &quot;GSTMXX-XXXX-XXXX-XXXX-XXXX&quot;,
+  &quot;uploadId&quot;: &quot;uuid&quot;,
+  &quot;deleteToken&quot;: &quot;opaque-secret&quot;,
+  &quot;publicUrl&quot;: &quot;https://host/videos/uuid.mp4&quot;,
+  &quot;privateUrl&quot;: &quot;https://host/lab.html#receipt=uuid.deleteToken&quot;,
+  &quot;status&quot;: &quot;pending&quot;,
+  &quot;consentVersion&quot;: &quot;2026-07-v1&quot;,
+  &quot;createdAt&quot;: &quot;ISO timestamp&quot;
+}
+          </code></pre>
+          <p>The human receipt code is for display and support. It is not the delete secret.
+The backend-issued <code>deleteToken</code> is the actual revocation credential.</p>
+          <p>The private receipt URL uses the URL hash so the token is read by client-side
+JavaScript and is not sent to the server as part of the normal HTTP request.
+It is still sensitive: anyone with the private receipt URL can revoke that
+upload.</p>
+          <h2 id="revocation">Revocation</h2>
+          <p>The client revokes an upload with:</p>
+<pre class="docs-pre"><code>DELETE /api/uploads/:id
+X-Delete-Token: &lt;deleteToken&gt;
+          </code></pre>
+          <p>Expected states:</p>
+          <ul>
+          <li><code>200</code>: upload deleted from the origin server;</li>
+          <li><code>403</code>: token mismatch;</li>
+          <li><code>404</code>: unknown upload id;</li>
+          <li><code>410</code>: upload was already deleted or rejected;</li>
+          <li>network or <code>5xx</code>: keep the receipt and show a retryable failure.</li>
+          </ul>
+          <p>After a successful revocation, the receipt remains in the local log with a
+deleted status. It should not disappear silently, because it is the user's
+record that revocation was requested from this browser.</p>
+          <h2 id="channels-and-the-ghostyle-identifier">Channels and the Ghostyle identifier</h2>
+          <p><code>ghostyle_id</code> records the active design when Ghostyle Player captures a composite. The recorded pixels reflect the visible layers at capture time. Makeup Lab submits camera footage without a Ghostyle ID. Consent is recorded separately in both flows. The backend routes approved makeup uploads to <code>@video</code> and Ghostyles uploads to <code>@ghostyles</code>, including Player clips without a design ID. The moderation view can filter by channel. Older clients without <code>channel</code> still route by the presence of <code>ghostyle_id</code>.</p>
+          <h2 id="code">Code</h2>
+          <ul>
+          <li><code>lab-js/workshop/media.js</code>: records a supplied stream and returns the local clip.</li>
+          <li><code>lab-js/workshop/main.js</code> and <code>lab-js/ghostyle-player/main.js</code>: select the capture stream and emit <code>clipRecorded</code>.</li>
+          <li><code>lab-js/upload-consent.js</code>: owns local clip queue, consent gate, upload,
+receipt storage, private receipt import, and revocation.</li>
+          <li><code>lab.html</code> and <code>ghostyle-player.html</code>: recording and upload review. Private receipt URLs identify the frontend that created them.</li>
+          <li><code>styles/workshop.css</code> and <code>styles/ghostyle-player.css</code>: tool layouts for clip submission.</li>
+          </ul>
+          <h2 id="tests">Tests</h2>
+          <p>The client should keep tests around these contracts:</p>
+          <ul>
+          <li>recording emits a local clip and does not upload automatically;</li>
+          <li>submit is disabled until consent is checked;</li>
+          <li>upload sends <code>video</code>, <code>kind</code>, <code>consent_version</code>, <code>app_version</code>, optional
+          <code>ghostyle_id</code>, channel, and note;</li>
+          <li>successful upload creates a durable receipt;</li>
+          <li>private receipt hash imports a missing receipt;</li>
+          <li>revoke calls <code>DELETE /api/uploads/:id</code> with <code>X-Delete-Token</code>;</li>
+          <li><code>410</code> revocation marks a receipt deleted rather than erasing it.</li>
+          </ul>
+        </article>
+
+        <aside class="docs-toc">
+          <h2>On this page</h2>
+          <nav>
+            <a href="#purpose">Purpose</a>
+            <a href="#browser-sequence">Browser sequence</a>
+            <a href="#before-consent">Before consent</a>
+            <a href="#upload-payload">Upload payload</a>
+            <a href="#consent-text">Consent text</a>
+            <a href="#receipt">Receipt</a>
+            <a href="#revocation">Revocation</a>
+            <a href="#channels-and-the-ghostyle-identifier">Channels and the Ghostyle identifier</a>
+            <a href="#code">Code</a>
+            <a href="#tests">Tests</a>
+          </nav>
+        </aside>
+      </div>

@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Data protection — Ghostmaxxing</title>
+    <meta name="description"
+      content="What the Ghostmaxxing server receives when you upload a clip or publish Ghostyle Fuzzer results, how long it keeps the data, and how to delete an upload." />
+    <link rel="canonical" href="https://ghostmaxxing.vecna.eu/data-protection.html" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#14100c" />
+    <link rel="icon" type="image/svg+xml" href="/images/logo/mark-color.svg" />
+    <link rel="icon" type="image/png" sizes="32x32"
+      href="/images/logo/favicon-32.png" />
+    <link rel="apple-touch-icon" href="/images/logo/favicon-180.png" />
+
+    <meta property="og:title" content="Data protection — Ghostmaxxing" />
+    <meta property="og:description"
+      content="What the Ghostmaxxing server receives when you upload a clip or publish Ghostyle Fuzzer results, how long it keeps the data, and how to delete an upload." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://ghostmaxxing.vecna.eu/data-protection.html" />
+    <meta property="og:image" content="https://ghostmaxxing.vecna.eu/images/social/ghostmaxxing-generic.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Ghostmaxxing: test face-recognition camouflage in your browser." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebPage",
+      "@id": "https://ghostmaxxing.vecna.eu/data-protection.html#webpage",
+      "url": "https://ghostmaxxing.vecna.eu/data-protection.html",
+      "name": "Data protection — Ghostmaxxing",
+      "description": "What the Ghostmaxxing server receives when you upload a clip or publish Ghostyle Fuzzer results, how long it keeps the data, and how to delete an upload."
+    }
+    </script>
+
+    <link rel="stylesheet" href="/styles/styles.css" />
+    <link rel="stylesheet" href="/styles/pages.css" />
+    <link rel="stylesheet" href="/styles/content-pages.css" />
+  </head>
+
+  <body>
+
+    <!-- Static navigation; keep generator copies in sync. -->
+    <!-- NAVIGATION: intentionally duplicated in pages and generators. See /docs/maintain/#navigation (docs-src/en/maintain.body.html). -->
+<header class="gm-site-header">
+  <a class="gm-site-wordmark" href="/" aria-label="Ghostmaxxing homepage">
+    <img class="gm-site-wordmark__mark" src="/images/logo/mark-color.svg" width="40" height="40" alt="" aria-hidden="true">
+    <span class="gm-site-wordmark__text"><span class="gm-site-wordmark__title">Ghostmaxxing</span><span class="gm-site-wordmark__sub">Try makeup that confuses face recognition</span></span>
+  </a>
+  <button class="gm-site-nav-toggle" type="button" aria-expanded="false" aria-controls="gmPrimaryNav" hidden>Menu</button>
+  <nav class="gm-site-nav" id="gmPrimaryNav" aria-label="Primary">
+<details class="gm-site-nav__group gm-site-nav__group--tools">
+  <summary class="gm-site-nav__trigger" aria-controls="gmToolsMenu">Tools <span aria-hidden="true">▾</span></summary>
+  <div class="gm-site-menu" id="gmToolsMenu"><ul>
+  <li><a href="/lab.html">Makeup Lab</a><small>Save faces and compare live recognition results.</small></li>
+  <li><a href="/realtime.html">Makeup Inspector</a><small>Measure the change after each makeup step.</small></li>
+  <li><a href="/ghostyle-player.html">Ghostyle Player</a><small>Try and edit Ghostyles on your face.</small></li>
+  <li><a href="/ghostyle-transfer.html">Ghostyle Transfer</a><small>Extract a Ghostyle from two photos.</small></li>
+  <li><a href="/docs/guides/localfuzzer.html">Ghostyle Fuzzer</a><small>Find new Ghostyles on your computer with Docker.</small></li>
+  <li><a href="/loader.html">Video Analyser</a><small>Compare frames from a recorded video.</small></li>
+</ul></div>
+</details>
+<details class="gm-site-nav__group ">
+  <summary class="gm-site-nav__trigger" aria-controls="gmExploreMenu">Explore <span aria-hidden="true">▾</span></summary>
+  <div class="gm-site-menu" id="gmExploreMenu"><div><p class="gm-site-menu__kicker">Understand</p><ul>
+  <li><a href="/about.html">About Ghostmaxxing</a></li>
+  <li><a href="/genealogy.html">Genealogy</a></li>
+  <li><a href="/references/">Research references</a></li>
+  <li><a href="/projects/">Related projects</a></li>
+</ul></div><div><p class="gm-site-menu__kicker">Use and contribute</p><ul>
+  <li><a href="/docs/">Documentation</a></li>
+  <li><a href="/gallery.html">Gallery</a></li>
+  <li><a href="/fediverse.html">Fediverse integration</a></li>
+  <li><a href="https://github.com/vecna/ghostmaxxing">Source code ↗</a></li>
+</ul></div></div>
+</details>
+<details class="gm-site-nav__group gm-site-nav__group--nina">
+  <summary class="gm-site-nav__trigger" aria-controls="gmNinaMenu">Ghòstati! / NINA <span aria-hidden="true">▾</span></summary>
+  <div class="gm-site-menu" id="gmNinaMenu"><div><p class="gm-site-menu__intro">Workshops, collective action and confidential reporting, organised by NINA’s Universal Union.</p><ul>
+  <li><a href="https://sindacato.nina.watch/it/blog/">Union blog · Italiano ↗</a></li>
+  <li><a href="https://sindacato.nina.watch/en/blog/">Union blog · English ↗</a></li>
+  <li><a href="https://sindacato.nina.watch/en/initiatives/ghostati/">Ghòstati! initiative &amp; workshops ↗</a></li>
+  <li><a href="https://sindacato.nina.watch/en/ghostati/report/">Confidential reporting at NINA ↗</a></li>
+</ul></div></div>
+</details>
+  </nav>
+  <a class="gm-site-cta" href="/ghostyle-player.html">Try a Ghostyle</a>
+</header>
+
+    <main class="editorial-homepage content-page">
+      <div class="editorial-homepage__shell">
+        <div class="content-page__layout">
+          <article class="content-page__body gm-prose">
+
+            <span class="content-page__kicker">data protection</span>
+            <h1>Data protection</h1>
+            <p class="content-page__lead">
+              <strong>The tools process your camera image in your browser. The
+              server receives data in two cases only: you upload a clip, or you
+              publish Ghostyle Fuzzer results.</strong>
+            </p>
+
+            <section id="local">
+              <h2>Data that stays on your device</h2>
+              <ul>
+                <li>The camera image, the face detection and the face comparison.</li>
+                <li>The faces that you save in the Makeup Lab, and the baseline and the gallery of the Makeup Inspector. The browser storage keeps them. To remove them, use the delete controls of the tool or clear the site data in the browser.</li>
+                <li>The videos that you open in the Video Analyser or give to the Ghostyle Fuzzer.</li>
+                <li>The photos that you load in Ghostyle Transfer.</li>
+              </ul>
+            </section>
+
+            <section id="uploads">
+              <h2>Clips that you upload</h2>
+              <p>
+                The Makeup Lab and the Ghostyle Player can record a short clip.
+                The clip stays in the browser until you select the consent box
+                and press <strong>Submit to moderation</strong>. Then the
+                browser sends this data to the Ghostmaxxing server:
+              </p>
+              <ul>
+                <li>the clip: 1 second of camera video from the Makeup Lab, or 2 seconds of camera video with the Ghostyle on it from the Ghostyle Player;</li>
+                <li>the tool that made the clip and the version of the tool;</li>
+                <li>the version of the consent text that you accepted;</li>
+                <li>the identifier of the active Ghostyle, if there is one;</li>
+                <li>your note to the moderator, if you write one;</li>
+                <li>the match readings that the tool measured, if there are any.</li>
+              </ul>
+              <p>
+                <strong>A clip shows your face. A person or a system can use it
+                to identify you.</strong>
+              </p>
+              <p>
+                A moderator looks at each clip. If the moderator approves it,
+                the server publishes it in the <a href="/gallery.html">gallery</a>,
+                in the feeds and on the <a href="/fediverse.html">Fediverse</a>.
+              </p>
+
+              <h3>Receipt</h3>
+              <p>
+                After an upload, the browser stores a receipt. The receipt has
+                the upload identifier, a private delete token and a private
+                receipt link. Keep the link private: a person who has it can
+                delete your upload.
+              </p>
+
+              <h3>How to delete an upload</h3>
+              <p>
+                Open the upload panel of the tool in the same browser, or open
+                your private receipt link. Then press the delete control of the
+                receipt. The server deletes the clip.
+              </p>
+              <p>
+                The server cannot delete the copies that other Fediverse
+                servers, caches or persons made after publication.
+              </p>
+
+              <h3>Retention</h3>
+              <p>
+                There is no time limit for published clips. They stay public
+                until you delete them.
+              </p>
+            </section>
+
+            <section id="fuzzer">
+              <h2>Ghostyle Fuzzer results</h2>
+              <p>
+                The Ghostyle Fuzzer runs on your computer. Your video and the
+                full report stay there. After a job, you can publish a summary
+                to <a href="/research.html">Public Research</a>. The summary
+                contains:
+              </p>
+              <ul>
+                <li>the version of the fuzzer, the operating system type and the processor type;</li>
+                <li>the settings of the job and its duration;</li>
+                <li>statistics of the poses in your video: how many, the range of head angles, sharpness and noise floor;</li>
+                <li>the scores of each recipe and of the Ghostyles that you selected, with their seeds and colours.</li>
+              </ul>
+              <p>
+                The summary does not contain your video, images of your face,
+                face descriptors, your labels, your notes or the Ghostyle
+                source code. It is anonymous and it is not personal data.
+              </p>
+              <p>
+                <strong>A published summary is public and has no time limit.
+                You cannot delete it.</strong>
+              </p>
+            </section>
+
+            <section id="contact">
+              <h2>Contact</h2>
+              <p>
+                Write to <a href="mailto:privacy-ghostmaxxing@vecna.eu">privacy-ghostmaxxing@vecna.eu</a>.
+                We answer in 30 days or less.
+              </p>
+              <p>
+                Reports about real surveillance systems do not go to this
+                address. Use the
+                <a href="https://sindacato.nina.watch/en/ghostati/report/">confidential reporting channel at NINA ↗</a>.
+              </p>
+            </section>
+
+          </article>
+        </div>
+      </div>
+    </main>
+
+    <!-- Static footer; keep generator copies in sync. -->
+    <!-- FOOTER: intentionally duplicated; update the generator copies too. -->
+<footer class="gm-site-footer">
+  <div class="gm-site-footer__pyre" data-mode="cropped"><img src="/images/motifs/pyre.svg" alt="" aria-hidden="true"></div>
+  <img class="gm-site-footer__edge" src="/images/motifs/soil-edge.svg" alt="" aria-hidden="true">
+  <div class="gm-site-footer__inner">
+    <a class="gm-site-footer__brand" href="/"><img src="/images/logo/mark-ondark.svg" width="32" height="32" alt="" aria-hidden="true">Ghostmaxxing</a>
+    <nav class="gm-site-footer__columns" aria-label="Footer">
+<section><h2>Tools</h2><ul>
+  <li><a href="/lab.html">Makeup Lab</a></li>
+  <li><a href="/loader.html">Video Analyser</a></li>
+  <li><a href="/realtime.html">Makeup Inspector</a></li>
+</ul></section>
+<section><h2>Research</h2><ul>
+  <li><a href="/genealogy.html">Genealogy</a></li>
+  <li><a href="/references/">Research references</a></li>
+  <li><a href="/projects/">Related projects</a></li>
+</ul></section>
+<section><h2>Project</h2><ul>
+  <li><a href="/about.html">About Ghostmaxxing</a></li>
+  <li><a href="/gallery.html">Gallery</a></li>
+<li><a href="/docs/">Documentation</a></li>
+  <li><a href="/docs/jsdoc/">API reference</a></li>
+  <li><a href="/fediverse.html">Fediverse integration</a></li>
+  <li><a href="https://github.com/vecna/ghostmaxxing">Source code ↗</a></li>
+  <li><a href="https://github.com/vecna/gstmxx-backend">Backend source ↗</a></li>
+  <li><a href="/data-protection.html">Data protection</a></li>
+</ul></section>
+<section><h2>Ghòstati! at NINA</h2><ul>
+  <li><a href="https://sindacato.nina.watch/it/blog/">Union blog · Italiano ↗</a></li>
+  <li><a href="https://sindacato.nina.watch/en/blog/">Union blog · English ↗</a></li>
+  <li><a href="https://sindacato.nina.watch/en/initiatives/ghostati/">Ghòstati! initiative &amp; workshops ↗</a></li>
+  <li><a href="https://sindacato.nina.watch/en/ghostati/report/">Confidential reporting at NINA ↗</a></li>
+</ul></section>
+    </nav>
+    <p class="gm-site-footer__responsibility">Ghostmaxxing develops the software. Ghòstati!, part of <a href="https://sindacato.nina.watch/en/">NINA’s Universal Union ↗</a>, organises workshops and handles confidential reporting.</p>
+  </div>
+</footer>
+
+    <script src="/pages-js/nav.js" defer></script>
+  </body>
+
+</html>

@@ -1,7 +1,7 @@
 /** @module workshop/recognition */
 import { descriptorDistance, isFaceDescriptor } from '../face-descriptor.js';
 
-export const MATCH_THRESHOLD = 0.58;
+export const MATCH_THRESHOLD = 0.6;
 export const NEAR_MARGIN = 0.05;
 export const HISTORY_MS = 8000;
 export const SAMPLE_EXPIRY_MS = 1500;

@@ -3,92 +3,148 @@
     "source": "index.body.html",
     "output": "docs/index.html",
     "title": "Documentation — Ghostmaxxing",
-    "description": "Test physical makeup with Lab and Realtime, or work with Ghostyles using Player, Local Fuzzer, and Transfer.",
+    "description": "Guides for the Makeup Lab, the Makeup Inspector, the Video Analyser, the Ghostyle Player, Ghostyle Transfer and the Ghostyle Fuzzer.",
     "section": "tools",
     "mainClass": "docs-main--landing"
   },
   {
     "source": "lab.body.html",
     "output": "docs/guides/lab.html",
-    "title": "Run a local face-matching experiment — Ghostmaxxing",
-    "description": "Save numbered face references, read eight seconds of recognition history, and compare makeup changes in the Ghostmaxxing workshop Lab.",
-    "section": "tools"
-  },
-  {
-    "source": "video-loader.body.html",
-    "output": "docs/guides/video-loader.html",
-    "title": "Compare frames from a recorded video — Ghostmaxxing",
-    "description": "Use a local video to inspect a single frame or compare measurements across a sampled segment.",
+    "title": "Use the Makeup Lab — Ghostmaxxing",
+    "description": "Save a clean face, apply makeup and see if the model still matches your face with the saved one.",
     "section": "tools"
   },
   {
     "source": "realtime.body.html",
     "output": "docs/guides/realtime.html",
-    "title": "Measure a makeup session over time — Ghostmaxxing",
-    "description": "Capture a temporal baseline, mark makeup steps, and inspect local face-descriptor drift with the Ghostmaxxing Latent Space Visualizer.",
+    "title": "Use the Makeup Inspector — Ghostmaxxing",
+    "description": "Record a clean baseline and measure how far your face moves from it after each makeup step.",
     "section": "tools"
   },
   {
-    "source": "face-brush.body.html",
-    "output": "docs/guides/face-brush.html",
-    "title": "Edit and replay Ghostyles — Ghostmaxxing",
-    "description": "Edit Ghostyle source beside the camera preview and paint with the native brush.",
+    "source": "video-loader.body.html",
+    "output": "docs/guides/video-loader.html",
+    "title": "Use the Video Analyser — Ghostmaxxing",
+    "description": "Compare moments of a recorded makeup video. The video stays on your device.",
+    "section": "tools"
+  },
+  {
+    "source": "ghostyle-player.body.html",
+    "output": "docs/guides/ghostyle-player.html",
+    "title": "Use the Ghostyle Player — Ghostmaxxing",
+    "description": "Try a Ghostyle on your face with the camera, draw one with the brush or edit its JavaScript code.",
     "section": "tools"
   },
   {
     "source": "ghostyle-transfer.body.html",
     "output": "docs/guides/ghostyle-transfer.html",
-    "title": "Extract a Ghostyle from two photos — Ghostmaxxing",
-    "description": "Use Ghostyle Transfer to extract, preview, and download a Ghostyle from clean and painted photos of the same face.",
+    "title": "Use Ghostyle Transfer — Ghostmaxxing",
+    "description": "Make a Ghostyle from two photos of the same face: one clean, one painted.",
     "section": "tools"
   },
   {
     "source": "localfuzzer.body.html",
     "output": "docs/guides/localfuzzer.html",
-    "title": "Run the Local Fuzzer — Ghostmaxxing",
-    "description": "Install Docker, run the Ghostmaxxing Local Fuzzer on your computer, record a useful face-turn video, and download the results.",
+    "title": "Use the Ghostyle Fuzzer — Ghostmaxxing",
+    "description": "Install Docker, run the Ghostyle Fuzzer on your computer, record a video of one face and download the results.",
     "section": "tools"
   },
   {
     "source": "localfuzzer-report.body.html",
     "output": "docs/guides/localfuzzer-report.html",
-    "title": "How to read a Local Fuzzer report — Ghostmaxxing",
-    "description": "Interpret escape rate, detector loss, descriptor movement, pose maps, matrices, correlations, comparisons, and the limits of a Local Fuzzer report.",
-    "section": "understand"
+    "title": "Read a Ghostyle Fuzzer report — Ghostmaxxing",
+    "description": "The numbers and the views of a Ghostyle Fuzzer report: escape rate, lost rate, dAtlas, pose map, fuzz matrix.",
+    "section": "tools"
   },
   {
     "source": "understand-results.body.html",
     "output": "docs/understand/index.html",
     "title": "Understand the results — Ghostmaxxing",
-    "description": "Read detection, baseline, distance, threshold, and match states without turning a local test into a protection claim.",
+    "description": "How to read a distance, the match threshold of 0.60 and the colours, and why a result is not a guarantee against other systems.",
     "section": "understand"
   },
   {
     "source": "face-recognition.body.html",
     "output": "docs/understand/face-recognition.html",
     "title": "How face recognition works — Ghostmaxxing",
-    "description": "A functional explanation of detection, landmarks, alignment, embeddings, and comparison in the Ghostmaxxing Lab.",
+    "description": "The five steps of the face-api model: image, detection, landmarks, descriptor and comparison.",
     "section": "understand"
   },
   {
     "source": "glossary.body.html",
     "output": "docs/glossary/index.html",
-    "title": "Face-recognition glossary — Ghostmaxxing",
-    "description": "Technical terms connected to what Ghostmaxxing shows in the Lab and what those results cannot prove.",
+    "title": "Glossary — Ghostmaxxing",
+    "description": "One definition for each technical term that the Ghostmaxxing tools and guides use.",
     "section": "glossary"
   },
   {
     "source": "develop.body.html",
     "output": "docs/develop/index.html",
-    "title": "Build and inspect — Ghostmaxxing",
-    "description": "Author a Ghostyle, inspect the runtime architecture, browse the code map, and enter the generated API reference.",
+    "title": "Develop — Ghostmaxxing",
+    "description": "Where to start to write a Ghostyle or change the code of the tools.",
+    "section": "develop"
+  },
+  {
+    "source": "develop-ghostyle-authoring.body.html",
+    "output": "docs/develop/ghostyle-authoring.html",
+    "title": "Write a Ghostyle — Ghostmaxxing",
+    "description": "The file format of a Ghostyle: header, drawing functions, parameters, manifest entry and review rules.",
+    "section": "develop"
+  },
+  {
+    "source": "develop-makeup-inspector.body.html",
+    "output": "docs/develop/makeup-inspector.html",
+    "title": "How the Makeup Inspector measures — Ghostmaxxing",
+    "description": "The pipeline, the algorithms and the source of each threshold in the Makeup Inspector.",
+    "section": "develop"
+  },
+  {
+    "source": "develop-video-analyser.body.html",
+    "output": "docs/develop/video-analyser.html",
+    "title": "How the Video Analyser measures — Ghostmaxxing",
+    "description": "The baseline, the model signals, the events, the report and the technical log of the Video Analyser.",
+    "section": "develop"
+  },
+  {
+    "source": "develop-upload-and-receipts.body.html",
+    "output": "docs/develop/upload-and-receipts.html",
+    "title": "Upload, consent and receipts — Ghostmaxxing",
+    "description": "The contract between the browser and the server for a clip: recording, consent, upload, receipt and deletion.",
     "section": "develop"
   },
   {
     "source": "maintain.body.html",
     "output": "docs/maintain/index.html",
-    "title": "Maintain the project — Ghostmaxxing",
-    "description": "Commands, inputs, outputs, overwrite behaviour, and failure conditions for the Ghostmaxxing maintenance scripts.",
+    "title": "Maintain — Ghostmaxxing",
+    "description": "Each maintenance script of Ghostmaxxing: its command, its options and the files that it changes.",
+    "section": "maintain"
+  },
+  {
+    "source": "maintain-lab-capture.body.html",
+    "output": "docs/maintain/lab-capture.html",
+    "title": "lab-capture.cjs — Ghostmaxxing",
+    "description": "Draw the lab layers on a picture, measure the distance between two pictures and make the workshop screenshots.",
+    "section": "maintain"
+  },
+  {
+    "source": "maintain-ghostyle-fuzzer.body.html",
+    "output": "docs/maintain/ghostyle-fuzzer.html",
+    "title": "Ghostyle Fuzzer image — Ghostmaxxing",
+    "description": "What the Ghostyle Fuzzer Docker image contains, how to build and test it, and how it is published.",
+    "section": "maintain"
+  },
+  {
+    "source": "maintain-globaleaks-channels.body.html",
+    "output": "docs/maintain/globaleaks-channels.html",
+    "title": "GlobaLeaks channels — Ghostmaxxing",
+    "description": "The five questionnaires of the confidential reporting channel that NINA operates.",
+    "section": "maintain"
+  },
+  {
+    "source": "maintain-receiving-submissions.body.html",
+    "output": "docs/maintain/receiving-submissions.html",
+    "title": "Receiving submissions — Ghostmaxxing",
+    "description": "Why the questionnaires of the reporting channel have this form, and the draft protocol to handle a report.",
     "section": "maintain"
   }
 ]

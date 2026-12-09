@@ -280,7 +280,7 @@ const NAMESPACES = {
       "docs-src/**/*.json",
       "docs-src/**/*.md",
       "JSDOC_index.md",
-      "scripts-dev/README.md",
+      "docs-src/en/maintain.body.html",
       "translations/*.csv",
       "translations/*.pot",
       "translations/*.md",
@@ -308,7 +308,7 @@ const NAMESPACES = {
       "docs-src/README.md",
       "docs-src/en/pages.json",
       "JSDOC_index.md",
-      "scripts-dev/README.md"
+      "docs-src/en/maintain.body.html"
     ]
   },
 
@@ -324,7 +324,7 @@ const NAMESPACES = {
       "scripts-dev/build-functional-docs.cjs",
       "scripts-dev/capture-doc-screenshots.cjs",
       "scripts-dev/extract-text-only.js",
-      "scripts-dev/README.md",
+      "docs-src/en/maintain.body.html",
       "scripts-dev/FOLDER-DESCRIPTION.md",
       "styles/docs.css",
       "styles/styles.css",
@@ -350,7 +350,7 @@ const NAMESPACES = {
       "jsdoc.clean.json",
       "scripts-dev/build-functional-docs.cjs",
       "scripts-dev/capture-doc-screenshots.cjs",
-      "scripts-dev/README.md",
+      "docs-src/en/maintain.body.html",
       "styles/docs.css",
       "package.json"
     ]
@@ -363,7 +363,7 @@ const NAMESPACES = {
       "**/FOLDER-*.md",
       "README.md",
       "CONTRIBUTING.md",
-      "scripts-dev/README.md",
+      "docs-src/en/maintain.body.html",
       "docs-src/README.md",
       "translations/README.md",
       "projects/CONTRIBUTING-PROJECTS.md",
@@ -385,7 +385,7 @@ const NAMESPACES = {
     ],
     required: [
       "scripts-dev/FOLDER-DESCRIPTION.md",
-      "scripts-dev/README.md",
+      "docs-src/en/maintain.body.html",
       "docs-src/README.md",
       "scripts-dev/code2prompt.js",
       ".gitignore",

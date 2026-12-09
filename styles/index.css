@@ -69,7 +69,7 @@ body {
     --story-media: 49vh;
     /* The lab's match threshold. Every meter below places its tick here;
        a reading is passed per card as style="--reading: 0.52". */
-    --story-threshold: 0.58;
+    --story-threshold: 0.6;
 }
 
 .story__head {
@@ -85,6 +85,12 @@ body {
     font-size: var(--t-h2);
     line-height: var(--lh-heading);
     letter-spacing: -.02em;
+    color: var(--gm-cream);
+}
+
+.story__lede {
+    margin: .5rem 0 0;
+    font-size: var(--t-body);
     color: var(--gm-cream);
 }
 
@@ -573,80 +579,73 @@ body {
     grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
-.home-tools__grid--ghostyles .home-tool {
-    grid-template-columns: minmax(0, 1fr) auto;
-    background: var(--gm-cream);
-}
-
-.home-tools__grid--ghostyles .home-tool + .home-tool {
-    border-inline-start: 2px solid var(--gm-ink);
-}
-
-.home-tools__grid--ghostyles .home-tool:hover,
-.home-tools__grid--ghostyles .home-tool:focus-visible {
-    background: var(--gm-yellow);
-}
-
+/* Two fills only. Yellow marks the makeup labs, pink marks the Ghostyle
+   tools. The tile is not a link: the description holds the guide link and
+   the button opens the tool. */
 .home-tool {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    align-items: start;
-    gap: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: .75rem;
     min-height: 11rem;
     padding: 1.4rem;
-    border: 0;
     background: var(--gm-yellow);
     color: var(--gm-ink);
-    text-align: left;
-    text-decoration: none;
 }
 
-.home-tool--realtime {
-    border-inline-start: 2px solid var(--gm-ink);
+.home-tool--ghostyle {
     background: var(--gm-pink);
 }
 
-.home-tool__index {
-    font-family: var(--mono);
-    font-size: var(--t-meta);
-    font-weight: 600;
-    letter-spacing: var(--ls-meta);
-}
-
-.home-tool__copy {
-    display: flex;
-    flex-direction: column;
-    align-self: stretch;
+.home-tool + .home-tool {
+    border-inline-start: 2px solid var(--gm-ink);
 }
 
 .home-tool__title {
-    margin: 0 0 .55rem;
+    margin: 0;
     font-family: var(--serif);
     font-size: clamp(1.75rem, 3.2vw, 2.6rem);
     line-height: .98;
 }
 
 .home-tool__description {
-    max-width: 31ch;
-    margin-top: auto;
+    max-width: 34ch;
+    margin: 0;
     font-size: var(--t-small);
     line-height: 1.45;
 }
 
-.home-tool__arrow {
-    font-size: 1.45rem;
-    line-height: 1;
-    transition: transform 140ms ease;
+.home-tool__description a {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: .15em;
 }
 
-.home-tool:hover,
-.home-tool:focus-visible {
+.home-tool__open {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    gap: .45rem;
+    margin-top: auto;
+    padding: .5rem .9rem;
+    border: 2px solid var(--gm-ink);
+    background: var(--gm-ink);
+    color: var(--gm-cream);
+    font-family: var(--mono);
+    font-size: var(--t-small);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.home-tool__open svg {
+    width: 1em;
+    height: 1em;
+}
+
+.home-tool__open:hover,
+.home-tool__open:focus-visible {
     background: var(--gm-cream);
-}
-
-.home-tool:hover .home-tool__arrow,
-.home-tool:focus-visible .home-tool__arrow {
-    transform: translate(.18rem, -.18rem);
+    color: var(--gm-ink);
 }
 
 @media (max-width: 680px) {
@@ -658,20 +657,13 @@ body {
         grid-template-columns: 1fr;
     }
 
-    .home-tools__grid--ghostyles .home-tool + .home-tool,
-    .home-tool--realtime {
+    .home-tool + .home-tool {
         border-inline-start: 0;
         border-top: 2px solid var(--gm-ink);
     }
 
     .home-tool {
         min-height: 9.5rem;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .home-tool__arrow {
-        transition: none;
     }
 }
 

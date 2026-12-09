@@ -1,0 +1,477 @@
+      <section class="content-page__header-area gm-prose" aria-labelledby="page-title">
+        <span class="content-page__kicker">Develop · Ghostyles</span>
+        <h1 id="page-title">Write a Ghostyle</h1>
+        <p class="content-page__lead">The file format of a Ghostyle: the header, the two drawing functions, the parameters, the manifest entry and the review rules.</p>
+        <p class="content-page__deck"><strong>A Ghostyle is JavaScript that runs in the page. It must not load remote files, make network requests or read the camera.</strong></p>
+      </section>
+
+      <div class="docs-reader">
+        <article class="docs-article gm-prose">
+          <h2 id="what-this-document-is-for">What this document is for</h2>
+          <p>A <strong>Ghostyle</strong> is a JavaScript module that draws a face-anchored visual pattern inside the Ghostmaxxing web app. A Ghostyle can be:</p>
+          <ul>
+          <li>a <strong>2D overlay</strong> drawn directly on the video/canvas layer using face-api landmarks;</li>
+          <li>a <strong>UV/3D overlay</strong> drawn into a canonical face texture and warped onto the MediaPipe face mesh;</li>
+          <li>a <strong>hybrid Ghostyle</strong> that exports both callbacks in the same file.</li>
+          </ul>
+          <p>Read this page before the API reference. The example to copy is:</p>
+<pre class="docs-pre"><code>ghostyles/00-template.js
+          </code></pre>
+          <p>Keep the comments in that file: it is also documentation.</p>
+          <h2 id="where-a-ghostyle-runs">Where a Ghostyle runs</h2>
+          <p>The <a href="/docs/guides/ghostyle-player.html">Ghostyle Player</a> loads the Ghostyles in <code>ghostyles.json</code> and has a code editor and a brush. You can also start from <a href="/docs/guides/ghostyle-transfer.html">Ghostyle Transfer</a> or from the <a href="/docs/guides/localfuzzer.html">Ghostyle Fuzzer</a>: load the exported file in the editor of the player.</p>
+          <p>The player gives drawing helpers to a Ghostyle in the global object <code>window.gstmxx</code>. By convention, name it <code>G</code>:</p>
+<pre class="docs-pre"><code>const G = window.gstmxx;
+          </code></pre>
+          <h2 id="minimal-ghostyle">Minimal Ghostyle</h2>
+          <p>A Ghostyle is an ES module. It must export at least one render callback:</p>
+          <ul>
+          <li><code>onDraw(ctx, landmarks, box)</code> for 2D/pixel-space drawing;</li>
+          <li><code>paintUV(ctx, params, helpers)</code> for UV/3D drawing.</li>
+          </ul>
+          <p>A minimal 2D Ghostyle:</p>
+<pre class="docs-pre"><code>/**
+ * ==Ghostyle==
+ * @name         Minimal 2D Example
+ * @slug         minimal-2d-example
+ * @version      0.1.0
+ * @author       Your Name
+ * @license      AGPL-3.0-or-later
+ * @release_date 2026-07-02
+ * @description  Minimal pixel-space example that draws a small mark near the left eye.
+ * ==/Ghostyle==
+ */
+
+const G = window.gstmxx;
+
+export function onDraw(ctx, landmarks, box) {
+  const leftEye = landmarks.getLeftEye();
+  const center = G.avgPoint(leftEye);
+
+  ctx.save();
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
+  ctx.beginPath();
+  ctx.arc(center.x, center.y, 8, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+          </code></pre>
+          <p>A minimal UV/3D Ghostyle:</p>
+<pre class="docs-pre"><code>/**
+ * ==Ghostyle==
+ * @name         Minimal UV Example
+ * @slug         minimal-uv-example
+ * @version      0.1.0
+ * @author       Your Name
+ * @license      AGPL-3.0-or-later
+ * @release_date 2026-07-02
+ * @description  Minimal UV-space example that draws a horizontal band on the face texture.
+ * ==/Ghostyle==
+ */
+
+export function paintUV(ctx) {
+  const w = ctx.canvas.width;
+  const h = ctx.canvas.height;
+
+  ctx.save();
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
+  ctx.fillRect(w * 0.2, h * 0.38, w * 0.6, h * 0.08);
+  ctx.restore();
+}
+          </code></pre>
+          <p>A hybrid Ghostyle exports both callbacks:</p>
+<pre class="docs-pre"><code>export function onDraw(ctx, landmarks, box) {
+  // 2D/pixel-space drawing.
+}
+
+export function paintUV(ctx, params, helpers) {
+  // UV/3D texture drawing.
+}
+          </code></pre>
+          <p>Hybrid Ghostyles are valid and encouraged when they help compare 2D and 3D behavior.</p>
+          <h2 id="header-metadata">Header metadata</h2>
+          <p>Each Ghostyle should start with a structured header:</p>
+<pre class="docs-pre"><code>/**
+ * ==Ghostyle==
+ * @name         Smokey Eyes
+ * @slug         smokey-eyes
+ * @version      2.0.0
+ * @author       NINA
+ * @license      AGPL-3.0-or-later
+ * @release_date 2026-07-02
+ * @description  Short human-readable explanation of the visual pattern.
+ * ==/Ghostyle==
+ */
+          </code></pre>
+          <p>The header is documentation. It does not change what the Ghostyle can do: the tools find that from the exported functions (<code>onDraw</code>, <code>paintUV</code>).</p>
+          <table>
+          <thead>
+          <tr>
+          <th>Tag</th>
+          <th>Tier</th>
+          <th>Why</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr>
+          <td><code>@name</code></td>
+          <td><strong>required</strong></td>
+          <td>Human-readable display name (UI + card text).</td>
+          </tr>
+          <tr>
+          <td><code>@description</code></td>
+          <td><strong>required</strong></td>
+          <td>One-sentence explanation shown on the card.</td>
+          </tr>
+          <tr>
+          <td><code>@slug</code></td>
+          <td><strong>required</strong></td>
+          <td>Stable id, independent of filename.</td>
+          </tr>
+          <tr>
+          <td><code>@version</code></td>
+          <td><strong>required</strong></td>
+          <td>Semver-style version — provenance for baked Ghostyles that circulate outside git.</td>
+          </tr>
+          <tr>
+          <td><code>@author</code></td>
+          <td><strong>required</strong></td>
+          <td>Person, collective, or project — attribution travels with copyable files.</td>
+          </tr>
+          <tr>
+          <td><code>@license</code></td>
+          <td><strong>required</strong></td>
+          <td>SPDX string — the license must travel with an individually copyable module.</td>
+          </tr>
+          <tr>
+          <td><code>@technique</code></td>
+          <td>recommended</td>
+          <td>e.g. <code>cv-dazzle</code>, <code>contour</code>, <code>texture-stripes</code>. Future archive filter vocabulary.</td>
+          </tr>
+          <tr>
+          <td><code>@supports</code></td>
+          <td>recommended</td>
+          <td>e.g. <code>2d</code>, <code>uv</code>, <code>hybrid</code>. Documents capability for reviewers.</td>
+          </tr>
+          <tr>
+          <td><code>@regions</code></td>
+          <td>recommended</td>
+          <td>e.g. <code>eyes</code>, <code>brows</code>, <code>cheeks</code>, <code>full-face</code>, <code>uv-skin</code>.</td>
+          </tr>
+          <tr>
+          <td><code>@evidence</code></td>
+          <td>recommended</td>
+          <td><code>demo</code> / <code>experimental</code> / <code>workshop-tested</code> / <code>validated</code>.</td>
+          </tr>
+          <tr>
+          <td><code>@release_date</code></td>
+          <td>optional</td>
+          <td>ISO date; useful for archive cards. Duplicates git for in-repo files and goes stale on edits. Format-checked when present.</td>
+          </tr>
+          <tr>
+          <td><code>@references</code> <code>@workshop</code></td>
+          <td>optional</td>
+          <td>Ties a Ghostyle to the references dataset / a workshop-tested result.</td>
+          </tr>
+          </tbody>
+          </table>
+          <p><strong>The validator checks less than this table.</strong> It gives an error only when <code>@name</code> or <code>@description</code> is missing. It checks the format of <code>@release_date</code> when the tag is there. It does not check <code>@slug</code>, <code>@version</code>, <code>@author</code> or <code>@license</code>. Write all the required tags in a new Ghostyle.</p>
+          <h2 id="2d-callback-ondraw-ctx-landmarks-box">2D callback: <code>onDraw(ctx, landmarks, box)</code></h2>
+          <p>Use <code>onDraw</code> when you want to draw directly on the live video canvas using face-api style landmarks.</p>
+          <p>Signature:</p>
+<pre class="docs-pre"><code>export function onDraw(ctx, landmarks, box) {}
+          </code></pre>
+          <p>Arguments:</p>
+          <table>
+          <thead>
+          <tr>
+          <th>Argument</th>
+          <th>Meaning</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr>
+          <td><code>ctx</code></td>
+          <td>Canvas 2D rendering context for the overlay layer.</td>
+          </tr>
+          <tr>
+          <td><code>landmarks</code></td>
+          <td>face-api landmark object with methods such as <code>getLeftEye()</code>, <code>getRightEye()</code>, <code>getNose()</code>, <code>getMouth()</code>, <code>getJawOutline()</code>.</td>
+          </tr>
+          <tr>
+          <td><code>box</code></td>
+          <td>Optional face bounding box <code>{ x, y, width, height }</code>.</td>
+          </tr>
+          </tbody>
+          </table>
+          <p>Useful API helpers exposed by the runtime include:</p>
+<pre class="docs-pre"><code>G.avgPoint(points)
+G.point(x, y)
+G.lerp(a, b, t)
+G.scaleFrom(center, point, scale)
+G.drawClosedPath(ctx, points, fillStyle, strokeStyle, lineWidth)
+G.drawOpenPath(ctx, points, strokeStyle, lineWidth, dashed)
+G.drawLabel(ctx, text, x, y)
+G.expandEyePolygon(eye, eyebrow, scale, eyebrowLift)
+G.clipLeftHalf(ctx, landmarks)
+G.clipRightHalf(ctx, landmarks)
+          </code></pre>
+          <p>Use the helper functions before writing raw geometry. They make plugins shorter and more consistent.</p>
+          <h3 id="2d-best-practices">2D best practices</h3>
+          <ul>
+          <li>Keep <code>onDraw</code> synchronous. It runs in the hot render path.</li>
+          <li>Always wrap drawing in <code>ctx.save()</code> / <code>ctx.restore()</code>.</li>
+          <li>Avoid direct landmark indexing unless you know the exact structure. Prefer getters and helpers.</li>
+          <li>Be tolerant of missing landmarks. If data is incomplete, return early.</li>
+          <li>Do not perform network requests inside <code>onDraw</code>.</li>
+          <li>Do not allocate large images, arrays, or canvases every frame unless necessary.</li>
+          <li>Do not mutate global runtime state unless the API explicitly documents it.</li>
+          </ul>
+          <h2 id="uv-3d-callback-paintuv-ctx-params-helpers">UV/3D callback: <code>paintUV(ctx, params, helpers)</code></h2>
+          <p>Use <code>paintUV</code> when you want to draw onto a canonical texture that is later warped onto the MediaPipe face mesh.</p>
+          <p>Signature:</p>
+<pre class="docs-pre"><code>export function paintUV(ctx, params, helpers) {}
+          </code></pre>
+          <p>Arguments:</p>
+          <table>
+          <thead>
+          <tr>
+          <th>Argument</th>
+          <th>Meaning</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr>
+          <td><code>ctx</code></td>
+          <td>Canvas 2D context of the UV texture.</td>
+          </tr>
+          <tr>
+          <td><code>params</code></td>
+          <td>Current parameter values derived from <code>export const params = [...]</code>.</td>
+          </tr>
+          <tr>
+          <td><code>helpers</code></td>
+          <td>Optional helper object supplied by the UV renderer.</td>
+          </tr>
+          </tbody>
+          </table>
+          <p>The coordinate system is not video pixels. It is the plugin texture:</p>
+<pre class="docs-pre"><code>const w = ctx.canvas.width;
+const h = ctx.canvas.height;
+const u = x / w;
+const v = y / h;
+          </code></pre>
+          <p>The UV renderer takes the texture produced by <code>paintUV</code> and maps it onto the detected face mesh.</p>
+          <h3 id="uv-best-practices">UV best practices</h3>
+          <ul>
+          <li>Think in normalized face texture space, not screen coordinates.</li>
+          <li>Keep important content away from the extreme edges of the texture unless you intend it to wrap or clip.</li>
+          <li>Make alpha/transparency explicit.</li>
+          <li>Use simple loops carefully; per-pixel operations can be expensive.</li>
+          <li>Use declared <code>params</code> for user-tunable values instead of hard-coding everything.</li>
+          <li>Avoid reading undeclared parameter names. The renderer may warn when a plugin reads a param it did not declare.</li>
+          </ul>
+          <h2 id="parameters">Parameters</h2>
+          <p>UV plugins can expose controls by exporting <code>params</code>:</p>
+<pre class="docs-pre"><code>export const params = [
+  { name: 'angle', type: 'range', label: 'Angle', min: 0, max: Math.PI, step: 0.01, default: 0.37 },
+  { name: 'alpha', type: 'range', label: 'Opacity', min: 0, max: 1, step: 0.01, default: 0.4 },
+  { name: 'gap', type: 'bool', label: 'Transparent gap', default: true },
+  { name: 'mode', type: 'select', label: 'Mode', options: ['stripe', 'chevron'], default: 'chevron' },
+  { name: 'color1', type: 'color', label: 'Color 1', default: '#ffffff' }
+];
+          </code></pre>
+          <p>Supported parameter types:</p>
+          <table>
+          <thead>
+          <tr>
+          <th>Type</th>
+          <th>Expected fields</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr>
+          <td><code>range</code></td>
+          <td><code>min</code>, <code>max</code>, <code>step</code>, <code>default</code></td>
+          </tr>
+          <tr>
+          <td><code>bool</code></td>
+          <td><code>default</code></td>
+          </tr>
+          <tr>
+          <td><code>select</code></td>
+          <td><code>options</code>, <code>default</code></td>
+          </tr>
+          <tr>
+          <td><code>color</code></td>
+          <td><code>default</code> as CSS color string</td>
+          </tr>
+          </tbody>
+          </table>
+          <p>Parameter names should be stable. If you rename a parameter, old URLs, saved experiments, or screenshots may become harder to interpret.</p>
+          <h2 id="manifest-entry">Manifest entry</h2>
+          <p>To add a Ghostyle to the tools, add one entry to <code>ghostyles.json</code>:</p>
+<pre class="docs-pre"><code>{ &quot;id&quot;: &quot;my-ghostyle&quot;, &quot;url&quot;: &quot;ghostyles/my-ghostyle.js&quot;, &quot;name&quot;: &quot;My Ghostyle&quot; }
+          </code></pre>
+          <p><code>name</code> is the text that the Ghostyle Player shows in its list.</p>
+          <p>ID conventions:</p>
+          <ul>
+          <li>lowercase;</li>
+          <li>hyphen-separated;</li>
+          <li>stable once published;</li>
+          <li>no spaces;</li>
+          <li>no project-name prefix unless needed.</li>
+          </ul>
+          <p>Good:</p>
+<pre class="docs-pre"><code>uv-stripes
+soft-contour
+cv-dazzle-1
+          </code></pre>
+          <p>Avoid:</p>
+<pre class="docs-pre"><code>New Plugin FINAL
+plugin_test_3
+GhostmaxxingSuperThing
+          </code></pre>
+          <h2 id="validation">Validation</h2>
+          <p>Run the plugin validator before opening a pull request:</p>
+<pre class="docs-pre"><code>npm run validate:ghostyle -- ghostyles/my-ghostyle.js
+          </code></pre>
+          <p>The current validator checks:</p>
+          <ul>
+          <li>presence of the <code>==Ghostyle==</code> header;</li>
+          <li>required tags such as <code>@name</code> and <code>@description</code>;</li>
+          <li>valid <code>@release_date</code> when present;</li>
+          <li>at least one render callback: <code>onDraw</code> or <code>paintUV</code>;</li>
+          <li>risky patterns such as async drawing or direct landmark access without guards.</li>
+          </ul>
+          <p>Validation is not proof of visual quality. It only catches obvious structural problems.</p>
+          <h2 id="review-checklist-for-accepting-a-ghostyle">Review checklist for accepting a Ghostyle</h2>
+          <p>A Ghostyle is acceptable if:</p>
+          <ul>
+          <li>it has a valid header;</li>
+          <li>it exports <code>onDraw</code>, <code>paintUV</code>, or both;</li>
+          <li>it appears in <code>ghostyles.json</code> with a stable ID;</li>
+          <li>it does not load remote code, fonts, images, or models;</li>
+          <li>it does not make network requests;</li>
+          <li>it does not access the camera, microphone, storage, cookies, or DOM directly;</li>
+          <li>it does not block the render loop;</li>
+          <li>it handles missing landmarks or inactive 3D state without throwing;</li>
+          <li>it is visually legible in the app;</li>
+          <li>it has a short description of the technique or visual idea;</li>
+          <li>it passes the validator.</li>
+          </ul>
+          <p>A Ghostyle can be rejected or hidden from the default gallery if:</p>
+          <ul>
+          <li>it is too slow on ordinary laptops or phones;</li>
+          <li>it is visually indistinguishable from an existing plugin;</li>
+          <li>it is too fragile across lighting/camera conditions;</li>
+          <li>it relies on undocumented runtime internals;</li>
+          <li>it contains unrelated political slogans, branding, tracking, or external assets;</li>
+          <li>it is not useful for either workshop play, visual exploration, or adversarial testing.</li>
+          </ul>
+          <h2 id="security-and-distribution-decisions">Security and distribution decisions</h2>
+          <p>The tools load only the Ghostyles that are in the repository. They do not load a Ghostyle from a URL that a user gives.</p>
+          <p>Development workflow:</p>
+          <ol>
+          <li>Create or edit a local file in <code>ghostyles/</code>.</li>
+          <li>Add or update its entry in <code>ghostyles.json</code>.</li>
+          <li>Use the app's reload/development affordance.</li>
+          <li>Validate the plugin.</li>
+          <li>Submit a pull request.</li>
+          </ol>
+          <p>Public/user workflow:</p>
+          <ol>
+          <li>Users see only plugins accepted into the repository.</li>
+          <li>The online Ghostyle system serves static files from the repository clone.</li>
+          <li>The gallery/archive can announce accepted Ghostyles after merge.</li>
+          </ol>
+          <p>This is simpler and safer than letting users paste arbitrary plugin URLs into the production app. A plugin is executable JavaScript; treating remote loading as a normal user feature would create avoidable security and trust problems.</p>
+          <h2 id="common-mistakes">Common mistakes</h2>
+          <h3 id="mistake-assuming-uv-coordinates-are-screen-pixels">Mistake: assuming UV coordinates are screen pixels</h3>
+          <p><code>paintUV</code> draws a texture, not the camera frame. Use <code>ctx.canvas.width</code> and <code>ctx.canvas.height</code>, then think in normalized percentages.</p>
+          <h3 id="mistake-async-work-in-render-callbacks">Mistake: async work in render callbacks</h3>
+          <p>Do not do this:</p>
+<pre class="docs-pre"><code>export async function onDraw(ctx, landmarks) {
+  await something();
+}
+          </code></pre>
+          <p>Render callbacks should be synchronous and fast.</p>
+          <h3 id="mistake-no-ctx-restore-after-clipping">Mistake: no <code>ctx.restore()</code> after clipping</h3>
+          <p>Do this:</p>
+<pre class="docs-pre"><code>ctx.save();
+try {
+  // draw
+} finally {
+  ctx.restore();
+}
+          </code></pre>
+          <p>Or, if not using <code>try/finally</code>, return only after restoring the context.</p>
+          <h2 id="suggested-file-template">Suggested file template</h2>
+          <p>Copy this into <code>ghostyles/my-ghostyle.js</code>:</p>
+<pre class="docs-pre"><code>/**
+ * ==Ghostyle==
+ * @name         My Ghostyle
+ * @slug         my-ghostyle
+ * @version      0.1.0
+ * @author       Your Name
+ * @license      AGPL-3.0-or-later
+ * @release_date 2026-07-02
+ * @description  One-sentence description of the pattern and its visual intention.
+ * ==/Ghostyle==
+ */
+
+const G = window.gstmxx;
+
+export const params = [
+  { name: 'alpha', type: 'range', label: 'Opacity', min: 0, max: 1, step: 0.01, default: 0.45 }
+];
+
+export function onDraw(ctx, landmarks, box) {
+  if (!landmarks || !G) return;
+
+  const leftEye = landmarks.getLeftEye?.();
+  if (!leftEye || leftEye.length === 0) return;
+
+  const c = G.avgPoint(leftEye);
+
+  ctx.save();
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+  ctx.beginPath();
+  ctx.arc(c.x, c.y, 10, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+export function paintUV(ctx, params) {
+  const w = ctx.canvas.width;
+  const h = ctx.canvas.height;
+  const alpha = params?.alpha ?? 0.45;
+
+  ctx.save();
+  ctx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
+  ctx.fillRect(w * 0.25, h * 0.35, w * 0.5, h * 0.08);
+  ctx.restore();
+}
+          </code></pre>
+          <p>Then add the <a href="#manifest-entry">manifest entry</a>.</p>
+        </article>
+
+        <aside class="docs-toc">
+          <h2>On this page</h2>
+          <nav>
+            <a href="#what-this-document-is-for">What this document is for</a>
+            <a href="#where-a-ghostyle-runs">Where a Ghostyle runs</a>
+            <a href="#minimal-ghostyle">Minimal Ghostyle</a>
+            <a href="#header-metadata">Header metadata</a>
+            <a href="#2d-callback-ondraw-ctx-landmarks-box">2D callback: onDraw(ctx, landmarks, box)</a>
+            <a href="#uv-3d-callback-paintuv-ctx-params-helpers">UV/3D callback: paintUV(ctx, params, helpers)</a>
+            <a href="#parameters">Parameters</a>
+            <a href="#manifest-entry">Manifest entry</a>
+            <a href="#validation">Validation</a>
+            <a href="#review-checklist-for-accepting-a-ghostyle">Review checklist for accepting a Ghostyle</a>
+            <a href="#security-and-distribution-decisions">Security and distribution decisions</a>
+            <a href="#common-mistakes">Common mistakes</a>
+            <a href="#suggested-file-template">Suggested file template</a>
+          </nav>
+        </aside>
+      </div>

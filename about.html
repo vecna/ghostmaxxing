@@ -96,23 +96,23 @@
   <body>
 
     <!-- Static navigation; keep generator copies in sync. -->
-    <!-- NAVIGATION: intentionally duplicated in pages and generators. See tutorials/navigation-maintenance.md. -->
+    <!-- NAVIGATION: intentionally duplicated in pages and generators. See /docs/maintain/#navigation (docs-src/en/maintain.body.html). -->
 <header class="gm-site-header">
   <a class="gm-site-wordmark" href="/" aria-label="Ghostmaxxing homepage">
     <img class="gm-site-wordmark__mark" src="/images/logo/mark-color.svg" width="40" height="40" alt="" aria-hidden="true">
-    <span class="gm-site-wordmark__text"><span class="gm-site-wordmark__title">Ghostmaxxing</span><span class="gm-site-wordmark__sub">A public lab for testing camouflage</span></span>
+    <span class="gm-site-wordmark__text"><span class="gm-site-wordmark__title">Ghostmaxxing</span><span class="gm-site-wordmark__sub">Try makeup that confuses face recognition</span></span>
   </a>
   <button class="gm-site-nav-toggle" type="button" aria-expanded="false" aria-controls="gmPrimaryNav" hidden>Menu</button>
   <nav class="gm-site-nav" id="gmPrimaryNav" aria-label="Primary">
 <details class="gm-site-nav__group gm-site-nav__group--tools">
   <summary class="gm-site-nav__trigger" aria-controls="gmToolsMenu">Tools <span aria-hidden="true">▾</span></summary>
   <div class="gm-site-menu" id="gmToolsMenu"><ul>
-  <li><a href="/lab.html">Workshop Lab</a><small>Save faces and compare live recognition results.</small></li>
-  <li><a href="/realtime.html">Makeup Explorer</a><small>Measure descriptor drift across makeup steps.</small></li>
-  <li><a href="/ghostyle-player.html">Ghostyle Player</a><small>Preview and edit Ghostyles beside the camera.</small></li>
+  <li><a href="/lab.html">Makeup Lab</a><small>Save faces and compare live recognition results.</small></li>
+  <li><a href="/realtime.html">Makeup Inspector</a><small>Measure the change after each makeup step.</small></li>
+  <li><a href="/ghostyle-player.html">Ghostyle Player</a><small>Try and edit Ghostyles on your face.</small></li>
   <li><a href="/ghostyle-transfer.html">Ghostyle Transfer</a><small>Extract a Ghostyle from two photos.</small></li>
-  <li><a href="/docs/guides/localfuzzer.html">Local Fuzzer</a><small>Search Ghostyles locally with Docker.</small></li>
-  <li><a href="/loader.html">Video analyser</a><small>Compare frames from a recorded video.</small></li>
+  <li><a href="/docs/guides/localfuzzer.html">Ghostyle Fuzzer</a><small>Find new Ghostyles on your computer with Docker.</small></li>
+  <li><a href="/loader.html">Video Analyser</a><small>Compare frames from a recorded video.</small></li>
 </ul></div>
 </details>
 <details class="gm-site-nav__group ">
@@ -139,7 +139,7 @@
 </ul></div></div>
 </details>
   </nav>
-  <a class="gm-site-cta" href="/lab.html">Open the lab</a>
+  <a class="gm-site-cta" href="/ghostyle-player.html">Try a Ghostyle</a>
 </header>
 
     <main class="editorial-homepage content-page">
@@ -151,8 +151,6 @@
           <p class="content-page__lead">
             Ghostmaxxing is a public research lab for testing face-recognition
             camouflage in the browser and documenting local experimental results.
-            NINA’s Universal Union coordinates the workshops and confidential
-            reporting through its Ghòstati! initiative.
           </p>
           <p class="content-page__deck">
             Use the <b>lab</b> to test camouflage, the <b>archive</b> to find prior work,
@@ -171,11 +169,16 @@
                   <p>Face recognition is sold as security and convenience, despite evidence of abuse. Consumer <a href="https://techcrunch.com/2025/08/20/harvard-dropouts-to-launch-always-on-ai-smart-glasses-that-listen-and-record-every-conversation" target="_blank" rel="noopener noreferrer">products</a> are making it commonplace.
                   </p>
 
-                  <p>Face-recognition abuse is a political problem as well as a technical one.
-                    Ghostmaxxing develops the free software and documents local experiments.
-                    <a href="https://sindacato.nina.watch/en/initiatives/ghostati/">Ghòstati!</a>,
-                    part of <a href="https://sindacato.nina.watch/en/">NINA's Universal Union</a>,
-                    organises collective action, workshops and whistleblowing around biometric surveillance.</p>
+                  <p>Face-recognition abuse is a political problem as well as a technical one. The section <a href="#nina-universal-union">Workshops and whistleblowing</a> says who does what.</p>
+
+                  <p>In Europe, real-time remote biometric identification in
+                    publicly accessible spaces for law enforcement is treated as
+                    a prohibited AI practice, subject to narrow exceptions. The
+                    <a href="https://reclaimyourface.eu/">Reclaim Your Face</a>
+                    campaign fought for that prohibition, but the surveillance state won.
+                    Ghostmaxxing investigates deployments and challenges their normalisation.
+                  </p>
+
                 </div>
 
                 <figure class="about-figure">
@@ -205,26 +208,22 @@
                 and had hosted the <a href="https://michelletylicki.com/dazzle">DAZZLE</a>
                 installation.
               </p>
-              <p>Ghostmaxxing is now an independent software project. Its development,
-                <a href="/fediverse.html">Fediverse gallery</a>,
-                <a href="/references/">research references</a> and
-                <a href="/projects/">related projects</a> remain here. NINA and other groups can
-                run their own copy of the browser laboratory.</p>
+              <p><b>Ghostmaxxing in Autumn '26 took a different but complementary specialization</b>. It still support workshop activities and research, but the main toolkit
+                now revolves around Ghostyles. The online collection of successful paintings, shared as overlay, which later on can be painted over, but focus the research into an online-only domain rather than the social experience of the workshops.
+              </p>
+
               <section id="nina-universal-union">
                 <h3>Workshops and whistleblowing: NINA's Universal Union</h3>
                 <p><a href="https://sindacato.nina.watch/en/initiatives/ghostati/">Ghòstati!</a>
                 is the name of the political initiative in both Italian and English.
                 It belongs to <a href="https://sindacato.nina.watch/en/">NINA's Universal Union</a>.
                 NINA organises the <a href="https://sindacato.nina.watch/en/blog/ghostati-workshop-october-2026/">workshops and facilitator network</a>
-                and handles <a href="https://sindacato.nina.watch/en/ghostati/report/">whistleblowing reports about real-world face recognition</a>
-                through its separate GlobaLeaks installation.</p>
-                <p>These confidential reports are separate from the optional clips submitted to
-                the Ghostmaxxing gallery. Gallery submissions go to this software project's server
-                for moderation and possible Fediverse publication; whistleblowing goes to NINA.</p>
-                <p>Read the workshop guide in <a href="https://sindacato.nina.watch/it/blog/ghostati-workshop-ottobre-2026/">Italian</a>
-                or <a href="https://sindacato.nina.watch/en/blog/ghostati-workshop-october-2026/">English</a>, and the reporting guidance in
-                <a href="https://sindacato.nina.watch/it/ghostati/segnalazioni/">Italian</a>
-                or <a href="https://sindacato.nina.watch/en/ghostati/report/">English</a>.</p>
+                and handles <a href="https://sindacato.nina.watch/en/ghostati/report/">whistleblowing reports about real-world face recognition</a>.
+                </p>
+
+                <p>Read the 
+                <a href="https://sindacato.nina.watch/en/blog/ghostati-workshop-october-2026/">Workshop guide</a>, and the 
+                <a href="https://sindacato.nina.watch/en/ghostati/report/">Reporting guidance</a>.</p>
               </section>
             </section>
 
@@ -269,7 +268,7 @@
                   </a>
                 </p>
                 <div class="cam-finale__actions">
-                  <a class="gm-site-cta" href="/lab.html">Open the lab
+                  <a class="gm-site-cta" href="/lab.html">Open the Makeup Lab
                     ↗</a>
                   <button type="button" id="camReset" class="cam-reset">Put them
                     back
@@ -289,86 +288,6 @@
                 <li>Document weaknesses in deployed face-recognition systems.</li>
               </ul>
 
-            </section>
-
-            <section class="content-section about-loop-section" id="loop">
-              <h2>How Does Ghostmaxxing Work?</h2>
-              <div class="about-loop">
-
-                <div class="about-loop__step" data-node="01">
-                  <h3>Test camouflage</h3>
-                  <p>
-                    Try makeup, privacy clothing or another intervention. Share results
-                    so others can retest them.
-                    <br>
-                    <i>Every result is local: you share it only if you want
-                      to.</i>
-                  </p>
-                  <h3><br><a href="lab.html">Open the lab</a>
-                  </h3>
-                </div>
-
-                <svg class="about-loop__arc" viewBox="11.7 3.45 6.9 6.9" aria-hidden="true" focusable="false">
-                  <use href="#gm-loop-arc"></use>
-                </svg>
-
-                <div class="about-loop__step" data-node="02">
-                  <h3>Report deployments</h3>
-                  <p>This lab uses open-source components, and it cannot establish performance against deployed systems.
-                    <b>People who build, sell, operate or encounter them</b> can
-                    provide evidence through the reporting channel.
-                    <br>
-                    </p><h3>
-                      <a href="https://sindacato.nina.watch/en/ghostati/report/">Read the reporting guidance</a>
-                    </h3>
-                  <p></p>
-                </div>
-
-                <svg class="about-loop__arc" viewBox="11.7 3.45 6.9 6.9" aria-hidden="true" focusable="false">
-                  <use href="#gm-loop-arc"></use>
-                </svg>
-
-                <div class="about-loop__step" data-node="03">
-                  <h3>Share and retest</h3>
-                  <p>It's a collective effort to find the <i>least invasive</i> method to break face
-                    recognition.
-                    A federated content sharing network is the natural environment for
-                    pushing and pulling results, inviting replications and learning more.
-                    </p><h3><br>
-                      <a href="/fediverse.html">Follow it there</a>
-                    </h3>
-                  <p></p>
-                </div>
-
-              </div>
-
-              <div class="callout">
-                <h3>Challenge surveillance policy</h3>
-                <p>In Europe, real-time remote biometric identification in
-                  publicly accessible spaces for law enforcement is treated as
-                  a prohibited AI practice, subject to narrow exceptions. The
-                  <a href="https://reclaimyourface.eu/">Reclaim Your Face</a>
-                  campaign fought for that prohibition, but the surveillance state won.
-                  Ghostmaxxing investigates deployments and challenges their normalisation.
-                </p>
-              </div>
-
-            </section>
-
-            <section class="content-section" id="sources">
-              <h2>Informants wanted! How to safely report?</h2>
-              <p>The <a href="https://sindacato.nina.watch/en/ghostati/report/">reporting node</a> runs on
-                <a href="https://globaleaks.org" target="_blank" rel="noopener noreferrer">GlobaLeaks</a>, and there is a
-                dedicated questionnaire for each kind of informant.</p>
-
-              <div class="callout">
-                <p>
-                  Read the safety guidance on the
-                  <a href="https://sindacato.nina.watch/en/ghostati/report/">reporting page</a> before you write
-                  anything. Describe what you saw in your own words rather than
-                  uploading originals where you can, and do not continue if
-                  doing so would put you at risk.</p>
-              </div>
             </section>
 
             <section class="content-section" id="built">
@@ -392,8 +311,6 @@
               <a href="#who">Who is behind it</a>
               <a href="#camField">Camera field</a>
               <a href="#vision">Goals</a>
-              <a href="#loop">How it works</a>
-              <a href="#sources">What we need</a>
               <a href="#built">Fork the code</a>
             </nav>
           </aside>
@@ -410,9 +327,9 @@
     <a class="gm-site-footer__brand" href="/"><img src="/images/logo/mark-ondark.svg" width="32" height="32" alt="" aria-hidden="true">Ghostmaxxing</a>
     <nav class="gm-site-footer__columns" aria-label="Footer">
 <section><h2>Tools</h2><ul>
-  <li><a href="/lab.html">Camouflage lab</a></li>
-  <li><a href="/loader.html">Video analyser</a></li>
-  <li><a href="/realtime.html">Makeup Explorer</a></li>
+  <li><a href="/lab.html">Makeup Lab</a></li>
+  <li><a href="/loader.html">Video Analyser</a></li>
+  <li><a href="/realtime.html">Makeup Inspector</a></li>
 </ul></section>
 <section><h2>Research</h2><ul>
   <li><a href="/genealogy.html">Genealogy</a></li>
@@ -427,6 +344,7 @@
   <li><a href="/fediverse.html">Fediverse integration</a></li>
   <li><a href="https://github.com/vecna/ghostmaxxing">Source code ↗</a></li>
   <li><a href="https://github.com/vecna/gstmxx-backend">Backend source ↗</a></li>
+  <li><a href="/data-protection.html">Data protection</a></li>
 </ul></section>
 <section><h2>Ghòstati! at NINA</h2><ul>
   <li><a href="https://sindacato.nina.watch/it/blog/">Union blog · Italiano ↗</a></li>
