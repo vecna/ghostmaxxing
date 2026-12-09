@@ -230,7 +230,7 @@
                 width="800" height="1000" decoding="async" />
               <figcaption class="story__caption">
                 <p class="story__state">This pattern is a Ghostyle</p>
-                <p class="story__text">A Ghostyle is a makeup pattern that you
+                <p class="story__text">A <a href="/docs/understand/ghostyle.html">Ghostyle</a> is a makeup pattern that you
                   can use again. Try it as a camera overlay in the
                   <a href="/ghostyle-player.html">Ghostyle Player</a>, paint it
                   for real, share it, and try it on another face.</p>
@@ -395,8 +395,29 @@
       </div>
     </section>
 
-    <section class="gm-prose" aria-labelledby="homeExampleTitle"
-      style="max-width:1080px;margin:0 auto;padding:1rem 2rem 4rem;border-top:2px solid #0a0a08">
+    <section class="home-tools gm-prose" aria-labelledby="homeGhostylesTitle">
+      <h2 class="home-tools__kicker" id="homeGhostylesTitle">Digital simulated experiments: Work with Ghostyles</h2>
+      <div class="home-tools__grid home-tools__grid--ghostyles">
+        <article class="home-tool home-tool--ghostyle">
+          <h3 class="home-tool__title">Ghostyle Player</h3>
+          <p class="home-tool__description">Try a Ghostyle on your face with the camera. You can also draw one or edit its code. <a href="/docs/guides/ghostyle-player.html">Read the guide</a>.</p>
+          <a class="home-tool__open" href="/ghostyle-player.html" target="_blank" rel="noopener" aria-label="Open the Ghostyle Player in a new tab">Open <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
+        </article>
+        <article class="home-tool home-tool--ghostyle">
+          <h3 class="home-tool__title">Ghostyle Transfer</h3>
+          <p class="home-tool__description">Make a Ghostyle from two photos of the same face: one clean, one painted. <a href="/docs/guides/ghostyle-transfer.html">Read the guide</a>.</p>
+          <a class="home-tool__open" href="/ghostyle-transfer.html" target="_blank" rel="noopener" aria-label="Open the Ghostyle Transfer in a new tab">Open <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
+        </article>
+        <article class="home-tool home-tool--ghostyle">
+          <h3 class="home-tool__title">Ghostyle Fuzzer</h3>
+          <p class="home-tool__description">Find new Ghostyles for your face. It runs on your computer with Docker and tests many patterns on your video.</p>
+          <a class="home-tool__open" href="/docs/guides/localfuzzer.html">Read the guide</a>
+        </article>
+      </div>
+    </section>
+
+    <section class="home-tools gm-prose" aria-labelledby="homeExampleTitle"
+      >
       <h2 class="home-tools__kicker" id="homeExampleTitle">Apply makeup, test, share</h2>
       <div class="gm-how-grid">
         <div class="gm-how-step">
@@ -448,11 +469,8 @@
       </div>
     </section>
 
-    <!-- Tool tiles. Two backgrounds only: home-tool--makeup for the two makeup
-         labs, home-tool--ghostyle for the three Ghostyle tools. Each tile has
-         one description with one link to its guide, and one Open button. -->
     <section class="home-tools gm-prose" aria-labelledby="homeToolsTitle">
-      <h2 class="home-tools__kicker" id="homeToolsTitle">Test real makeup</h2>
+      <h2 class="home-tools__kicker" id="homeToolsTitle">How to paint your face and test real makeup</h2>
       <div class="home-tools__grid">
         <article class="home-tool home-tool--makeup">
           <h3 class="home-tool__title">Makeup Lab</h3>
@@ -463,27 +481,6 @@
           <h3 class="home-tool__title">Makeup Inspector</h3>
           <p class="home-tool__description">Measure the change after each makeup step. Use it alone, during a full makeup session. <a href="/docs/guides/realtime.html">Read the guide</a>.</p>
           <a class="home-tool__open" href="/realtime.html" target="_blank" rel="noopener" aria-label="Open the Makeup Inspector in a new tab">Open <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
-        </article>
-      </div>
-    </section>
-
-    <section class="home-tools gm-prose" aria-labelledby="homeGhostylesTitle">
-      <h2 class="home-tools__kicker" id="homeGhostylesTitle">Work with Ghostyles</h2>
-      <div class="home-tools__grid home-tools__grid--ghostyles">
-        <article class="home-tool home-tool--ghostyle">
-          <h3 class="home-tool__title">Ghostyle Player</h3>
-          <p class="home-tool__description">Try a Ghostyle on your face with the camera. You can also draw one or edit its code. <a href="/docs/guides/ghostyle-player.html">Read the guide</a>.</p>
-          <a class="home-tool__open" href="/ghostyle-player.html" target="_blank" rel="noopener" aria-label="Open the Ghostyle Player in a new tab">Open <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
-        </article>
-        <article class="home-tool home-tool--ghostyle">
-          <h3 class="home-tool__title">Ghostyle Transfer</h3>
-          <p class="home-tool__description">Make a Ghostyle from two photos of the same face: one clean, one painted. <a href="/docs/guides/ghostyle-transfer.html">Read the guide</a>.</p>
-          <a class="home-tool__open" href="/ghostyle-transfer.html" target="_blank" rel="noopener" aria-label="Open the Ghostyle Transfer in a new tab">Open <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
-        </article>
-        <article class="home-tool home-tool--ghostyle">
-          <h3 class="home-tool__title">Ghostyle Fuzzer</h3>
-          <p class="home-tool__description">Find new Ghostyles for your face. It runs on your computer with Docker and tests many patterns on your video.</p>
-          <a class="home-tool__open" href="/docs/guides/localfuzzer.html">Read the guide</a>
         </article>
       </div>
     </section>

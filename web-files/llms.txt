@@ -15,6 +15,7 @@ Licence: AGPL-3.0-or-later. Main author: Claudio Agosti (https://me.vecna.eu). S
 - [Home](https://ghostmaxxing.vecna.eu/): What the tools are and where to start.
 - [About](https://ghostmaxxing.vecna.eu/about.html): Why the project exists and where it comes from.
 - [Documentation](https://ghostmaxxing.vecna.eu/docs/): One guide for each tool.
+- [What is a Ghostyle?](https://ghostmaxxing.vecna.eu/docs/understand/ghostyle.html): The definition of a Ghostyle and why Ghostyles exist.
 - [Understand the results](https://ghostmaxxing.vecna.eu/docs/understand/): How to read a distance and the match threshold of 0.60, and why a result is not a guarantee.
 - [Glossary](https://ghostmaxxing.vecna.eu/docs/glossary/): One definition for each technical term.
 - [Data protection](https://ghostmaxxing.vecna.eu/data-protection.html): What the server receives and how to delete an upload.

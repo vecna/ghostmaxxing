@@ -174,6 +174,18 @@ function renderPage(page, body) {
       name: 'Ghostmaxxing',
     },
   };
+  // A page that defines one term of the project declares it in pages.json as
+  // "definedTerm": { "name", "description" }. Search and answer engines read it.
+  if (page.definedTerm) {
+    structuredData.about = {
+      '@type': 'DefinedTerm',
+      '@id': `${canonical}#term`,
+      name: page.definedTerm.name,
+      description: page.definedTerm.description,
+      url: canonical,
+      inDefinedTermSet: `${SITE_URL}/docs/glossary/`,
+    };
+  }
   return `<!doctype html>
 <html lang="en">
 

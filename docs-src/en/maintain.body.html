@@ -62,6 +62,7 @@
               <article class="docs-maintenance-item" id="build-functional-docs"><h3>build-functional-docs.cjs</h3>
                 <p><code>npm run docs:functional</code>. No options.</p>
                 <p>Reads <code>docs-src/en/pages.json</code> and the <code>*.body.html</code> files. Adds the site header, the documentation menu and the footer.</p>
+                <p>An entry in <code>pages.json</code> can have <code>definedTerm</code> (<code>name</code>, <code>description</code>): the page then declares that term in its structured data.</p>
                 <p>Changes: each <code>output</code> file in <code>pages.json</code>, below <code>docs/</code>. Git ignores these files.</p></article>
 
               <article class="docs-maintenance-item" id="jsdoc"><h3>JSDoc and enrich-jsdoc-seo.cjs</h3>

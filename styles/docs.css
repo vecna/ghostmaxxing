@@ -649,3 +649,8 @@
 .docs-maintenance-item ul {
   margin-top: 0.6rem;
 }
+
+/* A figure that holds a small drawing, not a screenshot. */
+.docs-figure--narrow {
+  max-width: 22rem;
+}

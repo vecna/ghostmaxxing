@@ -57,6 +57,17 @@
     "section": "tools"
   },
   {
+    "source": "ghostyle.body.html",
+    "output": "docs/understand/ghostyle.html",
+    "title": "What is a Ghostyle? — Ghostmaxxing",
+    "description": "A Ghostyle is a makeup pattern in one JavaScript file. The Ghostmaxxing tools draw it on a face in the camera image, to test it against face recognition before it is painted.",
+    "section": "understand",
+    "definedTerm": {
+      "name": "Ghostyle",
+      "description": "A makeup pattern in one JavaScript file. The Ghostmaxxing tools draw it on a face in the camera image, to test it against a face-recognition model before a person paints it with real makeup."
+    }
+  },
+  {
     "source": "understand-results.body.html",
     "output": "docs/understand/index.html",
     "title": "Understand the results — Ghostmaxxing",

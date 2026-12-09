@@ -1,0 +1,76 @@
+      <section class="content-page__header-area gm-prose" aria-labelledby="ghostyle-title">
+        <h1 id="ghostyle-title">What is a Ghostyle?</h1>
+        <p class="content-page__lead"><strong>A Ghostyle is a makeup pattern in one JavaScript file. The tools draw it on your face in the camera image, thus you can try it before you paint it.</strong></p>
+        <div class="content-page__actions">
+          <a class="docs-link docs-link--primary" href="/ghostyle-player.html">Try a Ghostyle &#8599;</a>
+          <a class="docs-link" href="/docs/develop/ghostyle-authoring.html">Write a Ghostyle</a>
+        </div>
+      </section>
+
+      <div class="docs-reader">
+        <article class="docs-article gm-prose">
+          <section id="definition">
+            <h2>What a Ghostyle contains</h2>
+            <p>A Ghostyle is a text file. It contains:</p>
+            <ul>
+              <li>the shapes and the colours of the pattern;</li>
+              <li>the position of each shape on the face: near an eye, on a cheek, across the nose;</li>
+              <li>a header with the name, the author, the version and the licence.</li>
+            </ul>
+            <p>The tools find your face in the camera image and draw the pattern on it. The pattern stays on the face when you move. A Ghostyle can draw in two ways: on the <a href="/docs/glossary/#landmarks">landmarks</a> of the face, or on a <a href="/docs/glossary/#uv-map">UV map</a> that follows the 3D shape of the face.</p>
+            <figure class="docs-figure docs-figure--narrow">
+              <div class="docs-figure__frame"><img src="/images/home/story/ghostyle-1.svg" width="800" height="1000" alt="The shapes of one Ghostyle on the outline of a face" /></div>
+              <figcaption>The pattern of one Ghostyle, without a face below it.</figcaption>
+            </figure>
+            <p>A Ghostyle is not a beauty filter. Its purpose is to change what a face-recognition model reads from the face.</p>
+          </section>
+
+          <section id="why">
+            <h2>Why Ghostyles exist</h2>
+            <ol>
+              <li><strong>Real makeup is slow to test.</strong> To paint a face, you need paint, time and a person. To try a Ghostyle, you need a camera and one click. You paint only the patterns that are worth it.</li>
+              <li><strong>Each face is different.</strong> A pattern that works on one face can fail on another face. With a Ghostyle, you can try the same pattern on a different face, change its shapes or its colours, and try again.</li>
+              <li><strong>A pattern must be easy to pass on.</strong> Makeup on a face stays on that face. A photo of it does not say where each shape goes on a different face. A Ghostyle is a small file that a person can read, copy, change and share, with its author and its licence in it.</li>
+              <li><strong>A pattern must be measurable.</strong> The tools can draw the same Ghostyle on many poses of the same face and measure each one. Then two patterns can be compared with numbers.</li>
+              <li><strong>The search is collective.</strong> No person can test all patterns on all faces. When Ghostyles and their results are public, each person starts from the work of the others.</li>
+            </ol>
+          </section>
+
+          <section id="use">
+            <h2>What you can do with a Ghostyle</h2>
+            <ul>
+              <li><strong>Try it</strong> on your face with the camera, and change its colours: <a href="/docs/guides/ghostyle-player.html">Ghostyle Player</a>.</li>
+              <li><strong>Make one</strong> from two photos of the same face, one clean and one painted: <a href="/docs/guides/ghostyle-transfer.html">Ghostyle Transfer</a>.</li>
+              <li><strong>Find new ones</strong> for your face. The fuzzer makes many random Ghostyles and measures each one: <a href="/docs/guides/localfuzzer.html">Ghostyle Fuzzer</a>.</li>
+              <li><strong>Write one</strong> in JavaScript: <a href="/docs/develop/ghostyle-authoring.html">Write a Ghostyle</a>.</li>
+              <li><strong>Paint it</strong> on your face with real makeup, and measure the result: <a href="/docs/guides/lab.html">Makeup Lab</a>.</li>
+            </ul>
+          </section>
+
+          <section id="limit">
+            <h2>A Ghostyle is not makeup</h2>
+            <p>A Ghostyle is a drawing on the camera image. Real makeup is a material on the skin: it reflects light, it has a texture, and it moves with the face. <strong>A Ghostyle that works on the screen is a candidate. Paint it and measure it in the Makeup Lab to know if it works as makeup.</strong></p>
+            <p>The general limits of all results are in <a href="/docs/understand/#limits">why a result is not a guarantee</a>.</p>
+          </section>
+
+          <section id="name">
+            <h2>The name</h2>
+            <p>The Ghostmaxxing project made the word. It joins &ldquo;ghost&rdquo; and &ldquo;style&rdquo;. The ghost comes from Ghòstati!, the initiative of NINA's Universal Union where the project started: in Italian, the name means &ldquo;become a ghost&rdquo;. Write &ldquo;Ghostyle&rdquo;, with one capital letter. The plural is &ldquo;Ghostyles&rdquo;.</p>
+          </section>
+
+          <nav class="docs-next" aria-label="Continue reading">
+            <a class="docs-link" href="/docs/guides/ghostyle-player.html">Next: use the Ghostyle Player &#8594;</a>
+          </nav>
+        </article>
+
+        <aside class="docs-toc">
+          <h2>On this page</h2>
+          <nav>
+            <a href="#definition">What it contains</a>
+            <a href="#why">Why Ghostyles exist</a>
+            <a href="#use">What you can do</a>
+            <a href="#limit">Not makeup</a>
+            <a href="#name">The name</a>
+          </nav>
+        </aside>
+      </div>
