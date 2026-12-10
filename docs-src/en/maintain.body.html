@@ -21,7 +21,8 @@
                 <tr><td><code>npm test</code></td><td>Runs the unit tests, then the browser tests.</td><td><code>test-results/</code></td></tr>
                 <tr><td><code>npm run docs:functional</code></td><td>Builds these documentation pages.</td><td><code>docs/</code>, not <code>docs/jsdoc/</code></td></tr>
                 <tr><td><code>npm run docs</code></td><td>Builds the API reference with JSDoc.</td><td><code>docs/jsdoc/</code></td></tr>
-                <tr><td><code>npm run docs:rebuild</code></td><td>Deletes the API reference, then builds it again.</td><td><code>docs/jsdoc/</code></td></tr>
+                <tr><td><code>npm run docs:rebuild</code></td><td>Deletes the API reference, then builds it again. <strong>It does not build these documentation pages.</strong></td><td><code>docs/jsdoc/</code></td></tr>
+                <tr><td><code>npm run docs:all</code></td><td>Builds these documentation pages, then the API reference.</td><td><code>docs/</code></td></tr>
                 <tr><td><code>npm run update:projects</code></td><td>Validates and builds the related-projects page.</td><td><code>projects/index.html</code></td></tr>
                 <tr><td><code>npm run update:references</code></td><td>Validates and builds the references page.</td><td><code>references/index.html</code></td></tr>
                 <tr><td><code>npm run update:genealogy</code></td><td>Builds the genealogy chart. Needs Python 3.</td><td><code>genealogy.html</code>, <code>styles/genealogy.css</code></td></tr>
@@ -30,6 +31,8 @@
                 <tr><td><code>npm run update:coverage-badge</code></td><td>Writes the coverage value in the README.</td><td><code>README.md</code></td></tr>
                 <tr><td><code>npm run htmls</code></td><td>Runs all the builds above, with the unit tests.</td><td>All the files above</td></tr>
                 <tr><td><code>npm run htmls:install</code></td><td>Runs <code>htmls</code>, then installs the site in the backend.</td><td>All the files above and <code>../gstmxx-backend/client-interface/</code></td></tr>
+                <tr><td><code>npm run agent:install</code></td><td>Installs the packages of the MCP server in <code>agent/</code>.</td><td><code>agent/node_modules/</code></td></tr>
+                <tr><td><code>npm run agent:test</code></td><td>Runs the tests of the MCP server.</td><td>None</td></tr>
                 <tr><td><code>npm run localfuzzer</code></td><td>Starts the Ghostyle Fuzzer page without Docker. Needs ffmpeg and Chromium.</td><td>The fuzzer data folder</td></tr>
               </tbody>
             </table>

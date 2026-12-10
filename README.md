@@ -1,6 +1,6 @@
 # Ghostmaxxing
 <!-- coverage-badge:start -->
-[![Unit Test Coverage](https://img.shields.io/badge/coverage-49.73%25-red)](coverage/)
+[![Unit Test Coverage](https://img.shields.io/badge/coverage-51.94%25-yellow)](coverage/)
 <!-- coverage-badge:end -->
 
 [![CI](https://github.com/vecna/ghostmaxxing/actions/workflows/ci.yml/badge.svg)](https://github.com/vecna/ghostmaxxing/actions/workflows/ci.yml)
@@ -54,6 +54,7 @@ npm run check              # validate the Ghostyles, then run the unit tests
 npm test                   # unit tests, then browser tests (run "npm run prepare:e2e" one time before)
 npm run docs:functional    # build the documentation pages into docs/
 npm run docs               # build the API reference into docs/jsdoc/
+npm run docs:all           # the two builds above
 npm run htmls              # build all generated pages
 npm run validate:ghostyle -- ghostyles/your-ghostyle.js
 ```
@@ -61,6 +62,8 @@ npm run validate:ghostyle -- ghostyles/your-ghostyle.js
 [Maintain](https://ghostmaxxing.vecna.eu/docs/maintain/) lists each script, its options and the files that it changes. The source of that page is `docs-src/en/maintain.body.html`.
 
 To contribute, read [CONTRIBUTING.md](CONTRIBUTING.md). Coding agents: read [AGENTS.md](AGENTS.md).
+
+To let an AI agent run the Ghostyle Fuzzer, use the MCP server in [`agent/`](agent/README.md).
 
 ## Translations
 

@@ -64,7 +64,7 @@ Write new text in simple technical English. There are two exceptions: a hard jud
 7. Do not use promotion words: revolutionary, groundbreaking, unlock, seamless, empower, leverage.
 8. Do not use em dashes in new text. Use a full stop, a comma, a colon or parentheses.
 9. Name the action and the receiver in a link: "Open the Makeup Lab", "Read NINA's reporting guidance". Do not write "Discover the possibilities" or "Leak to us".
-10. Do not invent evidence: no invented results, partners, numbers, quotes or features. A claim without a measurement links to `tutorials/TODO-research.md`, where the experiment is described.
+10. Do not invent evidence: no invented results, partners, numbers, quotes or features. A claim without a measurement links to `tutorials/research-to-be-done.md`, where the experiment is described.
 11. Keep the argument against biometric surveillance. Do not make it neutral and do not add marketing.
 12. Use a table only to compare a list of entries on the same properties. Use a sentence or a list for the rest. Use a coloured box only for a different topic or for optional information.
 13. Put one sentence in bold on each page: the information that the reader must not miss. Bold is also for the labels of buttons in a guide. Do not use bold for other emphasis.

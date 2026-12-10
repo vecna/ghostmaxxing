@@ -8,6 +8,7 @@ coverage/*
 !coverage/FOLDER-DESCRIPTION.md
 !docs/FOLDER-DESCRIPTION.md
 codemap/*
+experiments/*
 
 C2P-*.*
 EXTRACTED-text-*.md

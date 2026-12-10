@@ -103,7 +103,7 @@
   <div class="gm-site-menu" id="gmToolsMenu"><ul>
   <li><a href="/lab.html">Makeup Lab</a><small>Save faces and compare live recognition results.</small></li>
   <li><a href="/realtime.html">Makeup Inspector</a><small>Measure the change after each makeup step.</small></li>
-  <li><a href="/ghostyle-player.html">Ghostyle Player</a><small>Try and edit Ghostyles on your face.</small></li>
+  <li><a href="/ghostyle-player.html">Ghostyle Player</a><small>Try and edit <a href="/docs/understand/ghostyle.html">Ghostyles</a> on your face.</small></li>
   <li><a href="/ghostyle-transfer.html">Ghostyle Transfer</a><small>Extract a Ghostyle from two photos.</small></li>
   <li><a href="/docs/guides/localfuzzer.html">Ghostyle Fuzzer</a><small>Find new Ghostyles on your computer with Docker.</small></li>
   <li><a href="/loader.html">Video Analyser</a><small>Compare frames from a recorded video.</small></li>
@@ -262,7 +262,7 @@
                   yes or no. Below 0.60 the system says &ldquo;same
                   person&rdquo;. Makeup must push the reading past that match
                   line. Here the reading is 0.33. Skin tone is
-                  <a href="/docs/jsdoc/tutorial-TODO-research.html#skin-tone">one possible cause</a>.
+                  <a href="/docs/jsdoc/tutorial-research-to-be-done.html#skin-tone">one possible cause</a>.
                   You can adapt a Ghostyle.</p>
                 <p class="story__meter story__meter--matched" style="--reading: 0.33">
                   <span class="story__meter-bar" aria-hidden="true"></span>
@@ -316,7 +316,7 @@
                 <p class="story__text">Ghostyle 1 on this face reads 0.52. This
                   is below the match line: the face is still matched. For
                   scale, a head turn alone moves the reading by
-                  <a href="/docs/jsdoc/tutorial-TODO-research.html#head-turn">about 0.15</a>.</p>
+                  <a href="/docs/jsdoc/tutorial-research-to-be-done.html#head-turn">about 0.15</a>.</p>
                 <p class="story__meter story__meter--matched" style="--reading: 0.52">
                   <span class="story__meter-bar" aria-hidden="true"></span>
                   <span class="story__meter-reading">distance <b>0.52</b></span>
@@ -400,18 +400,34 @@
       <div class="home-tools__grid home-tools__grid--ghostyles">
         <article class="home-tool home-tool--ghostyle">
           <h3 class="home-tool__title">Ghostyle Player</h3>
-          <p class="home-tool__description">Try a Ghostyle on your face with the camera. You can also draw one or edit its code. <a href="/docs/guides/ghostyle-player.html">Read the guide</a>.</p>
+          <p class="home-tool__description">Try a <a href="/docs/understand/ghostyle.html">Ghostyle</a> on your face with the camera. You can also draw one or edit its code. <a href="/docs/guides/ghostyle-player.html">Read the guide</a>.</p>
           <a class="home-tool__open" href="/ghostyle-player.html" target="_blank" rel="noopener" aria-label="Open the Ghostyle Player in a new tab">Open <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
         </article>
         <article class="home-tool home-tool--ghostyle">
           <h3 class="home-tool__title">Ghostyle Transfer</h3>
-          <p class="home-tool__description">Make a Ghostyle from two photos of the same face: one clean, one painted. <a href="/docs/guides/ghostyle-transfer.html">Read the guide</a>.</p>
+          <p class="home-tool__description">Make a <a href="/docs/understand/ghostyle.html">Ghostyle</a> from two photos of the same face: one clean, one painted. <a href="/docs/guides/ghostyle-transfer.html">Read the guide</a>.</p>
           <a class="home-tool__open" href="/ghostyle-transfer.html" target="_blank" rel="noopener" aria-label="Open the Ghostyle Transfer in a new tab">Open <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
         </article>
         <article class="home-tool home-tool--ghostyle">
           <h3 class="home-tool__title">Ghostyle Fuzzer</h3>
-          <p class="home-tool__description">Find new Ghostyles for your face. It runs on your computer with Docker and tests many patterns on your video.</p>
-          <a class="home-tool__open" href="/docs/guides/localfuzzer.html">Read the guide</a>
+          <p class="home-tool__description">Find new <a href="/docs/understand/ghostyle.html">Ghostyles</a> for your face. It runs on your computer with Docker and tests many patterns on your video.</p>
+          <a class="home-tool__open" href="/docs/guides/ghostyle-fuzzer.html">Read the guide</a>
+        </article>
+      </div>
+    </section>
+
+    <section class="home-tools gm-prose" aria-labelledby="homeToolsTitle">
+      <h2 class="home-tools__kicker" id="homeToolsTitle">How to paint your face and test real makeup</h2>
+      <div class="home-tools__grid">
+        <article class="home-tool home-tool--makeup">
+          <h3 class="home-tool__title">Makeup Lab</h3>
+          <p class="home-tool__description">Save a clean face. Then compare your makeup with it on the live camera. Use it in a workshop with other persons. <a href="/docs/guides/lab.html">Read the guide</a>.</p>
+          <a class="home-tool__open" href="/lab.html" target="_blank" rel="noopener" aria-label="Open the Makeup Lab in a new tab">Open <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
+        </article>
+        <article class="home-tool home-tool--makeup">
+          <h3 class="home-tool__title">Makeup Inspector</h3>
+          <p class="home-tool__description">Measure the change after each makeup step. Use it alone, during a full makeup session. <a href="/docs/guides/realtime.html">Read the guide</a>.</p>
+          <a class="home-tool__open" href="/realtime.html" target="_blank" rel="noopener" aria-label="Open the Makeup Inspector in a new tab">Open <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
         </article>
       </div>
     </section>
@@ -466,22 +482,6 @@
             width="220" height="220" />
           <p class="gm-how-text">Send your clip for review and possible publication. Read <a href="/data-protection.html">what we receive</a>.</p>
         </div>
-      </div>
-    </section>
-
-    <section class="home-tools gm-prose" aria-labelledby="homeToolsTitle">
-      <h2 class="home-tools__kicker" id="homeToolsTitle">How to paint your face and test real makeup</h2>
-      <div class="home-tools__grid">
-        <article class="home-tool home-tool--makeup">
-          <h3 class="home-tool__title">Makeup Lab</h3>
-          <p class="home-tool__description">Save a clean face. Then compare your makeup with it on the live camera. Use it in a workshop with other persons. <a href="/docs/guides/lab.html">Read the guide</a>.</p>
-          <a class="home-tool__open" href="/lab.html" target="_blank" rel="noopener" aria-label="Open the Makeup Lab in a new tab">Open <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
-        </article>
-        <article class="home-tool home-tool--makeup">
-          <h3 class="home-tool__title">Makeup Inspector</h3>
-          <p class="home-tool__description">Measure the change after each makeup step. Use it alone, during a full makeup session. <a href="/docs/guides/realtime.html">Read the guide</a>.</p>
-          <a class="home-tool__open" href="/realtime.html" target="_blank" rel="noopener" aria-label="Open the Makeup Inspector in a new tab">Open <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
-        </article>
       </div>
     </section>
 

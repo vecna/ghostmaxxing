@@ -45,4 +45,5 @@ Licence: AGPL-3.0-or-later. Main author: Claudio Agosti (https://me.vecna.eu). S
 - [API reference](https://ghostmaxxing.vecna.eu/docs/jsdoc/): Modules and functions, generated with JSDoc.
 - [Repository](https://github.com/vecna/ghostmaxxing): Static site with ES modules and no build step. Needs Node.js 24 for the scripts and the tests.
 - [Contributing](https://github.com/vecna/ghostmaxxing/blob/main/CONTRIBUTING.md): What you can contribute and the rules for a pull request.
+- [MCP server](https://github.com/vecna/ghostmaxxing/blob/main/agent/README.md): A tool for AI agents. It runs the Ghostyle Fuzzer on the computer of the user and reads the public Ghostyle catalogue.
 - [Instructions for coding agents](https://github.com/vecna/ghostmaxxing/blob/main/AGENTS.md): Commands, file layout and rules for an agent that changes the repository.

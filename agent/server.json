@@ -1,0 +1,52 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.vecna/ghostmaxxing",
+  "title": "Ghostmaxxing",
+  "description": "Run the Ghostyle Fuzzer and read the Ghostyle catalogue: makeup patterns against face recognition.",
+  "repository": {
+    "url": "https://github.com/vecna/ghostmaxxing",
+    "source": "github",
+    "subfolder": "agent"
+  },
+  "version": "0.1.0",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "ghostmaxxing-mcp",
+      "version": "0.1.0",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "GHOSTMAXXING_FUZZER_URL",
+          "description": "Address of the Ghostyle Fuzzer on this computer. Default: http://127.0.0.1:11111",
+          "isRequired": false,
+          "format": "string",
+          "isSecret": false
+        },
+        {
+          "name": "GHOSTMAXXING_API_URL",
+          "description": "Address of the public Ghostmaxxing server. Default: https://ghostmaxxing.vecna.eu",
+          "isRequired": false,
+          "format": "string",
+          "isSecret": false
+        },
+        {
+          "name": "GHOSTMAXXING_VIDEO_DIR",
+          "description": "If set, the server accepts videos from this folder only.",
+          "isRequired": false,
+          "format": "string",
+          "isSecret": false
+        },
+        {
+          "name": "GHOSTMAXXING_OUTPUT_DIR",
+          "description": "Folder where the server saves Ghostyle files. Default: ghostmaxxing-ghostyles in the home folder.",
+          "isRequired": false,
+          "format": "string",
+          "isSecret": false
+        }
+      ]
+    }
+  ]
+}

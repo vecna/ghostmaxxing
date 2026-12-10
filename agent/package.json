@@ -1,0 +1,49 @@
+{
+  "name": "ghostmaxxing-mcp",
+  "version": "0.1.0",
+  "description": "MCP server for Ghostmaxxing: an AI agent runs the Ghostyle Fuzzer and reads the Ghostyle catalogue.",
+  "mcpName": "io.github.vecna/ghostmaxxing",
+  "type": "module",
+  "bin": {
+    "ghostmaxxing-mcp": "bin/ghostmaxxing-mcp.mjs"
+  },
+  "files": [
+    "bin",
+    "src",
+    "README.md",
+    "server.json"
+  ],
+  "scripts": {
+    "start": "node bin/ghostmaxxing-mcp.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "AGPL-3.0-or-later",
+  "author": "Claudio Agosti (vecna) (https://me.vecna.eu/)",
+  "homepage": "https://ghostmaxxing.vecna.eu/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/vecna/ghostmaxxing.git",
+    "directory": "agent"
+  },
+  "bugs": {
+    "url": "https://github.com/vecna/ghostmaxxing/issues"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "ghostmaxxing",
+    "ghostyle",
+    "face-recognition",
+    "adversarial-makeup"
+  ],
+  "dependencies": {
+    "@modelcontextprotocol/server": "^2.5.0",
+    "zod": "^4.2.0"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "^2.5.0"
+  }
+}
