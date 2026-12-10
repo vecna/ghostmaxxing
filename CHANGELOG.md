@@ -16,6 +16,10 @@
 - Added the data protection page.
 - Moved the maintainer and developer documents from `tutorials/` and
   `scripts-dev/README.md` into `/docs/develop/` and `/docs/maintain/`.
+- Replaced the logo. The mark is a ghost with a band of makeup across one eye.
+  `scripts-dev/build-logo.cjs` writes all logo files, the icons and the
+  logotypes from one geometry.
+- Changed the line below the site name to "Makeup that confuses face recognition".
 
 ## 1.1.0 (1 November 2026)
 

@@ -186,10 +186,18 @@
                 <p>The source of the cards is <code>scripts-dev/social-cards.html</code>. To see it, start <code>npm run serve</code> and open <code>/scripts-dev/social-cards.html?card=generic&amp;variant=wide</code>. Needs <code>npm run prepare:e2e</code>.</p>
                 <p>Changes: the selected images and <code>cards-manifest.json</code> in the output folder. A page uses a card only if its <code>og:image</code> and <code>twitter:image</code> tags name the file.</p></article>
 
-              <article class="docs-maintenance-item" id="python-assets"><h3>build-logo.py, build-illustrations.py, export-camera-icons.py</h3>
+              <article class="docs-maintenance-item" id="build-logo"><h3>build-logo.cjs</h3>
+                <p><code>node scripts-dev/build-logo.cjs [--check]</code>, or <code>npm run update:logo</code> and <code>npm run validate:logo</code>.</p>
+                <ul>
+                  <li>No option: write all logo files.</li>
+                  <li><code>--check</code>: compare the SVG files and the mark of the capture watermark with the geometry in the script. It writes nothing. It does not compare the PNG files.</li>
+                </ul>
+                <p>The shapes and the colours of the mark are constants at the top of the script. To change the logo, change a constant and run the script. Needs <code>npm ci</code> for the PNG files.</p>
+                <p>Changes: the SVG and PNG files in <code>images/logo/</code> (marks, small cuts, logotypes, icons), and <code>web-files/apple-touch-icon.png</code> and <code>web-files/favicon.ico</code>. The script prints four lines that <code>lab-js/realtime/realtime-gallery.js</code> must contain; copy them there if the small cut changed. Then run <code>node scripts-dev/build-social-cards.cjs --only generic</code>, because that card shows the mark.</p></article>
+
+              <article class="docs-maintenance-item" id="python-assets"><h3>build-illustrations.py, export-camera-icons.py</h3>
                 <p><code>python3 scripts-dev/&lt;script&gt;.py</code>. No options: the settings are in the source.</p>
                 <ul>
-                  <li><code>build-logo.py</code> changes the SVG files in <code>images/logo/</code>. With CairoSVG, it also changes the PNG icons and <code>apple-touch-icon.png</code> in the repository root. <strong>Do not run it before you compare its shapes with the current logo: the script draws an older logo.</strong></li>
                   <li><code>build-illustrations.py</code> changes the SVG files in <code>illustrations/</code>.</li>
                   <li><code>export-camera-icons.py</code> exports the camera icons as WebP files of 600 × 600. Needs Inkscape and Pillow.</li>
                 </ul></article>
@@ -206,6 +214,7 @@
               <li>Tool pages, which have a short menu: <code>lab.html</code>, <code>realtime.html</code>, <code>loader.html</code>, <code>ghostyle-player.html</code>, <code>ghostyle-transfer.html</code>.</li>
             </ul>
             <p>Then run <code>npm run docs:functional</code>, <code>npm run update:projects</code>, <code>npm run update:references</code> and <code>npm run update:genealogy</code>. The tool names are in <code>tutorials/brand-voice.md</code>.</p>
+            <p>Each page also has three lines for the tab icon in its <code>&lt;head&gt;</code>: <code>mark-favicon.svg</code>, <code>favicon-32.png</code> and <code>favicon-180.png</code>. Keep these lines the same in all pages, templates and generators.</p>
           </section>
 
           <section id="ci">

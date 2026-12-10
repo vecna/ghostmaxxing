@@ -13,7 +13,7 @@ main{display:grid;gap:28px;padding:0 24px 28px;width:max-content}
 .message{font-size:78px;line-height:.99;width:650px;margin-top:32px;height:330px}
 .message span{display:block;white-space:nowrap}
 .art{position:absolute;right:32px;top:170px;width:440px;height:360px;display:flex;align-items:center;justify-content:center;z-index:1}
-.art svg{width:100%;height:100%;display:block}
+.art svg,.art img{width:100%;height:100%;display:block}
 .card--glasses .art{right:34px;top:191px;width:470px;height:290px;transform:rotate(-10deg)}
 .card--pole .art{right:50px;top:142px;width:405px;height:405px}
 .card--canopy .art{right:50px;top:172px;width:400px;height:356px}
@@ -139,25 +139,7 @@ body[data-variant="wide"].single{width:1500px;height:500px}
 <article class="card card--generic" id="card-generic" aria-label="generic social card">
 <h1 class="brand">Ghostmaxxing</h1>
 <h2 class="message"><span>Test face-recognition</span><span>camouflage in</span><span>your browser.</span></h2>
-<div class="art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Ghostmaxxing mark: smart (pervert) glasses and a pole-mounted reader, both still reading, a gust of pink wind below them, and beneath that a spent lens with a green flame">
-  <g transform="translate(2,5.5) scale(0.30)">
-    <path d="M8,44 L2,32 M92,44 L98,32" fill="none" stroke="#072e26" stroke-width="6.5" stroke-linecap="round"/>
-    <path d="M50,45 C65,25 90,25 90,45 C90,65 65,65 50,45 C35,25 10,25 10,45 C10,65 35,65 50,45 Z" fill="#2f7a5c" stroke="#072e26" stroke-width="6.5" stroke-linejoin="round"/>
-    <circle cx="28" cy="45" r="8" fill="#f0c24a"/>
-    <circle cx="72" cy="45" r="8" fill="#f0c24a"/>
-  </g>
-  <g transform="translate(35.2,5.5) scale(0.245)">
-    <path d="M80,26 V84 M80,30 H44 M52,30 V40" fill="none" stroke="#072e26" stroke-width="8.0" stroke-linecap="round"/>
-    <rect x="10" y="40" width="72" height="30" rx="7" fill="#2f7a5c" stroke="#072e26" stroke-width="8.0"/>
-    <circle cx="32" cy="55" r="11.5" fill="#072e26"/>
-    <circle cx="32" cy="55" r="5.6" fill="#f0c24a"/>
-  </g>
-  <path d="M5,41 C18,37 27,43 34,39 C42,35 51,38.5 60,34.5" fill="none" stroke="#ff5f8f" stroke-width="3.2" stroke-linecap="round"/>
-  <circle cx="32" cy="53" r="7.4" fill="#fff1cf" stroke="#ff5f8f" stroke-width="2.3"/>
-  <path d="M32.6,48.4 c1.58,2.24 2.38,3.50 2.38,4.82 c0,1.72 -1.06,2.84 -2.51,2.84 c-1.52,0 -2.51,-1.12 -2.51,-2.57 c0,-1.06 0.59,-2.11 1.52,-3.37 c0.07,1.12 0.40,1.72 0.99,2.11 c0.13,-1.45 0.13,-2.84 0.13,-4.29 z" fill="#072e26"/>
-  <path d="M32.47,51.7 c0.86,1.32 1.25,1.98 1.25,2.64 c0,0.92 -0.59,1.52 -1.32,1.52 c-0.79,0 -1.32,-0.59 -1.32,-1.39 c0,-0.73 0.46,-1.52 1.39,-2.77 z" fill="#2f7a5c"/>
-</svg>
-</div>
+<div class="art"><img src="/images/logo/mark-color.svg" alt="Ghostmaxxing mark: a ghost with a band of makeup across one eye"></div>
 <div class="footer"><span class="domain">ghostmaxxing.vecna.eu</span><span>Open-source · Local tests</span></div>
 </article>
 <article class="card card--gallery" id="card-gallery" aria-label="gallery social card">

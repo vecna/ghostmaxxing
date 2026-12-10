@@ -2,7 +2,7 @@
 
 This folder contains static image assets used by the public pages, lab-adjacent demos, logo specimen page, social previews, and report pages.
 
-Root-level assets include social cards and homepage imagery. The nested folders split reusable brand/logo files, homepage process illustrations, Ghostutter shard art, surveillance icon sets, editorial motifs, report illustrations, and social profile/header media.
+The social cards are in `social/`. The nested folders split reusable brand/logo files, homepage process illustrations, Ghostutter shard art, surveillance icon sets, editorial motifs, report illustrations, and social profile/header media.
 
 `projects/` contains normalized documentary images for the complementary-projects table. These remain third-party works: source, credit, and rights-review information are recorded in `projects/PROJECTS.json` and must be checked before deployment.
 

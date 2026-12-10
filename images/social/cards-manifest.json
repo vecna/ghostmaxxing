@@ -1,33 +1,33 @@
 {
-  "generatedAt": "2026-10-07T11:05:55.504Z",
+  "generatedAt": "2026-12-10T15:31:36.189Z",
   "source": "scripts-dev/social-cards.html",
   "captures": [
     {
-      "id": "gallery",
+      "id": "generic",
       "variant": "landscape",
-      "file": "ghostmaxxing-gallery.jpg",
+      "file": "ghostmaxxing-generic.jpg",
       "width": 1200,
       "height": 630,
       "format": "jpg",
-      "bytes": 136725
+      "bytes": 113015
     },
     {
-      "id": "gallery",
+      "id": "generic",
       "variant": "square",
-      "file": "ghostmaxxing-gallery-square.jpg",
+      "file": "ghostmaxxing-generic-square.jpg",
       "width": 1200,
       "height": 1200,
       "format": "jpg",
-      "bytes": 176872
+      "bytes": 141293
     },
     {
-      "id": "gallery",
+      "id": "generic",
       "variant": "wide",
-      "file": "ghostmaxxing-gallery-wide.jpg",
+      "file": "ghostmaxxing-generic-wide.jpg",
       "width": 1500,
       "height": 500,
       "format": "jpg",
-      "bytes": 110144
+      "bytes": 85318
     }
   ]
 }

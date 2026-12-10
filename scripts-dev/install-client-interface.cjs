@@ -45,6 +45,7 @@ const COPY_WEB_FILES = [
   'robots.txt',
   'sitemap.xml',
   'apple-touch-icon.png',
+  'favicon.ico',
 ];
 
 function cleanTargetDir(targetDir) {

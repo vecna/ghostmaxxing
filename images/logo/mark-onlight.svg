@@ -1,18 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Ghostmaxxing mark: smart glasses and a pole-mounted reader, both still reading, a gust of pink wind below them, and beneath that a spent lens with a green flame">
-  <g transform="translate(2,5.5) scale(0.30)">
-    <path d="M8,44 L2,32 M92,44 L98,32" fill="none" stroke="#072e26" stroke-width="6.5" stroke-linecap="round"/>
-    <path d="M50,45 C65,25 90,25 90,45 C90,65 65,65 50,45 C35,25 10,25 10,45 C10,65 35,65 50,45 Z" fill="#2f7a5c" stroke="#072e26" stroke-width="6.5" stroke-linejoin="round"/>
-    <circle cx="28" cy="45" r="8" fill="#f0c24a"/>
-    <circle cx="72" cy="45" r="8" fill="#f0c24a"/>
-  </g>
-  <g transform="translate(35.2,5.5) scale(0.245)">
-    <path d="M80,26 V84 M80,30 H44 M52,30 V40" fill="none" stroke="#072e26" stroke-width="8.0" stroke-linecap="round"/>
-    <rect x="10" y="40" width="72" height="30" rx="7" fill="#2f7a5c" stroke="#072e26" stroke-width="8.0"/>
-    <circle cx="32" cy="55" r="11.5" fill="#072e26"/>
-    <circle cx="32" cy="55" r="5.6" fill="#f0c24a"/>
-  </g>
-  <path d="M5,41 C18,37 27,43 34,39 C42,35 51,38.5 60,34.5" fill="none" stroke="#ff5f8f" stroke-width="3.2" stroke-linecap="round"/>
-  <circle cx="32" cy="53" r="7.4" fill="#fff1cf" stroke="#ff5f8f" stroke-width="2.3"/>
-  <path d="M32.6,48.4 c1.58,2.24 2.38,3.50 2.38,4.82 c0,1.72 -1.06,2.84 -2.51,2.84 c-1.52,0 -2.51,-1.12 -2.51,-2.57 c0,-1.06 0.59,-2.11 1.52,-3.37 c0.07,1.12 0.40,1.72 0.99,2.11 c0.13,-1.45 0.13,-2.84 0.13,-4.29 z" fill="#072e26"/>
-  <path d="M32.47,51.7 c0.86,1.32 1.25,1.98 1.25,2.64 c0,0.92 -0.59,1.52 -1.32,1.52 c-0.79,0 -1.32,-0.59 -1.32,-1.39 c0,-0.73 0.46,-1.52 1.39,-2.77 z" fill="#2f7a5c"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Ghostmaxxing mark: a ghost with a band of makeup across one eye">
+  <path d="M9.5 58 C10.5 47 7.5 39 7.5 29 C7.5 15 17.5 6 30.5 6 C43.5 6 53.5 15 53.5 29 C53.5 39 52.5 48 56.5 58 C51.5 60 48.5 54 44.5 57 C40.5 60 37.5 54 33.5 57 C29.5 60 26.5 54 22.5 57 C18.5 60 14.5 55 9.5 58 Z" fill="#fff1cf"/>
+  <path d="M9.46 48.25L9.31 46.63L9.1 44.87L8.88 43.13L8.64 41.4L8.4 39.67L8.17 37.94L7.95 36.2L7.81 34.82L51.8 19.69L52.49 21.68L53.04 23.99L53.38 26.43L53.5 29L53.49 30.86L53.46 32.71L53.46 33.12Z" fill="#ff5f8f"/>
+  <path d="M9.67 55.18L9.7 54.01L9.69 52.1L9.61 50.23L9.61 50.2L53.42 35.14L53.41 36.34L53.39 38.14L53.39 39.93L53.4 40.14Z" fill="#f0c24a"/>
+  <path d="M9.5 58 C10.5 47 7.5 39 7.5 29 C7.5 15 17.5 6 30.5 6 C43.5 6 53.5 15 53.5 29 C53.5 39 52.5 48 56.5 58 C51.5 60 48.5 54 44.5 57 C40.5 60 37.5 54 33.5 57 C29.5 60 26.5 54 22.5 57 C18.5 60 14.5 55 9.5 58 Z" fill="none" stroke="#072e26" stroke-width="4" stroke-linejoin="round"/>
+  <circle cx="20.5" cy="21" r="4" fill="#072e26"/>
 </svg>

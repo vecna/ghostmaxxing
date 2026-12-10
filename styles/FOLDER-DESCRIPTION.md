@@ -15,7 +15,7 @@ The architecture is described in the header comment of `styles/styles.css`: ever
 - `base.css` — global reset and baseline HTML/body rules. This is the lowest shared layer and should not know about page layout or a specific component.
   - Loaded by: `styles.css`
 
-- `logo.css` — shared wordmark/logo styling and related brand presentation.
+- `logo.css` — the guide to the logo files in `images/logo/` and the size rule for a mark in a page.
   - Loaded by: `styles.css`
 
 - `cameras.css` — drawing and state rules for the camera icon fleet, iris states, and visual treatment of camera SVGs. This file is responsible for the appearance of the camera graphics, not their placement on the page.
