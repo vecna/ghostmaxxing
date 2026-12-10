@@ -27,9 +27,6 @@
 .gm-site-cta:hover { text-decoration:underline; text-underline-offset:3px; }
 .gm-site-nav-toggle { display:none; color:var(--gm-ink); background:transparent; border:2px solid currentColor; padding:.5rem .7rem; font:700 .85rem var(--sans); cursor:pointer; }
 .gm-site-nav-toggle[hidden] { display:none; }
-/* Retained for secondary actions in editorial/specimen content. */
-.gm-site-chip { display:inline-flex; gap:.4rem; align-items:center; border:2px solid var(--gm-ink); padding:.5rem 1rem; color:var(--gm-ink); font-size:.82rem; font-weight:700; text-decoration:none; }
-.gm-site-chip::before { content:""; width:9px; height:9px; border-radius:50%; background:var(--gm-green-soft); }
 .gm-site-footer { background:var(--gm-soil); color:var(--gm-cream); }
 .gm-site-footer__pyre { overflow:hidden; }
 .gm-site-footer__pyre img { display:block; width:100%; height:auto; }
@@ -55,8 +52,6 @@
 .gm-tool-nav :focus-visible { outline:2px solid var(--gm-cream); outline-offset:3px; }
 .gm-tool-nav .gm-site-menu :focus-visible { outline-color:var(--gm-ink); }
 .gm-tool-page--lab > .gm-tool-nav, .gm-tool-page--realtime .gm-tool-nav { position:fixed; top:.5rem; left:.5rem; }
-.gm-tool-page--lab .viewbar { top:54px; }
-.gm-tool-page--lab .status-pill { top:112px; }
 .gm-tool-page--realtime #ui-layer { padding-top:64px; }
 .gm-tool-page--realtime #graph-container .panel-header { padding-left:12px; }
 @media (max-width:1050px) {

@@ -108,13 +108,6 @@
   display: none;
 }
 
-.realtime-home {
-  position: fixed;
-  top: 12px;
-  left: 12px;
-  z-index: var(--z-chrome);
-}
-
 /* The fixed home control occupies the graph header's top-left corner. Reserve
    that space so it never sits on top of the distance-quality label or value. */
 #graph-container .panel-header {
@@ -821,14 +814,6 @@
   letter-spacing: 0.14em;
   text-transform: uppercase;
   white-space: nowrap;
-}
-
-.sb-value {
-  min-width: 2.4rem;
-  color: var(--fg);
-  font: 10.5px var(--mono);
-  font-variant-numeric: tabular-nums;
-  text-align: right;
 }
 
 .settingsbar input[type="range"] {

@@ -23,28 +23,3 @@
  * The site header does not use the lockup files. It sets the mark and the
  * word in HTML (.gm-site-wordmark in chrome.css), so the word stays text.
  */
-
-:root {
-  --gm-logo-size: 3rem;
-}
-
-/* A square box for the mark. */
-.gm-logo {
-  display: inline-block;
-  inline-size: var(--gm-logo-size);
-  block-size: var(--gm-logo-size);
-  line-height: 0;
-  flex: none;
-}
-
-.gm-logo > img,
-.gm-logo > svg {
-  display: block;
-  inline-size: 100%;
-  block-size: 100%;
-}
-
-/* The clear space: one quarter of the mark height on each side. */
-.gm-logo--framed {
-  padding: calc(var(--gm-logo-size) * 0.25);
-}

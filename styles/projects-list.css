@@ -187,19 +187,6 @@
 
 .projects-boundary h2 { margin-top: 0; }
 
-.projects-footer-mark {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.55rem;
-  color: var(--gm-cream);
-  font-family: var(--mono);
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.projects-footer-mark img { width: 2.2rem; height: 2.2rem; }
-
 @media (max-width: 840px) {
   .projects-toolbar { grid-template-columns: 1fr; }
   .projects-table, .projects-table tbody, .project-row, .project-row td { display: block; width: 100%; }

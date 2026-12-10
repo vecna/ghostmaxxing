@@ -66,6 +66,7 @@ function siteHeader() {
   <div class="gm-site-menu" id="gmExploreMenu"><div><p class="gm-site-menu__kicker">Understand</p><ul>
   <li><a href="/about.html">About Ghostmaxxing</a></li>
   <li><a href="/genealogy.html">Genealogy</a></li>
+  <li><a href="/research.html">Public Research</a></li>
   <li><a href="/references/">Research references</a></li>
   <li><a href="/projects/">Related projects</a></li>
 </ul></div><div><p class="gm-site-menu__kicker">Use and contribute</p><ul>

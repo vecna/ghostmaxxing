@@ -462,16 +462,6 @@ body {
     border-color: var(--gm-yellow);
 }
 
-.story__conditions {
-    max-width: 62ch;
-    margin: clamp(1.25rem, 3vw, 2rem) auto 0;
-    padding: 0 clamp(18px, 4vw, 40px);
-    font-size: var(--t-meta);
-    line-height: 1.6;
-    color: var(--gm-cream);
-    opacity: .82;
-}
-
 /* ---- Wide ---------------------------------------------------------------
    The card turns horizontal rather than growing. A portrait photograph in a
    1080px-wide box would be small and marooned in the middle of it, so the
