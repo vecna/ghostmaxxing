@@ -37,3 +37,26 @@ The homepage makes two statements that have no published measurement. When an ex
 **Question to answer:** does the contrast between the skin and the paint change the result, when the shapes are the same?
 
 **Known research:** the detector and the descriptor of face recognition models do not work the same for all skin tones. See [How the Makeup Inspector measures](/docs/develop/makeup-inspector.html#demographic-differentials).
+
+## Other approach
+
+Ran list available fuzz recipes
+Analyzed jobs-core.cjs:L1-250
+Analyzed research-to-be-done.md:L1-39
+Analyzed four-lines.json:L1-9
+Analyzed ten-hairlines.json:L1-15
+Analyzed two-patches.json:L1-15
+Analyzed three-bands-perceptual.json:L1-15
+Analyzed forehead-cheeks-lines.json:L1-20
+Analyzed six-thin-lines.json:L1-15
+Analyzed index.html:L1-104
+Analyzed three-bands-opaque.json:L1-15
+Analyzed three-bands-any-colour.json:L1-15
+Analyzed one-long-band.json:L1-15
+Ran check options exposed in localfuzzer UI app.js
+
+In the `deep` run on `my-moving-face.mp4`, splitting the `30 cm²` painted area into thinner strokes raised the mean escape rate from `13.1%` ([one-long-band.json](ghostmaxxing/scripts-dev/ghostyle-fuzz/recipes/one-long-band.json)) to `18.9%` (`bands-palette`) and `33.5%` ([six-thin-lines.json](ghostmaxxing/scripts-dev/ghostyle-fuzz/recipes/six-thin-lines.json)), while raising opacity from `0.8` to `1.0` ([three-bands-opaque.json](ghostmaxxing/scripts-dev/ghostyle-fuzz/recipes/three-bands-opaque.json)) improved `three-bands` by `+12.33` percentage points with `71` wins and `0` losses across paired seeds. Four bundled `30 cm²` recipes were not in the `deep` matrix and let you test both ends of this stroke-count curve on the same video: [two-patches.json](ghostmaxxing/scripts-dev/ghostyle-fuzz/recipes/two-patches.json) (`2 × 5 × 3 cm`, opacity `0.8`), [four-lines.json](ghostmaxxing/scripts-dev/ghostyle-fuzz/recipes/four-lines.json) (`4 × 6 × 1 cm`, opacity `0.9`), [ten-hairlines.json](ghostmaxxing/scripts-dev/ghostyle-fuzz/recipes/ten-hairlines.json) (`10 × 3 × 1 cm`, opacity `0.8`), and [forehead-cheeks-lines.json](ghostmaxxing/scripts-dev/ghostyle-fuzz/recipes/forehead-cheeks-lines.json) (`5 × 6 × 1 cm`, opacity `0.9`, `zones: ["forehead", "nose-cheeks"]`, `overlap: false`). Because `six-thin-lines` had the highest mean escape (`33.5%`) and `bands-nose` (`zones: ["nose-cheeks"]`, `noOverlap: true`) yielded the highest worst-case `dAtlas` (`0.6152`) and two of the three `100%` escape trials, you can test combining those conditions by applying `zones: ["nose-cheeks"]` and `noOverlap: true` to [six-thin-lines.json](ghostmaxxing/scripts-dev/ghostyle-fuzz/recipes/six-thin-lines.json), and by using the `custom recipe (JSON)` option in [app.js](ghostmaxxing/scripts-dev/localfuzzer/public/app.js#L196) to test `opacity: 1.0` on `six-thin-lines` or `ten-hairlines`.
+
+The `deep` run also showed two different escape mechanisms by face zone: `bands-eyes` produced the highest face-loss rate (`22.5%` lost vs `4.3%` descriptor escape), whereas `bands-nose` produced the highest descriptor escape (`12.5%`, or `14.0%` when detected). Using the existing `zones` and `noOverlap` cell options on the same video, you can test combined and single zones that were skipped, such as `eyes` + `nose-cheeks` (`--zones eyes,nose-cheeks --no-overlap`) or `forehead` and `mouth-chin` alone, to see whether pairing eye-loss placement with nose-cheek identity shift raises escape rates on the hardest frontal imprints (`#13` at `8.6%` escape and `#12` at `11.2%`). For colour selection, you can test [three-bands-perceptual.json](ghostmaxxing/scripts-dev/ghostyle-fuzz/recipes/three-bands-perceptual.json), which switches `palette.contrast` from `"luminance"` to `"perceptual"` against your skin swatch (`L* 63.43, a* 20.02, b* 15.45`), and extend the random search beyond seeds `1000–1099` on only the strongest recipes (`six-thin-lines`, `bands-nose`, `bands-opaque`) by increasing `trials` (for example `500` or `1,000` with a new `seed`) while enabling pruning (`prune: true`, `pruneSubset: 12`, `pruneMargin: 0.15`) to keep runtime low while searching for `worstCase` values above `0.60`.
+
+Finally, the `deep` atlas used `bin: 10` (`10°` yaw × pitch cells) and `sampleFps: 15`, which reduced `953` frames (`29.98 fps`) to `15` imprints (`yaw -20.07°` to `+15.05°`, `pitch -24.78°` to `+8.90°`) and selected anchor `#14` (`23.02 s`, `26.391 px/cm`), where frontal behaviour differed sharply from imprint `#13` (`21.42 s`, `23.760 px/cm`, `8.6%` escape vs `28.7%` at `#14`). Using the existing `atlas` options in [jobs-core.cjs](ghostmaxxing/scripts-dev/localfuzzer/jobs-core.cjs#L114-L121), you can rerun the same video with finer pose sampling (`bin: 5`, `sampleFps: 30`, `candidates: 5` or `10`, `maxImprints: 120`) to test whether the `100%` escape designs (`bands-nose` seeds `1063` and `1089`, `six-thin-lines` seed `1058`) still reach `0.60` on intermediate head angles that `10°` bins omitted. You can also set `anchorWindow` (for example `20-22` to pin the anchor near `#13` instead of `#14`) on the same cells to measure how much anchor sharpness, scale (`pxPerCm`), and landmark fit affect UV stroke placement and escape scores on the same face.
