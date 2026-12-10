@@ -1,8 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Ghostmaxxing">
-  <g transform="translate(0.5,7) scale(0.63)">
-    <path d="M8,44 L2,32 M92,44 L98,32" fill="none" stroke="#072e26" stroke-width="9" stroke-linecap="round"/>
-    <path d="M50,45 C65,25 90,25 90,45 C90,65 65,65 50,45 C35,25 10,25 10,45 C10,65 35,65 50,45 Z" fill="#2f7a5c" stroke="#072e26" stroke-width="9" stroke-linejoin="round"/>
-    <circle cx="28" cy="45" r="9" fill="#f0c24a"/>
-    <circle cx="72" cy="45" r="9" fill="#f0c24a"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Ghostmaxxing mark: a ghost with a band of makeup across one eye">
+  <path d="M8.5 56 C9.5 46 7.5 38 7.5 28 C7.5 14.5 18 6.5 31.5 6.5 C45 6.5 55.5 14.5 55.5 28 C55.5 38 54.5 46 56.5 56 C50.5 60 46.5 52 40.5 55.5 C34.5 59 30.5 52 24.5 55.5 C18.5 59 14.5 52 8.5 56 Z" fill="#fff1cf"/>
+  <path d="M8.75 51.99L8.78 50.56L8.77 48.81L8.71 47.09L8.62 45.38L8.51 43.69L8.38 42L8.23 40.31L8.08 38.62L7.93 36.91L7.88 36.29L54.2 20.37L54.44 21L55.02 23.2L55.38 25.53L55.5 28L55.49 29.85L55.46 31.66L55.42 33.44L55.38 35.19L55.35 35.97Z" fill="#ff5f8f"/>
+  <path d="M8.5 56 C9.5 46 7.5 38 7.5 28 C7.5 14.5 18 6.5 31.5 6.5 C45 6.5 55.5 14.5 55.5 28 C55.5 38 54.5 46 56.5 56 C50.5 60 46.5 52 40.5 55.5 C34.5 59 30.5 52 24.5 55.5 C18.5 59 14.5 52 8.5 56 Z" fill="none" stroke="#072e26" stroke-width="6" stroke-linejoin="round"/>
+  <circle cx="22" cy="21.5" r="5.5" fill="#072e26"/>
 </svg>

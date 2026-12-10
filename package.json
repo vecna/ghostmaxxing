@@ -56,6 +56,8 @@
     "update:projects": "node projects/build-projects-page.js",
     "update:references": "node references/build-references-page.js",
     "update:genealogy": "python3 scripts-dev/build-genealogy.py",
+    "update:logo": "node scripts-dev/build-logo.cjs",
+    "validate:logo": "node scripts-dev/build-logo.cjs --check",
     "i18n:extract": "node scripts-dev/extract-i18n-pot.cjs",
     "build:client-interface": "node scripts-dev/install-client-interface.cjs",
     "web-client-setup": "npm run build:client-interface",

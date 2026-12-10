@@ -63,7 +63,7 @@ Each source folder has a `FOLDER-DESCRIPTION.md`. Read it before you change the 
 
 - `npm run htmls:install` and `npm run build:client-interface` delete all files in `../gstmxx-backend/client-interface/`.
 - `node scripts-dev/mark-ai-images.cjs` replaces the images that it marks.
-- `python3 scripts-dev/build-logo.py` replaces the logo files with an older design.
+- `npm run update:logo` replaces all logo files in `images/logo/` and two icons in `web-files/`.
 - `node scripts-dev/test-upload-consent-post.cjs` sends a video to a server.
 - `npm run update:coverage-badge` changes `README.md`. Do not change the coverage badge by hand.
 

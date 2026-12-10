@@ -28,7 +28,7 @@ async function section(file,text){
 }
 async function updateDocs(){
  await section(path.join(ROOT,'scripts-dev/FOLDER-DESCRIPTION.md'),FOLDER);
- await section(path.join(ROOT,'images/social/FOLDER-DESCRIPTION.md'),'The `ghostmaxxing-{glasses,pole,canopy,generic,gallery}` JPEG/PNG files are generated social-preview cards. Edit `scripts-dev/social-cards.html`, then run `node scripts-dev/build-social-cards.cjs`. Landscape outputs are 1200 × 630, `-square` outputs are 1200 × 1200, and `-wide` outputs are 1500 × 500; the capture manifest records selected exports. The old root SVG cards are legacy assets, not inputs to this export. Public metadata must be switched to an absolute URL for one of the raster images separately.');
+ await section(path.join(ROOT,'images/social/FOLDER-DESCRIPTION.md'),'The `ghostmaxxing-{glasses,pole,canopy,generic,gallery}` JPEG/PNG files are generated social-preview cards. Edit `scripts-dev/social-cards.html`, then run `node scripts-dev/build-social-cards.cjs`. Landscape outputs are 1200 × 630, `-square` outputs are 1200 × 1200, and `-wide` outputs are 1500 × 500; the capture manifest records selected exports. Public metadata must be switched to an absolute URL for one of the raster images separately.');
  console.log('Updated the social-card sections of scripts-dev/FOLDER-DESCRIPTION.md and images/social/FOLDER-DESCRIPTION.md.');
 }
 async function main(){

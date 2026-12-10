@@ -95,69 +95,29 @@ export function formatCaptureMeasurement(meta) {
   return `distance ${formattedDistance}/${threshold.toFixed(2)} · ${verdict}`;
 }
 
-/** Draws the project mark using the same geometry as mark-small-mono-cream.svg. */
+// The small cut of the project mark, in a box of 64 units.
+// scripts-dev/build-logo.cjs owns these four values. The command
+// `node scripts-dev/build-logo.cjs --check` fails when they are different from
+// the logo geometry.
+const MARK_BODY = 'M8.5 56 C9.5 46 7.5 38 7.5 28 C7.5 14.5 18 6.5 31.5 6.5 C45 6.5 55.5 14.5 55.5 28 C55.5 38 54.5 46 56.5 56 C50.5 60 46.5 52 40.5 55.5 C34.5 59 30.5 52 24.5 55.5 C18.5 59 14.5 52 8.5 56 Z';
+const MARK_BAND = 'M8.75 51.99L8.78 50.56L8.77 48.81L8.71 47.09L8.62 45.38L8.51 43.69L8.38 42L8.23 40.31L8.08 38.62L7.93 36.91L7.88 36.29L54.2 20.37L54.44 21L55.02 23.2L55.38 25.53L55.5 28L55.49 29.85L55.46 31.66L55.42 33.44L55.38 35.19L55.35 35.97Z';
+const MARK_EYE = [22, 21.5, 5.5];
+const MARK_OUTLINE = 6;
+
+/** Draws the project mark in cream: the same shapes as mark-small-mono-cream.svg. */
 function drawLogoMark(ctx, x, y, size) {
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(size / 64, size / 64);
   ctx.strokeStyle = '#fff1cf';
   ctx.fillStyle = '#fff1cf';
-  ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
-
-  ctx.save();
-  ctx.translate(1, 10);
-  ctx.scale(0.45, 0.45);
-  ctx.lineWidth = 7.5;
+  ctx.lineWidth = MARK_OUTLINE;
+  ctx.fill(new Path2D(MARK_BAND));
+  ctx.stroke(new Path2D(MARK_BODY));
   ctx.beginPath();
-  ctx.moveTo(8, 44);
-  ctx.lineTo(2, 32);
-  ctx.moveTo(92, 44);
-  ctx.lineTo(98, 32);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(50, 45);
-  ctx.bezierCurveTo(65, 25, 90, 25, 90, 45);
-  ctx.bezierCurveTo(90, 65, 65, 65, 50, 45);
-  ctx.bezierCurveTo(35, 25, 10, 25, 10, 45);
-  ctx.bezierCurveTo(10, 65, 35, 65, 50, 45);
-  ctx.closePath();
-  ctx.stroke();
-  for (const cx of [28, 72]) {
-    ctx.beginPath();
-    ctx.arc(cx, 45, 8, 0, Math.PI * 2);
-    ctx.fill();
-  }
-  ctx.restore();
-
-  ctx.save();
-  ctx.translate(13, 36);
-  ctx.scale(0.4, 0.4);
-  ctx.lineWidth = 9;
-  ctx.beginPath();
-  ctx.moveTo(80, 26);
-  ctx.lineTo(80, 84);
-  ctx.moveTo(80, 30);
-  ctx.lineTo(44, 30);
-  ctx.moveTo(52, 30);
-  ctx.lineTo(52, 40);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(17, 40);
-  ctx.lineTo(75, 40);
-  ctx.arcTo(82, 40, 82, 47, 7);
-  ctx.lineTo(82, 63);
-  ctx.arcTo(82, 70, 75, 70, 7);
-  ctx.lineTo(17, 70);
-  ctx.arcTo(10, 70, 10, 63, 7);
-  ctx.lineTo(10, 47);
-  ctx.arcTo(10, 40, 17, 40, 7);
-  ctx.closePath();
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.arc(32, 55, 11.5, 0, Math.PI * 2);
+  ctx.arc(MARK_EYE[0], MARK_EYE[1], MARK_EYE[2], 0, Math.PI * 2);
   ctx.fill();
-  ctx.restore();
   ctx.restore();
 }
 

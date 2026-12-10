@@ -46,7 +46,7 @@ Rules for the names:
 - The two makeup labs are the Makeup Lab and the Makeup Inspector. The three Ghostyle tools are the Ghostyle Player, Ghostyle Transfer and the Ghostyle Fuzzer.
 - After the first mention on a page, "the lab", "the inspector", "the player" and "the fuzzer" are permitted.
 - The button in the header is **Try a Ghostyle** and opens the Ghostyle Player.
-- The line below the site name is "Try makeup that confuses face recognition".
+- The line below the site name is "Makeup that confuses face recognition".
 - Do not rename files, routes, functions or model names to agree with a display name.
 - **Ghostyle**: a makeup pattern in a JavaScript file. Write "Ghostyle" and "Ghostyles". Give the definition at the first mention on a public page. Do not call it a filter or an effect.
 - **Match threshold** is the technical term, and its value is 0.60 in all the tools. Link it to `/docs/glossary/#match-threshold`. The homepage calls it the **match line**. Do not use other words for it.

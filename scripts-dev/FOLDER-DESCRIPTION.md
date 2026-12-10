@@ -20,7 +20,7 @@ Related-project generation lives beside its data in `projects/`, mirroring the e
 
 - `build-functional-docs.cjs` — builds the hand-authored, translatable functional documentation from `docs-src/en/`. It supplies shared public-site chrome and documentation navigation, writes the static pages under `docs/`. It does not generate the separate JSDoc reference under `docs/jsdoc/`.
 
-- `build-logo.py` — regenerates the logo and favicon set from one geometry source in Python. It emits the SVG and PNG assets used in `images/logo/` and updates the Apple touch icon and favicon variants from the canonical SVG mark.
+- `build-logo.cjs` — writes all logo files from one geometry: the marks, small cuts, logotypes and icons in `images/logo/`, and `apple-touch-icon.png` and `favicon.ico` in `web-files/`. With `--check` it compares the SVG files and the mark of the Makeup Inspector capture watermark with the geometry and writes nothing.
 
 - `code2prompt.js` — generates filtered prompt bundles for AI tooling. It defines namespace-based include/exclude rules for design work, lab/runtime work, testing, copy review, repo map summaries, and a full snapshot safety-net export.
 
