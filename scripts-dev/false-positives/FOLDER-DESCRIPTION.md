@@ -1,6 +1,6 @@
 # scripts-dev/false-positives
 
-Support files of `scripts-dev/false-positives.cjs`, the false-positive analysis: the distance between different faces under face-api, clean and with a Ghostyle, and the effect of the gallery size. The method page is `/research-false-positives.html`. The face sets and the results are in `data/false-positives/`.
+Support files of `scripts-dev/false-positives.cjs`, the false-positive analysis: the distance between different faces under face-api, clean and with a Ghostyle, and the effect of the gallery size. The method page is `/research-false-positives.html`. The face sets and the results are not in this repository: they are in `gstmxx-backend`, `storage/research/false-positives/<version>/`, and the backend serves the synthetic ones to the method page at `/api/research/false-positives/<version>/`. `tutorials/face-sets.md` in the backend gives the format of a face set.
 
 - `harness.html`, `harness.js` — the page that Playwright drives. No lab UI. It exposes `window.fp` (`init`, `probe`, `measure`) and uses the lab's vendored face-api, MediaPipe and `ghostyle3d-uv-renderer.js`. It paints a Ghostyle on a still image and measures the result like the Ghostyle Fuzzer.
 - `stats.mjs` — pure functions, no file and no browser: the search of a probe in the gallery, the four results of a search, false match rates, the relation with the gallery size, the paired changes, the principal components for the map. Unit tests: `tests/unit/false-positives-stats.test.js`.

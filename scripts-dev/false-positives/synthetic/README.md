@@ -1,6 +1,6 @@
 # Synthetic face set, version 0.1
 
-This folder makes the placeholder face set of the false-positive analysis. The set has no real person. Use it to run the method. Do not use it to make a claim about real faces: replace it with a set of real faces with consent. `data/false-positives/FOLDER-DESCRIPTION.md` gives the format of a face set.
+This folder makes the placeholder face set of the false-positive analysis. The set has no real person. Use it to run the method. Do not use it to make a claim about real faces: replace it with a set of real faces with consent. `tutorials/face-sets.md` in the backend repository (`gstmxx-backend`) gives the format of a face set.
 
 ## Files
 
@@ -23,7 +23,7 @@ The generator was trained on FFHQ, which is a set of photos of real persons from
 pip install torch numpy pillow
 python3 scripts-dev/false-positives/synthetic/generate-faces.py all \
     --weights scratch/false-positives/stylegan2-512.pt \
-    --output data/false-positives/v0.1
+    --output ../gstmxx-backend/storage/research/false-positives/v0.1
 ```
 
 The intermediate files go to `scratch/false-positives/synthetic/`, which Git ignores. On two CPU cores the full run takes about two hours.

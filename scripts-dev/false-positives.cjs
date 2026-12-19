@@ -14,9 +14,14 @@
  * MediaPipe builds. No image and no descriptor leaves the computer.
  *
  * Usage:
- *   node scripts-dev/false-positives.cjs measure --dataset data/false-positives/v0.1
- *   node scripts-dev/false-positives.cjs analyse --dataset data/false-positives/v0.1
- *   node scripts-dev/false-positives.cjs page    --dataset data/false-positives/v0.1
+ *   node scripts-dev/false-positives.cjs measure
+ *   node scripts-dev/false-positives.cjs analyse
+ *   node scripts-dev/false-positives.cjs page
+ *
+ * The face sets are not in this repository. The default face set is the
+ * synthetic one in the backend checkout beside this folder:
+ * ../gstmxx-backend/storage/research/false-positives/v0.1. The backend serves
+ * its pictures to the method page at /api/research/false-positives/v0.1/.
  *   node scripts-dev/false-positives.cjs probe   --dir <folder of images> --output <file.json> [--age]
  *
  * Documentation: /docs/maintain/ (section scripts) and the method page
@@ -38,7 +43,7 @@ const VERSION = '0.1.0';
 const TOOL = `false-positives ${VERSION}`;
 const ROOT = path.resolve(__dirname, '..');
 const HARNESS_PATH = '/scripts-dev/false-positives/harness.html';
-const DEFAULT_DATASET = path.join(ROOT, 'data', 'false-positives', 'v0.1');
+const DEFAULT_DATASET = path.resolve(ROOT, '..', 'gstmxx-backend', 'storage', 'research', 'false-positives', 'v0.1');
 const DEFAULT_PAGE = path.join(ROOT, 'research-false-positives.html');
 const DEFAULT_GHOSTYLES = ['seed-1044-d', 'seed-1068-h', 'seed-1058-l'];
 const COMMANDS = ['probe', 'measure', 'analyse', 'page'];
@@ -50,8 +55,23 @@ function progress(message) {
 }
 function out(line = '') { process.stdout.write(`${line}\n`); }
 function displayPath(file) {
-   const relative = path.relative(ROOT, file);
-   return relative.startsWith('..') ? file : relative;
+   const relative = path.relative(ROOT, file).split(path.sep).join('/');
+   // A folder of the backend checkout beside this repository keeps a short relative name.
+   return relative.startsWith('../../') || path.isAbsolute(relative) ? file : relative;
+}
+
+/**
+ * The URL that the method page uses for the pictures of a face set.
+ * A set in the research storage of the backend is served by the backend.
+ * A set in this repository is served as a plain file of the site.
+ */
+function imagesUrlFor(folder) {
+   const parts = path.resolve(folder).split(path.sep);
+   const at = parts.lastIndexOf('research');
+   if (at > 0 && parts[at - 1] === 'storage' && parts.length === at + 3) return `/api/research/${parts[at + 1]}/${parts[at + 2]}`;
+   const relative = path.relative(ROOT, folder).split(path.sep).join('/');
+   if (relative && !relative.startsWith('..')) return `/${relative}`;
+   throw new Error('the face set is not in the repository and not in storage/research of the backend. Give the URL of its pictures with --images-url');
 }
 
 function usage() {
@@ -63,7 +83,7 @@ Measure how near different faces are under face-api, clean and with a Ghostyle.
 Usage:
   node scripts-dev/false-positives.cjs measure [--dataset <folder>] [--ghostyles <id,id>] [--composites <n>]
   node scripts-dev/false-positives.cjs analyse [--dataset <folder>]
-  node scripts-dev/false-positives.cjs page    [--dataset <folder>] [--output <file.html>]
+  node scripts-dev/false-positives.cjs page    [--dataset <folder>] [--output <file.html>] [--images-url <url>]
   node scripts-dev/false-positives.cjs probe   --dir <folder> --output <file.json> [--age]
 
 Options:
@@ -72,6 +92,8 @@ Options:
                         "none" measures the clean images only.
                         Default: ${DEFAULT_GHOSTYLES.join(',')}
   --composites <n>      measure: also save the painted images of the first n identities. Default: 6
+  --images-url <url>    page: the URL of the face set folder for the pictures of the page.
+                        Default for the default face set: /api/research/false-positives/v0.1
   --output <file>       page: the HTML file. Default: ${displayPath(DEFAULT_PAGE)}
                         probe: the JSON file with pose, detection score and age
   --dir <folder>        probe: folder with .jpg or .png images
@@ -93,6 +115,7 @@ function parseArgs(argv) {
       else if (arg === '--ghostyles') options.ghostyles = value().split(',').map((s) => s.trim()).filter(Boolean);
       else if (arg === '--composites') options.composites = Number(value());
       else if (arg === '--output') options.output = path.resolve(value());
+      else if (arg === '--images-url') options.imagesUrl = value().replace(/\/+$/, '');
       else if (arg === '--dir') options.dir = path.resolve(value());
       else if (arg === '--age') options.age = true;
       else if (arg === '--help' || arg === '-h') options.help = true;
@@ -185,7 +208,7 @@ function writeJson(file, value, pretty = true) {
 /** Read dataset.json and check that each image file is there. */
 function loadDataset(folder) {
    const file = path.join(folder, 'dataset.json');
-   if (!fs.existsSync(file)) throw new Error(`${displayPath(file)} not found. A face set is a folder with dataset.json; see data/false-positives/FOLDER-DESCRIPTION.md`);
+   if (!fs.existsSync(file)) throw new Error(`${displayPath(file)} not found. A face set is a folder with dataset.json; see tutorials/face-sets.md in gstmxx-backend`);
    const dataset = readJson(file);
    for (const identity of dataset.identities) {
       for (const pose of dataset.poses) {
@@ -305,7 +328,7 @@ async function page(options) {
    const { buildPage } = require('./false-positives/page.cjs');
    const figures = await import(pathToFileURL(path.join(__dirname, 'false-positives', 'figures.mjs')).href);
    const target = options.output || DEFAULT_PAGE;
-   const html = buildPage({ dataset, results, figures, datasetUrl: `/${path.relative(ROOT, folder).split(path.sep).join('/')}` });
+   const html = buildPage({ dataset, results, figures, datasetUrl: options.imagesUrl || imagesUrlFor(folder), datasetPath: displayPath(folder) });
    fs.writeFileSync(target, html);
    out(`page: ${displayPath(target)} (${Math.round(html.length / 1024)} KB)`);
 }

@@ -51,10 +51,11 @@ function face(src, label, synthetic, alt) {
 }
 
 /**
- * @param {{dataset: object, results: object, figures: object, datasetUrl: string}} input
+ * @param {{dataset: object, results: object, figures: object, datasetUrl: string, datasetPath: string}} input
+ *   `datasetUrl` is the URL of the face set folder for the pictures. `datasetPath` is the folder name for the commands.
  * @returns {string} The HTML page.
  */
-function buildPage({ dataset, results, figures, datasetUrl }) {
+function buildPage({ dataset, results, figures, datasetUrl, datasetPath }) {
    const R = results;
    const { COLOURS } = figures;
    const chrome = siteChrome();
@@ -309,11 +310,11 @@ function buildPage({ dataset, results, figures, datasetUrl }) {
 
             <section id="repeat">
               <h2>Do the experiment again</h2>
-              <p>The images, the measurements and the results are in <code>${esc(datasetUrl.replace(/^\//, ''))}/</code>. The scripts are in <code>scripts-dev/false-positives.cjs</code> and <code>scripts-dev/false-positives/</code>.</p>
-              <pre><code>node scripts-dev/false-positives.cjs measure --dataset ${esc(datasetUrl.replace(/^\//, ''))}
-node scripts-dev/false-positives.cjs analyse --dataset ${esc(datasetUrl.replace(/^\//, ''))}
-node scripts-dev/false-positives.cjs page    --dataset ${esc(datasetUrl.replace(/^\//, ''))}</code></pre>
-              <p>To use other faces, make a folder with the images and a <code>dataset.json</code> file. <code>data/false-positives/FOLDER-DESCRIPTION.md</code> gives the format and the rules for the images of real persons.</p>
+              <p>The images, the measurements and the results are not in the site repository. They are in the backend repository, <code>gstmxx-backend</code>. With the two repositories in one folder, the path from the site repository is <code>${esc(datasetPath)}/</code>. The backend gives the images to this page. The scripts are in <code>scripts-dev/false-positives.cjs</code> and <code>scripts-dev/false-positives/</code> of the site repository.</p>
+              <pre><code>node scripts-dev/false-positives.cjs measure --dataset ${esc(datasetPath)}
+node scripts-dev/false-positives.cjs analyse --dataset ${esc(datasetPath)}
+node scripts-dev/false-positives.cjs page    --dataset ${esc(datasetPath)}</code></pre>
+              <p>To use other faces, make a folder with the images and a <code>dataset.json</code> file. <code>tutorials/face-sets.md</code> in the backend repository gives the format and the rules for the images of real persons.</p>
             </section>
 
             <section id="sources">

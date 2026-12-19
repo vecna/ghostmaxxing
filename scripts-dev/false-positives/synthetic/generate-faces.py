@@ -27,7 +27,7 @@ images. `all` runs the stages and the probes in order.
 
 Usage:
   python3 scripts-dev/false-positives/synthetic/generate-faces.py all \
-      --weights <stylegan2 .pt> --output data/false-positives/v0.1
+      --weights <stylegan2 .pt> --output ../gstmxx-backend/storage/research/false-positives/v0.1
 
 The weights are not in the repository. See README.md in this folder.
 Requires: torch, numpy, pillow. Runs on a CPU.

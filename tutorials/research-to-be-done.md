@@ -42,11 +42,11 @@ The homepage makes two statements that have no published measurement. When an ex
 
 **Statement to test:** a face at a distance of about 0.5 from its saved face is, in a large gallery, nearer to a different person.
 
-**Status:** version 0.1 is done with generated faces only. The method, the numbers and the limits are in `/research-false-positives.html`. The page is not in the menu and not in the sitemap. The results are in `data/false-positives/v0.1/`. Do not put a number of version 0.1 on another public page: the generated faces are more alike than real faces.
+**Status:** version 0.1 is done with generated faces only. The method, the numbers and the limits are in `/research-false-positives.html`. The page is not in the menu and not in the sitemap. The face set and the results are in the backend repository: `gstmxx-backend`, `storage/research/false-positives/v0.1/`. The backend serves the pictures of the page at `/api/research/false-positives/v0.1/`. Do not put a number of version 0.1 on another public page: the generated faces are more alike than real faces.
 
 **Experiment to do:**
 
-1. Make a face set of real persons who give written consent: 20 persons or more, one frontal image and eight head poses for each person, with one camera and one light. `data/false-positives/FOLDER-DESCRIPTION.md` gives the format.
+1. Make a face set of real persons who give consent: 20 persons or more, one frontal image and up to eight other head poses for each person. Volunteers send the pictures from the Local Fuzzer to the backend (`POST /api/face-sets`). The backend keeps them private. `tutorials/face-sets.md` in the backend repository gives the rules and the format. The Local Fuzzer does not have this function yet.
 2. Run `node scripts-dev/false-positives.cjs measure`, `analyse` and `page` on the new face set.
 3. For a larger gallery, add the descriptors of other faces as templates only. Give the results with and without them.
 4. Paint the best Ghostyle on five persons or more with real makeup and measure again. This gives the difference between the digital paint and the real paint.

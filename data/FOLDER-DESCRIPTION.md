@@ -6,6 +6,6 @@ This folder contains runtime data assets.
 
 `camera-facts.json` supplies the fact copy loaded by the homepage camera-field interaction in `pages-js/index.js`.
 
-`false-positives/` holds the face sets and the results of the false-positive analysis, one folder for each version. See `false-positives/FOLDER-DESCRIPTION.md`. Version 0.1 has generated faces only.
+The face sets and the results of the false-positive analysis are not in this folder. They are in the backend repository (`gstmxx-backend`, `storage/research/false-positives/<version>/`), and the backend serves the synthetic ones at `/api/research/`. Do not put pictures of faces in `data/`: the whole folder is published with the site.
 
 The JSON data is excluded from code2prompt because it is large structured geometry data. Source files that consume it remain included where appropriate.
