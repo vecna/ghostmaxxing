@@ -399,7 +399,7 @@
         <h3>Files, folders and programs</h3>
         ${sinkRows ? `<table><thead><tr><th>action</th><th>target</th><th>in</th><th>when</th><th>line</th></tr></thead><tbody>${sinkRows}</tbody></table>`
           : '<p class="about">No filesystem, process or network side effect was found in this script.</p>'}
-        <p class="about">Paths are expressions, not a trace: <code>ROOT</code> is the repository, <code>$CWD</code> the directory the command runs from, <code>$TMPDIR</code> the system temporary directory, <code>← --flag</code> a path given on the command line, <code>&lt;name&gt;</code> a variable the extractor could not resolve, <code>&lt;computed&gt;</code> a value built from data at run time.</p>
+        <p class="about">Paths are expressions, not a trace: <code>ROOT</code> is the repository, <code>$CWD</code> the directory the command runs from, <code>$TMPDIR</code> the system temporary directory, <code>← --flag</code> a path given on the command line, <code>&lt;name&gt;</code> a variable the extractor could not resolve, <code>&lt;name()&gt;</code> or <code>&lt;name of x&gt;</code> the result of a function call at run time, <code>(a ?? b)</code> the first of the two that is set, <code>&lt;computed&gt;</code> a value built from data at run time that the extractor cannot name.</p>
 
         ${s.header ? `<details><summary>Header comment from the source</summary><pre>${h(s.header)}</pre></details>` : ''}
         ${s.requires && s.requires.length ? `<p class="about">Requires: ${s.requires.map((r) => `<code>${h(r)}</code>`).join(' ')}</p>` : ''}

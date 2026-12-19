@@ -20,10 +20,15 @@
  * functions → files, folders and external processes.
  *
  * Depth is deliberately shallow: one level of functions below `main()`, and
- * only `if (options.x)`-style conditions. Anything the source computes from
- * data at run time is shown as `<computed>`, never guessed. Paths that cannot
- * be resolved are a reason to name a constant in the script, not to trust a
- * runtime trace instead.
+ * only `if (options.x)`-style conditions. A path is followed through the
+ * script's own one-expression path helpers (`const jobDir = (id) =>
+ * path.join(JOBS_DIR, id)`), with the caller's arguments in place of the
+ * parameters. A value that only exists at run time keeps the name the source
+ * gives it: `<id>` for a variable, `<newJobId()>` or `<slug of <name>>` for
+ * the result of a call. Anything that has no such name is shown as
+ * `<computed>`, never guessed, and counted as an unresolved path. Paths that
+ * cannot be resolved are a reason to name a constant in the script, not to
+ * trust a runtime trace instead.
  *
  * Aggregation scripts (`npm run htmls` and friends) are not mapped; they are
  * `&&` chains of the entries that are.
@@ -137,6 +142,25 @@ function headerDoc(comments) {
 
 function makePathRenderer(ctx) {
    // ctx.consts: name -> rendered text; ctx.optionProps: prop -> flag
+   // ctx.helpers: name -> { params, body } for the script's own one-expression path helpers
+   const frames = []; // parameter -> argument node, one frame per helper being inlined
+   const outside = (fn) => {
+      const frame = frames.pop();
+      try { return fn(); } finally { frames.push(frame); }
+   };
+   const rootOf = (m) => {
+      let o = m;
+      while (o && o.type === 'MemberExpression') o = o.object;
+      return o && o.type === 'Identifier' ? o : null;
+   };
+   // true when ` ?? ` or ` | ` sits at the top level of the text, outside (…), ${…} and <…>
+   const hasAlternative = (text) => {
+      let t = text;
+      let prev;
+      do { prev = t; t = t.replace(/\([^()]*\)|\$\{[^{}]*\}|<[^<>]*>/g, ''); } while (t !== prev);
+      return / (\?\?|\|) /.test(t);
+   };
+   const rebase = (m, arg) => (m.type === 'MemberExpression' ? { ...m, object: rebase(m.object, arg) } : arg);
    const render = (n, depth = 0) => {
       if (!n || depth > 8) return '<computed>';
       switch (n.type) {
@@ -151,6 +175,11 @@ function makePathRenderer(ctx) {
             return s.replace(/\$\{(<[^}]*>|← --[\w-]+|\$\w+)\}/g, '$1');
          }
          case 'Identifier': {
+            if (frames.length && Object.prototype.hasOwnProperty.call(frames[frames.length - 1], n.name)) {
+               // a parameter of the path helper being inlined: show the caller's argument
+               const arg = frames[frames.length - 1][n.name];
+               return outside(() => render(arg, depth + 1));
+            }
             if (n.name === '__dirname') return ctx.dirAlias;
             if (n.name === 'undefined') return '<computed>';
             if (Object.prototype.hasOwnProperty.call(ctx.consts, n.name)) return ctx.consts[n.name];
@@ -159,6 +188,13 @@ function makePathRenderer(ctx) {
             return `<${n.name}>`;
          }
          case 'MemberExpression': {
+            const base = rootOf(n);
+            if (base && frames.length && Object.prototype.hasOwnProperty.call(frames[frames.length - 1], base.name)) {
+               // `job.id` inside a helper called as helper(src) reads `src.id`
+               const arg = frames[frames.length - 1][base.name];
+               if (arg && (arg.type === 'Identifier' || arg.type === 'MemberExpression')) return outside(() => render(rebase(n, arg), depth + 1));
+               return `<${memberText(n)}>`;
+            }
             const t = memberText(n);
             if (/^(options|opts|config|args)\.(\w+)$/.test(t)) {
                const prop = t.split('.')[1];
@@ -169,11 +205,21 @@ function makePathRenderer(ctx) {
             return `<${t}>`;
          }
          case 'CallExpression': {
-            const c = memberText(n.callee);
+            const c = memberText(n.callee).replace(/^path\.(posix|win32)\./, 'path.');
             if (c === 'path.join' || c === 'path.resolve') {
                let parts = n.arguments.map((a) => render(a, depth + 1));
                if (c === 'path.resolve' && parts.length && !/^(ROOT|\$|<|←|\/)/.test(parts[0])) parts.unshift('$CWD');
+               // an alternative (`a ?? b`, `a | b`) is one path segment: keep it together
+               if (parts.length > 1) parts = parts.map((p) => (hasAlternative(p) ? `(${p})` : p));
                return normalize(parts.join('/'));
+            }
+            // a path helper of the script itself (`const jobDir = (id) => path.join(JOBS_DIR, id)`): inline it
+            if (n.callee.type === 'Identifier' && ctx.helpers && ctx.helpers[n.callee.name] && frames.length < 4) {
+               const helper = ctx.helpers[n.callee.name];
+               const frame = {};
+               helper.params.forEach((p, i) => { if (p) frame[p] = n.arguments[i]; });
+               frames.push(frame);
+               try { return render(helper.body, depth + 1); } finally { frames.pop(); }
             }
             if (c === 'os.tmpdir') return '$TMPDIR';
             if (/^fsp?\.mkdtemp(Sync)?$/.test(c)) return `${render(n.arguments[0], depth + 1)}*`;
@@ -184,13 +230,31 @@ function makePathRenderer(ctx) {
             if (c === 'path.basename' || c === 'path.extname') return `<${c.split('.')[1]} of ${render(n.arguments[0], depth + 1)}>`;
             if (c === 'path.relative') return `<relative path>`;
             if (c === 'Date.now' || c === 'new Date') return '<timestamp>';
-            if (/\.replace$|\.toLowerCase$|\.trim$/.test(c) && n.callee.object) return render(n.callee.object, depth + 1);
+            if (/\.(replace|toLowerCase|toUpperCase|trim|padStart|padEnd|toFixed|toString|slice|split)$/.test(c) && n.callee.object) return render(n.callee.object, depth + 1);
+            if (/^(String|Number|parseInt)$/.test(c) && n.arguments.length >= 1) return render(n.arguments[0], depth + 1);
+            // any other function: a run-time value, named after the call that makes it (`<newJobId()>`, `<slug of <name>>`)
+            if (n.callee.type === 'Identifier') {
+               const of = n.arguments.length ? render(n.arguments[0], depth + 1) : '';
+               return of && !of.includes('<computed>') ? `<${c} of ${of}>` : `<${c}()>`;
+            }
             return '<computed>';
          }
+         case 'SpreadElement':
+            return render(n.argument, depth + 1);
          case 'BinaryExpression':
-            if (n.operator === '+') return `${render(n.left, depth + 1)}${render(n.right, depth + 1)}`;
+            if (n.operator === '+') {
+               // arithmetic on a counter (`index + 1`) is a run-time number, not a concatenation
+               const num = (x) => x.type === 'Literal' && typeof x.value === 'number';
+               if (num(n.left) || num(n.right)) {
+                  const other = render(num(n.left) ? n.right : n.left, depth + 1);
+                  return /^<[^<>]+>$/.test(other) ? `<${other.slice(1, -1)}${num(n.right) ? `+${n.right.value}` : ''}>` : '<computed>';
+               }
+               return `${render(n.left, depth + 1)}${render(n.right, depth + 1)}`;
+            }
             return '<computed>';
          case 'LogicalExpression':
+            // `x || ''` only guards against a missing value
+            if (n.right.type === 'Literal' && n.right.value === '') return render(n.left, depth + 1);
             return `${render(n.left, depth + 1)} ?? ${render(n.right, depth + 1)}`;
          case 'ConditionalExpression':
             return `${render(n.consequent, depth + 1)} | ${render(n.alternate, depth + 1)}`;
@@ -532,6 +596,20 @@ function analyzeJs(rel) {
       }))
       .sort((a, b) => a.flag.localeCompare(b.flag));
 
+   // ---- path helpers: top-level functions that only return a path (`(id) => path.join(JOBS_DIR, id)`)
+   ctx.helpers = {};
+   for (let pass = 0; pass < 2; pass += 1) {
+      for (const [name, f] of fnByName) {
+         let body = f.node.body;
+         if (body && body.type === 'BlockStatement') body = body.body.length === 1 && body.body[0].type === 'ReturnStatement' ? body.body[0].argument : null;
+         if (!body) continue;
+         const txt = src.slice(body.start, body.end);
+         // builds a path itself, or only wraps another helper (found on the second pass)
+         const wraps = body.type === 'CallExpression' && body.callee.type === 'Identifier' && ctx.helpers[body.callee.name];
+         if (/\bpath\.(posix\.|win32\.)?(join|resolve|dirname)\(/.test(txt) || wraps) ctx.helpers[name] = { params: f.params, body };
+      }
+   }
+
    // ---- constants: top-level const X = path.join(…) etc.
    const render = makePathRenderer(ctx);
    for (const st of ast.body) {
@@ -588,14 +666,16 @@ function analyzeJs(rel) {
          const fnName = enclosingFn(anc);
          if (fnName === '<top level>') return;
          const txt = src.slice(d.init.start, d.init.end);
-         if (!/path\.|tmpdir|cwd\(|options\.|opts\.|`/.test(txt)) return;
+         const viaHelper = d.init.type === 'CallExpression' && d.init.callee.type === 'Identifier' && ctx.helpers[d.init.callee.name];
+         if (!viaHelper && !/path\.|tmpdir|cwd\(|options\.|opts\.|`/.test(txt)) return;
          if (!localConstsByFn.has(fnName)) localConstsByFn.set(fnName, {});
          const table = localConstsByFn.get(fnName);
          if (table[d.id.name]) return;
          ctx.localConsts = table;
          const v = render(d.init);
          delete ctx.localConsts;
-         if (!/^<computed>$/.test(v)) table[d.id.name] = v;
+         // a value that is only "the result of some call" reads better under its own variable name
+         if (!/^<computed>$/.test(v) && !/^<\w+(\(\)| of .*)>$/.test(v)) table[d.id.name] = v;
       },
    });
    const renderIn = (fnName, node) => {

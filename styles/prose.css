@@ -62,30 +62,6 @@
   outline-offset: 2px;
 }
 
-/* On soil, green or any dark panel. Same rule, cream text. The hover inverts
-   to cream-on-ink so the fill still reads as a fill. */
-.gm-prose--ondark a:not([class]),
-.gm-site-footer__links a:not([class]) {
-  color: var(--gm-cream);
-  font-weight: 700;
-  text-decoration: none;
-  padding-bottom: 1px;
-  background-color: transparent;
-  background-image: linear-gradient(var(--gm-pink), var(--gm-pink));
-  background-size: 100% 2px;
-  background-repeat: no-repeat;
-  background-position: 0 100%;
-  transition: background-color 120ms ease, color 120ms ease;
-}
-
-.gm-prose--ondark a:not([class]):hover,
-.gm-prose--ondark a:not([class]):focus-visible,
-.gm-site-footer__links a:not([class]):hover,
-.gm-site-footer__links a:not([class]):focus-visible {
-  background-color: var(--gm-cream);
-  color: var(--gm-ink);
-}
-
 /* Visited is deliberately NOT differentiated. On an archive of research links
    a purple visited state would recolour half the page, and pink is the only
    accent the system has. */
@@ -95,9 +71,7 @@
    reliably, and it lands inside the underline rule. */
 
 @media (prefers-contrast: more) {
-  .gm-prose a:not([class]),
-  .gm-prose--ondark a:not([class]),
-  .gm-site-footer__links a:not([class]) {
+  .gm-prose a:not([class]) {
     background-size: 100% 3px;
     text-decoration: underline;
     text-decoration-thickness: 1px;

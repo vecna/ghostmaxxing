@@ -601,6 +601,7 @@ HEADER = """    <!-- NAVIGATION: intentionally duplicated in pages and generator
   <div class="gm-site-menu" id="gmExploreMenu"><div><p class="gm-site-menu__kicker">Understand</p><ul>
   <li><a href="/about.html">About Ghostmaxxing</a></li>
   <li><a href="/genealogy.html" aria-current="page">Genealogy</a></li>
+  <li><a href="/research.html">Public Research</a></li>
   <li><a href="/references/">Research references</a></li>
   <li><a href="/projects/">Related projects</a></li>
 </ul></div><div><p class="gm-site-menu__kicker">Use and contribute</p><ul>
@@ -637,6 +638,7 @@ FOOTER = """  <!-- FOOTER: intentionally duplicated; update the generator copies
 </ul></section>
 <section><h2>Research</h2><ul>
   <li><a href="/genealogy.html" aria-current="page">Genealogy</a></li>
+  <li><a href="/research.html">Public Research</a></li>
   <li><a href="/references/">Research references</a></li>
   <li><a href="/projects/">Related projects</a></li>
 </ul></section>

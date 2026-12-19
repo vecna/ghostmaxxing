@@ -156,18 +156,6 @@
     pointer-events: auto;
 }
 
-.cam-finale__padded {
-    padding-left: 0;
-    padding-right: 0;
-}
-
-@media (min-width: 600px) {
-    .cam-finale__padded {
-        padding-left: 10%;
-        padding-right: 10%;
-    }
-}
-
 .cam-reset {
     background: transparent;
     border: 2px solid var(--gm-ink);
