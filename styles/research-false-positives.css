@@ -1,0 +1,79 @@
+/* ============================================================================
+   Method page of the false-positive analysis (research-false-positives.html).
+   The page is written by scripts-dev/false-positives.cjs page.
+
+   Layer: PAGE. Depends on tokens.css and content-pages.css.
+   ========================================================================= */
+
+/* The figures, the tables and the command block must not make the text column wider than the screen. */
+.fp-page .content-page__layout > *, .fp-page .content-page__body { min-width: 0; }
+.fp-page pre { overflow-x: auto; max-width: 100%; }
+
+.fp-status {
+  margin: 1.5rem 0;
+  padding: 1rem 1.25rem;
+  border: 2px solid var(--gm-ink);
+  background: var(--gm-cream);
+  color: var(--gm-text);
+}
+
+.fp-status p { margin: 0; }
+.fp-status p + p { margin-top: 0.5rem; }
+
+.fp-panel {
+  margin: 1.5rem 0;
+  padding: 1rem;
+  background: var(--gm-cream);
+  color: var(--gm-text);
+  border: 2px solid var(--gm-ink);
+}
+
+.fp-panel figcaption {
+  margin-top: 0.75rem;
+  font-size: 0.9rem;
+  color: var(--gm-muted);
+}
+
+.fp-figure { display: block; width: 100%; height: auto; }
+.fp-t { font-family: inherit; font-size: 13px; fill: #0a2540; }
+.fp-small { font-size: 11.5px; fill: #35526e; }
+.fp-legend { font-size: 12px; }
+.fp-tile { font-size: 20px; font-weight: 700; }
+.fp-on-dark { fill: #fff1cf; }
+
+/* Faces. Each generated image carries the "AI Gen" label of the project. */
+.fp-faces { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.fp-faces--poses { grid-template-columns: repeat(3, 1fr); max-width: 26rem; margin-inline: auto; }
+.fp-faces--row { grid-template-columns: repeat(4, 1fr); }
+.fp-faces--wide { grid-template-columns: repeat(6, 1fr); }
+.fp-face { position: relative; margin: 0; }
+.fp-face img { display: block; width: 100%; height: auto; }
+.fp-face__tag {
+  position: absolute; right: 0; bottom: 0;
+  padding: 0.1rem 0.35rem;
+  background: var(--gm-ink); color: var(--gm-bg);
+  font-size: 0.65rem; font-weight: 700; letter-spacing: 0.04em;
+}
+.fp-face__label {
+  position: absolute; left: 0; top: 0;
+  padding: 0.1rem 0.35rem;
+  background: var(--gm-cream); color: var(--gm-text);
+  font-size: 0.7rem;
+}
+
+.fp-table-wrap { overflow-x: auto; margin: 1rem 0; background: var(--gm-cream); border: 2px solid var(--gm-ink); }
+.fp-table { width: 100%; border-collapse: collapse; color: var(--gm-text); font-size: 0.92rem; }
+.fp-table caption { padding: 0.6rem 0.75rem; text-align: left; font-weight: 700; }
+.fp-table th, .fp-table td { padding: 0.45rem 0.75rem; border-top: 1px solid var(--gm-border); text-align: right; white-space: nowrap; }
+.fp-table th:first-child, .fp-table td:first-child { text-align: left; white-space: normal; min-width: 9rem; }
+.fp-table thead th { border-top: 0; font-weight: 700; white-space: normal; vertical-align: bottom; min-width: 4.5rem; }
+.fp-table td { font-variant-numeric: tabular-nums; }
+
+.fp-key { display: grid; gap: 0.5rem; margin: 1rem 0; padding: 0; list-style: none; }
+.fp-key li { padding-left: 1.4rem; position: relative; }
+.fp-key li::before { content: ""; position: absolute; left: 0; top: 0.35em; width: 0.8rem; height: 0.8rem; border-radius: 2px; background: var(--fp-key, var(--gm-ink)); }
+
+@media (max-width: 640px) {
+  .fp-faces--wide { grid-template-columns: repeat(3, 1fr); }
+  .fp-faces--row { grid-template-columns: repeat(2, 1fr); }
+}

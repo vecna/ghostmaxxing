@@ -1,0 +1,164 @@
+/**
+ * @module false-positives/harness
+ * @description
+ * Browser side of scripts-dev/false-positives.cjs. Exposes `window.fp`:
+ *
+ *   init     load face-api (the lab's vendored build and weights), MediaPipe
+ *            FaceLandmarker, the canonical UV map and the Ghostyles to test
+ *   probe    one image: head pose, detection, estimated age. No descriptor.
+ *            The synthetic face generator uses it to calibrate the poses.
+ *   measure  one image: head pose, the clean descriptor, and one descriptor
+ *            for each Ghostyle painted on the face
+ *
+ * A Ghostyle is painted with the lab's own createUvRenderer
+ * (lab-js/ghostyle3d-uv-renderer.js) on the MediaPipe mesh of the clean
+ * image. The composite is measured like engine.js compositeAndDetect and like
+ * the Ghostyle Fuzzer: DETECTOR_OPTIONS first, a score-0.1 retry second.
+ */
+
+import {
+   DETECTOR_OPTIONS,
+   MEDIAPIPE_FACE_LANDMARKER_URL,
+   MEDIAPIPE_WASM_URL,
+   MODEL_URLS,
+} from '../../lab-js/config.js';
+import { FaceLandmarker, FilesetResolver } from '../../lab-js/vendor/tasks-vision@0.10.35.js';
+import { createUvRenderer } from '../../lab-js/ghostyle3d-uv-renderer.js';
+import { poseFromMatrix, round } from '../ghostyle-fuzz/fuzz-core.mjs';
+
+const UV_PATH = '/data/face_canonical_uv.json';
+const WEAK_OPTIONS = new faceapi.TinyFaceDetectorOptions({ inputSize: 416, scoreThreshold: 0.1 });
+
+const S = { landmarker: null, renderer: null, ghostyles: [], age: false };
+
+function status(text) {
+   const el = document.getElementById('status');
+   if (el) el.textContent = text;
+}
+
+async function loadCanvas(url) {
+   const response = await fetch(url);
+   if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
+   const bitmap = await createImageBitmap(await response.blob());
+   const canvas = document.createElement('canvas');
+   canvas.width = bitmap.width;
+   canvas.height = bitmap.height;
+   canvas.getContext('2d', { willReadFrequently: true }).drawImage(bitmap, 0, 0);
+   bitmap.close();
+   return canvas;
+}
+
+/** MediaPipe mesh (normalised) and head pose in degrees, or null when no face is found. */
+function mediapipe(canvas) {
+   const result = S.landmarker.detect(canvas);
+   const landmarks = result.faceLandmarks && result.faceLandmarks[0];
+   if (!landmarks) return null;
+   const matrix = result.facialTransformationMatrixes && result.facialTransformationMatrixes[0];
+   return {
+      meshObjects: landmarks.map((p) => ({ x: p.x, y: p.y, z: p.z })),
+      pose: matrix ? poseFromMatrix(Array.from(matrix.data)) : null,
+   };
+}
+
+/** face-api on one canvas: `ok` with the lab's detector options, `weak` with the 0.1 retry, else `lost`. */
+async function describe(canvas) {
+   let result = await faceapi.detectSingleFace(canvas, DETECTOR_OPTIONS).withFaceLandmarks().withFaceDescriptor();
+   let detection = result ? 'ok' : 'lost';
+   if (!result) {
+      result = await faceapi.detectSingleFace(canvas, WEAK_OPTIONS).withFaceLandmarks().withFaceDescriptor();
+      if (result) detection = 'weak';
+   }
+   return {
+      detection,
+      score: result ? round(result.detection.score, 4) : null,
+      descriptor: result ? Array.from(result.descriptor, (v) => round(v, 6)) : null,
+   };
+}
+
+/**
+ * @param {{ghostyles: {id: string, url: string}[], age: boolean}} options
+ */
+async function init({ ghostyles = [], age = false } = {}) {
+   status('loading face-api models');
+   const nets = [
+      faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URLS.tiny),
+      faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URLS.landmarks),
+      faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URLS.recognition),
+   ];
+   if (age) nets.push(faceapi.nets.ageGenderNet.loadFromUri(MODEL_URLS.ageGender));
+   await Promise.all(nets);
+   S.age = age;
+   status('loading MediaPipe FaceLandmarker');
+   const vision = await FilesetResolver.forVisionTasks(MEDIAPIPE_WASM_URL);
+   S.landmarker = await FaceLandmarker.createFromOptions(vision, {
+      baseOptions: { modelAssetPath: MEDIAPIPE_FACE_LANDMARKER_URL, delegate: 'CPU' },
+      runningMode: 'IMAGE',
+      numFaces: 1,
+      outputFaceBlendshapes: false,
+      outputFacialTransformationMatrixes: true,
+   });
+   const uvData = await (await fetch(UV_PATH)).json();
+   S.renderer = createUvRenderer({ atlas: uvData });
+   await S.renderer.ensureLoaded();
+   S.ghostyles = [];
+   for (const item of ghostyles) {
+      const module = await import(item.url);
+      if (typeof module.paintUV !== 'function') throw new Error(`${item.id}: the Ghostyle has no paintUV; only UV Ghostyles follow the head pose`);
+      S.ghostyles.push({ id: item.id, module });
+   }
+   const warm = document.createElement('canvas');
+   warm.width = 160; warm.height = 160;
+   await faceapi.detectSingleFace(warm, DETECTOR_OPTIONS);
+   status('ready');
+   return {
+      backend: faceapi.tf && faceapi.tf.getBackend ? faceapi.tf.getBackend() : null,
+      detector: { inputSize: DETECTOR_OPTIONS.inputSize, scoreThreshold: DETECTOR_OPTIONS.scoreThreshold },
+      ghostyles: S.ghostyles.map((g) => g.id),
+      userAgent: navigator.userAgent,
+   };
+}
+
+/** Pose, detection and estimated age of one image. */
+async function probe({ url }) {
+   const canvas = await loadCanvas(url);
+   const mp = mediapipe(canvas);
+   let chain = faceapi.detectSingleFace(canvas, DETECTOR_OPTIONS);
+   const result = S.age ? await chain.withAgeAndGender() : await chain;
+   const detection = S.age ? result && result.detection : result;
+   return {
+      pose: mp ? mp.pose : null,
+      score: detection ? round(detection.score, 4) : null,
+      age: S.age && result ? round(result.age, 1) : null,
+   };
+}
+
+/**
+ * The clean descriptor of one image and one descriptor for each Ghostyle.
+ *
+ * @param {{url: string, composites: boolean}} args `composites` also returns each painted image as a JPEG data URL.
+ */
+async function measure({ url, composites = false }) {
+   const canvas = await loadCanvas(url);
+   const mp = mediapipe(canvas);
+   const out = { width: canvas.width, height: canvas.height, pose: mp ? mp.pose : null, clean: await describe(canvas), ghostyles: {} };
+   for (const ghostyle of S.ghostyles) {
+      if (!mp) { out.ghostyles[ghostyle.id] = { detection: 'no-mesh', score: null, descriptor: null }; continue; }
+      const painted = document.createElement('canvas');
+      painted.width = canvas.width;
+      painted.height = canvas.height;
+      const overlay = document.createElement('canvas');
+      overlay.width = canvas.width;
+      overlay.height = canvas.height;
+      S.renderer.render(ghostyle.module, overlay.getContext('2d'), mp.meshObjects, {});
+      const ctx = painted.getContext('2d', { willReadFrequently: true });
+      ctx.drawImage(canvas, 0, 0);
+      ctx.drawImage(overlay, 0, 0);
+      const row = await describe(painted);
+      if (composites) row.jpeg = painted.toDataURL('image/jpeg', 0.85);
+      out.ghostyles[ghostyle.id] = row;
+   }
+   return out;
+}
+
+window.fp = { init, probe, measure };
+window.fpReady = true;

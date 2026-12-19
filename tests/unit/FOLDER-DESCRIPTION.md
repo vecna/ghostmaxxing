@@ -11,3 +11,5 @@ Tests assert each behavior at its public boundary. Branch cases are kept only wh
 These files are excluded from code2prompt because they are test implementation detail, but the top-level tests folder summary tells the chatbot the unit test suite exists and how it is run.
 
 `mark-ai-images.test.js` uses temporary images to verify visible JPEG/PNG marking, byte-preserving repeat runs, dry-run and error handling. It imports the maintainer tool from `scripts-dev/` and uses the existing node-canvas dependency.
+
+`false-positives-stats.test.js` tests the pure statistics of the false-positive analysis (`scripts-dev/false-positives/stats.mjs`) on a small set of invented descriptors: the four results of a search, the search in the gallery, the relation between the false match rate and the gallery size, and the summary of a full analysis.

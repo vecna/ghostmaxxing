@@ -29,6 +29,7 @@
     "serve": "node scripts-dev/static-server.cjs --port 8080",
     "serve:integrated": "npm run build:client-interface && npm --prefix ../gstmxx-backend start",
     "localfuzzer": "node scripts-dev/localfuzzer/server.cjs",
+    "research:false-positives": "node scripts-dev/false-positives.cjs analyse && node scripts-dev/false-positives.cjs page",
     "test": "npm run test:unit && npm run test:e2e",
     "test:unit": "vitest run",
     "test:unit:watch": "vitest",

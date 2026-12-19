@@ -38,6 +38,23 @@ The homepage makes two statements that have no published measurement. When an ex
 
 **Known research:** the detector and the descriptor of face recognition models do not work the same for all skin tones. See [How the Makeup Inspector measures](/docs/develop/makeup-inspector.html#demographic-differentials).
 
+## False positives in a gallery
+
+**Statement to test:** a face at a distance of about 0.5 from its saved face is, in a large gallery, nearer to a different person.
+
+**Status:** version 0.1 is done with generated faces only. The method, the numbers and the limits are in `/research-false-positives.html`. The page is not in the menu and not in the sitemap. The results are in `data/false-positives/v0.1/`. Do not put a number of version 0.1 on another public page: the generated faces are more alike than real faces.
+
+**Experiment to do:**
+
+1. Make a face set of real persons who give written consent: 20 persons or more, one frontal image and eight head poses for each person, with one camera and one light. `data/false-positives/FOLDER-DESCRIPTION.md` gives the format.
+2. Run `node scripts-dev/false-positives.cjs measure`, `analyse` and `page` on the new face set.
+3. For a larger gallery, add the descriptors of other faces as templates only. Give the results with and without them.
+4. Paint the best Ghostyle on five persons or more with real makeup and measure again. This gives the difference between the digital paint and the real paint.
+
+**Report:** the false match rate for each threshold, the four results of the search with and without a Ghostyle, the rank of the true identity, and the false match rate between two persons with the same Ghostyle.
+
+**Questions to answer:** does a Ghostyle make false positives or missed persons? Are two persons with the same Ghostyle matched with each other?
+
 ## Other approach
 
 Ran list available fuzz recipes

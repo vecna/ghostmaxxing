@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>false-positives harness</title>
+  <!--
+    Driven by scripts-dev/false-positives.cjs through Playwright. No lab UI:
+    the CLI calls window.fp.* one image at a time.
+  -->
+  <style>
+    html, body { margin: 0; background: #14161a; color: #e8ecf4; font: 14px/1.4 system-ui, sans-serif; }
+    #status { padding: 12px; font-family: ui-monospace, monospace; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <div id="status">loading…</div>
+  <script src="/lab-js/vendor/face-api.js"></script>
+  <script type="module" src="./harness.js"></script>
+</body>
+</html>

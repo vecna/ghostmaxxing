@@ -74,6 +74,10 @@ These files are linked directly by HTML pages and provide page layout or unique 
 - `report-page.css` — report page-specific presentation.
   - Included by: `report.html`
 
+- `research-false-positives.css`
+  - Page layer of the false-positive method page: status box, figure panels, the text styles of the SVG figures, face grids with the "AI Gen" label, and data tables.
+  - Included by: `research-false-positives.html`, after `styles.css`, `pages.css` and `content-pages.css`.
+
 ## Summary of the CSS load pattern
 
 Most pages follow this basic pattern:

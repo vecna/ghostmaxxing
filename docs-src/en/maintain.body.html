@@ -166,6 +166,19 @@
                 </ul>
                 <p>Changes: <code>report.json</code>, <code>report.html</code>, <code>timeline.svg</code>, <code>frames/</code> and <code>analysis.ndjson</code> in the output folder. It does not change the video. <a href="/docs/develop/video-analyser.html">How the Video Analyser measures</a>.</p></article>
 
+              <article class="docs-maintenance-item" id="false-positives"><h3>false-positives.cjs</h3>
+                <p><code>node scripts-dev/false-positives.cjs measure|analyse|page [options]</code></p>
+                <ul>
+                  <li><code>--dataset &lt;folder&gt;</code>: the face set, a folder with <code>dataset.json</code>. Default: <code>data/false-positives/v0.1</code>.</li>
+                  <li><code>--ghostyles &lt;id,id&gt;</code>: <code>measure</code> only. Ghostyle ids from <code>ghostyles.json</code>. Each Ghostyle must export <code>paintUV</code>. <code>none</code> measures the clean images only.</li>
+                  <li><code>--composites &lt;n&gt;</code>: <code>measure</code> only. Save the painted images of the first n identities. Default: 6.</li>
+                  <li><code>--output &lt;file&gt;</code>: <code>page</code> only. Default: <code>research-false-positives.html</code>.</li>
+                </ul>
+                <p><code>measure</code> opens each image of the face set in a headless browser with the face-api build of the lab. It records the head pose, the clean descriptor and one descriptor for each Ghostyle. <code>analyse</code> compares all the descriptors and writes the statistics. <code>page</code> writes the method page with the figures. It copies the header and the footer from <code>data-protection.html</code>: run it again after a menu change.</p>
+                <p><code>probe --dir &lt;folder&gt; --output &lt;file.json&gt; [--age]</code> measures the head pose, the detector score and the estimated age of each image in a folder. The generator of the synthetic face set uses it.</p>
+                <p><code>python3 scripts-dev/false-positives/synthetic/generate-faces.py all --weights &lt;file&gt;</code> makes the synthetic face set of version 0.1. It needs PyTorch and weights that are not in the repository: see <code>scripts-dev/false-positives/synthetic/README.md</code>.</p>
+                <p>Changes: <code>measurements.json</code>, <code>results.json</code> and <code>composites/</code> in the face set folder; <code>research-false-positives.html</code>. The format of a face set is in <code>data/false-positives/FOLDER-DESCRIPTION.md</code>.</p></article>
+
               <article class="docs-maintenance-item" id="mark-ai-images"><h3>mark-ai-images.cjs</h3>
                 <p><code>node scripts-dev/mark-ai-images.cjs [options] [file|folder ...]</code></p>
                 <ul>
@@ -213,6 +226,7 @@
               <li>Pages: <code>index.html</code>, <code>about.html</code>, <code>fediverse.html</code>, <code>gallery.html</code>, <code>data-protection.html</code>.</li>
               <li>Templates: <code>projects/templates/projects.template.html</code>, <code>references/templates/references.template.html</code>.</li>
               <li>Generators: <code>HEADER</code> and <code>FOOTER</code> in <code>scripts-dev/build-genealogy.py</code>; <code>siteHeader()</code> and <code>siteFooter()</code> in <code>scripts-dev/build-functional-docs.cjs</code>.</li>
+              <li>Copied when the page is built: <code>research-false-positives.html</code> takes the header and the footer of <code>data-protection.html</code>. Run <code>node scripts-dev/false-positives.cjs page</code> after a change.</li>
               <li>Tool pages, which have a short menu: <code>lab.html</code>, <code>realtime.html</code>, <code>loader.html</code>, <code>ghostyle-player.html</code>, <code>ghostyle-transfer.html</code>.</li>
             </ul>
             <p>Then run <code>npm run docs:functional</code>, <code>npm run update:projects</code>, <code>npm run update:references</code> and <code>npm run update:genealogy</code>. The tool names are in <code>tutorials/brand-voice.md</code>.</p>
