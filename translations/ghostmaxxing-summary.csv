@@ -483,6 +483,7 @@
 "gx_saved_remove"|""|"Rimuovi"|"Remove"|"Remover"
 "gx_saved_remove_named"|""|"Rimuovi {name}"|"Remove {name}"|"Remover {name}"
 "gx_saved_notice"|""|"Salvato: {name}"|"Saved: {name}"|"Salvo: {name}"
+"gx_guide"|""|"Usare Ghostyle Showroom ↗"|"Use Ghostyle Showroom ↗"|"Usar Ghostyle Showroom ↗"
 "gx_info_docs"|""|"Che cos’è un Ghostyle"|"What a Ghostyle is"|"O que é um Ghostyle"
 "gx_info_author"|""|"Autore"|"Author"|"Autor"
 "gx_info_version"|""|"Versione"|"Version"|"Versão"

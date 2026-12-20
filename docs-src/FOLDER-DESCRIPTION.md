@@ -4,4 +4,6 @@ This folder is the editable source for Ghostmaxxing's functional documentation. 
 
 `en/pages.json` defines source fragments, output paths, titles, descriptions, and navigation sections. The referenced HTML body fragments provide the page contents. `README.md` documents the translation and screenshot contracts.
 
+`en/index.body.html` groups the guides by task. `en/ghostyle-showroom.body.html` covers the first camera test, readings, colours, saved patterns and Makeup mode.
+
 Run `npm run docs:functional` to generate public pages under `docs/`; edit this directory for lasting content changes, not the generated HTML. Screenshots referenced by the documentation are published under `docs/assets/screenshots/` and are captured separately with `npm run docs:screenshots`.

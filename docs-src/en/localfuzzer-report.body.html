@@ -1,8 +1,8 @@
       <section class="content-page__header-area gm-prose" aria-labelledby="fuzzer-report-title">
-        <span class="content-page__kicker">Guide · Ghostyle Fuzzer report</span>
+        <span class="content-page__kicker"><a href="/docs/#tools">Primary tools</a></span>
         <h1 id="fuzzer-report-title">Read a Ghostyle Fuzzer report</h1>
-        <p class="content-page__lead">The report shows how each random Ghostyle changed the result of the face-api model, on the clean poses of one video.</p>
-        <p class="content-page__deck"><strong>&ldquo;Escaped&rdquo; means one of two things: the detector found no face, or the distance was at or above the match threshold of 0.60. It does not mean anonymous or safe.</strong> Read <a href="/docs/understand/#limits">why a result is not a guarantee</a>.</p>
+        <p class="content-page__lead">The report compares each head position in your video with the same position after the fuzzer adds a pattern.</p>
+        <p class="content-page__deck"><strong>The report counts a test as “Escaped” if the detector found no face or the distance was 0.60 or higher.</strong> Read <a href="/docs/understand/#limits">why a result is not a guarantee</a>.</p>
         <div class="content-page__actions">
           <a class="docs-link docs-link--primary" href="#numbers">The numbers</a>
           <a class="docs-link" href="/docs/guides/localfuzzer.html">Use the Ghostyle Fuzzer</a>

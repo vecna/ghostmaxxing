@@ -1,13 +1,13 @@
 import { describe, expect, it, vi } from 'vitest';
 import { copyText, readShareLink, shareUrl } from '../../lab-js/ghostmaxxing/share.js';
 
-const PAGE = { origin: 'https://ghostmaxxing.vecna.eu', pathname: '/ghostmaxxing.html', search: '' };
+const PAGE = { origin: 'https://ghostmaxxing.vecna.eu', pathname: '/ghostyle-showroom.html', search: '' };
 
 describe('share link', () => {
    it('builds a link with the Ghostyle and the optional colour', () => {
-      expect(shareUrl('uv-stripes', null, PAGE)).toBe('https://ghostmaxxing.vecna.eu/ghostmaxxing.html?ghostyle=uv-stripes');
-      expect(shareUrl('uv-stripes', '#00E5FF', PAGE)).toBe('https://ghostmaxxing.vecna.eu/ghostmaxxing.html?ghostyle=uv-stripes&colour=00e5ff');
-      expect(shareUrl('uv-stripes', 'red', PAGE)).toBe('https://ghostmaxxing.vecna.eu/ghostmaxxing.html?ghostyle=uv-stripes');
+      expect(shareUrl('uv-stripes', null, PAGE)).toBe('https://ghostmaxxing.vecna.eu/ghostyle-showroom.html?ghostyle=uv-stripes');
+      expect(shareUrl('uv-stripes', '#00E5FF', PAGE)).toBe('https://ghostmaxxing.vecna.eu/ghostyle-showroom.html?ghostyle=uv-stripes&colour=00e5ff');
+      expect(shareUrl('uv-stripes', 'red', PAGE)).toBe('https://ghostmaxxing.vecna.eu/ghostyle-showroom.html?ghostyle=uv-stripes');
    });
 
    it('reads a link back and ignores anything that is not an id or a hex colour', () => {

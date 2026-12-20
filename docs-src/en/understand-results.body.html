@@ -1,6 +1,6 @@
       <section class="content-page__header-area gm-prose" aria-labelledby="results-title">
         <h1 id="results-title">Understand the results</h1>
-        <p class="content-page__lead"><strong>When the model finds a face and compares it with a saved face, a lower distance means a closer match.</strong></p>
+        <p class="content-page__lead">A lower distance means a closer match. If the detector finds no face, there is no distance.</p>
         <div class="content-page__actions">
           <a class="docs-link docs-link--primary" href="/docs/understand/face-recognition.html">How face recognition works</a>
           <a class="docs-link" href="/docs/understand/ghostyle.html">What is a Ghostyle?</a>
@@ -13,8 +13,8 @@
           <section id="distance">
             <h2>The distance and the match threshold</h2>
             <p>The model changes each face into a <a href="/docs/glossary/#descriptor">descriptor</a> of 128 numbers. The distance is the <a href="/docs/glossary/#euclidean-distance">Euclidean distance</a> between two descriptors: the saved face and the face in the camera.</p>
-            <p>All the tools use the same <a href="/docs/glossary/#match-threshold">match threshold</a>: 0.60. At 0.60 or below, the model says that the two faces are the same person. Above 0.60, it says that they are different persons.</p>
-            <p>Recognition can stop at three steps: detection, alignment or comparison. If the detector finds no face, there is no descriptor and no distance.</p>
+            <p>Ghostyle Showroom and Makeup Lab use a <a href="/docs/glossary/#match-threshold">match threshold</a> of 0.60. The model matches the faces at or below 0.60.</p>
+            <p>Ghostyle Fuzzer uses a separate count in its report. It counts distances of 0.60 or higher and cases where the detector finds no face as “Escaped”. At exactly 0.60, the report includes a result that the Showroom and Lab count as a match.</p>
           </section>
 
           <section id="colours">
@@ -30,23 +30,28 @@
           <section id="tools">
             <h2>What each tool measures</h2>
             <ul>
-              <li><strong>Makeup Lab:</strong> the distance between the live camera and the nearest saved face.</li>
-              <li><strong>Makeup Inspector:</strong> the distance between the live camera and your own baseline, after each makeup step.</li>
-              <li><strong>Video Analyser:</strong> the distance between two moments of a recorded video. It also shows an image similarity from a different model. That value has a different scale: do not compare it with the distance.</li>
-              <li><strong>Ghostyle Fuzzer:</strong> the distance between each clean pose of your video and the same pose with a Ghostyle on it. The <a href="/docs/guides/localfuzzer-report.html">report guide</a> gives the details.</li>
-              <li><strong>Ghostyle Editor</strong> and <strong>Ghostyle Transfer</strong> show a Ghostyle. They do not measure a distance.</li>
+              <li><a href="/docs/guides/ghostyle-showroom.html">Ghostyle Showroom</a> compares your starting image with your face plus the digital pattern. In Makeup mode it measures the camera image alone.</li>
+              <li><a href="/docs/guides/lab.html">Makeup Lab</a> compares the live face with the closest saved face.</li>
+              <li><a href="/docs/guides/localfuzzer-report.html">Ghostyle Fuzzer</a> compares each pose in a video with the same pose after it adds a pattern.</li>
+            </ul>
+            <h3>Advanced tools</h3>
+            <ul>
+              <li><a href="/docs/guides/realtime.html">Makeup Inspector</a> measures the distance from your starting image after each makeup step.</li>
+              <li><a href="/docs/guides/ghostyle-player.html">Ghostyle Editor</a> previews a pattern without measuring a distance.</li>
+              <li><a href="/docs/guides/ghostyle-transfer.html">Ghostyle Transfer</a> can compare the faces in the two input photos with saved faces.</li>
+              <li><a href="/docs/guides/video-loader.html">Video Analyser</a> compares two video frames. Its separate image similarity score uses a different scale.</li>
             </ul>
           </section>
 
           <section id="limits">
             <h2>Why a result is not a guarantee</h2>
-            <p><strong>A result is true for one model, one face and one set of conditions. It is not a guarantee against other face-recognition systems.</strong> There are three reasons:</p>
+            <p><strong>A result applies to one face, one model and one set of test conditions.</strong></p>
             <ol>
-              <li><strong>We do not know the technology of the adversary.</strong> Each surveillance system has its own models and thresholds, and its operators keep them secret. If you know how a system in use works, tell it through the <a href="https://sindacato.nina.watch/en/ghostati/report/">confidential reporting channel at NINA ↗</a>.</li>
-              <li><strong>Each face is different.</strong> Makeup that works on one face can fail on another face.</li>
-              <li><strong>Other signals can identify you:</strong> your clothes, the way you move, and digital signals such as those of your phone.</li>
+              <li>Surveillance systems can use different models and thresholds.</li>
+              <li>Makeup that changes the result for one person can have little effect on someone else.</li>
+              <li>Clothes, movement and phone signals can also identify a person.</li>
             </ol>
-            <p>We do it anyway. Biometric mass surveillance treats each face in the street as a suspect. The campaign <a href="https://reclaimyourface.eu/">Reclaim Your Face ↗</a> asked the European Union to ban it, and the lobby of the surveillance industry was stronger. We did not win in the law. We want more people to question surveillance and test how makeup changes the results.</p>
+            <p><a href="/about.html">Ghostmaxxing opposes biometric mass surveillance</a>. If you know how an organisation uses face recognition, you can <a href="https://sindacato.nina.watch/en/ghostati/report/" target="_blank" rel="noopener noreferrer">send a confidential report ↗</a>.</p>
           </section>
 
           <section id="report">

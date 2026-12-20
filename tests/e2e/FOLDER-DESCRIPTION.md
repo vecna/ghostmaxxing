@@ -2,7 +2,7 @@
 
 This folder contains Playwright end-to-end tests for browser-facing flows.
 
-The tests exercise complementary-project generation and category filtering, cultural-reference page rendering and archive navigation, the generated genealogy chart (one mark per reference and per project, every mark resolving to an entry on its destination page), the homepage story carousel (eight cards, opening on the second, readable without JavaScript, and never scrolling the page sideways) together with the camera stage in its new home on the about page, loader behavior, overlay mode behavior, and face-matching workflows against the static app served locally.
+The tests exercise complementary-project generation and category filtering, cultural-reference page rendering and archive navigation, the generated genealogy chart (one mark per reference and per project, every mark resolving to an entry on its destination page), the homepage story carousel (ten cards, opening on the second, readable without JavaScript, and never scrolling the page sideways) together with the compact About page and the interactive camera field in the visual styleguide, loader behavior, overlay mode behavior, and face-matching workflows against the static app served locally.
 
 These files are excluded from code2prompt because they are browser test implementation detail, but the project keeps them as regression coverage for user-visible flows.
 
@@ -13,3 +13,5 @@ The face-matching integration test also runs the actual face-api models on
 camera baseline test opens the Makeup Lab to verify the shared ID and preview.
 
 `ghostyle-transfer.spec.js` exercises local photo loading, preview, JavaScript export and shared Lab face references with the bundled models.
+
+`docs-guides.spec.js` builds the functional documentation and checks the two tool groups, guide links and mobile path to Ghostyle Showroom.

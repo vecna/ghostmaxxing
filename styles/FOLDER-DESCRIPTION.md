@@ -34,20 +34,23 @@ The architecture is described in the header comment of `styles/styles.css`: ever
 
 These files are linked directly by HTML pages and provide page layout or unique presentation.
 
+- `editorial.css` — shared typography, links and layout for the homepage and About.
+  - Included by: `index.html`, `about.html`
+
 - `index.css` — homepage-specific styling for the landing page.
   - Included by: `index.html`
 
 - `camera-stage.css` — the six-camera field, its fact panels and its finale. Split out of `index.css` when the stage moved off the homepage; it is placement for one block and knows nothing about the page around it.
-  - Included by: `about.html`
+  - Included by: `visual-styleguide.html`
 
 - `genealogy.css` — genealogy page layout: hero, the two generated charts and their marks, legend, row cards. Generated together with `genealogy.html` by `scripts-dev/build-genealogy.py`; edit the CSS string there.
   - Included by: `genealogy.html`
 
-- `pages.css` — shared layout layer for content-style pages such as the editorial landing, about, report, transfer, references, workshops, and loader variants.
-  - Included by: `about.html`, `lab.html`, `loader.html`, `references/index.html`, `report.html`, `workshops.html`
+- `pages.css` — shared layout layer for content-style pages such as the editorial landing, report, transfer, references, workshops, and loader variants.
+  - Included by: `lab.html`, `loader.html`, `references/index.html`, `report.html`, `workshops.html`
 
 - `content-pages.css` — shared content-page styling for long-form editorial pages and generated reference pages.
-  - Included by: `about.html`, `report.html`, `references/index.html`, `references/templates/references.template.html`, `workshops.html`
+  - Included by: `report.html`, `references/index.html`, `references/templates/references.template.html`, `workshops.html`
 
 - `workshop.css` — Makeup Lab camera, recognition history, and face archive.
 - `ghostyle-player.css` — Player camera, editor, and brush, with shared styling used by Transfer.

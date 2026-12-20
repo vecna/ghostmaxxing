@@ -85,6 +85,7 @@
        what paints the inline cam-*.svg markup below, and without it every
        camera on this page renders black. -->
     <link rel="stylesheet" href="/styles/styles.css" />
+    <link rel="stylesheet" href="/styles/editorial.css" />
     <link rel="stylesheet" href="/styles/index.css" />
   </head>
 
@@ -184,28 +185,37 @@
          story__meter--near   reading just above it, yellow dot
          story__meter--lost      no face found: striped bar, no dot, no number
 
-       The carousel opens on card 2, so a reader who never swipes still gets
-       the whole proposition, and one who swipes twice gets the failure and
-       the repair. See pages-js/story.js.
+       The opening comparison repeats the images and results on cards 4 to 6.
+       Keep both sets in sync. The carousel opens on card 2 (pages-js/story.js).
        =================================================================== -->
     <main>
-      <section class="home-intro home-wrap">
-        <h1>Tools to challenge face recognition</h1>
-        <p><strong>We oppose biometric surveillance.</strong> A Ghostyle is a makeup pattern you can try on your face with your camera.</p>
-        <div class="home-row">
-          <img src="/images/home/story/greta-ghostyle3.jpg" alt="A leopard pattern around the eyes and across the face">
-          <div>
-            <h2>Ghostyle Showroom</h2>
-            <p>Swipe through Ghostyles, change the colours and save your favourites in this browser.</p>
-            <a class="gm-site-cta" href="/ghostyle-showroom.html">Try a Ghostyle</a>
-          </div>
+      <section class="home-intro editorial-wrap home-row">
+        <div>
+          <h1>Tools to challenge face recognition</h1>
+          <p>Ghostmaxxing opposes biometric surveillance.</p>
+          <p><strong>A Ghostyle is a digital makeup pattern.</strong> Use your camera to try different shapes and colours. Check if the model still recognises you.</p>
+          <a class="gm-site-cta" href="/ghostyle-showroom.html">Open the Showroom <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="home-comparison" role="group" aria-label="Two makeup tests on the same face">
+          <figure>
+            <img src="/images/home/story/balotelli.jpg" width="558" height="711" alt="The face before makeup">
+            <figcaption>No makeup</figcaption>
+          </figure>
+          <figure>
+            <img src="/images/home/story/balotelli-ghostyle1.jpg" width="1024" height="1305" alt="Dark green and yellow makeup with a pink strip above one eye">
+            <figcaption>Still recognised</figcaption>
+          </figure>
+          <figure>
+            <img src="/images/home/story/balotelli-ghostyle2.jpg" width="1024" height="1305" alt="White, yellow and light green makeup without the forehead strips">
+            <figcaption>No face found</figcaption>
+          </figure>
         </div>
       </section>
 
     <section class="story" aria-labelledby="storyTitle">
       <div class="story__head">
-        <h2 class="story__title" id="storyTitle">One pattern, three faces</h2>
-        <p class="story__lede">We test two things. Can the model find a face? If it can, does it match the saved face?</p>
+        <h2 class="story__title" id="storyTitle">How to find a pattern for your face</h2>
+        <p class="story__lede">The same makeup can stop recognition on one face and fail on another. Use Ghostmaxxing to test which shapes and colours work for you.</p>
       </div>
       <div class="story__viewport">
         <ol class="story__track" id="storyTrack">
@@ -215,9 +225,8 @@
                 alt="A face in the lab with the detection box and the 68-point scaffold drawn over it."
                 width="1024" height="1280" decoding="async" />
               <figcaption class="story__caption">
-                <p class="story__state">Define a baseline</p>
-                <p class="story__text">Save the clean face. Each later reading
-                  is the distance from this face.</p>
+                <p class="story__state">Save a reference image</p>
+                <p class="story__text">Save an image of your face without makeup. The model uses it for each comparison.</p>
               </figcaption>
             </figure>
           </li>
@@ -228,9 +237,8 @@
                 alt="The same face and the same frame, with the Ghostyle 1 pattern painted across it."
                 width="1024" height="1301" decoding="async" />
               <figcaption class="story__caption">
-                <p class="story__state">Paint the face</p>
-                <p class="story__text">Ghostyle 1 is on the face. The system
-                  cannot find a face. There is no distance to measure.</p>
+                <p class="story__state">Test the first pattern</p>
+                <p class="story__text">With this pattern, the model cannot find a face. It cannot compare the image with the reference.</p>
                 <p class="story__meter story__meter--lost">
                   <span class="story__meter-bar" aria-hidden="true"></span>
                   <span class="story__meter-threshold">no distance</span>
@@ -246,8 +254,8 @@
                 alt="The pattern of Ghostyle 1 alone, laid over the outline of a face on a cream ground."
                 width="800" height="1000" decoding="async" />
               <figcaption class="story__caption">
-                <p class="story__state">This pattern is a Ghostyle</p>
-                <p class="story__text">Try the same <a href="/docs/understand/ghostyle.html">pattern</a> on another face in <a href="/ghostyle-showroom.html">Ghostyle Showroom</a>. You can also paint it by hand.</p>
+                <p class="story__state">Keep the pattern</p>
+                <p class="story__text">You can <a href="/docs/understand/ghostyle.html">reuse the pattern</a> on another face. The shapes follow the position of the eyes, nose and mouth.</p>
               </figcaption>
             </figure>
           </li>
@@ -258,9 +266,8 @@
                 alt="A second face, clean, before the Ghostyle is applied."
                 width="558" height="711" loading="lazy" decoding="async" />
               <figcaption class="story__caption">
-                <p class="story__state">A second face tests the Ghostyle</p>
-                <p class="story__text">A second face, with darker skin. Save the
-                  baseline, load Ghostyle 1, paint the face, and&hellip;</p>
+                <p class="story__state">Change the person</p>
+                <p class="story__text">Save a reference image of the second person. Apply the first pattern to this face.</p>
               </figcaption>
             </figure>
           </li>
@@ -271,8 +278,8 @@
                 alt="The second face wearing Ghostyle 1, still recognised by the lab."
                 width="1024" height="1305" loading="lazy" decoding="async" />
               <figcaption class="story__caption">
-                <p class="story__state">It failed</p>
-                <p class="story__text">A lower distance means a closer match. At 0.60 or below, the model matches the face. Here it reads 0.33. Can we adapt the pattern?</p>
+                <p class="story__state">The first pattern fails</p>
+                <p class="story__text">The model recognises the second person. The distance is 0.33. A lower distance means a closer match. The model accepts a match at 0.60 or below.</p>
                 <p class="story__meter story__meter--matched" style="--reading: 0.33">
                   <span class="story__meter-bar" aria-hidden="true"></span>
                   <span class="story__meter-reading">distance <b>0.33</b></span>
@@ -289,9 +296,8 @@
                 alt="The second face with a redrawn pattern, Ghostyle 2, in lighter pigments."
                 width="1024" height="1305" loading="lazy" decoding="async" />
               <figcaption class="story__caption">
-                <p class="story__state">Smaller shapes, lighter pigments</p>
-                <p class="story__text">Ghostyle 2 has no lines on the forehead
-                  and has lighter colours. The system cannot find a face.</p>
+                <p class="story__state">Adjust the shapes and colours</p>
+                <p class="story__text">Remove the strips on the forehead. Use lighter colours around the eye and on the cheek. The model can no longer find this face.</p>
                 <p class="story__meter story__meter--lost">
                   <span class="story__meter-bar" aria-hidden="true"></span>
                   <span class="story__meter-threshold">no distance</span>
@@ -307,10 +313,8 @@
                 alt="A third face, clean, before the Ghostyle is applied."
                 width="552" height="849" loading="lazy" decoding="async" />
               <figcaption class="story__caption">
-                <p class="story__state">Does Ghostyle 1 work on every light skin?</p>
-                <p class="story__text">A third face. You can test with the
-                  camera overlay or with real makeup. And,
-                  surprisingly&hellip;</p>
+                <p class="story__state">Test the original pattern again</p>
+                <p class="story__text">Save a reference image of the third person. Apply the same pattern that stopped detection on the first face.</p>
               </figcaption>
             </figure>
           </li>
@@ -321,8 +325,8 @@
                 alt="The third face wearing Ghostyle 1, still recognised by the lab."
                 width="1011" height="1555" loading="lazy" decoding="async" />
               <figcaption class="story__caption">
-                <p class="story__state">Not reusable yet</p>
-                <p class="story__text">At 0.52 the model still matches this face. Head position can change the reading. Keep the same pose and light when you repeat the test.</p>
+                <p class="story__state">The model still recognises this person</p>
+                <p class="story__text">The distance is 0.52, below the match line. This time, keep the shapes and change only the colours.</p>
                 <p class="story__meter story__meter--matched" style="--reading: 0.52">
                   <span class="story__meter-bar" aria-hidden="true"></span>
                   <span class="story__meter-reading">distance <b>0.52</b></span>
@@ -339,8 +343,8 @@
                 alt="The third face wearing Ghostyle 3, the same shapes in a leopard pattern, no longer matched."
                 width="1011" height="1555" loading="lazy" decoding="async" />
               <figcaption class="story__caption">
-                <p class="story__state">Same shape, new colours</p>
-                <p class="story__text">At 0.61 the model misses the match by just 0.01. <a href="/docs/understand/#limits">Read the limits</a>. Could it <a href="/research-false-positives.html">match someone else in a database</a>?</p>
+                <p class="story__state">Check the new distance</p>
+                <p class="story__text">At 0.61, the model no longer matches this face. The distance is only 0.01 above the line. <a href="/docs/understand/#limits">Read the limits</a>. A search across many faces can also produce <a href="/research-false-positives.html">false matches</a>.</p>
                 <p class="story__meter story__meter--near" style="--reading: 0.61">
                   <span class="story__meter-bar" aria-hidden="true"></span>
                   <span class="story__meter-reading">distance <b>0.61</b></span>
@@ -354,9 +358,9 @@
                here. Keep English destinations and name the receiving service. -->
           <li class="story__card story__card--cream-bg" id="story-card-10">
             <article class="story__outro" aria-labelledby="storyNextTitle">
-              <p class="story__state">Your turn</p>
-              <h3 id="storyNextTitle">Try the same pattern on two faces</h3>
-              <p class="story__outro-intro">Keep the light and pose similar. Check detection first, then compare the readings.</p>
+              <p class="story__state">Repeat the test</p>
+              <h3 id="storyNextTitle">Compare patterns on your face</h3>
+              <p class="story__outro-intro">Use the same light and head position for each test. If the model finds your face, check whether it matches the reference image.</p>
               <ul class="story__outro-links">
                 <li><a href="/ghostyle-showroom.html">Try a Ghostyle</a></li>
                 <li><a href="/docs/understand/">Read the results</a></li>
@@ -392,48 +396,78 @@
       </div>
     </section>
 
-      <section class="home-wrap home-case">
-        <h2>Public space is becoming hostile</h2>
-        <p>The security industry lobbies for more surveillance. Big Tech puts cameras on our faces. We want to walk down a street or join a protest without anyone tracking us.</p>
-        <p><a href="/about.html#abuses">Browse the surveillance abuses we collected</a></p>
-        <p><a href="/research-false-positives.html">Read our research on false positives in face recognition</a></p>
+      <section class="editorial-wrap home-case">
+        <div>
+          <h2>Public space is becoming hostile</h2>
+          <p>The security industry lobbies for more surveillance. Big Tech sells glasses with built-in cameras. People can film you at a protest and use face recognition to identify you.</p>
+          <ul class="editorial-links">
+            <li><a href="/about.html#abuses">See documented cases of surveillance abuse</a></li>
+            <li><a href="/research-false-positives.html">Read the research on false positives in face recognition</a></li>
+          </ul>
+        </div>
+        <img src="/images/home/camera-glasses.svg" alt="Camera glasses with the recording light on" width="1080" height="1080" loading="lazy">
       </section>
       <section class="home-report">
-        <div class="home-wrap">
-          <h2>Do you know where or how someone uses face recognition?</h2>
-          <p>You can share what you know in confidence. Read the guidance before you send anything.</p>
-          <a href="https://sindacato.nina.watch/en/ghostati/report/" target="_blank" rel="noopener noreferrer">Read NINA’s guidance on how to report safely ↗</a>
+        <div class="editorial-wrap">
+          <svg class="home-letter" viewBox="0 0 270 226" aria-hidden="true" focusable="false">
+            <g stroke="currentColor" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+              <path fill="none" d="M22 51l17 10M41 25l11 19M245 42l-16 15M256 71l-18 4"/>
+              <path fill="var(--gm-green-night)" d="M27 99 133 20l107 79v110H27z"/>
+              <g transform="rotate(-8 132 100)">
+                <path fill="var(--gm-cream)" d="M63 16h119l25 25v139H63z"/>
+                <path fill="var(--gm-yellow)" d="M182 16v26h25z"/>
+                <path d="M84 45h63M84 96h101M84 114h43M146 114h33"/>
+                <path stroke-width="12" d="M88 64h88M88 80h54"/>
+              </g>
+              <path fill="var(--gm-green-soft)" d="m27 99 105 70 108-70v110H27z"/>
+              <path fill="var(--gm-green-deep)" d="m27 209 106-77 107 77z"/>
+              <circle fill="var(--gm-yellow)" cx="133" cy="148" r="29"/>
+            </g>
+            <image href="/images/logo/mark-color.svg" x="111" y="126" width="44" height="44"/>
+          </svg>
+          <div>
+            <h2>Reveal where face recognition is used</h2>
+            <p>Send a tip-off about a system you helped install or a contract you saw. If a system identified you as someone else, report what happened.</p>
+            <p>NINA handles confidential reports. <a href="https://sindacato.nina.watch/en/ghostati/report/#before-you-write" target="_blank" rel="noopener noreferrer">Read the security guidance first ↗</a></p>
+            <a class="home-report-link" href="https://sindacato.nina.watch/en/ghostati/report/#questionnaires" target="_blank" rel="noopener noreferrer">Choose a reporting channel ↗</a>
+          </div>
         </div>
       </section>
-      <div class="home-wrap">
+      <div class="editorial-wrap home-tools">
         <section class="home-row">
-          <img src="/images/home/how-paint.svg" alt="Makeup across the eyes, cheek and mouth" loading="lazy">
+          <img src="/images/home/how-paint.svg" alt="Makeup across the eyes, cheek and mouth" width="220" height="220" loading="lazy">
           <div>
             <h2>Makeup Lab</h2>
-            <p>Paint each other’s faces at a workshop. Compare each face before and after makeup. Bring friends and experiment together.</p>
-            <a href="/lab.html">Open Makeup Lab</a> · <a href="https://sindacato.nina.watch/en/blog/ghostati-workshop-october-2026/">Run a workshop ↗</a>
+            <p>Test real makeup on your own or at a workshop. Compare each face before and after you apply the makeup.</p>
+            <div class="home-actions">
+              <a href="/lab.html">Open Makeup Lab →</a>
+              <a href="https://sindacato.nina.watch/en/blog/ghostati-workshop-october-2026/">Run a workshop ↗</a>
+            </div>
           </div>
         </section>
         <section class="home-row">
           <img src="/images/various/ghostmaxxing-style-catalog-4x4.png" alt="A selection of different makeup patterns" loading="lazy">
           <div>
             <h2>Ghostyle Fuzzer</h2>
-            <p>Test many patterns on your video with Docker. Check when the model loses the face and when it finds it but misses the match.</p>
-            <a href="/docs/guides/localfuzzer.html">Read the Ghostyle Fuzzer guide</a>
+            <p>Test many patterns on a video of your face. Find which ones stop the model from detecting or recognising you.</p>
+            <div class="home-actions">
+              <a href="/docs/guides/localfuzzer.html">Set up the fuzzer →</a>
+              <a href="/docs/guides/localfuzzer-report.html">How to read the results →</a>
+            </div>
           </div>
         </section>
         <a href="/docs/">All tools and guides →</a>
       </div>
       <section class="home-faq">
-        <div class="home-wrap">
+        <div class="editorial-wrap">
           <h2>Questions about face recognition</h2>
           <details>
-            <summary><img src="/images/icons/cam-dome.svg" alt="">Can developers update their systems to recognise makeup?</summary>
-            <p>Yes. A model update can change a result. We publish the <a href="https://github.com/vecna/ghostmaxxing">source code</a> so others can adapt the tools and repeat the tests.</p>
+            <summary><img src="/images/icons/webp/cam-dome.webp" alt="">Can developers update their systems to recognise makeup?</summary>
+            <p>Yes. A model update can change a result. Use the <a href="https://github.com/vecna/ghostmaxxing">source code</a> to adapt the tools and repeat the tests.</p>
           </details>
           <details>
-            <summary><img src="/images/icons/cam-glasses.svg" alt="">Do you know which systems are in use?</summary>
-            <p>We know which models we test. We often lack information about the systems in public spaces. Confidential reports can help us document who uses them and where.</p>
+            <summary><img src="/images/icons/webp/cam-glasses.webp" alt="">Do you know which systems are in use?</summary>
+            <p>A browser test cannot tell you which model a camera operator uses. Confidential reports help document where systems operate and who runs them.</p>
           </details>
           <details>
             <summary>Does a higher distance mean a system cannot identify me?</summary>

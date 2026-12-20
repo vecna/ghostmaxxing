@@ -4,7 +4,7 @@ import {
    parseGhostyleHeader, sha256Hex, validateEntry,
 } from '../../lab-js/ghostmaxxing/api.js';
 
-const SITE = { origin: 'https://ghostmaxxing.vecna.eu', hostname: 'ghostmaxxing.vecna.eu', href: 'https://ghostmaxxing.vecna.eu/ghostmaxxing.html' };
+const SITE = { origin: 'https://ghostmaxxing.vecna.eu', hostname: 'ghostmaxxing.vecna.eu', href: 'https://ghostmaxxing.vecna.eu/ghostyle-showroom.html' };
 const ORIGINS = ['https://ghostmaxxing.vecna.eu'];
 const CONTEXT = { base: 'https://ghostmaxxing.vecna.eu/api/ghostyles', origins: ORIGINS };
 

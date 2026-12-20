@@ -55,7 +55,7 @@ Rules for the names:
 - The button in the header is **Try a Ghostyle** and opens Ghostyle Showroom.
 - The line below the site name is "Makeup that confuses face recognition".
 - Do not rename files, routes, functions or model names to agree with a display name.
-- **Ghostyle**: a makeup pattern you can try on your face. Explain the camera overlay in guides and the JavaScript file in technical documentation. Write "Ghostyle" and "Ghostyles". Give the definition at the first mention on a public page. Do not call it a filter or an effect.
+- **Ghostyle**: a digital makeup pattern you can try on your face. Explain the camera overlay in guides and the JavaScript file in technical documentation. Write "Ghostyle" and "Ghostyles". Give the definition at the first mention on a public page. Do not call it a filter or an effect.
 - **Match threshold** is the technical term, and its value is 0.60 in all the tools. Link it to `/docs/glossary/#match-threshold`. The homepage calls it the **match line**. Do not use other words for it.
 
 ## 3. How to write
@@ -67,7 +67,7 @@ Write new text in simple technical English. There are two exceptions: a hard jud
 3. Use one word for one thing. Do not change a term for variety.
 4. Give the simplest information first and the details after it.
 5. Say each thing one time. Repeat a text only in three cases: it is valid in two different contexts, it is a link that is useful from two places, or it is a core idea that a landing page states and a detail page develops.
-6. Do not use metaphors, slogans or sentences that sound deep and say nothing. Write "Use `--gm-green` for camera outlines", not "the order is the contract".
+6. Avoid rhetoric, evocative phrases, slogans and metaphors. Do not ask rhetorical questions or build suspense. Use a heading that names the task or states the finding. Explain what changed and what the model did. Reserve questions for real reader questions, such as those in the FAQ.
 7. Do not use promotion words: revolutionary, groundbreaking, unlock, seamless, empower, leverage.
 8. Do not use em dashes in new text. Use a full stop, a comma, a colon or parentheses.
 9. Name the action and the receiver in a link: "Open the Makeup Lab", "Read NINA's reporting guidance". Do not write "Discover the possibilities" or "Leak to us".
@@ -76,7 +76,8 @@ Write new text in simple technical English. There are two exceptions: a hard jud
 12. Use a table only to compare a list of entries on the same properties. Use a sentence or a list for the rest. Use a coloured box only for a different topic or for optional information.
 13. Put one sentence in bold on each page: the information that the reader must not miss. Bold is also for the labels of buttons in a guide. Do not use bold for other emphasis.
 14. Use sentence case for headings. A heading in a guide is an instruction or a noun phrase, without a full stop. No emoji.
-15. In a translation, the organisation, the destination and the consent must mean the same thing. Do not translate Ghòstati! into Ghostmaxxing.
+15. Describe the software, the model or the study as the subject. Avoid "I", "we" and "our research" in project copy. Use "you" for instructions.
+16. In a translation, the organisation, the destination and the consent must mean the same thing. Do not translate Ghòstati! into Ghostmaxxing.
 
 Examples:
 
@@ -119,7 +120,7 @@ Short:
 
 Medium:
 
-> Ghostmaxxing is free software to test face-recognition camouflage in the browser. Use the Makeup Lab and the Makeup Inspector to test real makeup. Use the Ghostyle tools to try, make and find makeup patterns called Ghostyles. The project also keeps an archive of references.
+> Ghostmaxxing is free software to test face-recognition camouflage in the browser. Try a digital makeup pattern in Ghostyle Showroom. Test real makeup with Makeup Lab and Makeup Inspector. The project also keeps an archive of references.
 
 Workshop:
 
@@ -134,7 +135,7 @@ Rules:
 
 ## 7. Text by page
 
-- **Homepage:** the ideal (resist face recognition), the tools (try, learn, share, improve) and what the reader can do next. Lead with the Showroom. Use an image, a link and at most 140 characters of description per tool. Keep four questions above the footer. Link to a dedicated FAQ if more are needed.
+- **Homepage:** state why Ghostmaxxing opposes biometric surveillance. Lead with the Showroom. Explain once that a Ghostyle is a digital makeup pattern. Show how to test and adjust it for one face. Use an image, a visible link and at most 140 characters of description per tool. Keep installation requirements in the guides. Underline text links even before hover. Keep four questions above the footer. Link to a dedicated FAQ if more are needed.
 - **Tool pages:** the next action and the state of the model. No political text during a task.
 - **Guides:** "How to use" is the first section. Conditions such as light are a note after the steps.
 - **Develop and Maintain:** commands, options, files that change. No persuasion.

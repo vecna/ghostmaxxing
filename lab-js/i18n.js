@@ -2890,6 +2890,11 @@ export const messages = {
       it: "Salvato: {name}",
       pt: "Salvo: {name}",
    },
+   gx_guide: {
+      en: "Use Ghostyle Showroom ↗",
+      it: "Usare Ghostyle Showroom ↗",
+      pt: "Usar Ghostyle Showroom ↗",
+   },
    gx_info_docs: {
       en: "What a Ghostyle is",
       it: "Che cos’è un Ghostyle",

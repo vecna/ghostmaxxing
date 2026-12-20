@@ -1,7 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-// The homepage story carousel, and the camera stage that used to occupy its
-// slot and now runs on /about.html.
+// Homepage story, shared About layout and camera example in the styleguide.
 //
 // The three things worth protecting here are the three that would silently
 // stop working: the carousel must open on the second card (the whole point of
@@ -16,13 +15,40 @@ test.describe('Ghostmaxxing homepage story', () => {
     await expect(rows).toHaveCount(3);
     for (const [index, path] of ['/ghostyle-showroom.html', '/lab.html', '/docs/guides/localfuzzer.html'].entries()) {
       await expect(rows.nth(index).locator(`a[href="${path}"]`)).toBeVisible();
-      expect((await rows.nth(index).locator('p').innerText()).length).toBeLessThanOrEqual(140);
+      expect((await rows.nth(index).locator('p').last().innerText()).length).toBeLessThanOrEqual(140);
     }
-    await expect(page.locator('.home-report a')).toHaveAttribute('target', '_blank');
-    await expect(page.locator('.home-report a')).toHaveAttribute('href', 'https://sindacato.nina.watch/en/ghostati/report/');
+    const intro = await page.locator('.home-intro').innerText();
+    expect(intro).toContain('A Ghostyle is a digital makeup pattern.');
+    expect(intro.match(/Ghostyle/g)).toHaveLength(1);
+    await expect(page.locator('main')).not.toContainText('Docker');
+    for (const fragment of ['before-you-write', 'questionnaires']) {
+      const link = page.locator(`.home-report a[href="https://sindacato.nina.watch/en/ghostati/report/#${fragment}"]`);
+      await expect(link).toBeVisible();
+      await expect(link).toHaveAttribute('target', '_blank');
+      await expect(link).toHaveAttribute('rel', /noreferrer/);
+    }
+    for (const link of await page.locator('.editorial-links a, .home-actions a').all()) {
+      await expect(link).toHaveCSS('text-decoration-line', 'underline');
+    }
     await expect(page.locator('.home-faq details')).toHaveCount(4);
     await expect(page.locator('#story-card-9 a[href="/research-false-positives.html"]')).toHaveCount(1);
     await expect(page.locator('.story__meter--lost .story__meter-reading')).toHaveCount(0);
+  });
+
+  test('shows the reference and both results together on small screens', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.goto('/index.html');
+    const strip = page.locator('.home-comparison');
+    await expect(strip.locator('figcaption')).toHaveText(['No makeup', 'Still recognised', 'No face found']);
+    await expect.poll(() => strip.locator('img').evaluateAll(images =>
+      images.every(image => image.naturalWidth > 0 && image.getBoundingClientRect().right <= innerWidth)
+    )).toBe(true);
+    for (const [index, card] of [4, 5, 6].entries()) {
+      const source = await page.locator(`#story-card-${card} img`).getAttribute('src');
+      await expect(strip.locator('img').nth(index)).toHaveAttribute('src', source);
+    }
+    await expect(page.locator('.home-case img')).toBeVisible();
+    await expect(page.locator('.home-report svg')).toBeVisible();
   });
 
   test('opens on the second card and keeps every card in the document', async ({ page }) => {
@@ -239,7 +265,7 @@ test.describe('Ghostmaxxing homepage story', () => {
       // as narrow slices at the left and right edges of the track.
       await page.mouse.click(box.x + 4, box.y + 30);
       await expect(dots.nth(0)).toHaveClass(/is-current/);
-      await expect(page.locator('#story-card-1 .story__state')).toHaveText('Define a baseline');
+      await expect(page.locator('#story-card-1 .story__state')).toHaveText('Save a reference image');
 
       await page.goto('/index.html');
       await track.evaluate(element => element.scrollIntoView({ block: "start" }));
@@ -318,25 +344,61 @@ test.describe('Ghostmaxxing homepage story', () => {
   });
 });
 
-test.describe('The camera stage after its move', () => {
-  test('is gone from the homepage and running on the about page', async ({ page }) => {
+test.describe('About and the visual styleguide', () => {
+  test('keeps six sections and shares the homepage typography without loading camera facts', async ({ page }) => {
+    const requests = [];
+    page.on('request', request => requests.push(new URL(request.url()).pathname));
+    const textStyle = locator => locator.evaluate(element => {
+      const { color, fontFamily, fontSize } = getComputedStyle(element);
+      return { color, fontFamily, fontSize };
+    });
     await page.goto('/index.html');
     await expect(page.locator('#camStage')).toHaveCount(0);
-
-    await page.goto('/about.html');
-    await expect(page.locator('#camStage')).toBeVisible();
-    // pages-js/camera-stage.js builds the field from the <template>s; an empty
-    // field means the script or the templates did not travel with the markup.
-    await expect(page.locator('#camField .cam-spot').first()).toBeVisible();
-    expect(await page.locator('#camField .cam-spot').count()).toBeGreaterThan(5);
+    const heading = await textStyle(page.locator('h1'));
+    const body = await textStyle(page.locator('.home-intro p').first());
+    await page.locator('main a[href="/about.html#abuses"]').click();
+    await expect(page).toHaveURL(/about\.html#abuses$/);
+    await expect(page.locator('#abuses')).toBeInViewport();
+    await expect(page.locator('main section')).toHaveCount(6);
+    await expect(page.locator('#camStage, template[id^="camtpl-"]')).toHaveCount(0);
+    expect(requests).not.toContain('/data/camera-facts.json');
+    expect(requests).not.toContain('/pages-js/camera-stage.js');
+    expect(await textStyle(page.locator('h1'))).toEqual(heading);
+    expect(await textStyle(page.locator('main p').first())).toEqual(body);
+    for (const selector of ['main strong', 'main figcaption', '#abuses a']) {
+      await expect(page.locator(selector).first()).toHaveCSS('color', body.color);
+    }
+    await expect(page.locator('#abuses a').first()).toHaveCSS('text-decoration-line', 'underline');
+    for (const width of [320, 390, 768, 1280]) {
+      await page.setViewportSize({ width, height: 800 });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    }
   });
 
-  test('offers the three archives under the field', async ({ page }) => {
-    await page.goto('/about.html');
-    const routes = page.locator('#camStage .btn-final');
-    await expect(routes).toHaveCount(3);
-    await expect(routes.nth(0)).toHaveAttribute('href', '/genealogy.html');
-    await expect(routes.nth(1)).toHaveAttribute('href', '/projects/');
-    await expect(routes.nth(2)).toHaveAttribute('href', '/references/');
+  test('the camera example shows facts, archive links and a working reset', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const data = page.waitForResponse(response => response.url().endsWith('/data/camera-facts.json'));
+    await page.goto('/visual-styleguide.html#camera-demo');
+    const facts = await (await data).json();
+    const stage = page.locator('#camStage');
+    await expect(stage).toBeVisible();
+    for (const key of ['dome', 'cube', 'glasses', 'pill', 'street', 'bullet']) {
+      const camera = stage.locator(`button[data-key="${key}"]`).first();
+      await expect(camera.locator('svg')).toHaveCount(1);
+      await camera.press('Enter');
+      if (key !== 'bullet') {
+        const panel = stage.locator('.cam-half.show');
+        await expect(panel).toBeVisible();
+        const text = await panel.locator('.cam-fact__text').innerText();
+        expect(facts[key].some(fact => text.startsWith(fact.text))).toBe(true);
+        await panel.locator('.cam-fact__art').click();
+      }
+    }
+    await expect(stage.locator('#camFinale')).toBeVisible();
+    expect(await stage.locator('.btn-final').evaluateAll(links => links.map(link => link.pathname)))
+      .toEqual(['/genealogy.html', '/projects/', '/references/']);
+    await stage.locator('#camReset').click();
+    await expect(stage).toHaveAttribute('data-cleared', '0');
+    await expect(stage.locator('.cam-spot').first()).toBeVisible();
   });
 });

@@ -1,0 +1,60 @@
+      <section class="content-page__header-area gm-prose" aria-labelledby="showroom-title">
+        <span class="content-page__kicker"><a href="/docs/#tools">Primary tools</a></span>
+        <h1 id="showroom-title">Use Ghostyle Showroom</h1>
+        <p class="content-page__lead">A Ghostyle is a digital makeup pattern. <strong>Test several patterns on your own face.</strong> The same pattern can give different results on different faces.</p>
+        <div class="content-page__actions">
+          <a class="docs-link docs-link--primary" href="/ghostyle-showroom.html">Open Ghostyle Showroom →</a>
+        </div>
+      </section>
+
+      <div class="docs-reader">
+        <article class="docs-article gm-prose">
+          <section id="procedure">
+            <h2>How to use the Showroom</h2>
+            <ol>
+              <li>Start without makeup. Select <strong>Start camera</strong> and allow camera access.</li>
+              <li>Look at the point and keep your face centred. Hold still while the Showroom takes a reference reading.</li>
+              <li>Check the reading above the camera image. Turn your head slowly to see how the result changes.</li>
+              <li>Swipe left or select <strong>Next</strong> to skip a pattern. Swipe right or select <strong>Save</strong> to keep it and see the next one.</li>
+            </ol>
+            <p>If the Showroom cannot take a reference reading, you can select <strong>Continue without a reading</strong>. You can still try patterns, but you will see no distance.</p>
+          </section>
+
+          <section id="reading">
+            <h2>Read the result</h2>
+            <p>By default, the model compares your face with the digital pattern to your face without makeup. A lower distance means a closer match.</p>
+            <ul>
+              <li>At 0.60 or below, the model matches the two faces.</li>
+              <li>Above 0.60, the model does not match them. A reading up to 0.65 is still close to the <a href="/docs/glossary/#match-threshold">match threshold</a>.</li>
+              <li>“Not detected with this Ghostyle” means the detector found no face in the image with the pattern. There is no distance to measure.</li>
+            </ul>
+            <p>Repeat the test in different light. Read the <a href="/docs/understand/#limits">limits of a test</a>.</p>
+          </section>
+
+          <section id="saved">
+            <h2>Change colours and save patterns</h2>
+            <p>Open <strong>Colours</strong> and choose a colour on the wheel. The Showroom uses it for each pattern and measures the result with that colour. Select <strong>Ghostyle default</strong> to restore the original colours.</p>
+            <p><strong>Save</strong> keeps a list of patterns in this browser. It saves only their IDs. It does not save your colour, image or readings. Open <strong>Saved</strong> and select a name to try it again, or select <strong>Remove</strong>.</p>
+            <p>Use <strong>Copy</strong> to keep an image of your face with the pattern.</p>
+          </section>
+
+          <section id="makeup">
+            <h2>Test real makeup</h2>
+            <p>Select <strong>Makeup</strong> to use the pattern as a guide while you apply makeup. You still see the pattern, but the model now measures only the camera image. It compares your real makeup with the original reference.</p>
+            <p>Select <strong>Makeup</strong> again to include the digital pattern in the reading.</p>
+          </section>
+
+          <nav class="docs-next" aria-label="Continue reading">
+            <a class="docs-link" href="/docs/guides/lab.html">Compare faces before and after makeup in Makeup Lab →</a>
+          </nav>
+        </article>
+        <aside class="docs-toc">
+          <h2>On this page</h2>
+          <nav>
+            <a href="#procedure">How to use the Showroom</a>
+            <a href="#reading">Read the result</a>
+            <a href="#saved">Change colours and save patterns</a>
+            <a href="#makeup">Test real makeup</a>
+          </nav>
+        </aside>
+      </div>

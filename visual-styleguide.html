@@ -1,6 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, follow"><meta name="description" content="Ghostmaxxing internal visual reference: practical writing rules, colour tokens, typography, dark tools, previews and external hosting."><title>Visual styleguide 2.2.0 | Ghostmaxxing</title><link rel="icon" type="image/svg+xml" href="/images/logo/mark-favicon.svg"><link rel="icon" type="image/png" sizes="32x32" href="/images/logo/favicon-32.png"><link rel="apple-touch-icon" href="/images/logo/favicon-180.png"><link rel="stylesheet" href="/styles/styles.css"><style>*{box-sizing:border-box}html{scroll-behavior:auto}body{margin:0;overflow-wrap:anywhere;font:400 1rem/1.6 var(--sans);color:var(--gm-text);background:var(--gm-bg)}.sg-wrap{width:min(1120px,calc(100% - 32px));margin:auto}.sg-header{padding:48px 0 24px}.sg-header h1{font:700 clamp(2.5rem,7vw,5rem)/1.04 var(--serif);color:var(--gm-ink);margin:14px 0}.sg-meta,.sg-label{font:700 .8rem/1.5 var(--mono)}.sg-nav{display:flex;flex-wrap:wrap;gap:8px 20px;padding:20px 0;border-block:2px solid var(--gm-ink)}.sg-nav a{color:var(--gm-ink)}.sg-section{padding:36px 0;border-bottom:2px solid var(--gm-ink);min-width:0}.sg-section h2{font:700 clamp(1.8rem,4vw,2.5rem)/1.15 var(--serif);color:var(--gm-ink);margin:0 0 20px}.sg-section h3{font:700 1.5rem/1.2 var(--serif);margin:28px 0 12px;color:var(--gm-ink)}p,li{max-width:78ch}p{margin:12px 0}li+li{margin-top:8px}code{font-family:var(--mono);font-size:.85em;overflow-wrap:anywhere}a{color:inherit;text-decoration:underline;text-underline-offset:3px}.sg-claims{display:block;margin:24px 0;background:var(--gm-cream);border:2px solid var(--gm-ink)}.sg-claims>div{display:block;padding:20px;min-width:0}.sg-claims>div+div{border-top:1px solid var(--gm-ink)}.sg-claims dt{font-weight:700;color:var(--gm-ink)}.sg-claims dd{margin:10px 0 0;max-width:78ch}.sg-label{display:block;margin-bottom:4px}.sg-swatches{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:16px}.sg-swatch{background:var(--gm-cream);padding:12px;border:1px solid var(--gm-ink);min-width:0}.sg-paint{height:72px;border:1px solid var(--gm-ink);margin-bottom:10px}.sg-swatch code,.sg-swatch [data-token]{display:block}.sg-swatch [data-token]{font:400 .75rem/1.5 var(--mono);margin:4px 0}.sg-swatch p{font-size:.9rem}.sg-demo{padding:24px;background:var(--gm-cream);border:2px solid var(--gm-ink);margin:20px 0}.sg-camera-example,.sg-marks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:16px;margin:20px 0}.sg-marks--wide{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}.sg-marks figure{margin:0;padding:16px;border:2px solid var(--gm-ink);background:var(--gm-cream);display:grid;gap:12px;align-content:space-between;justify-items:start;min-width:0}.sg-marks img{max-width:100%;height:auto}.sg-marks figcaption{font-size:.85rem;line-height:1.4}.sg-marks code{display:block}.sg-marks .sg-on-dark{background:var(--gm-soil);color:var(--gm-cream)}.sg-mark-sizes{display:flex;gap:16px;align-items:center;min-height:96px}.sg-camera{width:120px;max-width:100%;flex:0 0 120px}.sg-camera svg{display:block;width:100%;height:auto}.sg-fleet{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:16px}.sg-fleet figure{margin:0;padding:16px;background:var(--gm-cream);border:1px solid var(--gm-ink)}.sg-fleet figcaption{margin-top:12px}.sg-action{display:inline-block;padding:10px 22px;border:2px solid var(--gm-ink);border-radius:999px;background:var(--gm-pink);color:var(--gm-ink);font-weight:700;text-decoration:none}.sg-type-title{font:700 clamp(1.8rem,4vw,3rem)/1.15 var(--serif)}.sg-type-body{font-family:var(--sans)}.sg-type-meta{font:400 .8rem/1.5 var(--mono)}.sg-table{max-width:100%;overflow-x:auto;margin:20px 0;border:1px solid var(--gm-ink);background:var(--gm-cream)}table{width:100%;border-collapse:collapse;table-layout:fixed}th,td{text-align:left;vertical-align:top;padding:14px;border-bottom:1px solid var(--gm-border-strong);overflow-wrap:anywhere}th{font-weight:700;color:var(--gm-ink)}.sg-tool-frame{display:block;width:100%;height:470px;border:2px solid var(--gm-ink);margin:24px 0;background:var(--gm-green-night)}.sg-preview{margin:24px 0;max-width:700px}.sg-preview img{width:100%;height:auto;display:block;border:2px solid var(--gm-ink)}figcaption{font-size:.9rem;margin-top:8px}.sg-footer{padding:28px 0 48px}a:focus-visible,.sg-table:focus-visible{outline:3px solid var(--gm-ink);outline-offset:4px}@media(max-width:600px){.sg-wrap{width:calc(100% - 24px)}.sg-header{padding-top:24px}.sg-section{padding:28px 0}.sg-demo,.sg-claims>div{padding:16px}.sg-table table{min-width:500px}.sg-tool-frame{height:580px}}@media print{body{background:white}.sg-wrap{width:100%}.sg-nav{display:none}.sg-section{break-inside:auto}.sg-tool-frame{height:500px}}</style>
+<link rel="stylesheet" href="/styles/camera-stage.css">
 </head>
-<body><header class="sg-header sg-wrap"><a href="/">Ghostmaxxing</a><p class="sg-meta">INTERNAL REFERENCE · VERSION 2.2.0 · 10 DECEMBER 2026</p><h1>Visual styleguide</h1><p>Use the existing tokens, components and assets. Explain actions and results in plain language.</p><nav class="sg-nav" aria-label="Styleguide sections"><a href="#voice">Voice</a><a href="#colour">Colours</a><a href="#type">Typography</a><a href="#tools">Dark tools</a><a href="#assets">Assets</a><a href="#layout">Pages</a><a href="#outreach">Previews</a><a href="#hosting">Hosting</a><a href="#maintenance">Maintenance</a></nav></header><main class="sg-wrap">
+<body><header class="sg-header sg-wrap"><a href="/">Ghostmaxxing</a><p class="sg-meta">INTERNAL REFERENCE · VERSION 2.2.0 · 10 DECEMBER 2026</p><h1>Visual styleguide</h1><p>Use the existing tokens, components and assets. Explain actions and results in plain language.</p><nav class="sg-nav" aria-label="Styleguide sections"><a href="#voice">Voice</a><a href="#colour">Colours</a><a href="#type">Typography</a><a href="#tools">Dark tools</a><a href="#assets">Assets</a><a href="#camera-demo">Camera field</a><a href="#layout">Pages</a><a href="#outreach">Previews</a><a href="#hosting">Hosting</a><a href="#maintenance">Maintenance</a></nav></header><main class="sg-wrap">
 <section id="scope" class="sg-section"><h2>1. Scope and source files</h2><p>This guide covers Ghostmaxxing software and its public website. <strong>Ghòstati! is the initiative of NINA's Universal Union in both languages.</strong> The Union organises workshops and manages confidential whistleblowing. Its editorial site has its own visual identity. A hosted Ghostmaxxing tool can retain the software interface.</p>
 <p>Use <a href="/docs/jsdoc/tutorial-brand-voice.html">brand voice and outreach</a> for writing rules, attribution and integration instructions. This page replaces the visual-direction tutorial. It is a working reference, not an accessibility certification.</p><div class="sg-table" tabindex="0" role="region" aria-label="Edit here reference"><table><thead><tr><th scope="col">Edit here</th><th scope="col">Purpose</th></tr>
 </thead><tbody><tr><td><a href="/styles/tokens.css"><code>styles/tokens.css</code></a></td><td>Editorial colour, typography, spacing and semantic aliases.</td></tr>
@@ -111,11 +112,98 @@
   <circle class="cam-lens" cx="50" cy="44" r="15"></circle>
   <circle class="cam-iris" id="iris-dome-dome-spent" cx="50" cy="44" r="6.6"></circle>
   <circle class="cam-glint" cx="45.5" cy="39.5" r="2.55"></circle>
-</svg></div><figcaption><code>data-lens="spent"</code></figcaption></figure></div><p>Live uses a yellow iris; reading uses pink; spent uses a dark iris and pink residue. These are drawing states. When used in an argument, explain the evidence they represent. A spent decorative lens is not proof that a model or technology family has been defeated.</p><ul><li>Inline class-driven camera SVGs so CSS reaches their internal parts. Keep repeated IDs unique.</li><li>Use <code>&lt;img&gt;</code> for painted logo assets. Parent-page <code>currentColor</code> does not enter an external SVG document.</li><li>Give informative images useful alternative text; hide purely decorative repetition from assistive technology.</li><li>Do not add a logo or sigil inside a camera lens, or create separate “alive” icon files.</li><li>Use real experiment images with consent and context. Avoid targeting reticles, scanline overload and generic cybersecurity stock art.</li></ul><p>These inline camera specimens are copies of the source assets. Update them when those assets change. The former curved-stamp experiment is not a production dependency; do not invent a shared <code>lab-js/stamp.js</code> to support it.</p></section>
+</svg></div><figcaption><code>data-lens="spent"</code></figcaption></figure></div><p>Live uses a yellow iris; reading uses pink; spent uses a dark iris and pink residue. These are drawing states. When used in an argument, explain the evidence they represent. A spent decorative lens is not proof that a model or technology family has been defeated.</p><ul><li>Inline class-driven camera SVGs so CSS reaches their internal parts. Keep repeated IDs unique.</li><li>Use <code>&lt;img&gt;</code> for painted logo assets. Parent-page <code>currentColor</code> does not enter an external SVG document.</li><li>Give informative images useful alternative text; hide purely decorative repetition from assistive technology.</li><li>Do not add a logo or sigil inside a camera lens, or create separate “alive” icon files.</li><li>Use real experiment images with consent and context. Avoid targeting reticles, scanline overload and generic cybersecurity stock art.</li></ul><p>These inline camera specimens are copies of the source assets. Update them when those assets change. The former curved-stamp experiment is not a production dependency; do not invent a shared <code>lab-js/stamp.js</code> to support it.</p>
+<h3 id="camera-demo">Interactive camera field</h3>
+<p>Choose a camera to read a fact from <code>data/camera-facts.json</code>. Select the text panel to close it. After all six types, select Restore the cameras to start again.</p>
+<section id="camStage" class="cam-stage" data-cleared="0" aria-label="Surveillance landscape: tap a camera to read a fact about it">
+
+  <img id="camPlume" class="cam-plume" src="/images/motifs/plume-head.svg" alt="" aria-hidden="true">
+
+  <div id="camField"></div>
+
+  <div id="camHalfTop" class="cam-half top" aria-live="polite"></div>
+  <div id="camHalfBottom" class="cam-half bottom" aria-live="polite"></div>
+
+  <div id="camFinale" class="cam-finale" hidden="">
+    <p class="cam-finale__line">
+      <a class="btn-final" href="/genealogy.html">History of face recognition</a>
+      <a class="btn-final" href="/projects/">Related projects</a>
+      <a class="btn-final" href="/references/">Research references</a>
+    </p>
+    <div class="cam-finale__actions">
+      <a class="gm-site-cta" href="/lab.html">Open Makeup Lab</a>
+      <button type="button" id="camReset" class="cam-reset">Restore the cameras</button>
+    </div>
+  </div>
+</section>
+    <template id="camtpl-dome">
+      <svg class="cam" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+        <path class="cam-mount" d="M6,29 H94" stroke-width="7"></path>
+        <path class="cam-shell" d="M20,29 A30,30 0 0 0 80,29 Z"></path>
+        <circle class="cam-lens" cx="50" cy="44" r="15"></circle>
+        <circle class="cam-iris" id="iris-dome" cx="50" cy="44" r="6.6"></circle>
+        <circle class="cam-glint" cx="45.5" cy="39.5" r="2.55"></circle>
+      </svg>
+    </template>
+    <template id="camtpl-cube">
+      <svg class="cam" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+        <path class="cam-mount" d="M50,16 V6 M38,6 H62" stroke-width="5"></path>
+        <rect class="cam-shell" x="16" y="16" width="68" height="68" rx="19"></rect>
+        <circle class="cam-dot cam-dot--ring" cx="73" cy="26" r="3.4"></circle>
+        <circle class="cam-lens" cx="50" cy="50" r="17"></circle>
+        <circle class="cam-iris" id="iris-cube" cx="50" cy="50" r="7.5"></circle>
+        <circle class="cam-glint" cx="44.9" cy="44.9" r="2.9"></circle>
+      </svg>
+    </template>
+    <template id="camtpl-glasses">
+      <svg class="cam" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+        <path class="cam-mount" d="M8,44 L2,32 M92,44 L98,32" stroke-width="5"></path>
+        <path class="cam-shell" d="M50,45 C65,25 90,25 90,45 C90,65 65,65 50,45 C35,25 10,25 10,45 C10,65 35,65 50,45 Z" stroke-linecap="round"></path>
+        <path class="cam-glare" d="M22,52 L34,38 M29,53 L37,44"></path>
+        <path class="cam-glare" d="M66,52 L78,38 M73,53 L81,44"></path>
+        <circle class="cam-iris cam-iris--void" id="iris-glasses-l" cx="28" cy="45" r="9"></circle>
+        <circle class="cam-iris cam-iris--void" id="iris-glasses-r" cx="72" cy="45" r="9"></circle>
+      </svg>
+    </template>
+    <template id="camtpl-pill">
+      <svg class="cam" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+        <path class="cam-mount" d="M40,36 V22 M28,22 H52" stroke-width="5"></path>
+        <rect class="cam-shell" x="6" y="36" width="88" height="28" rx="14"></rect>
+        <g class="cam-dot cam-dot--dark"><circle cx="62" cy="44" r="2"></circle><circle cx="70" cy="50" r="2"></circle><circle cx="62" cy="56" r="2"></circle><circle cx="78" cy="45" r="2"></circle><circle cx="80" cy="55" r="2"></circle><circle cx="86" cy="50" r="2"></circle></g>
+        <circle class="cam-lens" cx="30" cy="50" r="12"></circle>
+        <circle class="cam-iris" id="iris-pill" cx="30" cy="50" r="5.3"></circle>
+        <circle class="cam-glint" cx="26.4" cy="46.4" r="2"></circle>
+      </svg>
+    </template>
+    <template id="camtpl-street">
+      <svg class="cam" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+        <path class="cam-mount" d="M80,26 V92" stroke-width="6"></path>
+        <path class="cam-mount" d="M80,30 H44" stroke-width="6"></path>
+        <path class="cam-mount" d="M52,30 V40" stroke-width="5"></path>
+        <rect class="cam-shell" x="10" y="40" width="72" height="30" rx="7"></rect>
+        <rect class="cam-panel" x="54" y="47" width="22" height="16" rx="3"></rect>
+        <g class="cam-dot"><circle cx="60" cy="51" r="2"></circle><circle cx="70" cy="51" r="2"></circle><circle cx="60" cy="59" r="2"></circle><circle cx="70" cy="59" r="2"></circle></g>
+        <circle class="cam-lens" cx="32" cy="55" r="12"></circle>
+        <circle class="cam-iris" id="iris-street" cx="32" cy="55" r="5.3"></circle>
+        <circle class="cam-glint" cx="28.4" cy="51.2" r="2"></circle>
+      </svg>
+    </template>
+    <template id="camtpl-bullet">
+      <svg class="cam" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+        <path class="cam-mount" d="M45,30 V12 M32,12 H58" stroke-width="5"></path>
+        <rect class="cam-shell" x="16" y="36" width="66" height="34" rx="5"></rect>
+        <path class="cam-mount" d="M12,30 H74 L84,40" stroke-width="5"></path>
+        <circle class="cam-lens" cx="60" cy="51" r="14"></circle>
+        <circle class="cam-iris" id="iris-bullet" cx="60" cy="51" r="6.2"></circle>
+        <circle class="cam-glint" cx="55.8" cy="46.8" r="2.4"></circle>
+      </svg>
+    </template>
+<script src="/pages-js/camera-stage.js" defer></script>
+</section>
 
 
 <section id="layout" class="sg-section"><h2>7. Pages, navigation and motion</h2><p>Editorial pages use flat orange ground, cream reading surfaces, square panels and visible ink borders. Do not introduce decorative gradients, blurred shadows or a dashboard card stack. The pink CTA pill, camera geometry and dark tool controls are deliberate exceptions.</p>
-<ul><li><strong>Homepage:</strong> lead with Ghostyle Showroom. Give each primary tool an image, a link and up to 140 characters. Use a pink band for reporting guidance.</li><li><strong>About:</strong> explain software, public research and NINA's separate responsibilities. Distinguish implemented functions from plans.</li><li><strong>Archive:</strong> make dates, authors, source, demonstrated result, conditions and limits easy to scan.</li><li><strong>Fediverse:</strong> explain ActivityPub infrastructure, publication and moderation. Use calm reading surfaces; link a real identity profile with <code>rel="me"</code> only where appropriate, not the local explainer.</li></ul>
+<ul><li><strong>Homepage:</strong> lead with Ghostyle Showroom. Give each primary tool an image, a link and up to 140 characters. Use a pink band for reporting guidance.</li><li><strong>About:</strong> use the same headings, text and links as the homepage. Explain the purpose, tests, documented cases, maintainer, workshops and contributions. Keep the interactive camera field in this guide.</li><li><strong>Archive:</strong> make dates, authors, source, demonstrated result, conditions and limits easy to scan.</li><li><strong>Fediverse:</strong> explain ActivityPub infrastructure, publication and moderation. Use calm reading surfaces; link a real identity profile with <code>rel="me"</code> only where appropriate, not the local explainer.</li></ul>
 <h3>Current genealogy</h3><p><code>scripts-dev/build-genealogy.py</code> generates the page and CSS from <code>references/REFERENCES.json</code> and <code>projects/PROJECTS.json</code>. It places dated entries against technology families and provides wide and narrow SVG layouts. A marker records a documented work, not a universal defeat. Edit the data or generator, run <code>npm run update:genealogy</code>, and check both layouts and source links.</p><p>The retired centred tree, alternating dossiers and smoke spine are not the current layout contract. Existing painted motifs may remain useful elsewhere; do not restore that layout while editing the current generator.</p>
 <h3>Navigation maintenance</h3><p>Group links under Tools, Research and About. Try a Ghostyle opens Ghostyle Showroom. Use Follow project updates for the Fediverse page. Label NINA destinations so the change of organisation is clear. Tools use compact navigation so the camera remains usable.</p><p>Navbar and footer markup may be duplicated in authored HTML and generator templates. Update all consumers together, including projects, references and genealogy templates/generators. Preserve current-page markers and relative paths. Do not add another template generator solely for this guide.</p>
 <h3>Interaction checks</h3><ul><li>Keep links and essential information usable without animation.</li><li>Support keyboard opening, Escape closing and visible focus in menus.</li><li>Under reduced motion, show the informative state immediately; do not remove the state with the animation.</li><li>Test narrow layouts, long titles and zoom. Do not shrink body text to fit a fixed composition.</li><li><code>--gm-focus-ring</code> is defined in tokens.css. Check its contrast on each surface; dark tools may require a light focus treatment.</li></ul></section>

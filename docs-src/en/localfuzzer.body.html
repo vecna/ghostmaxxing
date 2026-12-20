@@ -1,16 +1,25 @@
       <section class="content-page__header-area gm-prose" aria-labelledby="localfuzzer-title">
-        <span class="content-page__kicker">Guide · Ghostyle Fuzzer</span>
+        <span class="content-page__kicker"><a href="/docs/#tools">Primary tools</a></span>
         <h1 id="localfuzzer-title">Use the Ghostyle Fuzzer</h1>
-        <p class="content-page__lead">Find new Ghostyles for one face. The fuzzer runs on your computer with Docker. It draws many random Ghostyles on your video and measures each one.</p>
+        <p class="content-page__lead">The fuzzer tests many digital makeup patterns, called Ghostyles, on a video of your face. It runs on your computer with Docker.</p>
         <p class="content-page__deck"><strong>The video, the face images and the report stay on your computer.</strong> Only a summary without images becomes public, and only if you publish it. Pictures of your face go to the research only if you look at them and then send them.</p>
         <div class="content-page__actions">
-          <a class="docs-link docs-link--primary" href="#start">Start</a>
+          <a class="docs-link docs-link--primary" href="#before">Check requirements</a>
           <a class="docs-link" href="/docs/guides/localfuzzer-report.html">Read the report guide</a>
         </div>
       </section>
 
       <div class="docs-reader">
         <article class="docs-article gm-prose">
+          <section id="procedure">
+            <h2>How to use the fuzzer</h2>
+            <ol>
+              <li><a href="#before">Install Docker</a> and <a href="#start">start the fuzzer</a>.</li>
+              <li><a href="#video">Record a video</a> without makeup. Include the head positions you want to test.</li>
+              <li><a href="#run">Run a job</a>. Check which patterns prevent detection and which change the distance.</li>
+              <li><a href="#outputs">Download the results</a> and <a href="/docs/guides/localfuzzer-report.html">read the report</a>.</li>
+            </ol>
+          </section>
           <section id="before">
             <h2>Install Docker</h2>
             <p>The fuzzer is a Linux container. Docker supplies all the parts that it needs.</p>
@@ -112,6 +121,7 @@
         <aside class="docs-toc">
           <h2>On this page</h2>
           <nav>
+            <a href="#procedure">How to use the fuzzer</a>
             <a href="#before">Install Docker</a>
             <a href="#start">Start the fuzzer</a>
             <a href="#video">Record the video</a>

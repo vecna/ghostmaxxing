@@ -3071,6 +3071,12 @@ msgstr ""
 msgid "Saved: {name}"
 msgstr ""
 
+#. key: gx_guide
+#. it: Usare Ghostyle Showroom ↗
+#: lab-js/i18n.js
+msgid "Use Ghostyle Showroom ↗"
+msgstr ""
+
 #. key: gx_info_docs
 #. it: Che cos’è un Ghostyle
 #: lab-js/i18n.js

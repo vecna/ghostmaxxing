@@ -3,13 +3,9 @@
    Layer: PAGE-COMPONENT. Requires styles/styles.css to be linked first, and
    pages-js/camera-stage.js to build the field.
 
-   This was the top of the homepage until the story carousel took that slot.
-   It now runs on /about.html, between who is making this and the vision,
-   where "what is actually out there" is the beat it answers. The markup and
-   the camera <template>s moved with it; the behaviour is unchanged.
+   The interactive example and camera templates live in visual-styleguide.html. */
 
-   Nothing in here positions the page around the stage. The stage is a block
-   that fills its own height and the page decides where it sits. */
+#camField { position: absolute; inset: 0; z-index: 2; }
 
 .cam-spot {
     position: absolute;
@@ -20,7 +16,7 @@
     line-height: 0;
 }
 
-/* The hero cameras are inline <svg> cloned from the templates in index.html,
+/* The cameras are inline <svg> cloned from the styleguide templates,
    not <img>. Both are matched so the rule survives either. */
 .cam-spot img,
 .cam-spot svg {
@@ -90,7 +86,8 @@
 
 .cam-stage {
     position: relative;
-    height: 82vh;
+    height: 62vh;
+    border: 2px solid var(--gm-ink);
     min-height: 520px;
     overflow: hidden;
     background: var(--gm-soil);
@@ -130,7 +127,7 @@
     bottom: 8%;
     transform: translateX(-50%);
     z-index: 4;
-    width: min(46rem, 88vw);
+    width: min(46rem, 95%);
     text-align: center;
     opacity: 0;
     transition: opacity 900ms ease 1.2s;
@@ -145,7 +142,16 @@
     font-size: var(--t-h3);
     line-height: 1.2;
     color: var(--gm-ink);
-    /* margin: 0 0 1rem; */
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: .75rem;
+    margin: 0 auto 1rem;
+}
+
+.cam-finale__line a, .cam-finale__actions {
+    background: var(--gm-cream);
+    padding: .5rem;
 }
 
 .cam-finale__actions {
@@ -230,7 +236,9 @@
 }
 
 @media (max-width: 720px) {
-    .cam-fact__art { width: 56px; }
+    .cam-half { padding: .75rem; overflow: auto; flex-direction: column; gap: .5rem; justify-content: safe center; }
+    .cam-fact__text { font-size: 1rem; }
+    .cam-fact__art { width: 48px; }
     .cam-fact__body { text-align: center; }
     .cam-finale { bottom: 5%; }
 }

@@ -256,6 +256,7 @@ test.describe('Ghostmaxxing tool', () => {
 
       // Info comes from the list entry.
       await page.locator('#gx-open-info').click();
+      await expect(page.locator('[data-i18n="gx_guide"]')).toHaveAttribute('href', '/docs/guides/ghostyle-showroom.html');
       await expect(page.locator('#gx-info-title')).toHaveText('Remote red');
       await expect(page.locator('#gx-info-facts')).toContainText('api-test');
       await expect(page.locator('#gx-info-facts')).toContainText('Loaded from the Ghostyle list');
@@ -420,9 +421,9 @@ test.describe('Ghostmaxxing tool', () => {
    });
 });
 
-test('keeps the pattern and colour in old Showroom links', async ({ page }) => {
+test('opens a Showroom share link on a small screen', async ({ page }) => {
    await page.setViewportSize({ width: 320, height: 568 });
-   await page.goto('/ghostmaxxing.html?ghostyle=uv-stripes&colour=ff0000');
+   await page.goto('/ghostyle-showroom.html?ghostyle=uv-stripes&colour=ff0000');
    await expect(page).toHaveURL(/ghostyle-showroom\.html\?ghostyle=uv-stripes&colour=ff0000$/);
    await expect(page.getByRole('heading', { name: 'Ghostyle Showroom' })).toBeVisible();
    const target = await page.locator('.gx-target').boundingBox();

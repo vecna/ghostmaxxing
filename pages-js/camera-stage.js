@@ -1,27 +1,8 @@
-/* The camera field.
- *
- * This ran at the top of the homepage until the story carousel took that
- * slot; it now sits on /about.html, between who is making this and the
- * vision. Nothing about the interaction changed. Its stylesheet is
- * styles/camera-stage.css and its camera <template>s live in the same page.
- *
- * The arc, and why it ends the way it does:
- *
- *   You tap a camera. Every camera of that type leaves the field and a fact
- *   about it appears, with the camera itself beside it — LIVE, yellow iris,
- *   because the fact describes something it is doing right now. Nothing here
- *   has been defeated; it has been named.
- *
- *   As types are cleared the plume head behind the field becomes more visible.
- *   It was always there. The cameras were the noise.
- *
- *   When the sixth type goes, the ground turns from soil to cream over two
- *   seconds and the whirlwind arrives. That is NOT a win screen. The two in the
- *   plume head are still reading and the closing line says so. What has changed
- *   is that you can see them.
- *
- * If you are tempted to make the plume head shrink and vanish here, read
- * tutorials/visual-direction.md first: "never claim the wind won."
+/**
+ * @module camera-stage
+ * @description Interactive camera field for visual-styleguide.html.
+ * Each selection removes a camera type and shows a fact from camera-facts.json.
+ * The styleguide supplies the six SVG templates and the reset control.
  */
 (function () {
     'use strict';
