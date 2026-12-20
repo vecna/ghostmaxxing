@@ -123,3 +123,193 @@ describe('false-positives stats: analyse', () => {
       expect(hide.thresholds[0].missRate).toBeCloseTo(2 / 6, 4);
    });
 });
+
+// ---------------------------------------------------------------------------
+// Face sets of real persons: format 2, approximate poses, public numbers only
+// ---------------------------------------------------------------------------
+
+import {
+   MIN_PUBLIC_CELL, MIN_PUBLIC_IDENTITIES, normaliseDataset, poseClass, publicResults,
+} from '../../scripts-dev/false-positives/stats.mjs';
+
+/** A deterministic descriptor of 8 numbers: one axis for each identity, a small shift for the head turn. */
+function realDescriptor(identity, turn = 0) {
+   const d = new Array(8).fill(0);
+   d[identity % 8] = 1 + Math.floor(identity / 8);
+   d[(identity + 3) % 8] += turn / 200;
+   return d;
+}
+
+/** An export as gstmxx-backend writes it: each identity has its own pictures and angles. */
+function realFixture(count = 12) {
+   const angles = [[0.4, -0.9], [-22, 1], [19, -3], [2, 14], [-1, -15], [-17, 12], [3, 2]];
+   const identities = [];
+   const images = [];
+   for (let i = 0; i < count; i += 1) {
+      const id = String(i + 1).padStart(3, '0');
+      // Identity 2 has the frontal picture only. Identity 3 has two more. The others have all seven.
+      const use = i === 1 ? angles.slice(0, 1) : i === 2 ? angles.slice(0, 3) : angles;
+      const frames = use.map(([yaw, pitch], k) => ({ file: `faces/${id}/frame-0${k}.jpg`, yaw, pitch, roll: 0, anchor: k === 0 }));
+      identities.push({ id, faceSetId: `00000000-0000-4000-8000-${String(i).padStart(12, '0')}`, linkedResultId: i === 0 ? 'a1295f48-fd65-4d11-bb18-34b49d4cccb4' : null, frames });
+      frames.forEach((frame, k) => {
+         const clean = realDescriptor(i, Math.hypot(frame.yaw, frame.pitch));
+         images.push({
+            identity: id, pose: `frame-0${k}`, file: frame.file, headPose: { yaw: frame.yaw + 0.5, pitch: frame.pitch - 0.5, roll: 0 },
+            clean: { detection: 'ok', score: 0.9, descriptor: clean },
+            ghostyles: { hide: k === 1 ? { detection: 'lost', score: null, descriptor: null } : { detection: 'ok', score: 0.8, descriptor: clean.map((v, n) => (n === 7 ? v + 0.3 : v)) } },
+         });
+      });
+   }
+   return {
+      dataset: { version: 'v0.2-test', format: 2, synthetic: false, exportedAt: '2026-12-20T10:00:00.000Z', identities },
+      measurements: { tool: 'test', date: '2026-12-20', environment: { backend: 'webgl', detector: { inputSize: 416 }, userAgent: 'HeadlessChrome on the-researcher-laptop' }, ghostyles: [{ id: 'hide', name: 'Hide', file: 'ghostyles/hide.js' }], compositesFor: [], images },
+   };
+}
+
+describe('false-positives stats: face sets of real persons (format 2)', () => {
+   it('names a pose from its angles, with a zone where the head is not turned', () => {
+      expect(poseClass(0, 0)).toBe('front');
+      expect(poseClass(7.9, -7.9)).toBe('front');
+      expect(poseClass(-20, 0)).toBe('left');
+      expect(poseClass(20, 3)).toBe('right');
+      expect(poseClass(2, 12)).toBe('up');
+      expect(poseClass(-1, -12)).toBe('down');
+      expect(poseClass(-15, 10)).toBe('up-left');
+      expect(poseClass(15, -10)).toBe('down-right');
+   });
+
+   it('gives the two formats one shape', () => {
+      const { dataset } = fixture();
+      const one = normaliseDataset(dataset);
+      expect(one.format).toBe(1);
+      expect(one.identities[0]).toEqual({ id: 'a', template: 'front', images: [
+         { key: 'front', file: 'a/front.jpg', pose: 'front', yaw: 0, pitch: 0 },
+         { key: 'left', file: 'a/left.jpg', pose: 'left', yaw: -20, pitch: 0 },
+         { key: 'right', file: 'a/right.jpg', pose: 'right', yaw: 20, pitch: 0 },
+      ] });
+      const two = normaliseDataset(realFixture().dataset);
+      expect(two).toMatchObject({ format: 2, synthetic: false, version: 'v0.2-test' });
+      expect(two.identities[0].template).toBe('frame-00');
+      expect(two.identities[0].images.map((img) => img.pose)).toEqual(['front', 'left', 'right', 'up', 'down', 'up-left', 'front']);
+      expect(two.identities[1].images).toHaveLength(1);
+      expect(two.poses.map((p) => p.key)).toEqual(['front', 'left', 'right', 'up', 'down', 'up-left']);
+      // The private ids of the export are not copied.
+      expect(JSON.stringify(two)).not.toContain('00000000-0000-4000');
+      expect(JSON.stringify(two)).not.toContain('a1295f48');
+   });
+
+   it('refuses a face set that is not well formed', () => {
+      const broken = (change) => { const { dataset } = realFixture(3); change(dataset); return () => normaliseDataset(dataset); };
+      expect(broken((d) => { d.identities[0].frames[0].anchor = false; })).toThrow(/frontal anchor/);
+      expect(broken((d) => { d.identities[0].frames[1].anchor = true; })).toThrow(/frontal anchor/);
+      expect(broken((d) => { d.identities[0].frames[1].file = '../../etc/passwd'; })).toThrow(/plain path/);
+      expect(broken((d) => { d.identities[0].frames[1].file = '/etc/passwd'; })).toThrow(/plain path/);
+      expect(broken((d) => { d.identities[0].frames = []; })).toThrow(/1 to 9/);
+      expect(broken((d) => { d.identities[0].frames = Array.from({ length: 10 }, (_, k) => ({ file: `faces/001/frame-${k}.jpg`, yaw: k, pitch: 0, anchor: k === 0 })); })).toThrow(/1 to 9/);
+      expect(broken((d) => { d.identities[1].id = d.identities[0].id; })).toThrow(/twice/);
+      expect(broken((d) => { delete d.identities[0].frames[1].yaw; })).toThrow(/head angles/);
+      expect(broken((d) => { d.identities = []; })).toThrow(/no identities/);
+   });
+
+   const { dataset, measurements } = realFixture();
+   const results = analyse(dataset, measurements, { tool: 'test' });
+
+   it('uses the frontal picture as the template and each other picture as a probe', () => {
+      expect(results.counts).toMatchObject({ identities: 12, enrolled: 12, images: 1 + 3 + 10 * 7, cleanProbes: 0 + 2 + 10 * 6, identityPairs: 66, posesPerIdentity: null });
+      expect(results.counts.imagesPerIdentity).toEqual({ min: 1, median: 7, max: 7 });
+      expect(results.dataset).toEqual({ version: 'v0.2-test', synthetic: false, format: 2, exportedAt: '2026-12-20T10:00:00.000Z' });
+      // An identity with the frontal picture only is in the gallery: each probe has 11 other templates.
+      expect(results.counts.otherComparisons).toBe(62 * 11);
+      expect(results.clean.thresholds[0].outcomes.correct).toBe(62);
+      expect(results.clean.rank1).toBe(1);
+   });
+
+   it('groups the probes by the name of the pose and by the head turn from the template', () => {
+      expect(Object.keys(results.clean.byPose)).toEqual(['front', 'left', 'right', 'up', 'down', 'up-left']);
+      expect(results.clean.byPose.left.probes).toBe(11);
+      expect(results.clean.byPose.front.probes).toBe(10); // a second picture near the frontal one
+      expect(results.clean.byPose.up.probes).toBe(10);
+      expect(results.clean.byTurn.map((bin) => [bin.from, bin.to, bin.probes])).toEqual([[0, 10, 10], [10, 20, 31], [20, 30, 21], [30, null, 0]]);
+      const left = results.poses.find((p) => p.key === 'left');
+      expect(left).toMatchObject({ targetYaw: null, declaredYaw: -22, measuredYaw: -21.5, images: 11 });
+      expect(results.poses.find((p) => p.key === 'front').images).toBe(12 + 10);
+   });
+
+   it('pairs each painted probe with the clean picture of the same person and pose', () => {
+      const hide = results.ghostyles[0];
+      expect(hide.noFace).toBe(11); // the "left" picture of each identity that has one
+      expect(hide.byPose.left).toMatchObject({ probes: 11, noFace: 11 });
+      expect(hide.paired.n).toBe(62 - 11);
+      expect(hide.paired.samePose.median).toBeCloseTo(0.3, 6);
+   });
+
+   it('says which measurement is missing when the face set changed after the measurement', () => {
+      const stale = { ...measurements, images: measurements.images.filter((row) => row.identity !== '005') };
+      expect(() => analyse(dataset, stale, {})).toThrow(/005\/frame-00.*Run measure again/);
+      // A person who is not in the face set any more is not in the results, also when old rows are there.
+      const smaller = { ...dataset, identities: dataset.identities.filter((identity) => identity.id !== '005') };
+      const after = analyse(smaller, measurements, {});
+      expect(after.counts.identities).toBe(11);
+      expect(JSON.stringify(after.perIdentity)).not.toContain('"005"');
+   });
+
+   it('publishes sums and rates only', () => {
+      const open = publicResults(results);
+      expect(open.public).toBe(true);
+      expect(open.counts.identities).toBe(12);
+      expect(open.clean.thresholds[0].outcomes.correct).toBe(62);
+      expect(open.ghostyles[0].noFaceRate).toBe(results.ghostyles[0].noFaceRate);
+      expect(open.fmrCurve).toEqual(results.fmrCurve);
+      for (const key of ['perIdentity', 'map', 'compositesFor']) expect(open).not.toHaveProperty(key);
+      const text = JSON.stringify(open);
+      for (const secret of ['frame-0', 'faceSetId', 'linkedResultId', '00000000-0000-4000', 'a1295f48', 'nearestTemplateId', 'descriptor', 'researcher-laptop', 'faces/']) expect(text).not.toContain(secret);
+      // No list in the public file has one entry for each person or each picture.
+      const lists = [];
+      (function walk(value, where) {
+         if (Array.isArray(value)) { lists.push([where, value.length]); value.forEach((item, i) => walk(item, `${where}[${i}]`)); } else if (value && typeof value === 'object') for (const [k, v] of Object.entries(value)) walk(v, `${where}.${k}`);
+      }(open, ''));
+      const perPerson = lists.filter(([where, length]) => [12, 62, 74].includes(length) && !/histogram|Histogram|fmrCurve/.test(where));
+      expect(perPerson).toEqual([]);
+   });
+
+   it('shows only the size of a small group in the public file', () => {
+      const open = publicResults(results);
+      // 31 probes at 10-20 degrees: shown. No probe at 30 degrees or more: the size only.
+      expect(open.clean.byTurn[1].own.median).toBe(results.clean.byTurn[1].own.median);
+      expect(open.clean.byTurn[3]).toEqual({ from: 30, to: null, probes: 0, suppressed: true });
+      expect(MIN_PUBLIC_CELL).toBe(5);
+      const few = realFixture(12);
+      // Only three persons look up-left.
+      few.dataset.identities.forEach((identity, i) => { if (i > 5) identity.frames = identity.frames.filter((frame) => !(frame.yaw === -17)); });
+      few.measurements.images = few.measurements.images.filter((row) => !(Number(row.identity) > 6 && row.pose === 'frame-05'));
+      few.dataset.identities.forEach((identity) => { identity.frames.forEach((frame, k) => { frame.file = frame.file.replace(/frame-0\d/, `frame-0${k}`); }); });
+      few.measurements.images = [];
+      few.dataset.identities.forEach((identity, i) => identity.frames.forEach((frame, k) => {
+         const clean = realDescriptor(i, Math.hypot(frame.yaw, frame.pitch));
+         few.measurements.images.push({ identity: identity.id, pose: `frame-0${k}`, headPose: { yaw: frame.yaw, pitch: frame.pitch, roll: 0 }, clean: { detection: 'ok', score: 0.9, descriptor: clean }, ghostyles: { hide: { detection: 'ok', score: 0.9, descriptor: clean } } });
+      }));
+      const small = publicResults(analyse(few.dataset, few.measurements, {}));
+      expect(small.clean.byPose['up-left']).toEqual({ probes: 4, suppressed: true });
+      expect(small.poses.find((p) => p.key === 'up-left')).toEqual({ key: 'up-left', images: 4, suppressed: true });
+      expect(small.clean.byPose.left.own.n).toBe(11);
+   });
+
+   it('gives no public file for a small number of persons', () => {
+      const few = realFixture(MIN_PUBLIC_IDENTITIES - 1);
+      const privateResults = analyse(few.dataset, few.measurements, {});
+      expect(privateResults.counts.identities).toBe(9);
+      expect(() => publicResults(privateResults)).toThrow(/fewer than 10/);
+   });
+
+   it('adds the map only on request, with no key of a picture and in another order', () => {
+      const withMap = publicResults(results, { map: true });
+      expect(withMap.map.clean).toHaveLength(12);
+      expect(withMap.map.clean.every((identity) => Array.isArray(identity.poses))).toBe(true);
+      expect(JSON.stringify(withMap.map)).not.toContain('frame-');
+      const fronts = (list) => list.map((identity) => JSON.stringify(identity.front));
+      const original = results.map.clean.map((identity, i) => JSON.stringify(identity[results.map.templateKeys[i]]));
+      expect(fronts(withMap.map.clean).slice().sort()).toEqual(original.slice().sort());
+      expect(fronts(withMap.map.clean)).not.toEqual(original);
+      expect(withMap.map.clean.reduce((sum, identity) => sum + identity.poses.length, 0)).toBe(62);
+   });
+});

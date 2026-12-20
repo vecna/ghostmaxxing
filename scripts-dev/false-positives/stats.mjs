@@ -12,16 +12,112 @@
  *   own         distance from a probe to the template of the same identity
  *   other       distance from a probe to the template of a different identity
  *   false match an `other` distance at or below the threshold
+ *
+ * Two kinds of face set (tutorials/face-sets.md in gstmxx-backend):
+ *   format 1    synthetic: each identity has the same named poses
+ *   format 2    real persons: each identity has one frontal picture and up
+ *               to eight other pictures, each one with its measured angles
+ * `normaliseDataset` gives the two kinds one shape. The pictures and the
+ * descriptors of real persons are private. `publicResults` makes the file
+ * that can be published: sums and rates only.
  */
 
 import { MATCH_THRESHOLD, euclidean, mulberry32 } from '../ghostyle-fuzz/fuzz-core.mjs';
 
-export const STATS_VERSION = '0.1.0';
+export const STATS_VERSION = '0.2.0';
 export const THRESHOLDS = [0.6, 0.55, 0.5, 0.45, 0.4];
 export const GALLERY_SIZES = [100, 1000, 10000, 100000, 1000000];
 export const HISTOGRAM = { min: 0, max: 1.4, step: 0.02 };
 const BOOTSTRAP_RESAMPLES = 1000;
 const BOOTSTRAP_SEED = 20261219;
+
+/** Names of the head poses, as the place where the person looks. The first one is the frontal pose. */
+export const POSE_CLASSES = ['front', 'left', 'right', 'up', 'down', 'up-left', 'up-right', 'down-left', 'down-right'];
+/** A measured angle below this number of degrees is "not turned" for the name of the pose. */
+export const POSE_DEAD_ZONE = 8;
+/** Head turn from the template, in degrees: the lower edge of each group. */
+export const TURN_BINS = [0, 10, 20, 30];
+/** A set of real persons with fewer identities than this gives no public file. */
+export const MIN_PUBLIC_IDENTITIES = 10;
+/** In the public file, a group with fewer probes than this shows its size only. */
+export const MIN_PUBLIC_CELL = 5;
+const MAX_IMAGES = 9;
+const SAFE_FILE = /^[A-Za-z0-9][A-Za-z0-9._-]*(\/[A-Za-z0-9][A-Za-z0-9._-]*)*$/;
+
+/** The name of a pose from its angles. Yaw: negative is left. Pitch: positive is up. */
+export function poseClass(yaw, pitch) {
+   const side = yaw <= -POSE_DEAD_ZONE ? 'left' : yaw >= POSE_DEAD_ZONE ? 'right' : '';
+   const height = pitch >= POSE_DEAD_ZONE ? 'up' : pitch <= -POSE_DEAD_ZONE ? 'down' : '';
+   return height && side ? `${height}-${side}` : height || side || 'front';
+}
+
+/**
+ * Give a face set of format 1 or 2 one shape.
+ *
+ * @param {object} dataset dataset.json
+ * @returns {{version: string, synthetic: boolean, format: number, exportedAt: ?string,
+ *   poses: {key: string, yaw: ?number, pitch: ?number}[],
+ *   identities: {id: string, template: string, images: {key: string, file: string, pose: string, yaw: number, pitch: number}[]}[]}}
+ *   `template` is the key of the frontal image. `pose` is the name of the pose of an image.
+ */
+export function normaliseDataset(dataset) {
+   if (!dataset || !Array.isArray(dataset.identities) || !dataset.identities.length) throw new Error('dataset.json has no identities');
+   const format = dataset.format === 2 ? 2 : 1;
+   const seen = new Set();
+   const checkId = (identity) => {
+      const id = String(identity && identity.id);
+      if (!/^[A-Za-z0-9_-]{1,40}$/.test(id) || seen.has(id)) throw new Error(`dataset.json: identity id ${id} is not valid or is there twice`);
+      seen.add(id);
+      return id;
+   };
+   const checkFile = (id, file) => {
+      if (typeof file !== 'string' || !SAFE_FILE.test(file) || file.includes('..')) throw new Error(`identity ${id}: the image path is not a plain path in the face set folder`);
+      return file;
+   };
+   const base = { version: String(dataset.version), synthetic: dataset.synthetic === true, format, exportedAt: dataset.exportedAt || null };
+   if (format === 1) {
+      const poses = Array.isArray(dataset.poses) ? dataset.poses : [];
+      if (!poses.length || poses.some((p) => typeof p.key !== 'string' || !Number.isFinite(p.yaw) || !Number.isFinite(p.pitch))) throw new Error('dataset.json: format 1 needs a list of poses with key, yaw and pitch');
+      return {
+         ...base,
+         poses: poses.map(({ key, yaw, pitch }) => ({ key, yaw, pitch })),
+         identities: dataset.identities.map((identity) => {
+            const id = checkId(identity);
+            return {
+               id,
+               template: poses[0].key,
+               images: poses.map((p) => {
+                  if (!identity.images || !identity.images[p.key]) throw new Error(`identity ${id}: no image for pose ${p.key}`);
+                  return { key: p.key, file: checkFile(id, identity.images[p.key]), pose: p.key, yaw: p.yaw, pitch: p.pitch };
+               }),
+            };
+         }),
+      };
+   }
+   const used = new Set();
+   const identities = dataset.identities.map((identity) => {
+      const id = checkId(identity);
+      const frames = Array.isArray(identity.frames) ? identity.frames : [];
+      if (!frames.length || frames.length > MAX_IMAGES) throw new Error(`identity ${id}: a face set has 1 to ${MAX_IMAGES} pictures`);
+      if (frames.filter((f) => f.anchor === true).length !== 1) throw new Error(`identity ${id}: exactly one picture must be the frontal anchor`);
+      const keys = new Set();
+      let template = null;
+      const images = frames.map((frame) => {
+         const file = checkFile(id, frame.file);
+         const key = file.split('/').pop().replace(/\.[A-Za-z0-9]+$/, '');
+         if (keys.has(key)) throw new Error(`identity ${id}: picture ${key} is there twice`);
+         keys.add(key);
+         if (!Number.isFinite(frame.yaw) || !Number.isFinite(frame.pitch)) throw new Error(`identity ${id}: picture ${key} has no head angles`);
+         // The anchor is the frontal picture by definition, also when its measured angle is some degrees off.
+         const pose = frame.anchor === true ? POSE_CLASSES[0] : poseClass(frame.yaw, frame.pitch);
+         if (frame.anchor === true) template = key;
+         used.add(pose);
+         return { key, file, pose, yaw: frame.yaw, pitch: frame.pitch };
+      });
+      return { id, template, images };
+   });
+   return { ...base, poses: POSE_CLASSES.filter((key) => used.has(key)).map((key) => ({ key, yaw: null, pitch: null })), identities };
+}
 
 export function round(value, digits = 4) {
    if (value === null || value === undefined || !Number.isFinite(value)) return null;
@@ -208,6 +304,13 @@ export function probeSetStats(probes, galleryOthers, poseKeys) {
          const f = list.filter((p) => p.search.own !== null);
          return [key, { probes: list.length, noFace: list.length - f.length, own: summary(f.map((p) => p.search.own)), matched: share(list, (p) => p.search.own !== null && p.search.own <= MATCH_THRESHOLD) }];
       })),
+      // The same, by the head turn between the probe and its template.
+      byTurn: TURN_BINS.map((from, k) => {
+         const to = k + 1 < TURN_BINS.length ? TURN_BINS[k + 1] : null;
+         const list = probes.filter((p) => Number.isFinite(p.turn) && p.turn >= from && (to === null || p.turn < to));
+         const f = list.filter((p) => p.search.own !== null);
+         return { from, to, probes: list.length, noFace: list.length - f.length, own: summary(f.map((p) => p.search.own)), matched: share(list, (p) => p.search.own !== null && p.search.own <= MATCH_THRESHOLD) };
+      }),
       histogram: { own: histogram(ownValues), other: histogram(otherValues), nearestOther: histogram(found.map((p) => p.search.nearestOther)) },
    };
 }
@@ -253,19 +356,29 @@ export function pca2(rows) {
  * @param {{tool: string}} meta
  */
 export function analyse(dataset, measurements, meta = {}) {
-   const frontKey = dataset.poses[0].key;
-   const probeKeys = dataset.poses.slice(1).map((p) => p.key);
-   const ids = dataset.identities.map((i) => i.id);
-   const index = new Map(ids.map((id, i) => [id, i]));
+   const data = normaliseDataset(dataset);
+   const ids = data.identities.map((i) => i.id);
    const image = new Map(measurements.images.map((row) => [`${row.identity}/${row.pose}`, row]));
-   const get = (id, pose) => image.get(`${id}/${pose}`);
-   const templates = ids.map((id) => get(id, frontKey).clean.descriptor);
+   const get = (id, key) => {
+      const row = image.get(`${id}/${key}`);
+      if (!row) throw new Error(`measurements.json has no image ${id}/${key}: the face set changed after the measurement. Run measure again`);
+      return row;
+   };
+   const templateImage = data.identities.map((identity) => identity.images.find((img) => img.key === identity.template));
+   const templates = data.identities.map((identity) => get(identity.id, identity.template).clean.descriptor);
    const enrolled = templates.filter(Boolean).length;
    const others = enrolled - 1;
+   const probeImages = data.identities.map((identity) => identity.images.filter((img) => img.key !== identity.template));
+   // Format 1: each pose but the frontal one. Format 2: each pose name that a probe has, the frontal name too.
+   const probeKeys = data.format === 1 ? data.poses.slice(1).map((p) => p.key) : POSE_CLASSES.filter((key) => probeImages.some((list) => list.some((img) => img.pose === key)));
 
-   const makeProbes = (pick) => ids.flatMap((id, i) => (templates[i] ? probeKeys.map((pose) => {
-      const row = pick(get(id, pose));
-      return { identity: i, id, pose, detection: row.detection, descriptor: row.descriptor, search: searchProbe(row.descriptor, i, templates) };
+   const makeProbes = (pick) => data.identities.flatMap((identity, i) => (templates[i] ? probeImages[i].map((img) => {
+      const row = pick(get(identity.id, img.key));
+      return {
+         identity: i, id: identity.id, key: img.key, pose: img.pose,
+         turn: Math.hypot(img.yaw - templateImage[i].yaw, img.pitch - templateImage[i].pitch),
+         detection: row.detection, descriptor: row.descriptor, search: searchProbe(row.descriptor, i, templates),
+      };
    }) : []));
 
    const cleanProbes = makeProbes((row) => row.clean);
@@ -295,8 +408,8 @@ export function analyse(dataset, measurements, meta = {}) {
 
    // Head turn alone: every pair of clean images of the same identity.
    const intra = [];
-   for (const id of ids) {
-      const list = dataset.poses.map((p) => get(id, p.key).clean.descriptor).filter(Boolean);
+   for (const identity of data.identities) {
+      const list = identity.images.map((img) => get(identity.id, img.key).clean.descriptor).filter(Boolean);
       for (let a = 0; a < list.length; a += 1) for (let b = a + 1; b < list.length; b += 1) intra.push(euclidean(list[a], list[b]));
    }
 
@@ -318,10 +431,10 @@ export function analyse(dataset, measurements, meta = {}) {
          shiftMeanOther.push(mean(probe.search.others) - mean(base.search.others));
       });
       // Different persons with the same Ghostyle: painted probe against the painted frontal image of each other identity.
-      const paintedTemplates = ids.map((id, i) => (templates[i] ? get(id, frontKey).ghostyles[ghostyle.id].descriptor : null));
+      const paintedTemplates = data.identities.map((identity, i) => (templates[i] ? get(identity.id, identity.template).ghostyles[ghostyle.id].descriptor : null));
       const wearers = probes.filter((p) => p.descriptor).flatMap((p) => searchProbe(p.descriptor, p.identity, paintedTemplates).others);
       const wearersOwn = probes.filter((p) => p.descriptor && paintedTemplates[p.identity]).map((p) => euclidean(p.descriptor, paintedTemplates[p.identity]));
-      const frontRows = ids.map((id, i) => (templates[i] ? get(id, frontKey).ghostyles[ghostyle.id] : null)).filter(Boolean);
+      const frontRows = data.identities.map((identity, i) => (templates[i] ? get(identity.id, identity.template).ghostyles[ghostyle.id] : null)).filter(Boolean);
       const frontOwn = ids.map((id, i) => (templates[i] && paintedTemplates[i] ? euclidean(paintedTemplates[i], templates[i]) : null)).filter((v) => v !== null);
       return {
          id: ghostyle.id, name: ghostyle.name, file: ghostyle.file,
@@ -345,14 +458,18 @@ export function analyse(dataset, measurements, meta = {}) {
    });
 
    // Map: principal components of the clean descriptors; the painted ones use the same axes.
+   // One object for each identity, in the order of the face set: image key -> point.
    const cleanRows = [];
-   for (const id of ids) for (const pose of dataset.poses) { const d = get(id, pose.key).clean.descriptor; if (d) cleanRows.push(d); }
+   for (const identity of data.identities) for (const img of identity.images) { const d = get(identity.id, img.key).clean.descriptor; if (d) cleanRows.push(d); }
    const pca = pca2(cleanRows);
+   const points = (pick) => data.identities.map((identity) => Object.fromEntries(identity.images.map((img) => { const d = pick(get(identity.id, img.key)).descriptor; return [img.key, d ? pca.project(d) : null]; })));
    const map = {
       varianceShare: pca.shares,
-      clean: ids.map((id) => Object.fromEntries(dataset.poses.map((pose) => { const d = get(id, pose.key).clean.descriptor; return [pose.key, d ? pca.project(d) : null]; }))),
-      ghostyles: Object.fromEntries(measurements.ghostyles.map((g) => [g.id, ids.map((id) => Object.fromEntries(dataset.poses.map((pose) => { const d = get(id, pose.key).ghostyles[g.id].descriptor; return [pose.key, d ? pca.project(d) : null]; })))])),
+      templateKeys: data.format === 1 ? null : data.identities.map((identity) => identity.template),
+      clean: points((row) => row.clean),
+      ghostyles: Object.fromEntries(measurements.ghostyles.map((g) => [g.id, points((row) => row.ghostyles[g.id])])),
    };
+   if (map.templateKeys === null) delete map.templateKeys;
 
    const perIdentity = ids.map((id, i) => {
       const mine = cleanProbes.filter((p) => p.identity === i && p.search.own !== null);
@@ -363,27 +480,34 @@ export function analyse(dataset, measurements, meta = {}) {
       return { id, ownMax: round(ownMax), nearestTemplate: round(nearest), nearestTemplateId: nearestId };
    });
 
-   const poses = dataset.poses.map((pose) => {
-      const rows = ids.map((id) => get(id, pose.key)).filter((r) => r.headPose);
-      const mean = (f) => (rows.length ? round(rows.reduce((s, r) => s + f(r), 0) / rows.length, 2) : null);
-      return { key: pose.key, targetYaw: pose.yaw, targetPitch: pose.pitch, measuredYaw: mean((r) => r.headPose.yaw), measuredPitch: mean((r) => r.headPose.pitch), images: rows.length };
+   const poses = data.poses.map((pose) => {
+      const members = data.identities.flatMap((identity) => identity.images.filter((img) => img.pose === pose.key).map((img) => ({ img, row: get(identity.id, img.key) })));
+      const rows = members.map((m) => m.row).filter((r) => r.headPose);
+      const mean = (list, f) => (list.length ? round(list.reduce((s, r) => s + f(r), 0) / list.length, 2) : null);
+      const out = { key: pose.key, targetYaw: pose.yaw, targetPitch: pose.pitch, measuredYaw: mean(rows, (r) => r.headPose.yaw), measuredPitch: mean(rows, (r) => r.headPose.pitch), images: rows.length };
+      // Format 2 has no target: the angles that came with the pictures take its place.
+      if (data.format === 2) Object.assign(out, { declaredYaw: mean(members, (m) => m.img.yaw), declaredPitch: mean(members, (m) => m.img.pitch), images: members.length });
+      return out;
    });
 
+   const sizes = data.identities.map((identity) => identity.images.length).sort((a, b) => a - b);
+   const allRows = data.identities.flatMap((identity) => identity.images.map((img) => get(identity.id, img.key)));
    return {
       tool: meta.tool || null,
       statsVersion: STATS_VERSION,
       date: measurements.date,
       measuredWith: measurements.tool,
-      dataset: { version: dataset.version, synthetic: Boolean(dataset.synthetic) },
+      dataset: { version: data.version, synthetic: data.synthetic, ...(data.format === 2 ? { format: 2, exportedAt: data.exportedAt } : {}) },
       environment: measurements.environment,
       compositesFor: measurements.compositesFor || [],
       matchThreshold: MATCH_THRESHOLD,
       histogramSpec: HISTOGRAM,
       counts: {
-         identities: ids.length, enrolled, images: measurements.images.length, posesPerIdentity: dataset.poses.length,
+         identities: ids.length, enrolled, images: sizes.reduce((s, v) => s + v, 0), posesPerIdentity: data.format === 1 ? data.poses.length : null,
          cleanProbes: cleanProbes.length, identityPairs, otherComparisons: otherAll.length,
-         cleanNoFace: measurements.images.filter((r) => !r.clean.descriptor).length,
-         cleanWeak: measurements.images.filter((r) => r.clean.detection === 'weak').length,
+         cleanNoFace: allRows.filter((r) => !r.clean.descriptor).length,
+         cleanWeak: allRows.filter((r) => r.clean.detection === 'weak').length,
+         imagesPerIdentity: { min: sizes[0], median: quantileSorted(sizes, 0.5), max: sizes[sizes.length - 1] },
       },
       poses,
       clean: { ...clean, intra: summary(intra), intraHistogram: histogram(intra) },
@@ -394,6 +518,80 @@ export function analyse(dataset, measurements, meta = {}) {
       perIdentity,
       map,
    };
+}
+
+/**
+ * The part of the results of a set of real persons that can be published:
+ * counts, rates, summaries and histograms. An explicit allow-list: a new field
+ * of `analyse` is private until it is added here.
+ *
+ * Not in the public file: the identities and their ids, the rows for one
+ * identity, the descriptors, the names of the pictures and the points of the
+ * map. A group with fewer than MIN_PUBLIC_CELL probes shows its size only.
+ *
+ * @param {object} results from `analyse`
+ * @param {{map?: boolean}} [options] `map: true` adds the points of the map
+ *   (two numbers for each picture), with the identities in a random order.
+ */
+export function publicResults(results, { map = false } = {}) {
+   if (results.counts.enrolled < MIN_PUBLIC_IDENTITIES) {
+      throw new Error(`${results.counts.enrolled} identities: fewer than ${MIN_PUBLIC_IDENTITIES}. With so few persons a number can describe one person, so there is no public file`);
+   }
+   const cell = (c) => (c.probes < MIN_PUBLIC_CELL ? { ...Object.fromEntries(Object.keys(c).filter((k) => ['from', 'to'].includes(k)).map((k) => [k, c[k]])), probes: c.probes, suppressed: true } : c);
+   const set = (s) => {
+      const { byPose, byTurn, ...rest } = s;
+      return { ...rest, byPose: Object.fromEntries(Object.entries(byPose).map(([key, c]) => [key, cell(c)])), byTurn: byTurn.map(cell) };
+   };
+   const out = {
+      tool: results.tool,
+      statsVersion: results.statsVersion,
+      public: true,
+      date: results.date,
+      measuredWith: results.measuredWith,
+      dataset: { version: results.dataset.version, synthetic: results.dataset.synthetic, format: results.dataset.format || 1 },
+      environment: { backend: results.environment && results.environment.backend, detector: results.environment && results.environment.detector },
+      matchThreshold: results.matchThreshold,
+      histogramSpec: results.histogramSpec,
+      counts: results.counts,
+      poses: results.poses.map((p) => (p.images < MIN_PUBLIC_CELL ? { key: p.key, images: p.images, suppressed: true } : p)),
+      clean: set(results.clean),
+      fmrCurve: results.fmrCurve,
+      smallestMeasurableFmr: results.smallestMeasurableFmr,
+      extrapolation: results.extrapolation,
+      ghostyles: results.ghostyles.map(set),
+   };
+   if (map) {
+      // The order of the identities in the face set is the order of the export: it is not kept.
+      const order = results.map.clean.map((_, i) => i);
+      const rng = mulberry32(BOOTSTRAP_SEED ^ order.length);
+      for (let i = order.length - 1; i > 0; i -= 1) { const j = Math.floor(rng() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+      const templateKeys = results.map.templateKeys;
+      const shape = (list) => order.map((i) => {
+         const entries = Object.entries(list[i]);
+         const frontKey = templateKeys ? templateKeys[i] : entries[0][0];
+         return { front: list[i][frontKey], poses: entries.filter(([key]) => key !== frontKey).map(([, point]) => point) };
+      });
+      out.map = { varianceShare: results.map.varianceShare, clean: shape(results.map.clean), ghostyles: Object.fromEntries(Object.entries(results.map.ghostyles).map(([id, list]) => [id, shape(list)])) };
+   }
+   return out;
+}
+
+/**
+ * Check that a file is a public results file of real persons, before a page is
+ * built from it. It throws for results.json and for a file that was changed.
+ *
+ * @param {object} value The content of the file.
+ * @returns {object} The same value.
+ */
+export function assertPublicResults(value) {
+   const bad = (why) => { throw new Error(`this is not a public results file: ${why}`); };
+   if (!value || value.public !== true) bad('it does not say "public": true. Use results.public.json, not results.json');
+   if (!value.dataset || value.dataset.synthetic !== false) bad('it is not for a face set of real persons');
+   for (const key of ['perIdentity', 'compositesFor']) if (key in value) bad(`it has "${key}"`);
+   if (!value.counts || !(value.counts.enrolled >= MIN_PUBLIC_IDENTITIES)) bad(`it has fewer than ${MIN_PUBLIC_IDENTITIES} identities`);
+   if (value.map && (value.map.templateKeys || !Array.isArray(value.map.clean) || value.map.clean.some((item) => !item || !Array.isArray(item.poses)))) bad('its map has the names of pictures');
+   if (/faceSetId|linkedResultId|nearestTemplateId|"descriptor"|frame-\d\d|faces\//.test(JSON.stringify(value))) bad('it has the names of pictures or of identities');
+   return value;
 }
 
 const pct = (v, digits = 1) => (v === null || v === undefined ? 'n/a' : `${(v * 100).toFixed(digits)} %`);
