@@ -100,8 +100,9 @@
             <h1>Data protection</h1>
             <p class="content-page__lead">
               <strong>The tools process your camera image in your browser. The
-              server receives data in two cases only: you upload a clip, or you
-              publish Ghostyle Fuzzer results.</strong>
+              server receives data in three cases only: you upload a clip, you
+              publish Ghostyle Fuzzer results, or you give pictures of your
+              face to the research.</strong>
             </p>
 
             <section id="local">
@@ -188,6 +189,71 @@
               <p>
                 <strong>A published summary is public and has no time limit.
                 You cannot delete it.</strong>
+              </p>
+            </section>
+
+            <section id="face-sets">
+              <h2>Pictures of your face for the research</h2>
+              <p>
+                After a job, the Ghostyle Fuzzer has a second, separate choice.
+                You can give pictures of your face to the
+                <a href="/research-false-positives.html">research on false positives</a>.
+                The research measures how near the faces of different persons
+                are for a face-recognition model, and what a Ghostyle changes.
+                <strong>This is the only use of the pictures.</strong>
+              </p>
+              <p>
+                The fuzzer cuts the pictures from your video on your computer
+                and shows them to you. Nothing is sent before you read the
+                consent text, select the consent box and press
+                <strong>Send</strong>. Then the Ghostmaxxing server receives:
+              </p>
+              <ul>
+                <li>9 pictures at most of your face: one frontal picture and other head poses, each one with a border around the face;</li>
+                <li>the head angles of each picture;</li>
+                <li>the version of the fuzzer, two settings of the pose scan and the version of the consent text that you accepted;</li>
+                <li>the public identifier of the summary that you published, only if you select this option. Then the server connects that summary with your face: for the research, the summary is not anonymous any more. The connection is private. The server removes it when the pictures are deleted.</li>
+              </ul>
+              <p>
+                The server does not receive your video, your name, the file
+                name, your labels or face descriptors. It removes the metadata
+                of each picture. It does not save a picture where it finds no
+                face or more than one face.
+              </p>
+              <p>
+                <strong>These pictures show your face. They are personal data,
+                and the research makes biometric measurements from them. Send
+                only pictures of your own face, and only if you are 18 or
+                older.</strong>
+              </p>
+              <p>
+                The server keeps the pictures private. It does not publish
+                them, and they are not in the source code repositories. The
+                research publishes numbers only. A developer of the research
+                looks at the pictures to accept or reject them. This does not
+                happen at a fixed time. If nobody accepts the pictures in 30
+                days, the server deletes them.
+              </p>
+
+              <h3>Receipt and how to delete the pictures</h3>
+              <p>
+                After you send, the fuzzer keeps a receipt with a private
+                delete token in the folder of the job on your computer. Press
+                <strong>Delete my pictures from the server</strong> in the
+                fuzzer. The server deletes the pictures and removes them from
+                the copies that the analysis uses. You can do this before and
+                after the review.
+              </p>
+              <p>
+                The receipt is the only way to delete the pictures yourself.
+                Use <strong>Save the receipt</strong> to keep a copy. If you
+                lost the receipt, write to the contact address.
+              </p>
+
+              <h3>Retention</h3>
+              <p>
+                Accepted pictures stay on the server until you delete them or
+                the research ends.
               </p>
             </section>
 

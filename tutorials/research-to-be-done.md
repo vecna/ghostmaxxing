@@ -46,7 +46,7 @@ The homepage makes two statements that have no published measurement. When an ex
 
 **Experiment to do:**
 
-1. Make a face set of real persons who give consent: 20 persons or more, one frontal image and up to eight other head poses for each person. Volunteers send the pictures from the Local Fuzzer to the backend (`POST /api/face-sets`). The backend keeps them private. `tutorials/face-sets.md` in the backend repository gives the rules and the format. The Local Fuzzer does not have this function yet.
+1. Make a face set of real persons who give consent: 20 persons or more, one frontal image and up to eight other head poses for each person. Volunteers send the pictures from the Local Fuzzer to the backend (`POST /api/face-sets`). The backend keeps them private. `tutorials/face-sets.md` in the backend repository gives the rules and the format. The Local Fuzzer has this function: after a job, it shows the pictures and sends them only with consent (`scripts-dev/localfuzzer/face-set-core.cjs`).
 2. Run `node scripts-dev/false-positives.cjs measure`, `analyse` and `page` on the new face set.
 3. For a larger gallery, add the descriptors of other faces as templates only. Give the results with and without them.
 4. Paint the best Ghostyle on five persons or more with real makeup and measure again. This gives the difference between the digital paint and the real paint.

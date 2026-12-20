@@ -8,9 +8,11 @@
  * and the job runs in a queue, one at a time: atlas, one trial run per
  * "cell" (recipe + options), a report after each cell and at the end. The page
  * shows progress, an estimate of the time left, the log, the results and the
- * Ghostyles to download. Everything lives under the data directory; nothing
- * leaves the machine unless the participant explicitly submits the anonymous
- * beta feedback package shown after a completed job.
+ * Ghostyles to download. Everything lives under the data directory. Two
+ * things can leave the machine, each one only after an explicit choice of the
+ * participant on the page of a completed job: the anonymous results package
+ * (numbers, no face), and a face set for the research on false positives (up
+ * to 9 pictures of the face, kept private by the backend).
  *
  * Environment:
  *   LOCALFUZZER_PORT           default 11111
@@ -22,6 +24,8 @@
  *                              (default: localhost, 127.0.0.1, [::1])
  *   LOCALFUZZER_FEEDBACK_URL   anonymous beta intake endpoint
  *                              (default: https://ghostmaxxing.vecna.eu/api/fuzzer-results)
+ *   LOCALFUZZER_FACE_SETS_URL  intake of the face sets for research
+ *                              (default: /api/face-sets on the host of LOCALFUZZER_FEEDBACK_URL)
  *
  * No dependency beyond Node, ffmpeg/ffprobe, zip (optional; tar.gz otherwise)
  * and what ghostyle-fuzz.cjs itself needs. Documentation:
@@ -38,6 +42,7 @@ const { spawn, spawnSync } = require('node:child_process');
 const { pathToFileURL } = require('node:url');
 const lf = require('./jobs-core.cjs');
 const feedbackCore = require('./feedback-core.cjs');
+const faceSetCore = require('./face-set-core.cjs');
 
 const { version: VERSION } = require('../../package.json');
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -57,6 +62,9 @@ const STOP_GRACE_MS = 100000; // SIGINT lets the fuzzer finish its trial and mat
 const FEEDBACK_URL = process.env.LOCALFUZZER_FEEDBACK_URL || 'https://ghostmaxxing.vecna.eu/api/fuzzer-results';
 const feedbackEndpoint = new URL(FEEDBACK_URL);
 if (!['http:', 'https:'].includes(feedbackEndpoint.protocol)) throw new Error('LOCALFUZZER_FEEDBACK_URL must use HTTP(S)');
+const FACE_SETS_URL = (process.env.LOCALFUZZER_FACE_SETS_URL || new URL('/api/face-sets', feedbackEndpoint).href).replace(/\/+$/, '');
+if (!['http:', 'https:'].includes(new URL(FACE_SETS_URL).protocol)) throw new Error('LOCALFUZZER_FACE_SETS_URL must use HTTP(S)');
+const HAS_FFMPEG = spawnSync('ffmpeg', ['-version'], { stdio: 'ignore' }).status === 0;
 
 let fuzzCore = null; // fuzz-core.mjs, loaded at start
 let toolVersion = '?';
@@ -314,6 +322,158 @@ async function submitFeedback(payload) {
       }
       return { submissionId: data.submissionId };
    } finally { clearTimeout(timer); }
+}
+
+// ---------------------------------------------------------------------------
+// Face set for the research on false positives (the second invitation)
+// ---------------------------------------------------------------------------
+//
+// Files in <job>/face-set/: frame-NN.jpg (the cut pictures), frames.json (their
+// list) and receipt.json (the answer of the backend, with the delete token).
+// The delete token stays in this process and in receipt.json: the page gets it
+// only when the participant asks to save the receipt.
+
+const localError = (message, status = 409) => Object.assign(new Error(message), { status });
+const faceSetDir = (job) => path.join(jobDir(job.id), 'face-set');
+const faceSetReceiptFile = (job) => path.join(faceSetDir(job), 'receipt.json');
+const readFaceSetReceipt = (job) => readJson(faceSetReceiptFile(job));
+
+function writeFaceSetReceipt(job, receipt) {
+   fs.mkdirSync(faceSetDir(job), { recursive: true });
+   writeJsonAtomic(faceSetReceiptFile(job), receipt);
+   try { fs.chmodSync(faceSetReceiptFile(job), 0o600); } catch { /* a file system without modes */ }
+}
+
+/** The prepared pictures of a job, without the cut geometry. */
+function preparedFaceSet(job) {
+   const list = readJson(path.join(faceSetDir(job), 'frames.json'));
+   if (!list || !Array.isArray(list.frames)) return null;
+   const frames = list.frames.filter((frame) => faceSetCore.FRAME_FILE.test(frame.file) && fs.existsSync(path.join(faceSetDir(job), frame.file)));
+   return frames.some((frame) => frame.anchor) ? frames : null;
+}
+
+/** Cut the pictures of the face set from the frames of the atlas. Nothing leaves the machine here. */
+function prepareFaceSet(job) {
+   if (!HAS_FFMPEG) throw localError('ffmpeg is not on PATH: the pictures cannot be cut');
+   const atlas = readJson(atlasJson(job));
+   if (!atlas) throw localError('the job has no pose atlas yet');
+   const selected = faceSetCore.selectFrames(atlas);
+   if (!selected.length) throw localError('the frontal picture of this video is too small for a face set');
+   const dir = faceSetDir(job);
+   fs.mkdirSync(dir, { recursive: true });
+   for (const old of fs.readdirSync(dir)) if (faceSetCore.FRAME_FILE.test(old) || old === 'frames.json') fs.rmSync(path.join(dir, old), { force: true });
+   const frames = [];
+   for (const frame of selected) {
+      const source = inside(path.join(jobDir(job.id), job.atlasDirName), frame.framePath);
+      const target = path.join(dir, frame.file);
+      let size = Infinity;
+      for (const quality of [3, 6, 12]) {
+         const r = source ? spawnSync('ffmpeg', faceSetCore.ffmpegArgs(source, frame.plan, target, quality), { encoding: 'utf8', timeout: 60000 }) : { status: 1, stderr: 'frame outside the atlas' };
+         if (r.status !== 0) { fs.rmSync(target, { force: true }); size = Infinity; log(`face set of ${job.id}: ffmpeg failed on ${frame.framePath}: ${String(r.stderr || r.error || '').trim().slice(0, 200)}`); break; }
+         size = fs.statSync(target).size;
+         if (size <= faceSetCore.MAX_BYTES) break;
+      }
+      if (size > faceSetCore.MAX_BYTES) {
+         fs.rmSync(target, { force: true });
+         if (frame.anchor) throw localError('the frontal picture could not be cut', 500);
+         continue;
+      }
+      frames.push({ file: frame.file, yaw: frame.yaw, pitch: frame.pitch, roll: frame.roll, anchor: frame.anchor, side: frame.plan.output, bytes: size });
+   }
+   writeJsonAtomic(path.join(dir, 'frames.json'), { preparedAt: new Date().toISOString(), frames });
+   return frames;
+}
+
+function faceSetState(job) {
+   const frames = preparedFaceSet(job);
+   return {
+      available: fs.existsSync(atlasJson(job)) && HAS_FFMPEG,
+      reason: HAS_FFMPEG ? null : 'ffmpeg is not installed on this machine',
+      frames: frames ? frames.map((frame) => ({ ...frame, url: `/jobs/${job.id}/files/face-set/${frame.file}` })) : null,
+      receipt: faceSetCore.publicReceipt(readFaceSetReceipt(job)),
+      maxFrames: faceSetCore.MAX_FRAMES,
+   };
+}
+
+async function researchFetch(url, options = {}) {
+   const controller = new AbortController();
+   const timer = setTimeout(() => controller.abort(), options.timeoutMs || 30000);
+   try {
+      const response = await fetch(url, { ...options, signal: controller.signal, redirect: 'error' });
+      const data = await response.json().catch(() => ({}));
+      return { status: response.status, ok: response.ok, data };
+   } catch (error) {
+      throw new Error(`the research server did not answer (${error.name === 'AbortError' ? 'timeout' : error.cause && error.cause.code ? error.cause.code : error.message})`);
+   } finally { clearTimeout(timer); }
+}
+
+/** The consent text is the text of the backend, read at the moment the page shows it. */
+async function fetchFaceSetConsent() {
+   const { ok, status, data } = await researchFetch(`${FACE_SETS_URL}/consent`, { timeoutMs: 15000 });
+   if (!ok) throw new Error(status === 404 ? 'the research server does not accept face sets' : `the research server answered HTTP ${status}`);
+   return faceSetCore.readConsent(data);
+}
+
+async function sendFaceSet(job, body) {
+   if (body.consent !== true || body.consentVersion !== faceSetCore.CONSENT_VERSION) throw Object.assign(new Error('explicit consent is required to send the pictures'), { status: 400 });
+   if (faceSetCore.isLive(readFaceSetReceipt(job))) throw Object.assign(new Error('the pictures of this job are already on the research server. Delete them there before you send again'), { status: 409 });
+   const prepared = preparedFaceSet(job);
+   if (!prepared) throw Object.assign(new Error('look at the pictures before you send them'), { status: 400 });
+   const wanted = new Set(Array.isArray(body.files) ? body.files.map(String) : []);
+   const frames = prepared.filter((frame) => wanted.has(frame.file));
+   if (frames.length !== wanted.size) throw Object.assign(new Error('a selected picture is not one of the prepared pictures'), { status: 400 });
+   const consent = await fetchFaceSetConsent();
+   if (!consent.supported) throw Object.assign(new Error('the consent text of the research server changed. Update the Ghostyle Fuzzer'), { status: 409 });
+   let manifest;
+   try {
+      manifest = faceSetCore.buildManifest({ frames, version: VERSION, job, fuzzerResultId: body.fuzzerResultId || null });
+   } catch (error) { throw Object.assign(error, { status: 400 }); }
+   const form = new FormData();
+   form.append('manifest', JSON.stringify(manifest));
+   for (const frame of frames) form.append('frames', new Blob([fs.readFileSync(path.join(faceSetDir(job), frame.file))], { type: 'image/jpeg' }), frame.file);
+   const { ok, status, data } = await researchFetch(FACE_SETS_URL, { method: 'POST', body: form, timeoutMs: 120000 });
+   if (!ok) throw Object.assign(new Error(data.message || `the research server answered HTTP ${status}`), { status: 502 });
+   if (!data.ok || !faceSetCore.UUID.test(String(data.faceSetId)) || typeof data.deleteToken !== 'string' || data.deleteToken.length < 16) {
+      throw Object.assign(new Error('the research server did not return a receipt'), { status: 502 });
+   }
+   const dropped = Array.isArray(data.dropped) ? data.dropped.filter((item) => item && faceSetCore.FRAME_FILE.test(item.file)).map((item) => ({ file: item.file, reason: String(item.reason || '').slice(0, 40) })) : [];
+   const receipt = {
+      faceSetId: data.faceSetId, deleteToken: data.deleteToken, endpoint: FACE_SETS_URL, researchUrl: consent.researchUrl,
+      consentVersion: manifest.consentVersion, sentAt: new Date().toISOString(),
+      sent: frames.length, accepted: Number.isSafeInteger(data.accepted) ? data.accepted : frames.length - dropped.length, dropped,
+      linkedResultId: manifest.fuzzerResultId, pendingDays: Number.isSafeInteger(data.pendingDays) ? data.pendingDays : consent.limits.pendingDays,
+      status: 'pending', checkedAt: null,
+   };
+   writeFaceSetReceipt(job, receipt);
+   log(`job ${job.id}: face set ${receipt.faceSetId} sent (${receipt.accepted} of ${receipt.sent} pictures kept by the server)`);
+   return faceSetCore.publicReceipt(receipt);
+}
+
+/** Ask the backend for the state of the face set (waiting, accepted, removed). */
+async function checkFaceSet(job) {
+   const receipt = readFaceSetReceipt(job);
+   if (!receipt || !receipt.deleteToken) throw Object.assign(new Error('this job has no receipt of a face set'), { status: 404 });
+   const { ok, status, data } = await researchFetch(`${receipt.endpoint}/${receipt.faceSetId}`, { headers: { 'X-Delete-Token': receipt.deleteToken }, timeoutMs: 15000 });
+   if (!ok) throw Object.assign(new Error(status === 404 ? 'the research server does not know this face set' : data.message || `the research server answered HTTP ${status}`), { status: 502 });
+   const known = ['pending', 'approved', 'rejected', 'expired', 'deleted'];
+   receipt.status = known.includes(data.status) ? data.status : receipt.status;
+   receipt.checkedAt = new Date().toISOString();
+   writeFaceSetReceipt(job, receipt);
+   return faceSetCore.publicReceipt(receipt);
+}
+
+/** Remove the pictures from the backend. The local receipt keeps the fact, not the token. */
+async function deleteFaceSet(job) {
+   const receipt = readFaceSetReceipt(job);
+   if (!receipt || !receipt.deleteToken) throw Object.assign(new Error('this job has no receipt of a face set'), { status: 404 });
+   const { status, data } = await researchFetch(`${receipt.endpoint}/${receipt.faceSetId}`, { method: 'DELETE', headers: { 'X-Delete-Token': receipt.deleteToken }, timeoutMs: 30000 });
+   // 410: the pictures were already removed there (rejected, expired or deleted).
+   if (status !== 200 && status !== 410) throw Object.assign(new Error(data.message || `the research server answered HTTP ${status}`), { status: 502 });
+   const { deleteToken, ...rest } = receipt;
+   const done = { ...rest, status: status === 200 ? 'deleted' : ['rejected', 'expired'].includes(receipt.status) ? receipt.status : 'deleted', deletedAt: new Date().toISOString() };
+   writeFaceSetReceipt(job, done);
+   log(`job ${job.id}: face set ${receipt.faceSetId} removed from the research server`);
+   return faceSetCore.publicReceipt(done);
 }
 
 // ---------------------------------------------------------------------------
@@ -615,6 +775,7 @@ async function handleApi(req, res, url) {
          recipes: bundledRecipes(), zones: lf.ZONES, atlasDefaults: lf.ATLAS_DEFAULTS, cellDefaults: lf.CELL_DEFAULTS,
          settings: readJson(SETTINGS_FILE), warnings: machineWarnings(), running: current ? current.job.id : null,
          feedback: { consentVersion: feedbackCore.CONSENT_VERSION, endpoint: FEEDBACK_URL },
+         faceSets: { consentVersion: faceSetCore.CONSENT_VERSION, endpoint: FACE_SETS_URL, maxFrames: faceSetCore.MAX_FRAMES },
       });
       return;
    }
@@ -699,6 +860,11 @@ async function handleApi(req, res, url) {
       if (!action && method === 'GET') { send(res, 200, publicJob(job, { full: true })); return; }
       if (!action && method === 'DELETE') {
          if (current && current.job === job) { fail(res, 409, 'the job is running: cancel it first'); return; }
+         // The receipt in the job folder is the only way to delete the pictures from the research server.
+         if (faceSetCore.isLive(readFaceSetReceipt(job)) && url.searchParams.get('force') !== '1') {
+            send(res, 409, { error: 'this job has the receipt of a face set that is on the research server', faceSet: true });
+            return;
+         }
          jobs.delete(job.id);
          fs.rmSync(jobDir(job.id), { recursive: true, force: true });
          log(`job ${job.id} deleted`);
@@ -753,6 +919,28 @@ async function handleApi(req, res, url) {
          send(res, 201, receipt);
          return;
       }
+      if (action === 'face-set') {
+         const step = parts[4];
+         try {
+            if (!step && method === 'GET') { send(res, 200, faceSetState(job)); return; }
+            if (step === 'consent' && method === 'GET') { send(res, 200, await fetchFaceSetConsent()); return; }
+            if (step === 'prepare' && method === 'POST') { prepareFaceSet(job); send(res, 200, faceSetState(job)); return; }
+            if (step === 'send' && method === 'POST') { const receipt = await sendFaceSet(job, await readBody(req)); send(res, 201, { ...faceSetState(job), receipt }); return; }
+            if (step === 'check' && method === 'POST') { const receipt = await checkFaceSet(job); send(res, 200, { ...faceSetState(job), receipt }); return; }
+            if (step === 'receipt' && method === 'POST') {
+               // The only call that gives the delete token to the page: the participant saves it as a file.
+               const receipt = readFaceSetReceipt(job);
+               if (!receipt) { fail(res, 404, 'this job has no receipt of a face set'); return; }
+               const { faceSetId, deleteToken = null, endpoint, sentAt, status } = receipt;
+               send(res, 200, { faceSetId, deleteToken, endpoint, sentAt, status, howToDelete: deleteToken ? `curl -X DELETE -H "X-Delete-Token: ${deleteToken}" ${endpoint}/${faceSetId}` : null });
+               return;
+            }
+            if (!step && method === 'DELETE') { const receipt = await deleteFaceSet(job); send(res, 200, { ...faceSetState(job), receipt }); return; }
+         } catch (error) {
+            fail(res, error.status || 502, error.message);
+            return;
+         }
+      }
    }
    fail(res, 404, 'unknown API call');
 }
@@ -778,7 +966,8 @@ function handle(req, res) {
    if ((m = /^\/jobs\/([\w-]+)\/files\/(.+)$/.exec(p))) {
       const job = jobs.get(m[1]);
       const file = job && inside(jobDir(job.id), m[2]);
-      if (!file) { fail(res, 404, 'not found'); return; }
+      // The receipt of a face set has the delete token: it is not a file of the page.
+      if (!file || file === faceSetReceiptFile(job)) { fail(res, 404, 'not found'); return; }
       serveFile(res, file, { csp: false, download: url.searchParams.get('download') ? path.basename(file) : null });
       return;
    }

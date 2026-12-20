@@ -2,7 +2,7 @@
         <span class="content-page__kicker">Guide · Ghostyle Fuzzer</span>
         <h1 id="localfuzzer-title">Use the Ghostyle Fuzzer</h1>
         <p class="content-page__lead">Find new Ghostyles for one face. The fuzzer runs on your computer with Docker. It draws many random Ghostyles on your video and measures each one.</p>
-        <p class="content-page__deck"><strong>The video, the face images and the report stay on your computer.</strong> Only a summary without images becomes public, and only if you publish it.</p>
+        <p class="content-page__deck"><strong>The video, the face images and the report stay on your computer.</strong> Only a summary without images becomes public, and only if you publish it. Pictures of your face go to the research only if you look at them and then send them.</p>
         <div class="content-page__actions">
           <a class="docs-link docs-link--primary" href="#start">Start</a>
           <a class="docs-link" href="/docs/guides/localfuzzer-report.html">Read the report guide</a>
@@ -90,6 +90,20 @@
             <p>After you publish, the page shows a link with the identifier of your submission. <strong>Check research use</strong> shows if a study uses it.</p>
           </section>
 
+          <section id="face-set">
+            <h2>Optional: give pictures of your face to the research</h2>
+            <p>This is a second choice. It is not part of the summary. The <a href="/research-false-positives.html">research on false positives</a> measures how near the faces of different persons are for a face-recognition model. For this it needs the faces of real persons.</p>
+            <ol>
+              <li>After a job, select <strong>Show me the pictures first</strong>. The fuzzer cuts 9 pictures at most from your video: one frontal picture and the head poses that are most different. Each picture shows the face and a border. Nothing is sent at this step.</li>
+              <li>Look at the pictures. Remove the tick from a picture to keep it on your computer. The frontal picture is necessary.</li>
+              <li>Read the consent text. It comes from the server at that moment.</li>
+              <li>Select the consent box and then <strong>Send</strong>.</li>
+            </ol>
+            <p><strong>These pictures show your face. They are personal data.</strong> The server keeps them private and does not publish them. It does not save a picture where it finds no face. A developer of the research accepts or rejects the pictures. If nobody accepts them in 30 days, the server deletes them. <a href="/data-protection.html#face-sets">Data protection</a> gives the full description.</p>
+            <p>After you send, the page shows the state of the pictures and three controls: <strong>Check the state</strong>, <strong>Save the receipt</strong> and <strong>Delete my pictures from the server</strong>. The receipt is in the folder of the job on your computer. It is the only way to delete the pictures. Save a copy of the receipt before you delete the job or the data folder.</p>
+            <p>If you published a summary of the same job, you can connect the pictures with it. Then the research can compare the result of a Ghostyle with the face that it was made for. The connection is private, but for the research that summary is then not anonymous.</p>
+          </section>
+
           <nav class="docs-next" aria-label="Continue reading">
             <a class="docs-link" href="/docs/guides/localfuzzer-report.html">Next: read the report &#8594;</a>
           </nav>
@@ -105,6 +119,7 @@
             <a href="#outputs">What you get</a>
             <a href="#problems">Problems</a>
             <a href="#feedback">Publish a summary</a>
+            <a href="#face-set">Give pictures of your face</a>
           </nav>
         </aside>
       </div>
