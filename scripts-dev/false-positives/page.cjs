@@ -427,7 +427,7 @@ ${takePart}
               <p>A headless browser opens each image with the face-api build and the weights of the lab. The detector options are the options of the tools. If the detector finds no face, the script tries one more time with a detector score of 0.1, as the Ghostyle Fuzzer does. Each face gives a descriptor of 128 numbers. The distance between two descriptors is the Euclidean distance.</p>
 
               <h3>3. The Ghostyles</h3>
-              <p>The script paints each Ghostyle on each image with the renderer of the Ghostyle Player, on the MediaPipe mesh of the face. Then it measures the painted image in the same way. The paint is digital: no person has real makeup.</p>
+              <p>The script paints each Ghostyle on each image with the renderer of the Ghostyle Editor, on the MediaPipe mesh of the face. Then it measures the painted image in the same way. The paint is digital: no person has real makeup.</p>
               ${ghostFaces ? `<figure class="fp-panel">${ghostFaces}<figcaption>Identity ${esc(first.id)}, clean and with each Ghostyle.</figcaption></figure>` : ''}
               <ul>${ghostyles.map((g) => `<li><strong>${esc(g.name)}</strong>: <code>${esc(g.file)}</code></li>`).join('')}</ul>
               <p>The Ghostyle Fuzzer found these Ghostyles on the video of one person. This experiment puts them on other faces with no change.</p>

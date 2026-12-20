@@ -20,7 +20,8 @@ body {
 }
 
 /* ---- The story carousel -------------------------------------------------
-   Nine illustrated cards and a final outreach card on a native scroller.
+   A context card, nine illustrated cards and a final outreach card on a
+   native scroller.
    The interactive camera example lives in visual-styleguide.html.
 
    Two rules shape everything below.
@@ -29,7 +30,8 @@ body {
    the Ghostyle as a portable object rather than a photograph of a face, and
    that is the turn in the story. On a cream bed it would lose its edge and
    stop being special. Photographs also sit better on a dark
-   ground than on the orange.
+   ground than on the orange. The context card and the outreach card are
+   cream for the same reason: they are not photographs of a measurement.
 
    Vertical scroll belongs to the page. This carousel only ever moves
    sideways, so it cannot trap a reader the way a pinned scroll sequence does.
@@ -589,6 +591,22 @@ body {
 .home-tools .home-row img { display: block; width: 100%; height: auto; }
 .home-tools > a { display: inline-block; margin-top: 1.5rem; }
 .home-actions { display: flex; flex-wrap: wrap; gap: .75rem 2rem; }
+/* Workshop row: the text alone, or a photograph beside the text when the
+   figure in index.html is enabled. The columns wrap on a narrow screen. */
+.home-workshop {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+    align-items: center;
+    gap: clamp(1.25rem, 4vw, 3.5rem);
+    padding-top: 0;
+}
+.home-workshop figure { margin: 0; border: 2px solid var(--gm-ink); background: var(--gm-cream); }
+.home-workshop img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
+.home-workshop figcaption {
+    border-top: 2px solid var(--gm-ink);
+    padding: .5rem .75rem;
+    font: 600 var(--t-meta)/1.3 var(--mono);
+}
 .home-faq { background: var(--gm-cream); border-top: 2px solid; }
 .home-faq h2 { margin-bottom: 1.4rem; }
 .home-faq details { border-top: 1px solid; }

@@ -148,8 +148,8 @@
        The argument is the order of the cards: a Ghostyle works on the face it
        was drawn on, fails on a second, is redrawn and works, fails on a third,
        is recoloured and works. It is not a gallery of successes, and it must
-       not become one. The one cream card is the Ghostyle as an object: the
-       thing that travels from face to face.
+       not become one. The cream card in the middle is the Ghostyle as an
+       object: the thing that travels from face to face.
 
        EVERY READING BELOW IS A REAL MEASUREMENT, taken with
 
@@ -185,14 +185,21 @@
          story__meter--near   reading just above it, yellow dot
          story__meter--lost      no face found: striped bar, no dot, no number
 
+       THE CONTEXT CARD. The first card (story-card-context) is not a
+       measurement. It gives one fact that another organisation documented,
+       with the source in the caption, and it says that the test starts on
+       the next card. Keep that separation: do not put a reading on it and do
+       not put a documented fact on a measurement card. The carousel opens on
+       this card (pages-js/story.js). The numbered cards keep their ids.
+
        The opening comparison repeats the images and results on cards 4 to 6.
-       Keep both sets in sync. The carousel opens on card 2 (pages-js/story.js).
+       Keep both sets in sync.
        =================================================================== -->
     <main>
       <section class="home-intro editorial-wrap home-row">
         <div>
           <h1>Tools to challenge face recognition</h1>
-          <p>Ghostmaxxing opposes biometric surveillance.</p>
+          <p>People should be able to attend a protest without being identified. <a href="/about.html#abuses">Police in Europe already use face recognition in public places</a>.</p>
           <p><strong>A Ghostyle is a digital makeup pattern.</strong> Use your camera to try different shapes and colours. Check if the model still recognises you.</p>
           <a class="gm-site-cta" href="/ghostyle-showroom.html">Open the Showroom <span aria-hidden="true">→</span></a>
         </div>
@@ -219,6 +226,19 @@
       </div>
       <div class="story__viewport">
         <ol class="story__track" id="storyTrack">
+          <!-- Context card: a documented fact, not a measurement. -->
+          <li class="story__card story__card--cream-bg" id="story-card-context">
+            <figure class="story__figure">
+              <img class="story__image" src="/images/icons/webp/cam-street.webp"
+                alt="A surveillance camera on a street pole."
+                width="600" height="600" decoding="async" />
+              <figcaption class="story__caption">
+                <p class="story__state">Documented in Hungary</p>
+                <p class="story__text">Since April 2025, a law permits face recognition for each petty offence. Police can use it to identify people at a banned Pride march. <a href="https://edri.org/our-work/hungarys-new-biometric-surveillance-laws-violate-the-ai-act/">EDRi and HCLU explain the law&nbsp;↗</a>. The next cards show a test that you can repeat.</p>
+              </figcaption>
+            </figure>
+          </li>
+
           <li class="story__card" id="story-card-1">
             <figure class="story__figure">
               <img class="story__image" src="/images/home/story/naomi-landmarks.jpg"
@@ -366,6 +386,7 @@
                 <li><a href="/docs/understand/">Read the results</a></li>
                 <li><a href="/lab.html">Test real makeup</a></li>
                 <li><a href="https://sindacato.nina.watch/en/blog/ghostati-workshop-october-2026/">Run a workshop ↗</a></li>
+                <li><a href="https://sindacato.nina.watch/en/ghostati/report/" rel="noopener noreferrer">Report a face recognition system to NINA ↗</a></li>
               </ul>
             </article>
           </li>
@@ -399,9 +420,10 @@
       <section class="editorial-wrap home-case">
         <div>
           <h2>Public space is becoming hostile</h2>
-          <p>The security industry lobbies for more surveillance. Big Tech sells glasses with built-in cameras. People can film you at a protest and use face recognition to identify you.</p>
+          <p>The security industry <a href="/about.html#lobbying">lobbies for more surveillance</a>. Big Tech sells glasses with built-in cameras, and people use them to film other people in secret. People can film you at a protest and use face recognition to identify you.</p>
           <ul class="editorial-links">
-            <li><a href="/about.html#abuses">See documented cases of surveillance abuse</a></li>
+            <li><a href="/about.html#abuses">See how police in Europe use face recognition</a></li>
+            <li><a href="/about.html#camera-glasses">See how people use camera glasses to film in secret</a></li>
             <li><a href="/research-false-positives.html">Read the research on false positives in face recognition</a></li>
           </ul>
         </div>
@@ -441,7 +463,6 @@
             <p>Test real makeup on your own or at a workshop. Compare each face before and after you apply the makeup.</p>
             <div class="home-actions">
               <a href="/lab.html">Open Makeup Lab →</a>
-              <a href="https://sindacato.nina.watch/en/blog/ghostati-workshop-october-2026/">Run a workshop ↗</a>
             </div>
           </div>
         </section>
@@ -458,6 +479,29 @@
         </section>
         <a href="/docs/">All tools and guides →</a>
       </div>
+      <!-- Workshop row. It works with the text alone. To add the photograph:
+           save it as /images/home/workshop.jpg (3:2, 1200 px wide or more),
+           write the alt text and the caption, then remove the comment marks
+           around the figure. Use a photograph only with the permission of
+           each person in it (tutorials/brand-voice.md, section 6). -->
+      <section class="editorial-wrap home-workshop" id="workshop">
+        <!--
+        <figure>
+          <img src="/images/home/workshop.jpg" width="1200" height="800" loading="lazy"
+            alt="Say what the people in the photograph do">
+          <figcaption>Ghòstati! workshop, place and year</figcaption>
+        </figure>
+        -->
+        <div>
+          <h2>Run a workshop</h2>
+          <p>The defence against a hostile public space must be multidisciplinary, collective and fun.</p>
+          <p>At a Ghòstati! workshop, participants paint their faces and test the result together. NINA’s Universal Union organises the workshops.</p>
+          <div class="home-actions">
+            <a href="https://sindacato.nina.watch/en/blog/ghostati-workshop-october-2026/">Read NINA’s workshop guide ↗</a>
+            <a href="https://sindacato.nina.watch/en/initiatives/ghostati/">Read about Ghòstati! ↗</a>
+          </div>
+        </div>
+      </section>
       <section class="home-faq">
         <div class="editorial-wrap">
           <h2>Questions about face recognition</h2>
@@ -475,7 +519,7 @@
           </details>
           <details>
             <summary>Do I have to share my face?</summary>
-            <p>No. You can try Ghostyles and test makeup without publishing a video. <a href="/data-protection.html">Read about data protection</a>.</p>
+            <p>No. A person who uses the tools sends no image to the server. To publish a clip and to help the research are separate choices. <a href="/data-protection.html">Read about data protection</a>.</p>
           </details>
         </div>
       </section>

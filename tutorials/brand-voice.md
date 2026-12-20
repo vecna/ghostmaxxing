@@ -135,7 +135,7 @@ Rules:
 
 ## 7. Text by page
 
-- **Homepage:** state why Ghostmaxxing opposes biometric surveillance. Lead with the Showroom. Explain once that a Ghostyle is a digital makeup pattern. Show how to test and adjust it for one face. Use an image, a visible link and at most 140 characters of description per tool. Keep installation requirements in the guides. Underline text links even before hover. Keep four questions above the footer. Link to a dedicated FAQ if more are needed.
+- **Homepage:** state why Ghostmaxxing opposes biometric surveillance in the first screen, with a link to the sources on About. Lead with the Showroom. The story opens on a context card: one documented fact with its source, and no reading. A claim about public space links to its source on About. The workshop row names NINA and shows a photograph only with permission. Explain once that a Ghostyle is a digital makeup pattern. Show how to test and adjust it for one face. Use an image, a visible link and at most 140 characters of description per tool. Keep installation requirements in the guides. Underline text links even before hover. Keep four questions above the footer. Link to a dedicated FAQ if more are needed.
 - **Tool pages:** the next action and the state of the model. No political text during a task.
 - **Guides:** "How to use" is the first section. Conditions such as light are a note after the steps.
 - **Develop and Maintain:** commands, options, files that change. No persuasion.

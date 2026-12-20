@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Data protection — Ghostmaxxing</title>
     <meta name="description"
-      content="What the Ghostmaxxing server receives when you upload a clip or publish Ghostyle Fuzzer results, how long it keeps the data, and how to delete an upload." />
+      content="What the Ghostmaxxing server receives from people who use the tools, publish a clip or help the research, how long it keeps the data, and how to delete it." />
     <link rel="canonical" href="https://ghostmaxxing.vecna.eu/data-protection.html" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="theme-color" content="#14100c" />
@@ -16,7 +16,7 @@
 
     <meta property="og:title" content="Data protection — Ghostmaxxing" />
     <meta property="og:description"
-      content="What the Ghostmaxxing server receives when you upload a clip or publish Ghostyle Fuzzer results, how long it keeps the data, and how to delete an upload." />
+      content="What the Ghostmaxxing server receives from people who use the tools, publish a clip or help the research, how long it keeps the data, and how to delete it." />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://ghostmaxxing.vecna.eu/data-protection.html" />
     <meta property="og:image" content="https://ghostmaxxing.vecna.eu/images/social/ghostmaxxing-generic.jpg" />
@@ -32,7 +32,7 @@
       "@id": "https://ghostmaxxing.vecna.eu/data-protection.html#webpage",
       "url": "https://ghostmaxxing.vecna.eu/data-protection.html",
       "name": "Data protection — Ghostmaxxing",
-      "description": "What the Ghostmaxxing server receives when you upload a clip or publish Ghostyle Fuzzer results, how long it keeps the data, and how to delete an upload."
+      "description": "What the Ghostmaxxing server receives from people who use the tools, publish a clip or help the research, how long it keeps the data, and how to delete it."
     }
     </script>
 
@@ -102,46 +102,80 @@
             <span class="content-page__kicker">data protection</span>
             <h1>Data protection</h1>
             <p class="content-page__lead">
-              <strong>The tools process your camera image in your browser. The
-              server receives data in three cases only: you upload a clip, you
-              publish Ghostyle Fuzzer results, or you give pictures of your
-              face to the research.</strong>
+              <strong>The tools compare faces in your browser. The server
+              receives no image and no measurement from a person who uses the
+              tools.</strong>
+            </p>
+            <p>
+              Four groups of people send different data to the Ghostmaxxing
+              server.
+            </p>
+            <ul>
+              <li><a href="#local">People who use the tools</a>: no image, no video and no measurement.</li>
+              <li><a href="#uploads">People who publish a clip</a>: one clip. It becomes public after moderation.</li>
+              <li><a href="#fuzzer">People who help the research with numbers</a>: a summary of a Ghostyle Fuzzer job. It becomes public and has no face in it.</li>
+              <li><a href="#face-sets">People who help the research with pictures of their face</a>: 9 pictures at most. They stay private.</li>
+            </ul>
+            <p>
+              To publish a clip and to help the research are separate
+              actions. Each one has its own consent text and its own button.
+              A test does none of them.
             </p>
 
             <section id="local">
-              <h2>Data that stays on your device</h2>
+              <h2>People who use the tools</h2>
+              <p>
+                The camera image stays in the browser. The face detection and
+                the face comparison run in the browser. These data stay on
+                your device:
+              </p>
               <ul>
-                <li>The camera image, the face detection and the face comparison.</li>
+                <li>The camera image and each result of a test.</li>
                 <li>The faces that you save in the Makeup Lab, and the baseline and the gallery of the Makeup Inspector. The browser storage keeps them. To remove them, use the delete controls of the tool or clear the site data in the browser.</li>
                 <li>The videos that you open in the Video Analyser or give to the Ghostyle Fuzzer.</li>
                 <li>The photos that you load in Ghostyle Transfer.</li>
               </ul>
+              <h3>What the web server records</h3>
+              <p>
+                The web server writes one line in a log for each request: the
+                IP address, the time, the address of the page and the name of
+                the browser. The log has no image and no measurement.
+              </p>
             </section>
 
             <section id="uploads">
-              <h2>Clips that you upload</h2>
+              <h2>People who publish a clip</h2>
               <p>
-                The Makeup Lab and the Ghostyle Player can record a short clip.
-                The clip stays in the browser until you select the consent box
-                and press <strong>Submit to moderation</strong>. Then the
-                browser sends this data to the Ghostmaxxing server:
+                The Makeup Lab and the Ghostyle Editor can record a short
+                clip. The clip stays in the browser. To publish it, read the
+                consent text, select the consent box and press
+                <strong>Submit to moderation</strong>. The browser then sends
+                this data to the Ghostmaxxing server:
               </p>
               <ul>
-                <li>the clip: 1 second of camera video from the Makeup Lab, or 2 seconds of camera video with the Ghostyle on it from the Ghostyle Player;</li>
+                <li>the clip: 1 second of camera video from the Makeup Lab, or 2 seconds of camera video with the Ghostyle on it from the Ghostyle Editor;</li>
                 <li>the tool that made the clip and the version of the tool;</li>
                 <li>the version of the consent text that you accepted;</li>
-                <li>the identifier of the active Ghostyle, if there is one;</li>
-                <li>your note to the moderator, if you write one;</li>
-                <li>the match readings that the tool measured, if there are any.</li>
+                <li>the identifier of the Ghostyle in the clip;</li>
+                <li>your note to the moderator (optional);</li>
+                <li>the match readings that the tool measured.</li>
               </ul>
               <p>
-                <strong>A clip shows your face. A person or a system can use it
-                to identify you.</strong>
+                A clip shows your face. A person or a system can use it to
+                identify you.
               </p>
               <p>
-                A moderator looks at each clip. If the moderator approves it,
-                the server publishes it in the <a href="/gallery.html">gallery</a>,
-                in the feeds and on the <a href="/fediverse.html">Fediverse</a>.
+                A moderator looks at each clip. The server publishes an
+                approved clip in the <a href="/gallery.html">gallery</a>, in
+                the feeds and on the <a href="/fediverse.html">Fediverse</a>.
+                The post has no name and no account of its author. The server
+                deletes a rejected clip. It also deletes a clip that has no
+                decision after 14 days.
+              </p>
+              <p>
+                Before publication, the server makes a new video file from
+                the clip. The new file has no metadata of the device, the
+                place or the time.
               </p>
 
               <h3>Receipt</h3>
@@ -152,11 +186,13 @@
                 delete your upload.
               </p>
 
-              <h3>How to delete an upload</h3>
+              <h3>How to delete a clip</h3>
               <p>
                 Open the upload panel of the tool in the same browser, or open
-                your private receipt link. Then press the delete control of the
-                receipt. The server deletes the clip.
+                your private receipt link. Then press the delete control of
+                the receipt. The server deletes the clip, before or after
+                publication, and sends a delete message to the Fediverse
+                servers of the followers.
               </p>
               <p>
                 The server cannot delete the copies that other Fediverse
@@ -171,11 +207,13 @@
             </section>
 
             <section id="fuzzer">
-              <h2>Ghostyle Fuzzer results</h2>
+              <h2>People who help the research with numbers</h2>
               <p>
                 The Ghostyle Fuzzer runs on your computer. Your video and the
-                full report stay there. After a job, you can publish a summary
-                to <a href="/research.html">Public Research</a>. The summary
+                full report stay there. After a job, the fuzzer has two
+                separate requests for the research. This is the first one:
+                publish a summary of the job in
+                <a href="/research.html">Public Research</a>. The summary
                 contains:
               </p>
               <ul>
@@ -190,52 +228,60 @@
                 source code. It is anonymous and it is not personal data.
               </p>
               <p>
-                <strong>A published summary is public and has no time limit.
-                You cannot delete it.</strong>
+                A published summary is public and has no time limit. You
+                cannot delete it.
               </p>
             </section>
 
             <section id="face-sets">
-              <h2>Pictures of your face for the research</h2>
+              <h2>People who help the research with pictures of their face</h2>
               <p>
-                After a job, the Ghostyle Fuzzer has a second, separate choice.
-                You can give pictures of your face to the
-                <a href="/research-false-positives.html">research on false positives</a>.
-                The research measures how near the faces of different persons
-                are for a face-recognition model, and what a Ghostyle changes.
-                <strong>This is the only use of the pictures.</strong>
+                This is the second request of the Ghostyle Fuzzer after a
+                job. It does not depend on the first one. The
+                <a href="/research-false-positives.html">research on false positives</a>
+                measures how near the faces of different persons are for a
+                face-recognition model, and what a Ghostyle changes. This is
+                the only use of the pictures.
               </p>
               <p>
                 The fuzzer cuts the pictures from your video on your computer
-                and shows them to you. Nothing is sent before you read the
-                consent text, select the consent box and press
-                <strong>Send</strong>. Then the Ghostmaxxing server receives:
+                and shows them to you. To send them, read the consent text,
+                select the consent box and press <strong>Send</strong>. The
+                Ghostmaxxing server then receives:
               </p>
               <ul>
                 <li>9 pictures at most of your face: one frontal picture and other head poses, each one with a border around the face;</li>
                 <li>the head angles of each picture;</li>
-                <li>the version of the fuzzer, two settings of the pose scan and the version of the consent text that you accepted;</li>
-                <li>the public identifier of the summary that you published, only if you select this option. Then the server connects that summary with your face: for the research, the summary is not anonymous any more. The connection is private. The server removes it when the pictures are deleted.</li>
+                <li>the version of the fuzzer, two settings of the pose scan and the version of the consent text that you accepted.</li>
               </ul>
               <p>
                 The server does not receive your video, your name, the file
                 name, your labels or face descriptors. It removes the metadata
-                of each picture. It does not save a picture where it finds no
-                face or more than one face.
+                of each picture. It does not save a picture with no face or
+                with more than one face.
               </p>
               <p>
-                <strong>These pictures show your face. They are personal data,
-                and the research makes biometric measurements from them. Send
-                only pictures of your own face, and only if you are 18 or
-                older.</strong>
+                These pictures show your face. They are personal data, and the
+                research makes biometric measurements from them. Send pictures
+                of your own face only. The sender must be 18 or older.
               </p>
               <p>
                 The server keeps the pictures private. It does not publish
                 them, and they are not in the source code repositories. The
                 research publishes numbers only. A developer of the research
                 looks at the pictures to accept or reject them. This does not
-                happen at a fixed time. If nobody accepts the pictures in 30
-                days, the server deletes them.
+                happen at a fixed time. The server deletes pictures that
+                nobody accepts in 30 days.
+              </p>
+
+              <h3>Connection with a published summary</h3>
+              <p>
+                The fuzzer has one more tick box: connect the pictures with
+                the summary that you published. With the tick, the server
+                keeps the public identifier of that summary beside the
+                pictures. For the research, that summary is then not
+                anonymous. The connection is private. The server removes it
+                when it deletes the pictures.
               </p>
 
               <h3>Receipt and how to delete the pictures</h3>
@@ -243,14 +289,14 @@
                 After you send, the fuzzer keeps a receipt with a private
                 delete token in the folder of the job on your computer. Press
                 <strong>Delete my pictures from the server</strong> in the
-                fuzzer. The server deletes the pictures and removes them from
-                the copies that the analysis uses. You can do this before and
+                fuzzer. The server deletes the pictures, and the measurements
+                that the research made from them. You can do this before and
                 after the review.
               </p>
               <p>
                 The receipt is the only way to delete the pictures yourself.
-                Use <strong>Save the receipt</strong> to keep a copy. If you
-                lost the receipt, write to the contact address.
+                Use <strong>Save the receipt</strong> to keep a copy. A person
+                who lost the receipt can write to the contact address.
               </p>
 
               <h3>Retention</h3>
@@ -264,7 +310,7 @@
               <h2>Contact</h2>
               <p>
                 Write to <a href="mailto:privacy-ghostmaxxing@vecna.eu">privacy-ghostmaxxing@vecna.eu</a>.
-                We answer in 30 days or less.
+                The maintainer answers in 30 days or less.
               </p>
               <p>
                 Reports about real surveillance systems do not go to this
