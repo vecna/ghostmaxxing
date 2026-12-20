@@ -13,3 +13,5 @@ These files are excluded from code2prompt because they are test implementation d
 `mark-ai-images.test.js` uses temporary images to verify visible JPEG/PNG marking, byte-preserving repeat runs, dry-run and error handling. It imports the maintainer tool from `scripts-dev/` and uses the existing node-canvas dependency.
 
 `false-positives-stats.test.js` tests the pure statistics of the false-positive analysis (`scripts-dev/false-positives/stats.mjs`) on a small set of invented descriptors: the four results of a search, the search in the gallery, the relation between the false match rate and the gallery size, and the summary of a full analysis.
+
+`extension-frames.test.js` tests the pure rules of the research browser extension (`extension/lib/frames.js`): the same constants, cut and head angles as the Ghostyle Fuzzer, which faces of a capture are new, the slots of the popup, and the manifest with `source: "film"`. `extension-build.test.js` tests the package (`scripts-dev/extension-build.cjs`): the permissions of the manifest, the official MediaPipe files, the colours against `styles/tokens.css`, and a zip that is the same each time.

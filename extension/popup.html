@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Ghostmaxxing research</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <img src="icons/mark.svg" alt="" width="36" height="36">
+    <div>
+      <h1>Ghostmaxxing research</h1>
+      <p>Up to 8 pictures of one actor from a film</p>
+    </div>
+  </header>
+
+  <p id="status" role="status" aria-live="polite">Loading the face model.</p>
+
+  <section aria-labelledby="foundTitle">
+    <h2 id="foundTitle">Faces in the film <span>Select to keep</span></h2>
+    <ol id="found" class="tiles" aria-label="Faces in the film"></ol>
+  </section>
+
+  <section aria-labelledby="keptTitle">
+    <h2 id="keptTitle">Pictures of one actor <span id="count">0 of 8 pictures</span></h2>
+    <ol id="kept" class="tiles" aria-label="Pictures of one actor"></ol>
+  </section>
+
+  <form id="form" autocomplete="off">
+    <label for="actor">Actor</label>
+    <label for="title">Film</label>
+    <input id="actor" name="actor" maxlength="80" required>
+    <input id="title" name="title" maxlength="80" required>
+    <button id="send" type="submit" disabled>Send</button>
+  </form>
+
+  <footer>
+    <a id="research" target="_blank" rel="noopener">About the research&nbsp;↗</a>
+    <button id="forget" type="button" hidden>Delete the last set</button>
+  </footer>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

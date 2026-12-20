@@ -40,3 +40,7 @@ EXTRACTED-text-*.md
 # scripts-dev/lab-capture.cjs render writes candidate pictures here. They are
 # things to look through, not deliverables: move the keepers into images/.
 scratch/
+
+# Browser extension: the copied third-party release files and the packages
+/extension/vendor/
+/build/

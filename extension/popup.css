@@ -1,0 +1,153 @@
+/* Popup of the Ghostmaxxing research extension.
+ *
+ * The colours are the tokens of styles/tokens.css. The size is fixed and the
+ * page never scrolls: a row of 4 faces that wait, and 2 rows of 4 pictures. */
+
+:root {
+    --gm-bg: rgb(242, 106, 27);
+    --gm-ink: #0a0a08;
+    --gm-cream: rgb(255, 241, 207);
+    --gm-pink: #ff5f8f;
+    --gm-yellow: #f0c24a;
+    --gm-green: #0b4a3c;
+    --gm-green-night: #061f1a;
+    --tile: 82px;
+    --gap: 8px;
+    --serif: "Newsreader", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    --sans: "Atkinson Hyperlegible", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+    width: 376px;
+    height: 566px;
+    margin: 0;
+    overflow: hidden;
+}
+
+body {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px;
+    background: var(--gm-bg);
+    color: var(--gm-ink);
+    font: 14px/1.35 var(--sans);
+}
+
+header { display: flex; align-items: center; gap: 10px; }
+header img { flex: none; }
+h1 { margin: 0; font: 700 21px/1.05 var(--serif); letter-spacing: -.02em; }
+header p { margin: 2px 0 0; font-size: 12px; }
+
+#status {
+    height: 42px;
+    margin: 0;
+    padding: 0 10px;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    border: 2px solid var(--gm-ink);
+    background: var(--gm-green-night);
+    color: var(--gm-cream);
+    font-size: 12.5px;
+    line-height: 1.25;
+}
+#status.is-error { background: var(--gm-ink); color: var(--gm-yellow); }
+
+section { display: flex; flex-direction: column; gap: 4px; }
+h2 {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin: 0;
+    font: 700 13px/1.2 var(--sans);
+}
+h2 span { font: 600 10.5px/1.2 var(--mono); letter-spacing: .02em; text-transform: uppercase; }
+
+.tiles {
+    display: grid;
+    grid-template-columns: repeat(4, var(--tile));
+    grid-auto-rows: var(--tile);
+    gap: var(--gap);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.tiles li {
+    position: relative;
+    border: 2px dashed rgba(10, 10, 8, .55);
+}
+.tiles li.is-filled { border: 0; }
+.tiles button {
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 2px solid var(--gm-ink);
+    background: var(--gm-cream);
+    cursor: pointer;
+}
+.tiles button:is(:hover, :focus-visible) { outline: 3px solid var(--gm-pink); outline-offset: -3px; }
+.tiles img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.tiles .tag {
+    position: absolute;
+    left: 2px;
+    bottom: 2px;
+    padding: 1px 4px;
+    background: var(--gm-cream);
+    font: 600 9.5px/1.3 var(--mono);
+    pointer-events: none;
+}
+.tiles .tag--front { background: var(--gm-yellow); }
+
+form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px var(--gap);
+}
+label { font-size: 12px; font-weight: 700; }
+input {
+    min-width: 0;
+    height: 30px;
+    padding: 0 8px;
+    border: 2px solid var(--gm-ink);
+    border-radius: 0;
+    background: var(--gm-cream);
+    color: var(--gm-ink);
+    font: inherit;
+}
+input:focus-visible { outline: 3px solid var(--gm-pink); outline-offset: -1px; }
+#send {
+    grid-column: 1 / -1;
+    height: 38px;
+    margin-top: 8px;
+    border: 2px solid var(--gm-ink);
+    border-radius: 2rem;
+    background: var(--gm-pink);
+    color: var(--gm-ink);
+    font: 700 15px/1 var(--sans);
+    cursor: pointer;
+}
+#send:is(:hover, :focus-visible):not(:disabled) { background: var(--gm-cream); }
+#send:disabled { background: rgba(255, 241, 207, .4); cursor: default; }
+
+footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: auto;
+    font-size: 12px;
+}
+footer a, footer button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: 700 12px/1.3 var(--sans);
+    text-decoration: underline;
+    text-underline-offset: .2em;
+    cursor: pointer;
+}
