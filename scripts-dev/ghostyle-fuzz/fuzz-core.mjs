@@ -837,15 +837,16 @@ export function profileRow(imprint, overlayDescriptor, imprints, detection, scor
       pitch: imprint.pitch,
       detection,
       score: round(score, 3),
-      dPair: round(euclidean(overlayDescriptor, imprint.descriptor), 4),
-      dAtlas: round(dAtlas, 4),
+      // Keep full precision for the match decision and subsequent reports.
+      dPair: euclidean(overlayDescriptor, imprint.descriptor),
+      dAtlas,
       nearestId,
       noise: imprint.noise,
    };
 }
 
 export function escapes(row, threshold = MATCH_THRESHOLD) {
-   return row.detection === 'lost' || (row.dAtlas !== null && row.dAtlas >= threshold);
+   return row.detection === 'lost' || (row.dAtlas !== null && row.dAtlas > threshold);
 }
 
 /**
@@ -857,7 +858,7 @@ export function escapes(row, threshold = MATCH_THRESHOLD) {
  *   lostRate         share of imprints where the detector found no face at all
  *                    (not even at the weak threshold): the overlay broke detection.
  *   descriptorEscape share of imprints where a face WAS found but its descriptor
- *                    is ≥ threshold from every clean imprint: the identity moved.
+ *                    is > threshold from every clean imprint: the identity moved.
  *   escapeRate = lostRate + descriptorEscape.
  *   descriptorEscapeDetected is the same count over the detected imprints only
  *   (null when none was detected): how often the overlay changes who face-api

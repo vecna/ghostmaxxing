@@ -628,8 +628,10 @@ const readout = (page) => withTimeout(page.evaluate(() => {
       return element ? String(element.textContent || '').trim() : null;
    };
    const api = window.gstmxx || {};
+   const rawDistance = document.getElementById('gm-num')?.dataset.distance;
    return {
       num: text('gm-num'),
+      distance: rawDistance === undefined ? null : Number(rawDistance),
       threshold: text('gm-thr'),
       state: text('gm-state'),
       matchThreshold: typeof api.getMatchThreshold === 'function' ? api.getMatchThreshold() : null,
@@ -1074,7 +1076,7 @@ function countFaces(raw) {
 function summarise(options, baselineReadout, samples, detectedDazzled) {
    const threshold = samples.map((sample) => sample.matchThreshold).find((value) => Number.isFinite(value))
       ?? parseDistance((samples[samples.length - 1] || baselineReadout || {}).threshold);
-   const distances = samples.map((sample) => parseDistance(sample.num)).filter((value) => value !== null);
+   const distances = samples.map((sample) => Number.isFinite(sample.distance) ? sample.distance : parseDistance(sample.num)).filter((value) => value !== null);
    const states = [...new Set(samples.map((sample) => sample.state).filter(Boolean))];
    const faceLost = detectedDazzled === false || (!distances.length && states.some((state) => /no face/i.test(state)));
 
@@ -1205,7 +1207,7 @@ async function writeVisualLog(result, options) {
    const matchedColor = '#ff6b6b';
    for (const distance of result.distances) {
       const dx = barX + Math.min(1, distance / scaleMax) * barW;
-      ctx.fillStyle = result.threshold !== null && distance >= result.threshold ? escapedColor : matchedColor;
+      ctx.fillStyle = result.threshold !== null && distance > result.threshold ? escapedColor : matchedColor;
       ctx.beginPath(); ctx.arc(dx, barY + barH / 2, 8, 0, Math.PI * 2); ctx.fill();
    }
    if (result.outcome === 'no-face') {

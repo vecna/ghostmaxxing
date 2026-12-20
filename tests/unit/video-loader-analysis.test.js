@@ -7,12 +7,18 @@ import {
   cosineSimilarity,
   createTriggerDetector,
   euclideanDistance,
+  isAboveFaceDistanceThreshold,
   median,
   medianAbsoluteDeviation,
   visualDrift,
 } from '../../lab-js/video-loader/analysis.js';
 
 describe('video-loader analysis policy', () => {
+  it('recognises the face at the threshold and only flags larger distances', () => {
+    expect([0.59999, 0.60, 0.60001, null].map(distance => isAboveFaceDistanceThreshold(distance)))
+      .toEqual([false, false, true, false]);
+  });
+
   it('computes vector metrics and robust statistics', () => {
     expect(euclideanDistance([0, 0], [3, 4])).toBe(5);
     expect(cosineSimilarity([1, 0], [1, 0])).toBeCloseTo(1);

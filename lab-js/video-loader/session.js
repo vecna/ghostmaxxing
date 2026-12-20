@@ -7,6 +7,8 @@
  * post-processing without rendering the editorial output again.
  */
 
+import { isAboveFaceDistanceThreshold } from './analysis.js';
+
 /** Current machine-readable session and log schema version. */
 export const VIDEO_ANALYSIS_SCHEMA_VERSION = 4;
 
@@ -149,7 +151,8 @@ export function recordEvidenceObservation(session, observation, mergeWindowSecon
 
    const divergent = event.observations.filter((item) => (
       item.outcome === 'divergent'
-      && (Number.isFinite(item.faceDistance) || item.mediaPipeComparable === true)
+      && (isAboveFaceDistanceThreshold(item.faceDistance, item.faceThreshold ?? session.config.faceDistanceThreshold)
+         || (!Number.isFinite(item.faceDistance) && item.mediaPipeComparable === true))
    ));
    if (divergent.length >= 2 && event.status !== 'confirmed') {
       event.status = 'confirmed';
@@ -170,8 +173,7 @@ export function recordEvidenceObservation(session, observation, mergeWindowSecon
       session.summary.confirmedEvents += 1;
    }
    const distanceDivergences = divergent.filter((item) => (
-      Number.isFinite(item.faceDistance)
-      && item.faceDistance >= (item.faceThreshold ?? session.config.faceDistanceThreshold)
+      isAboveFaceDistanceThreshold(item.faceDistance, item.faceThreshold ?? session.config.faceDistanceThreshold)
    ));
    const missingDetections = divergent.filter((item) => (
       item.mediaPipeComparable === true && item.faceApiDetected === false

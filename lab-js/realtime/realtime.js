@@ -24,6 +24,7 @@ import {
   compareConditions,
   euclidean,
 } from './realtime-capture.js';
+import { t } from '../i18n.js';
 import { createGallery } from './realtime-gallery.js';
 import { createRadialGraph } from './realtime-radial.js';
 import { canUseGuideShortcut, createBaselineGuide } from './realtime-guide.js';
@@ -92,6 +93,7 @@ const runtime = {
   equalizerRows: [],
   equalizerLit: new Int16Array(DESCRIPTOR_SIZE).fill(-1),
   distanceBuffer: [],
+  currentDistance: null,
   frameRequestId: null,
   flushTimerId: null,
   hiddenStopTimerId: null,
@@ -265,6 +267,7 @@ function setTrackingState(state) {
  * @returns {void}
  */
 function setDistanceValue(value) {
+  runtime.currentDistance = Number.isFinite(value) ? value : null;
   if (!els.distanceValue) return;
   els.distanceValue.textContent = Number.isFinite(value) ? value.toFixed(3) : '—';
 }
@@ -910,7 +913,7 @@ async function processTrackingFrame(detection) {
     );
   } else {
     setStatus(
-      'Above the noise floor, below 0.60 — still reads as a match.',
+      t('realtime_distance_match'),
       false,
       'valid',
       'valid:between',
@@ -976,7 +979,8 @@ async function captureNow() {
   canvas.height = Math.round(els.video.videoHeight * scale);
   canvas.getContext('2d').drawImage(els.video, 0, 0, canvas.width, canvas.height);
 
-  const distance = Number(els.distanceValue.textContent) || 0;
+  const distance = runtime.currentDistance;
+  if (distance === null) return;
   await storeCapture(canvas, distance, 'manual');
 }
 

@@ -20,7 +20,7 @@ function reportFixture() {
       dPair: distance === null ? null : distance + 0.05,
     }));
     const lost = distances.filter((value) => value === null).length;
-    const descriptor = distances.filter((value) => value !== null && value >= 0.6).length;
+    const descriptor = distances.filter((value) => value !== null && value > 0.6).length;
     return {
       recipeId,
       seed,
@@ -58,7 +58,7 @@ function reportFixture() {
       skinSwatch: { hexForDisplay: '#b98065', lab: [61, 18, 16], lRange: [48, 73] },
     },
     trials: [
-      trial('recipe-one', 10, [0.42, 0.72]),
+      trial('recipe-one', 10, [0.60, 0.72]),
       trial('recipe-one', 11, [null, 0.65]),
       trial('recipe-two', 20, [0.31, 0.68]),
       trial('recipe-two', 21, [0.48, null]),
@@ -70,6 +70,7 @@ test('print view expands every recipe and explains visualizations once', async (
   await page.setContent(buildReportHtml(reportFixture()));
 
   await expect(page.getByRole('link', { name: 'How to read this report' })).toHaveAttribute('href', 'https://ghostmaxxing.vecna.eu/docs/guides/localfuzzer-report.html');
+  await expect(page.locator('#summary')).toContainText('identity moved, given a face was found: 66.7%');
   await page.evaluate(() => window.dispatchEvent(new Event('beforeprint')));
 
   const printRecipes = page.locator('#printReport > .print-recipe');

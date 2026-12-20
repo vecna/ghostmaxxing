@@ -701,7 +701,7 @@ export function createSpikeDetector(options) {
     noteCapture(value) {
       lastCaptureAt = Date.now();
       sessionBest = Math.max(sessionBest, value);
-      if (value >= threshold) crossedThreshold = true;
+      if (value > threshold) crossedThreshold = true;
       runStartedAt = 0;
     },
 
@@ -714,7 +714,7 @@ export function createSpikeDetector(options) {
     update(value) {
       const now = Date.now();
       const beatsBest = value >= sessionBest + bestMargin;
-      const crosses = !crossedThreshold && value >= threshold;
+      const crosses = !crossedThreshold && value > threshold;
       const interesting = beatsBest || crosses;
 
       if (!interesting) {

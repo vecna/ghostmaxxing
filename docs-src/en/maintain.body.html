@@ -41,8 +41,8 @@
           <section id="more">
             <h2>Pages for the complex scripts</h2>
             <ul>
-              <li><a href="/docs/maintain/lab-capture.html">lab-capture.cjs</a>: draw the lab layers on a picture, measure a distance, make the workshop screenshots.</li>
-              <li><a href="/docs/maintain/ghostyle-fuzzer.html">Ghostyle Fuzzer</a>: the Docker image, its build and its publication.</li>
+              <li><a href="/docs/maintain/lab-capture.html">lab-capture.cjs</a>: draw the lab layers on a picture, measure a distance, make the workshop screenshots. Distances at or below 0.60 use the match colour.</li>
+              <li><a href="/docs/maintain/ghostyle-fuzzer.html">Ghostyle Fuzzer</a>: the Docker image, its build and its publication. The fuzzer scores full-precision distances above 0.60 as escapes and recomputes scores from stored rows when it generates a report. Older rows may contain rounded distances.</li>
               <li><a href="/docs/maintain/globaleaks-channels.html">GlobaLeaks channels</a>: the questionnaires of the reporting channel at NINA.</li>
               <li><a href="/docs/maintain/receiving-submissions.html">Receiving submissions</a>: how the recipients handle a report.</li>
             </ul>
@@ -164,7 +164,7 @@
                   <li><code>--headed</code>: show the browser.</li>
                   <li><code>--clips</code>, <code>--clip-before</code> (default 2), <code>--clip-after</code> (default 3): also write clips. Needs ffmpeg.</li>
                 </ul>
-                <p>Changes: <code>report.json</code>, <code>report.html</code>, <code>timeline.svg</code>, <code>frames/</code> and <code>analysis.ndjson</code> in the output folder. It does not change the video. <a href="/docs/develop/video-analyser.html">How the Video Analyser measures</a>.</p></article>
+                <p>Changes: <code>report.json</code>, <code>report.html</code>, <code>timeline.svg</code>, <code>frames/</code> and <code>analysis.ndjson</code> in the output folder. It does not change the video. Identity-distance events require a distance above 0.60. <a href="/docs/develop/video-analyser.html">How the Video Analyser measures</a>.</p></article>
 
               <article class="docs-maintenance-item" id="false-positives"><h3>false-positives.cjs</h3>
                 <p><code>node scripts-dev/false-positives.cjs measure|analyse|page [options]</code></p>

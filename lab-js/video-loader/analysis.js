@@ -11,6 +11,16 @@
 export const DEFAULT_FACE_DISTANCE_THRESHOLD = 0.6;
 
 /**
+ * Tests whether a measured face distance exceeds the match threshold.
+ * @param {number|null} distance Face-api descriptor distance.
+ * @param {number} [threshold] Match threshold.
+ * @returns {boolean} True for a finite distance strictly above the threshold.
+ */
+export function isAboveFaceDistanceThreshold(distance, threshold = DEFAULT_FACE_DISTANCE_THRESHOLD) {
+   return Number.isFinite(distance) && distance > threshold;
+}
+
+/**
  * Computes Euclidean distance between equal-length vectors. The Video Analyser
  * uses this metric for face-api descriptors: `buildFaceBaseline()` uses it to
  * choose the representative descriptor and measure baseline spread, while the

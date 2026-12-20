@@ -22,6 +22,7 @@ import {
    buildFaceBaseline,
    createTriggerDetector,
    euclideanDistance,
+   isAboveFaceDistanceThreshold,
    visualDrift,
 } from './analysis.js';
 import {
@@ -504,7 +505,7 @@ export function createVideoAnalysisController(video, overrides = {}) {
          ? 'not-comparable'
          : !detection
             ? 'no-2d-face'
-            : faceDistance >= config.faceDistanceThreshold
+            : isAboveFaceDistanceThreshold(faceDistance, config.faceDistanceThreshold)
                ? 'above-threshold'
                : 'below-threshold';
       const sample = appendSample(session, {
@@ -593,8 +594,7 @@ export function createVideoAnalysisController(video, overrides = {}) {
             ? euclideanDistance(detection.descriptor, session.baseline.descriptor)
             : null;
          const detectorMissing = !detection;
-         const identityDistance = Number.isFinite(faceDistance)
-            && faceDistance >= config.faceDistanceThreshold;
+         const identityDistance = isAboveFaceDistanceThreshold(faceDistance, config.faceDistanceThreshold);
          const retainsEvidence = event.classification === 'identity-distance'
             ? identityDistance
             : event.classification === 'detector-divergence'
@@ -1012,7 +1012,7 @@ export function createVideoAnalysisController(video, overrides = {}) {
                const faceDistance = detection?.descriptor
                   ? euclideanDistance(detection.descriptor, session.baseline.descriptor)
                   : null;
-               const divergent = !detection || faceDistance >= config.faceDistanceThreshold;
+               const divergent = !detection || isAboveFaceDistanceThreshold(faceDistance, config.faceDistanceThreshold);
                const observation = {
                   mediaTime: currentTime,
                   outcome: divergent ? 'divergent' : 'matched',

@@ -88,6 +88,8 @@ export function createWorkshopUi(doc, actions) {
       bar.title = label;
       faceNumber.textContent = who;
       number.textContent = reading?.distance?.toFixed(3) ?? '—';
+      if (Number.isFinite(reading?.distance)) number.dataset.distance = String(reading.distance);
+      else delete number.dataset.distance;
       if (status.textContent !== label) status.textContent = label;
 
       const visible = new Set();

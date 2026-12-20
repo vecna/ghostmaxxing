@@ -147,7 +147,7 @@ at a distance threshold of 0.6, the model reaches 99.38% accuracy on LFW.
 The docs state the plain-language rule: descriptors closer than 0.6 are
 generally the same person, further apart generally are not.</p>
           <p><code>face-api.js</code> inherits this as the default <code>distanceThreshold</code> in its
-          <a href="https://github.com/vladmandic/face-api"><code>FaceMatcher</code></a>.</p>
+          <a href="https://github.com/vladmandic/face-api"><code>FaceMatcher</code></a>. Ghostmaxxing counts a measured distance of exactly 0.60 as a match.</p>
           <h3 id="what-99-38-actually-measures">What &quot;99.38%&quot; actually measures</h3>
           <p>It is a verification figure on a specific protocol: given a pair of images,
 correctly say same/different, on LFW's balanced 6,000-pair test. It is not:</p>

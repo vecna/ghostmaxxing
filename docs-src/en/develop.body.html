@@ -44,7 +44,7 @@
                 <tr><td>Video Analyser</td><td><code>loader.js</code>, <code>video-loader/</code></td><td>Sample a recorded video, find the events, write the report and the log.</td></tr>
               </tbody>
             </table>
-            <p>The match threshold is 0.60 in all the tools: <code>MATCH_THRESHOLD</code> in <code>workshop/recognition.js</code> and <code>realtime/realtime.js</code>, <code>DEFAULT_FACE_DISTANCE_THRESHOLD</code> in <code>video-loader/analysis.js</code>, and <code>MATCH_THRESHOLD</code> in <code>scripts-dev/ghostyle-fuzz/fuzz-core.mjs</code>. If you change it, change all four.</p>
+            <p>The match threshold is 0.60 in all the tools: <code>MATCH_THRESHOLD</code> in <code>workshop/recognition.js</code> and <code>realtime/realtime.js</code>, <code>DEFAULT_FACE_DISTANCE_THRESHOLD</code> in <code>video-loader/analysis.js</code>, and <code>MATCH_THRESHOLD</code> in <code>scripts-dev/ghostyle-fuzz/fuzz-core.mjs</code>. If you change it, change all four. A distance at or below the threshold is a match. A distance above it is a non-match. Apply this rule to comparisons, event triggers and report statistics.</p>
           </section>
 
           <section id="plugin-contract">

@@ -2457,6 +2457,21 @@ export const messages = {
       en: 'Faces in memory',
       pt: 'Rostos na memória',
    },
+   loader_face_distance_above: {
+      en: "The face-api distance is above the {threshold} threshold.",
+      it: "La distanza face-api è superiore alla soglia di {threshold}.",
+      pt: "A distância face-api está acima do limiar de {threshold}.",
+   },
+   loader_face_distance_match: {
+      en: "The face-api distance is at or below the {threshold} threshold.",
+      it: "La distanza face-api è uguale o inferiore alla soglia di {threshold}.",
+      pt: "A distância face-api está no limiar de {threshold} ou abaixo dele.",
+   },
+   realtime_distance_match: {
+      en: "Above the noise floor, at or below 0.60. The model still matches the face.",
+      it: "Sopra il livello di rumore, a 0,60 o meno. Il modello riconosce ancora il volto.",
+      pt: "Acima do nível de ruído, a 0,60 ou menos. O modelo ainda reconhece o rosto.",
+   },
    loader_2d_threshold: {
       context: 'loader.html:71',
       it: 'Soglia 2D',

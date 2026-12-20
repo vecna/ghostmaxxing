@@ -21,6 +21,8 @@ import {
    recipeHash,
    rgbToLab,
    scoreProfile,
+   profileRow,
+   escapes,
    selectTop,
    stratifiedSubset,
    trialSeed,
@@ -127,6 +129,18 @@ describe('ghostyle-fuzz core: scores', () => {
       expect(s.lost).toBe(1);
       const lost = scoreProfile([row(0, null, 'lost'), row(1, null, 'lost')]);
       expect(lost).toMatchObject({ escapeRate: 1, worstCase: null, allLost: true });
+   });
+
+   it('uses the unrounded distance and treats exactly 0.60 as a match', () => {
+      const imprint = { id: 0, descriptor: [0] };
+      const rows = [0.59999, 0.60, 0.60001].map(distance =>
+         profileRow(imprint, [distance], [imprint], 'ok', 1));
+      expect(rows.map(item => item.dAtlas)).toEqual([0.59999, 0.60, 0.60001]);
+      expect(rows.map(item => escapes(item))).toEqual([false, false, true]);
+      expect(scoreProfile([...rows, row(3, null, 'lost')])).toMatchObject({
+         escapeRate: 0.5, lostRate: 0.25, descriptorEscape: 0.25,
+         descriptorEscapeDetected: 0.3333,
+      });
    });
 
    it('finds the Pareto front on (escapeRate, worstCase)', () => {

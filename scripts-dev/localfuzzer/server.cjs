@@ -732,7 +732,7 @@ function ghostylesReadme(job) {
       '(see https://ghostmaxxing.vecna.eu/docs/guides/localfuzzer-report.html and https://ghostmaxxing.vecna.eu/docs/develop/ghostyle-authoring.html).',
       '',
       'escape = lost + descriptor: "lost" is the share of poses where the detector found no face, "descriptor" the',
-      'share where a face was found but its descriptor is ≥ 0.6 from every clean pose (the identity moved).',
+      'share where a face was found but its descriptor is > 0.60 from every clean pose (the identity moved).',
    ];
    if (summary && summary.materialised && summary.materialised.length) {
       lines.push('', 'Best Ghostyles (escape = lost + descriptor, face covered)');

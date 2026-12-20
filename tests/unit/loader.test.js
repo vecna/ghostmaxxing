@@ -13,11 +13,16 @@ const runtime = vi.hoisted(() => ({
   exportBundle: vi.fn(),
 }));
 
-vi.mock('../../lab-js/i18n.js', () => ({
-  initI18n: vi.fn(),
-  setupLocaleSelect: vi.fn(),
-  applyI18n: vi.fn(),
-}));
+vi.mock('../../lab-js/i18n.js', async importOriginal => {
+  const actual = await importOriginal();
+  return {
+    ...actual,
+    t: (key, params) => actual.i18n(key, 'en', params),
+    initI18n: vi.fn(),
+    setupLocaleSelect: vi.fn(),
+    applyI18n: vi.fn(),
+  };
+});
 
 vi.mock('../../lab-js/video-loader/controller.js', () => ({
   createVideoAnalysisController: () => ({
@@ -406,6 +411,7 @@ describe('loader UI adapter', () => {
 
     expect(runtime.analyzeFrame).toHaveBeenCalledWith(7);
     expect(document.querySelector('.loader-event--manual h3').textContent).toContain('Manual frame check');
+    expect(document.querySelector('.loader-event--manual .loader-event__warning').textContent).toContain('above the 0.6000 threshold');
     expect(document.getElementById('analysisMessage').textContent).toContain('face-api distance 0.7100');
   });
 

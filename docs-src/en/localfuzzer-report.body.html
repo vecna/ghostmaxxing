@@ -2,7 +2,7 @@
         <span class="content-page__kicker"><a href="/docs/#tools">Primary tools</a></span>
         <h1 id="fuzzer-report-title">Read a Ghostyle Fuzzer report</h1>
         <p class="content-page__lead">The report compares each head position in your video with the same position after the fuzzer adds a pattern.</p>
-        <p class="content-page__deck"><strong>The report counts a test as “Escaped” if the detector found no face or the distance was 0.60 or higher.</strong> Read <a href="/docs/understand/#limits">why a result is not a guarantee</a>.</p>
+        <p class="content-page__deck"><strong>The report counts a test as “Escaped” if the detector found no face or the distance was above 0.60.</strong> Read <a href="/docs/understand/#limits">why a result is not a guarantee</a>.</p>
         <div class="content-page__actions">
           <a class="docs-link docs-link--primary" href="#numbers">The numbers</a>
           <a class="docs-link" href="/docs/guides/localfuzzer.html">Use the Ghostyle Fuzzer</a>
@@ -30,15 +30,16 @@
 
           <section id="numbers">
             <h2>The numbers</h2>
+            <p>The fuzzer now scores the full distance before rounding it for display. Earlier reports may count 0.60 as an escape. When you generate a report again, the fuzzer uses the stored distances. Run the trials again to recover the full precision of older rounded readings.</p>
             <p>A distance is not a percentage. The <a href="/docs/glossary/">glossary</a> defines atlas, imprint, <code>dPair</code>, <code>dAtlas</code>, escape rate, margin and Pareto front.</p>
             <table>
               <thead><tr><th>Number</th><th>Definition</th><th>How to read it</th></tr></thead>
               <tbody>
                 <tr><td><code>dPair</code></td><td>Distance from the painted imprint to the clean imprint of the same frame.</td><td>How far the Ghostyle moved this pose.</td></tr>
                 <tr><td><code>dAtlas</code></td><td>Smallest distance from the painted imprint to all the clean imprints of the atlas.</td><td>The stricter result. It is never larger than <code>dPair</code>.</td></tr>
-                <tr><td><code>escape rate</code></td><td>Part of the imprints where the face was lost or <code>dAtlas</code> was at or above the threshold.</td><td>How many poses of this video escaped.</td></tr>
+                <tr><td><code>escape rate</code></td><td>Part of the imprints where the face was lost or <code>dAtlas</code> was above the threshold.</td><td>How many poses of this video escaped.</td></tr>
                 <tr><td><code>lost rate</code></td><td>Part of the imprints where the detector found no face.</td><td>A failure of detection. These rows have no distance.</td></tr>
-                <tr><td><code>descriptor escape</code></td><td>Part of the imprints where the detector found a face and <code>dAtlas</code> was at or above the threshold.</td><td>A failure of comparison. <code>escape = lost + descriptor</code>.</td></tr>
+                <tr><td><code>descriptor escape</code></td><td>Part of the imprints where the detector found a face and <code>dAtlas</code> was above the threshold.</td><td>A failure of comparison. <code>escape = lost + descriptor</code>.</td></tr>
                 <tr><td><code>descriptor | detected</code></td><td>Descriptor escapes divided by the rows with a detected face.</td><td>How frequently the comparison failed when the detector found a face.</td></tr>
                 <tr><td><code>worst case</code></td><td>Smallest <code>dAtlas</code> of the trial.</td><td>The pose that the model recognises most easily. One recognised frame can be sufficient for a camera.</td></tr>
                 <tr><td><code>median margin</code></td><td>Median of <code>dAtlas − threshold</code>.</td><td>Positive: most poses are above the threshold. Negative: most poses are below it.</td></tr>
@@ -48,7 +49,7 @@
             <div class="docs-report-example">
               <span class="docs-report-example__label">Example</span>
               <p><strong>escape 42% = lost 18% + descriptor 24%</strong></p>
-              <p>Of 50 clean poses, 21 escaped: 9 with no detected face and 12 with a distance at or above the threshold. <code>descriptor | detected</code> is 29%: 12 of the 41 rows with a detected face. A <code>worst case</code> of 0.31 means that the model easily recognises one pose or more.</p>
+              <p>Of 50 clean poses, 21 escaped: 9 with no detected face and 12 with a distance above the threshold. <code>descriptor | detected</code> is 29%: 12 of the 41 rows with a detected face. A <code>worst case</code> of 0.31 means that the model easily recognises one pose or more.</p>
             </div>
           </section>
 
@@ -66,7 +67,7 @@
 
           <section id="leaderboard">
             <h2>2 · Leaderboard</h2>
-            <p>Escape is lost + descr. Lost: the detector found no face. Descr: the detector found a face and its distance from all the clean poses was at or above the threshold. Worst is the smallest dAtlas. Margin is the median distance above or below the threshold. Coverage is the part of the face oval that has paint on it.</p>
+            <p>Escape is lost + descr. Lost: the detector found no face. Descr: the detector found a face and its distance from all the clean poses was above the threshold. Worst is the smallest dAtlas. Margin is the median distance above or below the threshold. Coverage is the part of the face oval that has paint on it.</p>
             <p>A Pareto badge shows a trial on the Pareto front.</p>
             <p>Sort by the column that answers your question: descriptor escape for a change of identity, lost rate for a failure of detection, worst case for a Ghostyle with no easy pose.</p>
           </section>
@@ -77,11 +78,11 @@
             <p>A saved trial has links to its Ghostyle file, a CSV file with one row for each pose, and a sheet of pose images.</p>
 
             <h3 id="profile">Evasion profile</h3>
-            <p>Each mark is one clean pose at its time in the video. dAtlas is the distance to the nearest clean pose. dPair is the distance to the same frame. A value at or above the threshold escapes. A triangle means that the detector found no face, thus there is no distance. The grey band is the normal change between clean poses.</p>
+            <p>Each mark is one clean pose at its time in the video. dAtlas is the distance to the nearest clean pose. dPair is the distance to the same frame. A value above the threshold escapes. A triangle means that the detector found no face, thus there is no distance. The grey band is the normal change between clean poses.</p>
             <p>If <code>dPair</code> is above the threshold and <code>dAtlas</code> is not, the Ghostyle moved the face away from its own clean frame but near a different clean pose.</p>
 
             <h3 id="pose-map">Pose map</h3>
-            <p>Each cell is one head angle: left-right by up-down. Red is below the threshold. Teal is at or above it. × means that the detector found no face. Grey means that face-api did not recognise the clean pose, thus the fuzzer cannot score it.</p>
+            <p>Each cell is one head angle: left-right by up-down. Red is below the threshold, cream is at the threshold (a match), and teal is above it. × means that the detector found no face. Grey means that face-api did not recognise the clean pose, thus the fuzzer cannot score it.</p>
             <p>Look for areas of teal cells that touch. A Ghostyle that works on one extreme pose only is less reliable.</p>
           </section>
 

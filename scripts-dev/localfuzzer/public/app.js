@@ -652,7 +652,7 @@ function renderDetail(job) {
       body.push(h('h3', {}, 'The video, as face-api sees it'), h('p', { class: 'small' },
          `${a.imprints} imprints (clean poses), yaw ${a.yaw.map((v) => v.toFixed(0)).join('..')}°, pitch ${a.pitch.map((v) => v.toFixed(0)).join('..')}°; face scale ${a.pxPerCm.toFixed(1)} px/cm; sharpness ${Math.round(a.sharpnessMedian)}; clean detection score ${a.cleanScoreMean.toFixed(2)}; noise between neighbouring poses ${a.noiseFloor.median} (p90 ${a.noiseFloor.p90}, the identity threshold is ${s.threshold}); ${a.unrecognisedBins} pose(s) seen but never recognised clean.`),
          h('p', { class: 'muted small' }, 'Sharper, larger faces let the overlays move the identity; blurry or small faces mostly make the detector lose the face. Escape rates of videos with different numbers of imprints are not on the same scale: compare videos with "Compare selected".'));
-      body.push(h('h3', {}, 'Results per cell'), h('div', { class: 'legend' }, h('span', { style: '--c:var(--lost)' }, 'detector lost the face'), h('span', { style: '--c:var(--descr)' }, 'face found, identity moved ≥ 0.6')),
+      body.push(h('h3', {}, 'Results per cell'), h('div', { class: 'legend' }, h('span', { style: '--c:var(--lost)' }, 'detector lost the face'), h('span', { style: '--c:var(--descr)' }, 'face found, identity moved > 0.60')),
          h('div', { class: 'tablewrap' }, h('table', {},
             h('thead', {}, h('tr', {}, ...['recipe', 'trials', 'escape (mean)', '', '= lost', '+ identity', 'identity | detected', 'face covered', 'best'].map((t) => h('th', {}, t)))),
             h('tbody', {}, ...s.recipes.map((r) => h('tr', {},

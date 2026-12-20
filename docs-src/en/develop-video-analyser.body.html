@@ -187,8 +187,8 @@ controls whether the frame is considered comparable; face-api is also run when
 it is not, because a direct request should return the available diagnostic
 distance rather than silently do nothing. The interpretation is one of:</p>
           <ul>
-          <li><code>below-threshold</code>: comparable frame and face-api L2 below <code>0.6000</code>;</li>
-          <li><code>above-threshold</code>: comparable frame and L2 at or above <code>0.6000</code>;</li>
+          <li><code>below-threshold</code>: comparable frame and face-api L2 at or below <code>0.6000</code>;</li>
+          <li><code>above-threshold</code>: comparable frame and L2 above <code>0.6000</code>;</li>
           <li><code>no-2d-face</code>: comparable MediaPipe crop but no face-api descriptor;</li>
           <li><code>not-comparable</code>: MediaPipe geometry or exposure rejected the crop, so any
 face-api value is diagnostic context only.</li>
@@ -371,7 +371,7 @@ evidence.</p>
           <p>A face-api observation is divergent when either:</p>
           <ul>
           <li>MediaPipe has a comparable face crop but face-api returns no detection; or</li>
-          <li>face-api returns a descriptor with L2 distance greater than or equal to 0.6.</li>
+          <li>face-api returns a descriptor with L2 distance greater than 0.6.</li>
           </ul>
           <p>One divergent result creates a candidate. Two divergent observations within a
 three-second media window confirm the event. This confirmation rule rejects
@@ -499,8 +499,7 @@ refresh documentation. A future vendor refresh should pin the package version
 or record a digest. Reports record model labels so results are not silently
 presented as timeless or implementation-independent.</p>
           <p>The vendored FaceMatcher default is <code>0.6</code> and accepts a match when the L2
-distance is strictly below that threshold. The Video Analyser therefore uses
-          <code>0.6</code> as its default identity-distance threshold. The threshold and the
+distance is strictly below that threshold. The Video Analyser uses the same value as its default identity-distance threshold and counts a distance of 0.60 as a match, like the other Ghostmaxxing tools. The threshold and the
 baseline spread are recorded in each report and technical log.</p>
           <h2 id="browser-automation-contract">Browser automation contract</h2>
           <p>The UI and Playwright use the same file input and the same browser API. The

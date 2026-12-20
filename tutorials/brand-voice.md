@@ -56,7 +56,7 @@ Rules for the names:
 - The line below the site name is "Makeup that confuses face recognition".
 - Do not rename files, routes, functions or model names to agree with a display name.
 - **Ghostyle**: a digital makeup pattern you can try on your face. Explain the camera overlay in guides and the JavaScript file in technical documentation. Write "Ghostyle" and "Ghostyles". Give the definition at the first mention on a public page. Do not call it a filter or an effect.
-- **Match threshold** is the technical term, and its value is 0.60 in all the tools. Link it to `/docs/glossary/#match-threshold`. The homepage calls it the **match line**. Do not use other words for it.
+- **Match threshold** is the technical term, and its value is 0.60 in all the tools. A distance at or below 0.60 is a match. A distance above 0.60 is a non-match. Link it to `/docs/glossary/#match-threshold`. The homepage calls it the **match line**. Do not use other words for it.
 
 ## 3. How to write
 

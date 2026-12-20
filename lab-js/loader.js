@@ -7,7 +7,7 @@
  * Playwright can drive exactly the same behaviour as a person using the page.
  */
 
-import { applyI18n, initI18n, setupLocaleSelect } from './i18n.js';
+import { applyI18n, initI18n, setupLocaleSelect, t } from './i18n.js';
 import { createVideoAnalysisController } from './video-loader/controller.js';
 import {
    applyEditorialCommand,
@@ -549,9 +549,9 @@ function createEventCard(event, session) {
       const interpretation = document.createElement('p');
       interpretation.className = 'loader-event__warning';
       interpretation.textContent = event.interpretation === 'above-threshold'
-         ? `The face-api distance is at or above the ${(best?.faceThreshold ?? 0.6).toFixed(4)} threshold.`
+         ? t('loader_face_distance_above', { threshold: (best?.faceThreshold ?? 0.6).toFixed(4) })
          : event.interpretation === 'below-threshold'
-            ? `The face-api distance is below the ${(best?.faceThreshold ?? 0.6).toFixed(4)} threshold.`
+            ? t('loader_face_distance_match', { threshold: (best?.faceThreshold ?? 0.6).toFixed(4) })
             : event.interpretation === 'no-2d-face'
                ? 'MediaPipe retained a comparable crop, but face-api returned no 2D face.'
                : 'This frame did not meet MediaPipe comparability limits; any face-api value is shown only as diagnostic context.';

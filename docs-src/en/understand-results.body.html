@@ -13,8 +13,8 @@
           <section id="distance">
             <h2>The distance and the match threshold</h2>
             <p>The model changes each face into a <a href="/docs/glossary/#descriptor">descriptor</a> of 128 numbers. The distance is the <a href="/docs/glossary/#euclidean-distance">Euclidean distance</a> between two descriptors: the saved face and the face in the camera.</p>
-            <p>Ghostyle Showroom and Makeup Lab use a <a href="/docs/glossary/#match-threshold">match threshold</a> of 0.60. The model matches the faces at or below 0.60.</p>
-            <p>Ghostyle Fuzzer uses a separate count in its report. It counts distances of 0.60 or higher and cases where the detector finds no face as “Escaped”. At exactly 0.60, the report includes a result that the Showroom and Lab count as a match.</p>
+            <p>All tools that compare faces use a <a href="/docs/glossary/#match-threshold">match threshold</a> of 0.60. The model matches the faces at or below 0.60. The tools compare the full distance, even when the displayed number is rounded.</p>
+            <p>Ghostyle Fuzzer counts a test as “Escaped” when the distance exceeds 0.60 or when the detector finds no face.</p>
           </section>
 
           <section id="colours">

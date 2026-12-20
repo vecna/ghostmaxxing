@@ -271,10 +271,10 @@ function defaultEventCaption(event, threshold) {
    if (event.classification === 'manual-frame-check') {
       const evidence = event.evidence?.at(-1);
       if (event.interpretation === 'above-threshold') {
-         return `A person requested this comparison. Its face-api distance ${Number(evidence?.faceDistance).toFixed(4)} is at or above the ${threshold} threshold; this is one explicit check, not a repeated automatic transition.`;
+         return `A person requested this comparison. Its face-api distance ${Number(evidence?.faceDistance).toFixed(4)} is above the ${threshold} threshold; this is one explicit check, not a repeated automatic transition.`;
       }
       if (event.interpretation === 'below-threshold') {
-         return `A person requested this comparison. Its face-api distance ${Number(evidence?.faceDistance).toFixed(4)} is below the ${threshold} threshold.`;
+         return `A person requested this comparison. Its face-api distance ${Number(evidence?.faceDistance).toFixed(4)} is at or below the ${threshold} threshold.`;
       }
       if (event.interpretation === 'no-2d-face') {
          return 'A person requested this comparison. MediaPipe retained a comparable crop, but face-api returned no 2D face.';
@@ -282,7 +282,7 @@ function defaultEventCaption(event, threshold) {
       return 'A person requested this comparison, but the frame did not meet MediaPipe comparability limits. Any face-api result is diagnostic context only.';
    }
    if (event.classification === 'identity-distance') {
-      return `Repeated comparable frames returned face-api descriptor distances at or above ${threshold}.`;
+      return `Repeated comparable frames returned face-api descriptor distances above ${threshold}.`;
    }
    if (event.classification === 'detector-divergence') {
       return 'MediaPipe retained a comparable face mesh while face-api returned no 2D face in repeated checks. Review pose and occlusion before attributing this to makeup.';

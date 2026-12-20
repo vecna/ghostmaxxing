@@ -3,6 +3,7 @@ import {
   compareConditions,
   createBaselineCollector,
   createQualityGate,
+  createSpikeDetector,
   euclidean,
   medoid,
   summarizeConditions,
@@ -11,6 +12,20 @@ import {
 
 describe('realtime temporal measurement helpers', () => {
   afterEach(() => vi.useRealTimers());
+
+  it('captures the first sustained distance strictly above the match threshold', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(10000);
+    const detector = createSpikeDetector({ sustainMs: 100, bestMargin: 0.05, threshold: 0.6, cooldownMs: 0 });
+    detector.noteCapture(0.59);
+    expect(detector.update(0.6).candidate).toBe(false);
+    detector.noteCapture(0.6);
+    expect(detector.update(0.60001).candidate).toBe(true);
+    vi.advanceTimersByTime(100);
+    expect(detector.update(0.60001)).toMatchObject({ capture: true, kind: 'crossing' });
+    detector.noteCapture(0.60001);
+    expect(detector.update(0.60001).candidate).toBe(false);
+  });
 
   it('uses a real descriptor as medoid and reports Euclidean spread', () => {
     const descriptors = [[0, 0], [0.1, 0], [0.2, 0]];

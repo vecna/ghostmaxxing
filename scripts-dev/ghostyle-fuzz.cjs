@@ -804,8 +804,7 @@ async function trial(options) {
 
 /**
  * The trial lines of an atlas directory, one per (recipe, seed): the latest
- * line, a complete sweep beating a pruned one. Scores written by 1.0.0 get the
- * 1.1.0 split (lostRate, descriptorEscape) recomputed from their rows.
+ * line, a complete sweep beating a pruned one. Scores are recomputed from the stored rows with the current match rule.
  */
 function loadTrials(dir) {
    const lines = readNdjson(path.join(dir, 'trials.ndjson'));
@@ -816,7 +815,7 @@ function loadTrials(dir) {
       const previous = byKey.get(key);
       if (!previous || previous.pruned || !line.pruned) byKey.set(key, line);
    }
-   const trials = [...byKey.values()].map((line) => ({ ...line, scores: { ...core.scoreProfile(line.rows), ...line.scores } }));
+   const trials = [...byKey.values()].map((line) => ({ ...line, scores: { ...line.scores, ...core.scoreProfile(line.rows) } }));
    return { runs, trials, recipeOf: new Map(runs.map((r) => [r.runId, r.recipe])) };
 }
 
@@ -847,7 +846,7 @@ function recipeSummaryRows(trials) {
          escape: mean(pool.map((t) => t.scores.escapeRate)),
          lostRate: mean(pool.map((t) => t.scores.lostRate)),
          descriptorEscape: mean(pool.map((t) => t.scores.descriptorEscape)),
-         descriptorEscapeDetected: detected.length ? detected.filter((r) => r.dAtlas >= core.MATCH_THRESHOLD).length / detected.length : null,
+         descriptorEscapeDetected: detected.length ? detected.filter((r) => core.escapes(r)).length / detected.length : null,
          coverage: mean(pool.map((t) => t.coverage)),
          secondsPerTrial: mean(list.map((t) => t.ms)) / 1000,
          best,
@@ -861,7 +860,7 @@ function printRecipeSummary(rows) {
       r.recipeId, r.trials, r.complete, pctText(r.escape), pctText(r.lostRate), pctText(r.descriptorEscape), pctText(r.descriptorEscapeDetected), pctText(r.coverage),
       r.best ? `${r.best.seed} (${pctText(r.best.scores.escapeRate, 0)})` : '—',
    ]), ['recipe', 'trials', 'complete', 'escape', '= lost', '+ descriptor', 'descr|detected', 'face covered', 'best seed']));
-   out('escape = share of imprints that escaped; lost = detector found no face; descriptor = face found but ≥ threshold from every clean imprint;');
+   out('escape = share of imprints that escaped; lost = detector found no face; descriptor = face found but > threshold from every clean imprint;');
    out('descr|detected = the same over detected imprints only; face covered = share of the face oval under the strokes (means over complete sweeps).');
 }
 

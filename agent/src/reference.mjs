@@ -25,7 +25,7 @@ export const TOPICS = {
       'Clean pose (imprint): one frame of the video without makeup, with its head angle. The set of clean poses is the atlas.',
       'Escape percent: the part of the clean poses that escaped. Escape = lost + descriptor escape.',
       'Lost percent: the part of the poses where the detector found no face. There is no distance for these poses. This is the strongest result.',
-      'Descriptor escape percent: the part of the poses where the detector found a face and its distance from all clean poses was at or above 0.60.',
+      'Descriptor escape percent: the part of the poses where the detector found a face and its distance from all clean poses was above 0.60.',
       'Worst case distance: the smallest distance of the trial. It is the pose that the model recognises most easily. One recognised frame can be sufficient for a camera, thus a low worst case is a weak point.',
       'Median margin: the median of distance minus threshold. Positive means that most poses are above the threshold.',
       'Coverage percent: the part of the face that has paint on it. Less paint for the same escape is better for real makeup.',

@@ -117,12 +117,12 @@ a { color: var(--accent); }
   <div class="grid2">
     <div class="panel">
       <h2>1 · Two criteria</h2>
-      <p class="sub">X: share of imprints that escape (face lost, or dAtlas ≥ threshold). Y: worst case, the smallest dAtlas over all imprints: one recognised frame is enough for a camera. Highlighted: the Pareto front, trials no other trial beats on both. Click a point.</p>
+      <p class="sub">X: share of imprints that escape (face lost, or dAtlas &gt; threshold). Y: worst case, the smallest dAtlas over all imprints: one recognised frame is enough for a camera. Highlighted: the Pareto front, trials no other trial beats on both. Click a point.</p>
       <div id="scatter"></div>
     </div>
     <div class="panel">
       <h2>2 · Leaderboard</h2>
-      <p class="sub">Click a column to sort, a row to open the trial, a box to compare. escape = lost + descr: <i>lost</i> is the share of imprints where the detector found no face, <i>descr</i> the share where a face was found but its descriptor is ≥ threshold from every clean imprint; <i>coverage</i> is the share of the face oval under the strokes.</p>
+      <p class="sub">Click a column to sort, a row to open the trial, a box to compare. escape = lost + descr: <i>lost</i> is the share of imprints where the detector found no face, <i>descr</i> the share where a face was found but its descriptor is &gt; threshold from every clean imprint; <i>coverage</i> is the share of the face oval under the strokes.</p>
       <div class="tablewrap"><table id="board"></table></div>
     </div>
   </div>
@@ -150,7 +150,7 @@ a { color: var(--accent); }
           <span style="--c:var(--lost)">▲ face lost</span>
         </div>
         <h2 style="font-size:14px;margin-top:14px">Pose map</h2>
-        <p class="sub">One cell per pose bin (yaw × pitch). Colour: dAtlas, red below the threshold (recognised), teal above (escaped); × face lost; grey: pose seen but never recognised clean, so not measurable.</p>
+        <p class="sub">One cell per pose bin (yaw × pitch). Colour: dAtlas, red below the threshold, cream at the threshold (recognised), teal above (escaped); × face lost; grey: pose seen but never recognised clean, so not measurable.</p>
         <div id="posemap"></div>
       </div>
     </div>
@@ -201,10 +201,10 @@ const state = { recipe: null, showPruned: false, sort: 'escapeRate', selected: n
 
 const PRINT_GUIDANCE = {
   scatter: ['1 · Two criteria', 'Each point is one trial. The two axes are the escape rate and the worst case. The escape rate is the part of the clean poses that escaped. The worst case is the smallest dAtlas of the trial. Higher and more to the right is stronger in this test. The gold line is the Pareto front: the trials that no other trial beats on the two numbers.'],
-  board: ['2 · Leaderboard', 'Escape is lost + descr. Lost: the detector found no face. Descr: the detector found a face and its distance from all the clean poses was at or above the threshold. Worst is the smallest dAtlas. Margin is the median distance above or below the threshold. Coverage is the part of the face oval that has paint on it.'],
+  board: ['2 · Leaderboard', 'Escape is lost + descr. Lost: the detector found no face. Descr: the detector found a face and its distance from all the clean poses was above the threshold. Worst is the smallest dAtlas. Margin is the median distance above or below the threshold. Coverage is the part of the face oval that has paint on it.'],
   thumb: ['3 · Trial', 'This is the selected trial. Its seed gives the same Ghostyle again with the same atlas and recipe. The image, the colours, the coverage and the command describe the input. The scores are for this face, video, model and threshold only.'],
-  profile: ['Evasion profile', 'Each mark is one clean pose at its time in the video. dAtlas is the distance to the nearest clean pose. dPair is the distance to the same frame. A value at or above the threshold escapes. A triangle means that the detector found no face, thus there is no distance. The grey band is the normal change between clean poses.'],
-  posemap: ['Pose map', 'Each cell is one head angle: left-right by up-down. Red is below the threshold. Teal is at or above it. × means that the detector found no face. Grey means that face-api did not recognise the clean pose, thus the fuzzer cannot score it.'],
+  profile: ['Evasion profile', 'Each mark is one clean pose at its time in the video. dAtlas is the distance to the nearest clean pose. dPair is the distance to the same frame. A value above the threshold escapes. A triangle means that the detector found no face, thus there is no distance. The grey band is the normal change between clean poses.'],
+  posemap: ['Pose map', 'Each cell is one head angle: left-right by up-down. Red is below the threshold, cream is at the threshold (a match), and teal is above it. × means that the detector found no face. Grey means that face-api did not recognise the clean pose, thus the fuzzer cannot score it.'],
   matrix: ['4 · Fuzz matrix', 'The rows are trials and the columns are clean imprints. The colours are those of the pose map. A teal row is a trial that works on many poses. A red column is a pose that defeats many Ghostyles. A grey or empty cell is not an escape.'],
   features: ['5 · What matters', 'Each point is one complete trial. The view compares one property of the Ghostyle with one result. Pearson r is between −1 and +1. It shows that two values change together in this recipe. It does not show a cause. With few trials, r is not stable.'],
   compare: ['6 · Compare', 'The lines show a maximum of four trials on the timeline of the video. Compare where each dAtlas line goes above the threshold and where the face is lost. This view compares Ghostyles in one atlas. Do not compare the escape rates of atlases that have different poses or a different number of imprints.'],
@@ -272,8 +272,8 @@ function renderSummary() {
     ['complete sweeps', complete.length + ' of ' + all.length],
     ['escape (mean)', pct(avg(pool.map((t) => t.scores.escapeRate)))],
     ['= detector lost the face', pct(avg(pool.map((t) => t.scores.lostRate)))],
-    ['+ identity moved ≥ ' + TH, pct(avg(pool.map((t) => t.scores.descriptorEscape)))],
-    ['identity moved, given a face was found', detected.length ? pct(detected.filter((r) => r.dAtlas >= TH).length / detected.length) : '—'],
+    ['+ identity moved > ' + TH, pct(avg(pool.map((t) => t.scores.descriptorEscape)))],
+    ['identity moved, given a face was found', detected.length ? pct(detected.filter((r) => r.dAtlas > TH).length / detected.length) : '—'],
     ['face covered (mean)', pct(avg(pool.map((t) => t.coverage)))],
   ];
   box.innerHTML = items.map(([k, v]) => '<span>' + k + ': <b>' + v + '</b></span>').join('');
@@ -340,7 +340,7 @@ function renderBoard() {
   trials.slice(0, 300).forEach((t, i) => {
     const tr = document.createElement('tr');
     if (state.selected === t) tr.className = 'sel';
-    tr.innerHTML = '<td>' + (i + 1) + '</td><td class="mono l">' + t.seed + '</td><td>' + pct(t.scores.escapeRate) + '</td><td title="' + t.scores.lost + ' of ' + t.scores.imprints + ' imprints: no face found">' + pct(t.scores.lostRate) + '</td><td title="face found, descriptor ≥ threshold from every clean imprint">' + pct(t.scores.descriptorEscape) + '</td><td>' + worstLabel(t.scores) + '</td><td>' + marginLabel(t.scores) + '</td><td>' + pct(t.coverage) + '</td><td class="l">' + t.palette.colours.map((c) => '<span class="chip" title="' + c.hex + (c.xterm === null ? ' forced' : ' xterm ' + c.xterm) + ' ΔL ' + c.deltaL + '" style="background:' + c.hex + '"></span>').join(' ') + '</td><td class="l">' + (front.has(t) ? '<span class="badge">Pareto</span> ' : '') + (t.pruned ? '<span class="muted">pruned</span> ' : '') + (t.files ? '<span class="muted">files</span>' : '') + '</td><td><input type="checkbox" ' + (state.compare.has(t) ? 'checked' : '') + '></td>';
+    tr.innerHTML = '<td>' + (i + 1) + '</td><td class="mono l">' + t.seed + '</td><td>' + pct(t.scores.escapeRate) + '</td><td title="' + t.scores.lost + ' of ' + t.scores.imprints + ' imprints: no face found">' + pct(t.scores.lostRate) + '</td><td title="face found, descriptor &gt; threshold from every clean imprint">' + pct(t.scores.descriptorEscape) + '</td><td>' + worstLabel(t.scores) + '</td><td>' + marginLabel(t.scores) + '</td><td>' + pct(t.coverage) + '</td><td class="l">' + t.palette.colours.map((c) => '<span class="chip" title="' + c.hex + (c.xterm === null ? ' forced' : ' xterm ' + c.xterm) + ' ΔL ' + c.deltaL + '" style="background:' + c.hex + '"></span>').join(' ') + '</td><td class="l">' + (front.has(t) ? '<span class="badge">Pareto</span> ' : '') + (t.pruned ? '<span class="muted">pruned</span> ' : '') + (t.files ? '<span class="muted">files</span>' : '') + '</td><td><input type="checkbox" ' + (state.compare.has(t) ? 'checked' : '') + '></td>';
     tr.addEventListener('click', (e) => { if (e.target.tagName !== 'INPUT') select(t); });
     tr.querySelector('input').addEventListener('change', (e) => {
       if (e.target.checked) { if (state.compare.size >= 4) { e.target.checked = false; return; } state.compare.add(t); } else state.compare.delete(t);

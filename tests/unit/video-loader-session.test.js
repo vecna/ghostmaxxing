@@ -75,6 +75,19 @@ describe('video-loader session', () => {
     });
   });
 
+  it('does not confirm a distance event from observations at the match threshold', () => {
+    const current = session();
+    // Legacy observations can have a divergent outcome at equality.
+    const observe = (mediaTime, faceDistance) => recordEvidenceObservation(current, {
+      mediaTime, outcome: 'divergent', faceDistance, faceApiDetected: true,
+      mediaPipeComparable: true, faceThreshold: 0.6, reasons: [],
+    });
+    observe(2, 0.6);
+    expect(observe(3, 0.6).status).toBe('candidate');
+    observe(4, 0.60001);
+    expect(observe(5, 0.60002)).toMatchObject({ status: 'confirmed', classification: 'identity-distance' });
+  });
+
   it('marks repeated face-api misses as reviewable detector divergence', () => {
     const current = session();
     recordEvidenceObservation(current, {

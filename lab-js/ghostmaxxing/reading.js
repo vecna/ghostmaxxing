@@ -1,9 +1,7 @@
 /** @module ghostmaxxing/reading */
-import { classifyRecognition, NEAR_MARGIN } from '../workshop/recognition.js';
+import { classifyRecognition, MATCH_THRESHOLD, NEAR_MARGIN } from '../workshop/recognition.js';
 
-/** dlib's documented default distance for "same person", used by Realtime and the fuzzer. */
-export const MATCH_THRESHOLD = 0.6;
-export { NEAR_MARGIN };
+export { MATCH_THRESHOLD, NEAR_MARGIN };
 
 /**
  * Classifies the current descriptor against the clean baseline taken at the start.

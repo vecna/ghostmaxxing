@@ -2593,6 +2593,24 @@ msgstr ""
 msgid "Faces in memory"
 msgstr ""
 
+#. key: loader_face_distance_above
+#. it: La distanza face-api è superiore alla soglia di {threshold}.
+#: lab-js/i18n.js
+msgid "The face-api distance is above the {threshold} threshold."
+msgstr ""
+
+#. key: loader_face_distance_match
+#. it: La distanza face-api è uguale o inferiore alla soglia di {threshold}.
+#: lab-js/i18n.js
+msgid "The face-api distance is at or below the {threshold} threshold."
+msgstr ""
+
+#. key: realtime_distance_match
+#. it: Sopra il livello di rumore, a 0,60 o meno. Il modello riconosce ancora il volto.
+#: lab-js/i18n.js
+msgid "Above the noise floor, at or below 0.60. The model still matches the face."
+msgstr ""
+
 #. Glossary: threshold, 2D.
 #. key: loader_2d_threshold
 #. it: Soglia 2D
