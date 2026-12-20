@@ -106,3 +106,49 @@
     margin: 1.25rem 0 0;
     border: 2px solid var(--gm-ink);
 }
+
+/* ---- "How it works" steps -----------------------------------------------
+   Icon, title, a square process illustration, then the explanatory line.
+   Icons are UI glyphs borrowed from the lab
+   dock, not the illustrative .cam cameras above, so they get their own,
+   simpler treatment. */
+.gm-how-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+    gap: 1.5rem;
+}
+
+.gm-how-icon {
+    display: block;
+    width: 32px;
+    margin-bottom: .6rem;
+    color: var(--gm-green-soft);
+}
+
+.gm-how-icon svg {
+    display: block;
+    width: 100%;
+}
+
+.gm-how-title {
+    font-weight: 700;
+    margin: 0 0 .6rem;
+}
+
+.gm-how-image {
+    display: block;
+    aspect-ratio: 1 / 1;
+    width: 100%;
+    max-width: 220px;
+    margin: 0 0 .6rem;
+    object-fit: cover;
+    background: var(--gm-cream);
+    border: 2px solid var(--gm-ink);
+    border-radius: 0;
+}
+
+.gm-how-text {
+    font-size: .92rem;
+    margin: 0;
+    opacity: .85;
+}

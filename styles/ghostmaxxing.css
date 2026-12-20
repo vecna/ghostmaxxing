@@ -92,6 +92,13 @@
   transform: rotate(-90deg); transform-origin: 50% 50%; transition: stroke-dasharray .2s linear;
 }
 .gx-target__point { fill: var(--workshop-cream); }
+.gx-invite__name {
+  grid-area: 1 / 1; align-self: start; margin: .6rem 0 0;
+  font: 700 1.4rem/1.1 var(--serif);
+}
+@media (max-height: 700px) {
+  .gx-target { align-self: start; margin-top: 2.7rem; width: min(50vw, 26vh); }
+}
 .gx-invite__text {
   grid-area: 1 / 1; align-self: end; display: grid; gap: 6px; justify-items: center;
   width: min(100% - 24px, 30rem); margin-bottom: 14px; padding: 12px;

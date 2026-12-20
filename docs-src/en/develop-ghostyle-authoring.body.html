@@ -19,8 +19,8 @@
           </code></pre>
           <p>Keep the comments in that file: it is also documentation.</p>
           <h2 id="where-a-ghostyle-runs">Where a Ghostyle runs</h2>
-          <p>The <a href="/docs/guides/ghostyle-player.html">Ghostyle Player</a> loads the Ghostyles in <code>ghostyles.json</code> and has a code editor and a brush. You can also start from <a href="/docs/guides/ghostyle-transfer.html">Ghostyle Transfer</a> or from the <a href="/docs/guides/localfuzzer.html">Ghostyle Fuzzer</a>: load the exported file in the editor of the player.</p>
-          <p>The player gives drawing helpers to a Ghostyle in the global object <code>window.gstmxx</code>. By convention, name it <code>G</code>:</p>
+          <p>The <a href="/docs/guides/ghostyle-player.html">Ghostyle Editor</a> loads the Ghostyles in <code>ghostyles.json</code> and has a code editor and a brush. You can also start from <a href="/docs/guides/ghostyle-transfer.html">Ghostyle Transfer</a> or from the <a href="/docs/guides/localfuzzer.html">Ghostyle Fuzzer</a>: load the exported file in the editor.</p>
+          <p>The editor gives drawing helpers to a Ghostyle in the global object <code>window.gstmxx</code>. By convention, name it <code>G</code>:</p>
 <pre class="docs-pre"><code>const G = window.gstmxx;
           </code></pre>
           <h2 id="minimal-ghostyle">Minimal Ghostyle</h2>
@@ -313,7 +313,7 @@ const v = y / h;
           <p>To add a Ghostyle to the tools, add one entry to <code>ghostyles.json</code>:</p>
 <pre class="docs-pre"><code>{ &quot;id&quot;: &quot;my-ghostyle&quot;, &quot;url&quot;: &quot;ghostyles/my-ghostyle.js&quot;, &quot;name&quot;: &quot;My Ghostyle&quot; }
           </code></pre>
-          <p><code>name</code> is the text that the Ghostyle Player shows in its list.</p>
+          <p><code>name</code> is the text that the Ghostyle Editor shows in its list.</p>
           <p>ID conventions:</p>
           <ul>
           <li>lowercase;</li>

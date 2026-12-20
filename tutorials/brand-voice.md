@@ -4,15 +4,21 @@ Audience: contributors, editors, translators and coding agents.
 
 Read this file before you write or change public text. The [visual styleguide](/visual-styleguide.html) has the rules for colours, typography and components. `tutorials/seo.md` has the rules for metadata, previews and the sitemap.
 
+## Readers and purpose
+
+An activist should be able to try a pattern before learning the technical terms. A reader who supports surveillance should be able to check our claims against sources and repeat our tests. Keep our political position and satire. Separate what we measured, what others documented, what we believe and what we still need to test.
+
+Lead with Ghostmaxxing. Name NINA in About and at links to its services. Give confidential reporting a visible place on the homepage. Invite people who know how surveillance is used, even if they cannot prove abuse.
+
 ## 1. Who does what
 
-**Ghostmaxxing** is independent free software to test face-recognition camouflage. It has two makeup labs, three Ghostyle tools, an archive of references, and an optional public gallery on the Fediverse.
+**Ghostmaxxing** is independent free software to test face-recognition camouflage. Start with Ghostyle Showroom. The site also has tools for workshops and research, an archive of references, and an optional public gallery on the Fediverse.
 
 The project comes from political hacking. It is against the normalisation of biometric surveillance. Say that position with experiments, documented deployments and methods that a reader can inspect.
 
 **Ghòstati!** is the initiative of **NINA's Universal Union** (in Italian: Sindacato Universale di NINA). Keep the name Ghòstati! in all languages. The Union organises the workshops and operates the confidential reporting channel. Ghostmaxxing supplies the software.
 
-Use this sentence for attribution:
+Give the full attribution in About. Vecna maintains Ghostmaxxing.
 
 > Ghostmaxxing develops the software. Ghòstati!, part of NINA's Universal Union, organises workshops and handles confidential reporting.
 
@@ -37,18 +43,19 @@ Use these names in menus, headings, guides, metadata and translations. Do not tr
 | **Makeup Lab** | `lab.html` | The place to test real makeup against a saved face, alone or in a workshop. | Workshop Lab, Camouflage lab, Browser Lab, Face Camouflage Lab |
 | **Makeup Inspector** | `realtime.html` | It inspects each makeup step: a technical measurement during the application of makeup. | Makeup Explorer, Realtime, Latent Space Visualizer |
 | **Video Analyser** | `loader.html` | It analyses a makeup session that is already on video. | Video Loader, Loader, Makeup video analyser |
-| **Ghostyle Player** | `ghostyle-player.html` | It plays a Ghostyle on your face. | Face Brush |
+| **Ghostyle Showroom** | `ghostyle-showroom.html` | Try patterns, change colours and save favourites. | |
+| **Ghostyle Editor** | `ghostyle-player.html` | Draw and edit a Ghostyle. | Ghostyle Player, Face Brush |
 | **Ghostyle Transfer** | `ghostyle-transfer.html` | It transfers makeup from two photos into a Ghostyle. | |
 | **Ghostyle Fuzzer** | Docker, guide at `/docs/guides/localfuzzer.html` | It makes and tests many random Ghostyles, which is fuzzing. | Local Fuzzer |
 
 Rules for the names:
 
-- The two makeup labs are the Makeup Lab and the Makeup Inspector. The three Ghostyle tools are the Ghostyle Player, Ghostyle Transfer and the Ghostyle Fuzzer.
-- After the first mention on a page, "the lab", "the inspector", "the player" and "the fuzzer" are permitted.
-- The button in the header is **Try a Ghostyle** and opens the Ghostyle Player.
+- Feature Ghostyle Showroom, Makeup Lab and Ghostyle Fuzzer. Group the other four tools under Advanced tools.
+- After the first mention on a page, "the lab", "the inspector", "the editor" and "the fuzzer" are permitted.
+- The button in the header is **Try a Ghostyle** and opens Ghostyle Showroom.
 - The line below the site name is "Makeup that confuses face recognition".
 - Do not rename files, routes, functions or model names to agree with a display name.
-- **Ghostyle**: a makeup pattern in a JavaScript file. Write "Ghostyle" and "Ghostyles". Give the definition at the first mention on a public page. Do not call it a filter or an effect.
+- **Ghostyle**: a makeup pattern you can try on your face. Explain the camera overlay in guides and the JavaScript file in technical documentation. Write "Ghostyle" and "Ghostyles". Give the definition at the first mention on a public page. Do not call it a filter or an effect.
 - **Match threshold** is the technical term, and its value is 0.60 in all the tools. Link it to `/docs/glossary/#match-threshold`. The homepage calls it the **match line**. Do not use other words for it.
 
 ## 3. How to write
@@ -85,13 +92,14 @@ Examples:
 
 The statement that a result is not a guarantee is in **one place**: [Why a result is not a guarantee](/docs/understand/#limits). It gives the three reasons (we do not know the technology of the adversary, each face is different, other signals can identify a person) and says why we do it anyway.
 
-- The homepage has one sentence about it, on the carousel card that shows an "escaped" result, with a link to that section.
+- The homepage has one sentence about it, on the carousel card that shows 0.61, with a link to that section.
 - Other pages link to that section when they need it. They do not write the statement again.
 - Do not add "this is not protection" to headings, leads, tiles, metadata or footers.
 - This rule does not permit a false promise. Do not write: invisible, anonymous, untrackable, undetectable, safe in public, protects you from surveillance, fools every camera.
 
 ## 5. Technical accuracy
 
+- Report both outcomes. If detection fails, there is no distance. A detected face matches at 0.60 or below. Above 0.60 through 0.65, label the non-match as near the line. A comparison with one face cannot establish a false identification.
 - **Detection** finds a face. **Landmarks** estimate its geometry. **Matching** compares two descriptors. These are different steps: use the correct word.
 - A face-api **descriptor** is for face matching. MediaPipe FaceLandmarker gives geometry only. MediaPipe ImageEmbedder gives a general image similarity, not a face descriptor.
 - "No face found", "model loading", "camera denied" and "model error" are different states.
@@ -126,7 +134,7 @@ Rules:
 
 ## 7. Text by page
 
-- **Homepage:** the ideal (resist face recognition), the tools (try, learn, share, improve) and what the reader can do next. The carousel comes first.
+- **Homepage:** the ideal (resist face recognition), the tools (try, learn, share, improve) and what the reader can do next. Lead with the Showroom. Use an image, a link and at most 140 characters of description per tool. Keep four questions above the footer. Link to a dedicated FAQ if more are needed.
 - **Tool pages:** the next action and the state of the model. No political text during a task.
 - **Guides:** "How to use" is the first section. Conditions such as light are a note after the steps.
 - **Develop and Maintain:** commands, options, files that change. No persuasion.

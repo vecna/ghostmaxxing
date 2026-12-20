@@ -18,7 +18,7 @@ posts the clip to the backend moderation queue.</p>
           <li>the private delete token needed to revoke the upload;</li>
           <li>a copyable private receipt URL that can restore the receipt on this browser.</li>
           </ul>
-          <p>Makeup Lab records one second of the camera stream. Ghostyle Player records two seconds of the composited camera and visible layers. The browser chooses the supported recording format.</p>
+          <p>Makeup Lab records one second of the camera stream. Ghostyle Editor records two seconds of the composited camera and visible layers. The browser chooses the supported recording format.</p>
           <h2 id="browser-sequence">Browser sequence</h2>
 <pre class="docs-pre"><code>Record button
   -&gt; MediaRecorder captures the Lab camera stream or the Player canvas stream
@@ -116,7 +116,7 @@ X-Delete-Token: &lt;deleteToken&gt;
 deleted status. It should not disappear silently, because it is the user's
 record that revocation was requested from this browser.</p>
           <h2 id="channels-and-the-ghostyle-identifier">Channels and the Ghostyle identifier</h2>
-          <p><code>ghostyle_id</code> records the active design when Ghostyle Player captures a composite. The recorded pixels reflect the visible layers at capture time. Makeup Lab submits camera footage without a Ghostyle ID. Consent is recorded separately in both flows. The backend routes approved makeup uploads to <code>@video</code> and Ghostyles uploads to <code>@ghostyles</code>, including Player clips without a design ID. The moderation view can filter by channel. Older clients without <code>channel</code> still route by the presence of <code>ghostyle_id</code>.</p>
+          <p><code>ghostyle_id</code> records the active design when Ghostyle Editor captures a composite. The recorded pixels reflect the visible layers at capture time. Makeup Lab submits camera footage without a Ghostyle ID. Consent is recorded separately in both flows. The backend routes approved makeup uploads to <code>@video</code> and Ghostyles uploads to <code>@ghostyles</code>, including Player clips without a design ID. The moderation view can filter by channel. Older clients without <code>channel</code> still route by the presence of <code>ghostyle_id</code>.</p>
           <h2 id="code">Code</h2>
           <ul>
           <li><code>lab-js/workshop/media.js</code>: records a supplied stream and returns the local clip.</li>

@@ -32,7 +32,7 @@ These things do not come through a pull request:
 
 - A security problem: read [SECURITY.md](SECURITY.md).
 - A result of the Ghostyle Fuzzer: publish the summary from the fuzzer page to [Public Research](https://ghostmaxxing.vecna.eu/research.html).
-- A clip of your makeup: upload it from the Makeup Lab or the Ghostyle Player.
+- A clip of your makeup: upload it from the Makeup Lab or the Ghostyle Editor.
 - Information about a face-recognition system in use: Ghostmaxxing does not receive it. Read the [NINA reporting guidance](https://sindacato.nina.watch/en/ghostati/report/).
 
 ## Add a Ghostyle
@@ -48,7 +48,7 @@ These things do not come through a pull request:
    ```json
    { "id": "your-slug", "url": "ghostyles/your-slug.js", "name": "Your name for it" }
    ```
-6. Try it in the Ghostyle Player: `http://127.0.0.1:8080/ghostyle-player.html`.
+6. Try it in the Ghostyle Editor: `http://127.0.0.1:8080/ghostyle-player.html`.
 7. Open a pull request with a screenshot or a short clip of the Ghostyle on a face.
 
 Rules for a Ghostyle:
@@ -85,4 +85,4 @@ Rules for a Ghostyle:
 
 ## Review
 
-A maintainer reads the full change. A Ghostyle is JavaScript that runs in the browser, thus the maintainer reads the full file, runs it in the Ghostyle Player and checks the header before the merge.
+A maintainer reads the full change. A Ghostyle is JavaScript that runs in the browser, thus the maintainer reads the full file, runs it in the Ghostyle Editor and checks the header before the merge.

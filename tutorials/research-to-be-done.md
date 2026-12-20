@@ -1,10 +1,10 @@
 # Research to do
 
-The homepage makes two statements that have no published measurement. When an experiment is done, publish the result as a blog post and change the link on the homepage to that post.
+Publish measurements before quoting estimates on the homepage.
 
 ## Head turn
 
-**Statement on the homepage (card 8):** "a head turn alone moves the reading by about 0.15".
+**Estimate to test:** "a head turn alone moves the reading by about 0.15".
 
 **Status:** not measured. The value is an estimate from use of the tools.
 

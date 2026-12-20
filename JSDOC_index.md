@@ -21,7 +21,7 @@ To use a tool, read the [guides](/docs/). To change the code, start with [Develo
 | Makeup Lab | `lab.html` | `lab-js/workshop/main.js` |
 | Makeup Inspector | `realtime.html` | `lab-js/realtime/realtime.js` |
 | Video Analyser | `loader.html` | `lab-js/loader.js` |
-| Ghostyle Player | `ghostyle-player.html` | `lab-js/ghostyle-player/main.js` |
+| Ghostyle Editor | `ghostyle-player.html` | `lab-js/ghostyle-player/main.js` |
 | Ghostyle Transfer | `ghostyle-transfer.html` | `lab-js/ghostyle-transfer/main.js` |
 | Ghostyle Fuzzer | `http://localhost:11111` | `scripts-dev/localfuzzer/server.cjs`, `scripts-dev/ghostyle-fuzz.cjs` |
 
@@ -34,7 +34,7 @@ A Ghostyle is an ES module with an entry in `ghostyles.json`. The tools find wha
 - `onInit()` and `onClear(ctx)` are optional;
 - `params` gives optional controls to the user.
 
-The Ghostyle Player gives the drawing helpers in `window.gstmxx`. Their types are in [Ghostmaxxing.d.ts](https://github.com/vecna/ghostmaxxing/blob/main/lab-js/Ghostmaxxing.d.ts).
+The Ghostyle Editor gives the drawing helpers in `window.gstmxx`. Their types are in [Ghostmaxxing.d.ts](https://github.com/vecna/ghostmaxxing/blob/main/lab-js/Ghostmaxxing.d.ts).
 
 `npm run validate:ghostyle` checks the header block, `@name`, `@description` and the exports. It does not check the other required tags.
 

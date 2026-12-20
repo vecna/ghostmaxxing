@@ -8,7 +8,7 @@
 [![API](https://img.shields.io/badge/API-JSDoc-blue)](https://ghostmaxxing.vecna.eu/docs/jsdoc/)
 [![License](https://img.shields.io/badge/license-AGPL--3.0-blue)](#license)
 
-Ghostmaxxing is free software to test face-recognition camouflage. The tools run in the browser, with your camera. One tool, the Ghostyle Fuzzer, runs on your computer with Docker.
+Ghostmaxxing is free software to test face-recognition camouflage. Start with [Ghostyle Showroom](ghostyle-showroom.html) to try a makeup pattern on your face in the browser. One tool, the Ghostyle Fuzzer, runs on your computer with Docker.
 
 A result is true for one model, one face and one set of conditions. Read [why a result is not a guarantee](https://ghostmaxxing.vecna.eu/docs/understand/#limits).
 
@@ -41,7 +41,8 @@ Test real makeup:
 
 Work with Ghostyles:
 
-- [Ghostyle Player](https://ghostmaxxing.vecna.eu/ghostyle-player.html): try a Ghostyle on your face, draw one or edit its code.
+- [Ghostyle Showroom](https://ghostmaxxing.vecna.eu/ghostyle-showroom.html) lets you try makeup patterns on your face and save your favourites.
+- [Ghostyle Editor](https://ghostmaxxing.vecna.eu/ghostyle-player.html): try a Ghostyle on your face, draw one or edit its code.
 - [Ghostyle Transfer](https://ghostmaxxing.vecna.eu/ghostyle-transfer.html): make a Ghostyle from two photos of the same face.
 - [Ghostyle Fuzzer](https://ghostmaxxing.vecna.eu/docs/guides/localfuzzer.html): find new Ghostyles for one face, with Docker.
 
@@ -74,7 +75,7 @@ The interface strings for English, Italian and Portuguese are in `lab-js/i18n.js
 - The camera image, the face detection and the face comparison stay in the browser.
 - The models and the libraries are in `lab-js/vendor/`. The tools do not load them from a CDN.
 - Saved faces and upload receipts are in the browser `localStorage`. The captures of the Makeup Inspector are in IndexedDB.
-- The Makeup Lab and the Ghostyle Player can upload a clip to the server, after consent. The Ghostyle Fuzzer can publish a summary without images, after consent.
+- The Makeup Lab and the Ghostyle Editor can upload a clip to the server, after consent. The Ghostyle Fuzzer can publish a summary without images, after consent.
 
 [Data protection](https://ghostmaxxing.vecna.eu/data-protection.html) lists what the server receives.
 

@@ -31,7 +31,8 @@ Licence: AGPL-3.0-or-later. Main author: Claudio Agosti (https://me.vecna.eu). S
 
 ## Work with Ghostyles
 
-- [Ghostyle Player](https://ghostmaxxing.vecna.eu/ghostyle-player.html): Try a Ghostyle on your face, draw one or edit its code.
+- [Ghostyle Showroom](https://ghostmaxxing.vecna.eu/ghostyle-showroom.html) lets you try makeup patterns on your face and save your favourites.
+- [Ghostyle Editor](https://ghostmaxxing.vecna.eu/ghostyle-player.html): Try a Ghostyle on your face, draw one or edit its code.
 - [Ghostyle Transfer](https://ghostmaxxing.vecna.eu/ghostyle-transfer.html): Make a Ghostyle from two photos of the same face.
 - [Ghostyle Fuzzer](https://ghostmaxxing.vecna.eu/docs/guides/localfuzzer.html): Find new Ghostyles for one face. It runs on the user's computer with Docker.
 - [Read a Ghostyle Fuzzer report](https://ghostmaxxing.vecna.eu/docs/guides/localfuzzer-report.html): The numbers and the views of the report.

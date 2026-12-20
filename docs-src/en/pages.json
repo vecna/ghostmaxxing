@@ -3,7 +3,7 @@
     "source": "index.body.html",
     "output": "docs/index.html",
     "title": "Documentation — Ghostmaxxing",
-    "description": "Guides for the Makeup Lab, the Makeup Inspector, the Video Analyser, the Ghostyle Player, Ghostyle Transfer and the Ghostyle Fuzzer.",
+    "description": "Start with Ghostyle Showroom. Guides for the Makeup Lab, the Makeup Inspector, the Video Analyser, the Ghostyle Editor, Ghostyle Transfer and the Ghostyle Fuzzer.",
     "section": "tools",
     "mainClass": "docs-main--landing"
   },
@@ -31,7 +31,7 @@
   {
     "source": "ghostyle-player.body.html",
     "output": "docs/guides/ghostyle-player.html",
-    "title": "Use the Ghostyle Player — Ghostmaxxing",
+    "title": "Use the Ghostyle Editor — Ghostmaxxing",
     "description": "Try a Ghostyle on your face with the camera, draw one with the brush or edit its JavaScript code.",
     "section": "tools"
   },

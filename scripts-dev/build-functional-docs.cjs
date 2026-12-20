@@ -50,43 +50,46 @@ function siteHeader() {
   </a>
   <button class="gm-site-nav-toggle" type="button" aria-expanded="false" aria-controls="gmPrimaryNav" hidden>Menu</button>
   <nav class="gm-site-nav" id="gmPrimaryNav" aria-label="Primary">
-<details class="gm-site-nav__group gm-site-nav__group--tools">
+<details class="gm-site-nav__group">
   <summary class="gm-site-nav__trigger" aria-controls="gmToolsMenu">Tools <span aria-hidden="true">▾</span></summary>
-  <div class="gm-site-menu" id="gmToolsMenu"><ul>
-  <li><a href="/lab.html">Makeup Lab</a><small>Save faces and compare live recognition results.</small></li>
-  <li><a href="/realtime.html">Makeup Inspector</a><small>Measure the change after each makeup step.</small></li>
-  <li><a href="/ghostyle-player.html">Ghostyle Player</a><small>Try and edit Ghostyles on your face.</small></li>
-  <li><a href="/ghostyle-transfer.html">Ghostyle Transfer</a><small>Extract a Ghostyle from two photos.</small></li>
-  <li><a href="/docs/guides/localfuzzer.html">Ghostyle Fuzzer</a><small>Find new Ghostyles on your computer with Docker.</small></li>
-  <li><a href="/loader.html">Video Analyser</a><small>Compare frames from a recorded video.</small></li>
-</ul></div>
-</details>
-<details class="gm-site-nav__group ">
-  <summary class="gm-site-nav__trigger" aria-controls="gmExploreMenu">Explore <span aria-hidden="true">▾</span></summary>
-  <div class="gm-site-menu" id="gmExploreMenu"><div><p class="gm-site-menu__kicker">Understand</p><ul>
-  <li><a href="/about.html">About Ghostmaxxing</a></li>
-  <li><a href="/genealogy.html">Genealogy</a></li>
-  <li><a href="/research.html">Public Research</a></li>
-  <li><a href="/references/">Research references</a></li>
-  <li><a href="/projects/">Related projects</a></li>
-</ul></div><div><p class="gm-site-menu__kicker">Use and contribute</p><ul>
-  <li><a href="/docs/" aria-current="location">Documentation</a></li>
-  <li><a href="/gallery.html">Gallery</a></li>
-  <li><a href="/fediverse.html">Fediverse integration</a></li>
-  <li><a href="https://github.com/vecna/ghostmaxxing">Source code ↗</a></li>
+  <div class="gm-site-menu" id="gmToolsMenu"><div><p class="gm-site-menu__kicker">Start here</p><ul>
+  <li><a href="/ghostyle-showroom.html">Ghostyle Showroom</a></li>
+  <li><a href="/lab.html">Makeup Lab</a></li>
+  <li><a href="/docs/guides/localfuzzer.html">Ghostyle Fuzzer</a></li>
+</ul></div><div><p class="gm-site-menu__kicker">Advanced tools</p><ul>
+  <li><a href="/realtime.html">Makeup Inspector</a></li>
+  <li><a href="/ghostyle-player.html">Ghostyle Editor</a></li>
+  <li><a href="/ghostyle-transfer.html">Ghostyle Transfer</a></li>
+  <li><a href="/loader.html">Video Analyser</a></li>
 </ul></div></div>
 </details>
-<details class="gm-site-nav__group gm-site-nav__group--nina">
-  <summary class="gm-site-nav__trigger" aria-controls="gmNinaMenu">Ghòstati! / NINA <span aria-hidden="true">▾</span></summary>
-  <div class="gm-site-menu" id="gmNinaMenu"><div><p class="gm-site-menu__intro">Workshops, collective action and confidential reporting, organised by NINA’s Universal Union.</p><ul>
-  <li><a href="https://sindacato.nina.watch/it/blog/">Union blog · Italiano ↗</a></li>
-  <li><a href="https://sindacato.nina.watch/en/blog/">Union blog · English ↗</a></li>
-  <li><a href="https://sindacato.nina.watch/en/initiatives/ghostati/">Ghòstati! initiative &amp; workshops ↗</a></li>
-  <li><a href="https://sindacato.nina.watch/en/ghostati/report/">Confidential reporting at NINA ↗</a></li>
+<details class="gm-site-nav__group">
+  <summary class="gm-site-nav__trigger" aria-controls="gmResearchMenu">Research <span aria-hidden="true">▾</span></summary>
+  <div class="gm-site-menu" id="gmResearchMenu"><div><ul>
+  <li><a href="/docs/understand/">Understand the results</a></li>
+  <li><a href="/research-false-positives.html">False positives</a></li>
+  <li><a href="/research.html">Public experiments</a></li>
+  <li><a href="/genealogy.html">History of face recognition</a></li>
+  <li><a href="/references/">Research references</a></li>
+  <li><a href="/projects/">Related projects</a></li>
+</ul></div></div>
+</details>
+<details class="gm-site-nav__group">
+  <summary class="gm-site-nav__trigger" aria-controls="gmAboutMenu">About <span aria-hidden="true">▾</span></summary>
+  <div class="gm-site-menu" id="gmAboutMenu"><div><ul>
+  <li><a href="/about.html">About Ghostmaxxing</a></li>
+  <li><a href="/docs/" aria-current="location">Documentation</a></li>
+  <li><a href="/data-protection.html">Data protection</a></li>
+  <li><a href="/gallery.html">Gallery</a></li>
+  <li><a href="/fediverse.html">Follow project updates</a></li>
+  <li><a href="https://github.com/vecna/ghostmaxxing">Source code ↗</a></li>
+</ul></div><div><p class="gm-site-menu__kicker">Workshops and reports</p><ul>
+  <li><a href="https://sindacato.nina.watch/en/initiatives/ghostati/">Run a workshop ↗</a></li>
+  <li><a href="https://sindacato.nina.watch/en/ghostati/report/" target="_blank" rel="noopener noreferrer">Confidential reporting at NINA ↗</a></li>
 </ul></div></div>
 </details>
   </nav>
-  <a class="gm-site-cta" href="/ghostyle-player.html">Try a Ghostyle</a>
+  <a class="gm-site-cta" href="/ghostyle-showroom.html">Try a Ghostyle</a>
 </header>`;
 }
 
@@ -113,36 +116,39 @@ function siteFooter() {
     <a class="gm-site-footer__brand" href="/"><img src="/images/logo/mark-ondark.svg" width="32" height="32" alt="" aria-hidden="true">Ghostmaxxing</a>
     <nav class="gm-site-footer__columns" aria-label="Footer">
 <section><h2>Tools</h2><ul>
+  <li><a href="/ghostyle-showroom.html">Ghostyle Showroom</a></li>
   <li><a href="/lab.html">Makeup Lab</a></li>
-  <li><a href="/realtime.html">Makeup Inspector</a></li>
-  <li><a href="/ghostyle-player.html">Ghostyle Player</a></li>
-  <li><a href="/ghostyle-transfer.html">Ghostyle Transfer</a></li>
   <li><a href="/docs/guides/localfuzzer.html">Ghostyle Fuzzer</a></li>
+  <li><a href="/realtime.html">Makeup Inspector</a></li>
+  <li><a href="/ghostyle-player.html">Ghostyle Editor</a></li>
+  <li><a href="/ghostyle-transfer.html">Ghostyle Transfer</a></li>
   <li><a href="/loader.html">Video Analyser</a></li>
 </ul></section>
 <section><h2>Research</h2><ul>
-  <li><a href="/genealogy.html">Genealogy</a></li>
-  <li><a href="/research.html">Public Research</a></li>
+  <li><a href="/docs/understand/">Understand the results</a></li>
+  <li><a href="/research-false-positives.html">False positives</a></li>
+  <li><a href="/research.html">Public experiments</a></li>
+  <li><a href="/genealogy.html">History of face recognition</a></li>
   <li><a href="/references/">Research references</a></li>
   <li><a href="/projects/">Related projects</a></li>
 </ul></section>
-<section><h2>Project</h2><ul>
+<section><h2>About</h2><ul>
   <li><a href="/about.html">About Ghostmaxxing</a></li>
-  <li><a href="/gallery.html">Gallery</a></li>
-<li><a href="/docs/" aria-current="location">Documentation</a></li>
-  <li><a href="/docs/jsdoc/">API reference</a></li>
-  <li><a href="/fediverse.html">Fediverse integration</a></li>
-  <li><a href="https://github.com/vecna/ghostmaxxing">Source code ↗</a></li>
-  <li><a href="https://github.com/vecna/gstmxx-backend">Backend source ↗</a></li>
+  <li><a href="/docs/" aria-current="location">Documentation</a></li>
   <li><a href="/data-protection.html">Data protection</a></li>
+  <li><a href="/gallery.html">Gallery</a></li>
+  <li><a href="/fediverse.html">Follow project updates</a></li>
+  <li><a href="https://github.com/vecna/ghostmaxxing">Source code ↗</a></li>
+  <li><a href="/docs/jsdoc/">API reference</a></li>
+  <li><a href="https://github.com/vecna/gstmxx-backend">Backend source ↗</a></li>
 </ul></section>
-<section><h2>Ghòstati! at NINA</h2><ul>
+<section><h2>Workshops and reports</h2><ul>
+  <li><a href="https://sindacato.nina.watch/en/initiatives/ghostati/">Run a workshop ↗</a></li>
+  <li><a href="https://sindacato.nina.watch/en/ghostati/report/" target="_blank" rel="noopener noreferrer">Confidential reporting at NINA ↗</a></li>
   <li><a href="https://sindacato.nina.watch/it/blog/">Union blog · Italiano ↗</a></li>
   <li><a href="https://sindacato.nina.watch/en/blog/">Union blog · English ↗</a></li>
-  <li><a href="https://sindacato.nina.watch/en/initiatives/ghostati/">Ghòstati! initiative &amp; workshops ↗</a></li>
-  <li><a href="https://sindacato.nina.watch/en/ghostati/report/">Confidential reporting at NINA ↗</a></li>
 </ul></section>
-    </nav>
+  </nav>
     <p class="gm-site-footer__responsibility">Ghostmaxxing develops the software. Ghòstati!, part of <a href="https://sindacato.nina.watch/en/">NINA’s Universal Union ↗</a>, organises workshops and handles confidential reporting.</p>
   </div>
 </footer>`;

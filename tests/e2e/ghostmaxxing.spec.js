@@ -116,7 +116,7 @@ async function mockApi(page, pages = null) {
 const state = page => page.evaluate(() => window.gstmxxTool.getState());
 
 /** Starts the camera and waits for the deck. */
-async function startDeck(page, path = '/ghostmaxxing.html') {
+async function startDeck(page, path = '/ghostyle-showroom.html') {
    await page.goto(path);
    await page.locator('#gx-start').click();
    await expect.poll(async () => (await state(page)).phase, { timeout: 20000 }).toBe('deck');
@@ -146,7 +146,7 @@ test.describe('Ghostmaxxing tool', () => {
 
    test('invites first, takes a baseline, then shows the bundled Ghostyles when the API is down', async ({ page }) => {
       await mockApi(page);
-      await page.goto('/ghostmaxxing.html');
+      await page.goto('/ghostyle-showroom.html');
 
       await expect(page.locator('#gx-invite')).toBeVisible();
       await expect(page.locator('.gx-invite__title')).toHaveText('Look at the point and keep your face centred.');
@@ -334,16 +334,16 @@ test.describe('Ghostmaxxing tool', () => {
       await page.addInitScript(() => localStorage.setItem('ghostmaxxing-swipe-coach-seen', 'true'));
       await mockApi(page, [{ items: [{ id: 'remote-red', name: 'Remote red', url: '/api/ghostyles/remote-red/module.js' }] }]);
 
-      await startDeck(page, '/ghostmaxxing.html?ghostyle=uv-stripes&colour=ff0000');
+      await startDeck(page, '/ghostyle-showroom.html?ghostyle=uv-stripes&colour=ff0000');
       expect(await state(page)).toMatchObject({ ghostyle: 'uv-stripes', colour: '#ff0000' });
       await expect(page.locator('#gx-name')).toHaveText('UV Stripes');
 
       // A Ghostyle that is not bundled is fetched by id.
-      await startDeck(page, '/ghostmaxxing.html?ghostyle=remote-red');
+      await startDeck(page, '/ghostyle-showroom.html?ghostyle=remote-red');
       expect((await state(page)).ghostyle).toBe('remote-red');
 
       // An unknown id falls back to the first Ghostyle with a message.
-      await page.goto('/ghostmaxxing.html?ghostyle=does-not-exist');
+      await page.goto('/ghostyle-showroom.html?ghostyle=does-not-exist');
       await page.locator('#gx-start').click();
       await expect(page.locator('#gx-notice')).toHaveText('The linked Ghostyle was not found.');
       await expect.poll(async () => (await state(page)).index).toBe(0);
@@ -353,7 +353,7 @@ test.describe('Ghostmaxxing tool', () => {
       await captureClipboardImages(page);
       await page.addInitScript(() => localStorage.setItem('ghostmaxxing-swipe-coach-seen', 'true'));
       await mockApi(page, [{ items: [{ id: 'remote-red', name: 'Remote red', url: '/api/ghostyles/remote-red/module.js' }] }]);
-      await startDeck(page, '/ghostmaxxing.html?ghostyle=remote-red');
+      await startDeck(page, '/ghostyle-showroom.html?ghostyle=remote-red');
       await expect.poll(async () => (await state(page)).ghostyle).toBe('remote-red');
       await expect.poll(() => page.locator('#ghostyle-2d').evaluate(canvas => canvas.width)).toBeGreaterThan(0);
       await page.evaluate(() => {
@@ -407,7 +407,7 @@ test.describe('Ghostmaxxing tool', () => {
    test('lets the person continue without a reading when no baseline can be taken', async ({ page }) => {
       await page.addInitScript(() => localStorage.setItem('ghostmaxxing-swipe-coach-seen', 'true'));
       await mockApi(page);
-      await page.goto('/ghostmaxxing.html');
+      await page.goto('/ghostyle-showroom.html');
       await page.evaluate(() => { window.gxRaw = null; });
       await page.locator('#gx-start').click();
       await expect(page.locator('#gx-invite-hint')).toHaveText('No clear face yet. Face the camera.');
@@ -418,4 +418,14 @@ test.describe('Ghostmaxxing tool', () => {
       await expect(page.locator('#gx-reading')).toHaveAttribute('data-status', 'empty');
       await expect(page.locator('#gx-reading-state')).toHaveText('No baseline yet');
    });
+});
+
+test('keeps the pattern and colour in old Showroom links', async ({ page }) => {
+   await page.setViewportSize({ width: 320, height: 568 });
+   await page.goto('/ghostmaxxing.html?ghostyle=uv-stripes&colour=ff0000');
+   await expect(page).toHaveURL(/ghostyle-showroom\.html\?ghostyle=uv-stripes&colour=ff0000$/);
+   await expect(page.getByRole('heading', { name: 'Ghostyle Showroom' })).toBeVisible();
+   const target = await page.locator('.gx-target').boundingBox();
+   const text = await page.locator('.gx-invite__text').boundingBox();
+   expect(target.y + target.height).toBeLessThanOrEqual(text.y);
 });

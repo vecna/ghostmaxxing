@@ -46,7 +46,7 @@ Each source folder has a `FOLDER-DESCRIPTION.md`. Read it before you change the 
 
 ## Rules
 
-1. **Names.** Use only these tool names: Makeup Lab (`lab.html`), Makeup Inspector (`realtime.html`), Video Analyser (`loader.html`), Ghostyle Player (`ghostyle-player.html`), Ghostyle Transfer (`ghostyle-transfer.html`), Ghostyle Fuzzer (Docker). Do not rename files, routes or functions to agree with a name. `tutorials/brand-voice.md` has the full list.
+1. **Names.** Use only these tool names: Makeup Lab (`lab.html`), Makeup Inspector (`realtime.html`), Video Analyser (`loader.html`), Ghostyle Showroom (`ghostyle-showroom.html`), Ghostyle Editor (`ghostyle-player.html`), Ghostyle Transfer (`ghostyle-transfer.html`), Ghostyle Fuzzer (Docker). Do not rename files, routes or functions to agree with a name. `tutorials/brand-voice.md` has the full list.
 2. **Match threshold.** It is 0.60 in all the tools. It is defined in four places: `lab-js/workshop/recognition.js`, `lab-js/realtime/realtime.js`, `lab-js/video-loader/analysis.js`, `scripts-dev/ghostyle-fuzz/fuzz-core.mjs`. Do not change one without the others.
 3. **Text.** Write in simple technical English: short sentences, active voice, one word for one thing, no metaphors, no em dashes. Say each thing one time. One bold priority sentence for each page. Follow `tutorials/brand-voice.md`.
 4. **Limits statement.** It is in `docs-src/en/understand-results.body.html`, section `#limits`. Link to it. Do not write "this is not protection" on other pages. Do not write that a tool makes a person invisible, anonymous or safe.

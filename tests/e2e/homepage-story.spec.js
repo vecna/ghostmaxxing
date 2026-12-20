@@ -9,11 +9,20 @@ import { test, expect } from '@playwright/test';
 // and a card must not be reachable only by JavaScript.
 
 test.describe('Ghostmaxxing homepage story', () => {
-  test('presents the Makeup Lab and the Makeup Inspector as primary tools', async ({ page }) => {
+  test('offers the three primary tools, reporting and four questions', async ({ page }) => {
     await page.goto('/index.html');
-
-    await expect(page.locator('.home-tool a.home-tool__open[href="/lab.html"]')).toBeVisible();
-    await expect(page.locator('.home-tool a.home-tool__open[href="/realtime.html"]')).toBeVisible();
+    await expect(page.locator('header .gm-site-cta')).toHaveAttribute('href', '/ghostyle-showroom.html');
+    const rows = page.locator('.home-row');
+    await expect(rows).toHaveCount(3);
+    for (const [index, path] of ['/ghostyle-showroom.html', '/lab.html', '/docs/guides/localfuzzer.html'].entries()) {
+      await expect(rows.nth(index).locator(`a[href="${path}"]`)).toBeVisible();
+      expect((await rows.nth(index).locator('p').innerText()).length).toBeLessThanOrEqual(140);
+    }
+    await expect(page.locator('.home-report a')).toHaveAttribute('target', '_blank');
+    await expect(page.locator('.home-report a')).toHaveAttribute('href', 'https://sindacato.nina.watch/en/ghostati/report/');
+    await expect(page.locator('.home-faq details')).toHaveCount(4);
+    await expect(page.locator('#story-card-9 a[href="/research-false-positives.html"]')).toHaveCount(1);
+    await expect(page.locator('.story__meter--lost .story__meter-reading')).toHaveCount(0);
   });
 
   test('opens on the second card and keeps every card in the document', async ({ page }) => {
@@ -163,10 +172,8 @@ test.describe('Ghostmaxxing homepage story', () => {
   test('offers working English outreach links on the final card', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     const destinations = [
-      'https://sindacato.nina.watch/en/blog/ghostati-new-software/',
+      '/ghostyle-showroom.html', '/docs/understand/', '/lab.html',
       'https://sindacato.nina.watch/en/blog/ghostati-workshop-october-2026/',
-      'https://sindacato.nina.watch/en/blog/ghostati-workshop-may-2026/',
-      'https://sindacato.nina.watch/en/ghostati/report/',
     ];
     // Test actual navigation without depending on an external service.
     await page.route('https://sindacato.nina.watch/**', (route) => route.fulfill({
@@ -180,7 +187,7 @@ test.describe('Ghostmaxxing homepage story', () => {
       await expect(finalCard).toHaveAttribute('aria-current', 'true');
       await expect(finalCard.locator('.story__image')).toHaveCount(0);
       await expect(finalCard.locator('a')).toHaveCount(destinations.length);
-      await expect(finalCard).toContainText("NINA's Universal Union");
+      await expect(finalCard).toContainText('Try a Ghostyle');
       await finalCard.locator(`a[href="${destination}"]`).click();
       await expect(page).toHaveURL(destination);
     }
@@ -189,7 +196,7 @@ test.describe('Ghostmaxxing homepage story', () => {
   test('does not intercept an outreach link in a side preview', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/index.html');
-    const destination = 'https://sindacato.nina.watch/en/ghostati/report/';
+    const destination = 'https://sindacato.nina.watch/en/blog/ghostati-workshop-october-2026/';
     await page.route(destination, (route) => route.fulfill({
       contentType: 'text/html', body: '<h1>Reporting guidance</h1>',
     }));
@@ -224,6 +231,7 @@ test.describe('Ghostmaxxing homepage story', () => {
       await page.goto('/index.html');
       const track = page.locator('#storyTrack');
       const dots = page.locator('.story__dot');
+      await track.evaluate(element => element.scrollIntoView({ block: "start" }));
       const box = await track.boundingBox();
       expect(box).not.toBeNull();
 
@@ -234,6 +242,7 @@ test.describe('Ghostmaxxing homepage story', () => {
       await expect(page.locator('#story-card-1 .story__state')).toHaveText('Define a baseline');
 
       await page.goto('/index.html');
+      await track.evaluate(element => element.scrollIntoView({ block: "start" }));
       const resetBox = await track.boundingBox();
       expect(resetBox).not.toBeNull();
       await page.mouse.click(resetBox.x + resetBox.width - 4, resetBox.y + 30);

@@ -28,13 +28,14 @@
     }
   ],
   "shortcuts": [
+    { "name": "Ghostyle Showroom", "url": "/ghostyle-showroom.html" },
     {
       "name": "Open the Makeup Lab",
       "url": "/lab.html",
       "description": "Compare live recognition with saved faces"
     },
     {
-      "name": "Ghostyle Player",
+      "name": "Ghostyle Editor",
       "url": "/ghostyle-player.html",
       "description": "Preview and edit Ghostyles"
     },

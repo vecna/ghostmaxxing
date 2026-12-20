@@ -337,7 +337,7 @@ body {
     background: var(--accent-spent);
 }
 
-.story__meter--escaped .story__meter-bar::after {
+.story__meter--near .story__meter-bar::after {
     background: var(--accent-live);
 }
 
@@ -352,6 +352,7 @@ body {
     );
 }
 
+.story__meter--lost .story__meter-bar::before,
 .story__meter--lost .story__meter-bar::after {
     content: none;
 }
@@ -371,7 +372,7 @@ body {
     color: var(--accent-spent);
 }
 
-.story__meter--escaped .story__meter-reading b {
+.story__meter--near .story__meter-reading b {
     color: var(--accent-live);
 }
 
@@ -389,7 +390,7 @@ body {
     color: var(--accent-spent);
 }
 
-.story__meter--escaped .story__meter-verdict,
+.story__meter--near .story__meter-verdict,
 .story__meter--lost .story__meter-verdict {
     color: var(--accent-live);
 }
@@ -537,169 +538,45 @@ body {
 }
 
 
-/* ---- Primary browser tools ----------------------------------------------
-   These are the two places where a visitor can actively experiment, so they
-   read as a pair rather than as one CTA followed by an easily missed link.
-   They form one poster block: shared frame, loud flat fills, hard edges and
-   no shadows. The descriptions can evolve without carrying layout meaning. */
-.home-tools {
-    max-width: 1080px;
-    margin: 0 auto;
-    padding: clamp(2.75rem, 6vw, 4.5rem) 2rem 2.5rem;
-}
 
-.home-tools__kicker {
-    margin: 0 0 .4rem;
-    font-family: var(--mono);
-    font-size: var(--t-meta);
-    font-weight: 600;
-    letter-spacing: var(--ls-meta);
-    text-transform: uppercase;
+.home-wrap {
+    width: min(100% - 2.5rem, 64rem);
+    margin-inline: auto;
+    padding-block: clamp(1.6rem, 4vw, 3.2rem);
+    line-height: 1.5;
 }
-
-.home-tools__grid {
+.home-wrap h1, .home-wrap h2 {
+    margin: 0;
+    font: 700 var(--t-h2)/1.08 var(--serif);
+    letter-spacing: -.025em;
+}
+.home-wrap h1 { font-size: var(--t-h1); }
+.home-wrap p { max-width: 68ch; margin: .7rem 0 1rem; }
+.home-wrap a { color: inherit; font-weight: 700; text-underline-offset: .2em; }
+.home-row {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0;
-    margin-bottom: 1.75rem;
-    border: 2px solid var(--gm-ink);
-}
-
-.home-tools__grid--ghostyles {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
-/* Two fills only. Yellow marks the makeup labs, pink marks the Ghostyle
-   tools. The tile is not a link: the description holds the guide link and
-   the button opens the tool. */
-.home-tool {
-    display: flex;
-    flex-direction: column;
-    gap: .75rem;
-    min-height: 11rem;
-    padding: 1.4rem;
-    background: var(--gm-yellow);
-    color: var(--gm-ink);
-}
-
-.home-tool--ghostyle {
-    background: var(--gm-pink);
-}
-
-.home-tool + .home-tool {
-    border-inline-start: 2px solid var(--gm-ink);
-}
-
-.home-tool__title {
-    margin: 0;
-    font-family: var(--serif);
-    font-size: clamp(1.75rem, 3.2vw, 2.6rem);
-    line-height: .98;
-}
-
-.home-tool__description {
-    max-width: 34ch;
-    margin: 0;
-    font-size: var(--t-small);
-    line-height: 1.45;
-}
-
-.home-tool__description a {
-    color: inherit;
-    text-decoration: underline;
-    text-decoration-thickness: 2px;
-    text-underline-offset: .15em;
-}
-
-.home-tool__open {
-    display: inline-flex;
+    grid-template-columns: minmax(8rem, 22%) 1fr;
     align-items: center;
-    align-self: flex-start;
-    gap: .45rem;
-    margin-top: auto;
-    padding: .5rem .9rem;
-    border: 2px solid var(--gm-ink);
-    background: var(--gm-ink);
-    color: var(--gm-cream);
-    font-family: var(--mono);
-    font-size: var(--t-small);
-    font-weight: 600;
-    text-decoration: none;
+    gap: clamp(1rem, 4vw, 3rem);
+    padding-block: 1.6rem;
+    border-top: 2px solid;
 }
-
-.home-tool__open svg {
-    width: 1em;
-    height: 1em;
+.home-row img { display: block; width: 100%; height: auto; }
+.home-intro .home-row { margin-top: 1.5rem; padding-bottom: 0; }
+.home-case p:last-child { margin-bottom: 0; }
+.home-report {
+    background: var(--gm-pink);
+    border-block: 2px solid;
 }
-
-.home-tool__open:hover,
-.home-tool__open:focus-visible {
-    background: var(--gm-cream);
-    color: var(--gm-ink);
-}
-
-@media (max-width: 680px) {
-    .home-tools {
-        padding-inline: 1.25rem;
-    }
-
-    .home-tools__grid {
-        grid-template-columns: 1fr;
-    }
-
-    .home-tool + .home-tool {
-        border-inline-start: 0;
-        border-top: 2px solid var(--gm-ink);
-    }
-
-    .home-tool {
-        min-height: 9.5rem;
-    }
-}
-
-
-/* ---- "How it works" steps -----------------------------------------------
-   Icon, title, a square process illustration, then the explanatory line.
-   Icons are UI glyphs borrowed from the lab
-   dock, not the illustrative .cam cameras above, so they get their own,
-   simpler treatment. */
-.gm-how-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 1.5rem;
-}
-
-.gm-how-icon {
-    display: block;
-    width: 32px;
-    margin-bottom: .6rem;
-    color: var(--gm-green-soft);
-}
-
-.gm-how-icon svg {
-    display: block;
-    width: 100%;
-}
-
-.gm-how-title {
-    font-weight: 700;
-    margin: 0 0 .6rem;
-}
-
-.gm-how-image {
-    display: block;
-    aspect-ratio: 1 / 1;
-    width: 100%;
-    max-width: 220px;
-    margin: 0 0 .6rem;
-    object-fit: cover;
-    background: var(--gm-cream);
-    border: 2px solid var(--gm-ink);
-    border-radius: 0;
-}
-
-.gm-how-text {
-    font-size: .92rem;
-    margin: 0;
-    opacity: .85;
+.home-faq { background: var(--gm-cream); border-top: 2px solid; }
+.home-faq h2 { margin-bottom: 1.4rem; }
+.home-faq details { border-top: 1px solid; }
+.home-faq summary { cursor: pointer; font-weight: 700; padding-block: 1rem; }
+.home-faq summary img { width: 2.8rem; height: 2.2rem; vertical-align: middle; margin-right: .8rem; }
+.home-faq details p { margin-top: 0; }
+.story__meter-verdict { white-space: normal; }
+@media (max-width: 540px) {
+    .home-row { grid-template-columns: 1fr; }
+    .home-row img { width: 38%; }
+    .home-wrap h1 { font-size: 2.4rem; }
 }
