@@ -4,25 +4,36 @@
  * what does a Ghostyle change in a search through many faces?
  *
  * The input is a face set: some identities, each with one frontal image and
- * eight head poses. `measure` gives each image to the lab's own face-api
- * build, clean and with each Ghostyle painted on it. `analyse` compares all
- * the descriptors and writes the statistics. `page` writes the public page
- * with the figures.
+ * up to eight other head poses. `measure` gives each image to the lab's own
+ * face-api build, clean and with each Ghostyle painted on it. `analyse`
+ * compares all the descriptors and writes the statistics. `page` writes the
+ * public page with the figures.
  *
  * Everything runs in a headless Chromium on a harness page
  * (scripts-dev/false-positives/harness.html) with the vendored face-api and
  * MediaPipe builds. No image and no descriptor leaves the computer.
  *
  * Usage:
- *   node scripts-dev/false-positives.cjs measure
- *   node scripts-dev/false-positives.cjs analyse
- *   node scripts-dev/false-positives.cjs page
- *
- * The face sets are not in this repository. The default face set is the
- * synthetic one in the backend checkout beside this folder:
- * ../gstmxx-backend/storage/research/false-positives/v0.1. The backend serves
- * its pictures to the method page at /api/research/false-positives/v0.1/.
+ *   node scripts-dev/false-positives.cjs measure [--dataset <folder>]
+ *   node scripts-dev/false-positives.cjs analyse [--dataset <folder>]
+ *   node scripts-dev/false-positives.cjs page    [--dataset <folder>]
  *   node scripts-dev/false-positives.cjs probe   --dir <folder of images> --output <file.json> [--age]
+ *
+ * The face sets are not in this repository. There are two kinds:
+ *
+ *   Synthetic (format 1). The default face set is the one in the backend
+ *   checkout beside this folder:
+ *   ../gstmxx-backend/storage/research/false-positives/v0.1. The backend
+ *   serves its pictures to the method page at
+ *   /api/research/false-positives/v0.1/.
+ *
+ *   Real persons (format 2). An export of the backend
+ *   (`npm run export:face-sets`): each identity has its own pictures with
+ *   measured head angles. The folder is private. `measure` saves no painted
+ *   picture. `analyse` writes results.json (private: it has a row for each
+ *   person) and results.public.json (sums, rates and histograms only: the one
+ *   file that can be published). `page --real <results.public.json>` puts
+ *   these numbers on the method page. The page never shows a real face.
  *
  * Documentation: /docs/maintain/ (section scripts) and the method page
  * /research-false-positives.html. The results describe face-api in this lab
@@ -39,7 +50,7 @@ const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { chromium } = require('@playwright/test');
 
-const VERSION = '0.1.0';
+const VERSION = '0.2.0';
 const TOOL = `false-positives ${VERSION}`;
 const ROOT = path.resolve(__dirname, '..');
 const HARNESS_PATH = '/scripts-dev/false-positives/harness.html';
@@ -47,6 +58,9 @@ const DEFAULT_DATASET = path.resolve(ROOT, '..', 'gstmxx-backend', 'storage', 'r
 const DEFAULT_PAGE = path.join(ROOT, 'research-false-positives.html');
 const DEFAULT_GHOSTYLES = ['seed-1044-d', 'seed-1068-h', 'seed-1058-l'];
 const COMMANDS = ['probe', 'measure', 'analyse', 'page'];
+const PUBLIC_RESULTS = 'results.public.json';
+/** The public numbers of the real persons, when they are in the repository. `page` uses this file if it is there. */
+const DEFAULT_REAL = path.join(ROOT, 'data', 'false-positives', PUBLIC_RESULTS);
 
 const T0 = Date.now();
 function progress(message) {
@@ -82,8 +96,8 @@ Measure how near different faces are under face-api, clean and with a Ghostyle.
 
 Usage:
   node scripts-dev/false-positives.cjs measure [--dataset <folder>] [--ghostyles <id,id>] [--composites <n>]
-  node scripts-dev/false-positives.cjs analyse [--dataset <folder>]
-  node scripts-dev/false-positives.cjs page    [--dataset <folder>] [--output <file.html>] [--images-url <url>]
+  node scripts-dev/false-positives.cjs analyse [--dataset <folder>] [--public-map]
+  node scripts-dev/false-positives.cjs page    [--dataset <folder>] [--real <results.public.json>|none] [--output <file.html>] [--images-url <url>]
   node scripts-dev/false-positives.cjs probe   --dir <folder> --output <file.json> [--age]
 
 Options:
@@ -92,6 +106,12 @@ Options:
                         "none" measures the clean images only.
                         Default: ${DEFAULT_GHOSTYLES.join(',')}
   --composites <n>      measure: also save the painted images of the first n identities. Default: 6
+                        Synthetic face sets only: for real persons no painted picture is saved.
+  --public-map          analyse, real persons: also put the points of the descriptor map in the
+                        public file (two numbers for each picture, identities in a random order).
+  --real <file>         page: the public numbers of the real persons (${PUBLIC_RESULTS} from analyse).
+                        The page shows them beside the generated faces. "none": no real persons.
+                        Default: ${displayPath(DEFAULT_REAL)}, if this file is there.
   --images-url <url>    page: the URL of the face set folder for the pictures of the page.
                         Default for the default face set: /api/research/false-positives/v0.1
   --output <file>       page: the HTML file. Default: ${displayPath(DEFAULT_PAGE)}
@@ -113,7 +133,9 @@ function parseArgs(argv) {
       };
       if (arg === '--dataset') options.dataset = path.resolve(value());
       else if (arg === '--ghostyles') options.ghostyles = value().split(',').map((s) => s.trim()).filter(Boolean);
-      else if (arg === '--composites') options.composites = Number(value());
+      else if (arg === '--composites') { options.composites = Number(value()); options.compositesGiven = true; }
+      else if (arg === '--public-map') options.publicMap = true;
+      else if (arg === '--real') options.real = value();
       else if (arg === '--output') options.output = path.resolve(value());
       else if (arg === '--images-url') options.imagesUrl = value().replace(/\/+$/, '');
       else if (arg === '--dir') options.dir = path.resolve(value());
@@ -205,18 +227,30 @@ function writeJson(file, value, pretty = true) {
    fs.writeFileSync(file, `${pretty ? JSON.stringify(value, null, 1) : JSON.stringify(value)}\n`);
 }
 
-/** Read dataset.json and check that each image file is there. */
-function loadDataset(folder) {
+const loadStats = () => import(pathToFileURL(path.join(__dirname, 'false-positives', 'stats.mjs')).href);
+
+/**
+ * Read dataset.json (format 1 or 2) and check that each image file is there.
+ * @returns {Promise<{dataset: object, data: object}>} `dataset` is the file, `data` is its normalised shape (stats.mjs).
+ */
+async function loadDataset(folder) {
    const file = path.join(folder, 'dataset.json');
    if (!fs.existsSync(file)) throw new Error(`${displayPath(file)} not found. A face set is a folder with dataset.json; see tutorials/face-sets.md in gstmxx-backend`);
    const dataset = readJson(file);
-   for (const identity of dataset.identities) {
-      for (const pose of dataset.poses) {
-         const image = identity.images[pose.key];
-         if (!image || !fs.existsSync(path.join(folder, image))) throw new Error(`identity ${identity.id}: no image for pose ${pose.key}`);
+   const { normaliseDataset } = await loadStats();
+   const data = normaliseDataset(dataset);
+   for (const identity of data.identities) {
+      for (const image of identity.images) {
+         if (!fs.existsSync(path.join(folder, image.file))) throw new Error(`identity ${identity.id}: the file of image ${image.key} is not in the face set`);
       }
    }
-   return dataset;
+   return { dataset, data };
+}
+
+/** Write a file of a face set. The files of a set of real persons are for the owner of the folder only. */
+function writeResult(file, value, { pretty = true, isPrivate = false } = {}) {
+   writeJson(file, value, pretty);
+   if (isPrivate) { try { fs.chmodSync(file, 0o600); } catch { /* a file system without modes */ } }
 }
 
 function resolveGhostyles(ids) {
@@ -257,32 +291,37 @@ async function probe(options) {
 
 async function measure(options) {
    const folder = options.dataset || DEFAULT_DATASET;
-   const dataset = loadDataset(folder);
+   const { data } = await loadDataset(folder);
+   const real = !data.synthetic;
+   // A painted picture of a real person is a new picture of that person: it is not saved.
+   if (real && options.compositesGiven && options.composites > 0) throw new Error('--composites is for synthetic face sets only: no painted picture of a real person is saved');
+   if (real) options.composites = 0;
    const wanted = options.ghostyles || DEFAULT_GHOSTYLES;
    const ghostyles = resolveGhostyles(wanted.length === 1 && wanted[0] === 'none' ? [] : wanted);
    const server = await startServer({ '/__faces/': folder });
    const harness = await openHarness(server.baseUrl, { ghostyles, age: false });
    const images = [];
    const compositeDir = path.join(folder, 'composites');
-   const total = dataset.identities.length * dataset.poses.length;
+   const total = data.identities.reduce((sum, identity) => sum + identity.images.length, 0);
    try {
-      for (let n = 0; n < dataset.identities.length; n += 1) {
-         const identity = dataset.identities[n];
+      for (let n = 0; n < data.identities.length; n += 1) {
+         const identity = data.identities[n];
          const keep = n < options.composites;
-         for (const pose of dataset.poses) {
-            const file = identity.images[pose.key];
+         for (const image of identity.images) {
+            const file = image.file;
             const row = await harness.call('measure', { url: `/__faces/${file}`, composites: keep });
             for (const ghostyle of ghostyles) {
                const g = row.ghostyles[ghostyle.id];
                if (g.jpeg) {
-                  const target = path.join(compositeDir, ghostyle.id, identity.id, `${pose.key}.jpg`);
+                  const target = path.join(compositeDir, ghostyle.id, identity.id, `${image.key}.jpg`);
                   fs.mkdirSync(path.dirname(target), { recursive: true });
                   fs.writeFileSync(target, Buffer.from(g.jpeg.split(',')[1], 'base64'));
                   delete g.jpeg;
                }
             }
             const { pose: headPose, ...rest } = row;
-            images.push({ identity: identity.id, pose: pose.key, file, headPose, ...rest });
+            // `pose` is the key of the image in its identity: the pose key (format 1) or the picture name (format 2).
+            images.push({ identity: identity.id, pose: image.key, file, headPose, ...rest });
          }
          if ((n + 1) % 10 === 0) progress(`${images.length} / ${total} images`);
       }
@@ -293,16 +332,17 @@ async function measure(options) {
    const result = {
       tool: TOOL,
       date: new Date().toISOString().slice(0, 10),
-      dataset: { version: dataset.version, synthetic: dataset.synthetic },
+      dataset: { version: data.version, synthetic: data.synthetic, format: data.format, exportedAt: data.exportedAt, identities: data.identities.length },
       environment: harness.info,
       ghostyles: ghostyles.map(({ id, name, file }) => ({ id, name, file })),
-      compositesFor: dataset.identities.slice(0, options.composites).map((identity) => identity.id),
+      compositesFor: data.identities.slice(0, options.composites).map((identity) => identity.id),
       images,
    };
    const target = path.join(folder, 'measurements.json');
-   writeJson(target, result, false);
+   writeResult(target, result, { pretty: false, isPrivate: real });
    const lost = images.filter((image) => image.clean.detection === 'lost').length;
    out(`measure: ${images.length} images, ${ghostyles.length} Ghostyles, ${lost} clean images with no face -> ${displayPath(target)}`);
+   if (real) out('  This file has the face descriptors of real persons. Keep it in the private folder of the face set. Do not copy it and do not commit it.');
 }
 
 // ---------------------------------------------------------------------------
@@ -311,26 +351,52 @@ async function measure(options) {
 
 async function analyse(options) {
    const folder = options.dataset || DEFAULT_DATASET;
-   const dataset = loadDataset(folder);
-   const measurements = readJson(path.join(folder, 'measurements.json'));
-   const stats = await import(pathToFileURL(path.join(__dirname, 'false-positives', 'stats.mjs')).href);
+   const { dataset, data } = await loadDataset(folder);
+   const measurementsFile = path.join(folder, 'measurements.json');
+   if (!fs.existsSync(measurementsFile)) throw new Error(`${displayPath(measurementsFile)} not found. Run measure first. If a person deleted a face set after the last measurement, the backend removed this file: run measure again`);
+   const measurements = readJson(measurementsFile);
+   const stats = await loadStats();
    const results = stats.analyse(dataset, measurements, { tool: TOOL });
+   const real = !data.synthetic;
    const target = path.join(folder, 'results.json');
-   writeJson(target, results);
+   writeResult(target, results, { isPrivate: real });
    out(`analyse: ${results.counts.identities} identities, ${results.counts.images} images -> ${displayPath(target)}`);
    for (const line of stats.summaryLines(results)) out(`  ${line}`);
+   if (!real) return;
+   // Real persons: results.json has a row for each person and stays private. Only the sums can be published.
+   const publicTarget = path.join(folder, PUBLIC_RESULTS);
+   out(`  ${displayPath(target)} is private: it has numbers for each person.`);
+   try {
+      writeJson(publicTarget, stats.publicResults(results, { map: options.publicMap }));
+      out(`  public: ${displayPath(publicTarget)} has sums, rates and histograms only${options.publicMap ? ', and the points of the map' : ''}. Publish this file, not the others.`);
+   } catch (error) {
+      fs.rmSync(publicTarget, { force: true });
+      out(`  public: no file. ${error.message}.`);
+   }
 }
 
 async function page(options) {
    const folder = options.dataset || DEFAULT_DATASET;
-   const dataset = loadDataset(folder);
+   const { dataset, data } = await loadDataset(folder);
+   // The page shows the pictures of the face set in --dataset: only generated faces can be there.
+   // The real persons come in with --real, as a file of public numbers and nothing else.
+   if (!data.synthetic) throw new Error(`--dataset is for the synthetic face set, because the page shows its pictures. Give the numbers of the real persons with --real <${PUBLIC_RESULTS}>`);
    const results = readJson(path.join(folder, 'results.json'));
+   const stats = await loadStats();
+   let real = null;
+   const realFile = options.real === 'none' ? null : options.real ? path.resolve(options.real) : fs.existsSync(DEFAULT_REAL) ? DEFAULT_REAL : null;
+   if (realFile) {
+      const relative = path.relative(path.join(ROOT, 'data'), realFile).split(path.sep).join('/');
+      // The site publishes the data folder: a file in it has a public address.
+      real = { results: stats.assertPublicResults(readJson(realFile)), url: relative.startsWith('..') ? null : `/data/${relative}` };
+   }
+   const rules = { minIdentities: stats.MIN_PUBLIC_IDENTITIES, minCell: stats.MIN_PUBLIC_CELL, deadZone: stats.POSE_DEAD_ZONE, turnBins: stats.TURN_BINS };
    const { buildPage } = require('./false-positives/page.cjs');
    const figures = await import(pathToFileURL(path.join(__dirname, 'false-positives', 'figures.mjs')).href);
    const target = options.output || DEFAULT_PAGE;
-   const html = buildPage({ dataset, results, figures, datasetUrl: options.imagesUrl || imagesUrlFor(folder), datasetPath: displayPath(folder) });
+   const html = buildPage({ dataset, results, figures, datasetUrl: options.imagesUrl || imagesUrlFor(folder), datasetPath: displayPath(folder), real, rules });
    fs.writeFileSync(target, html);
-   out(`page: ${displayPath(target)} (${Math.round(html.length / 1024)} KB)`);
+   out(`page: ${displayPath(target)} (${Math.round(html.length / 1024)} KB), ${real ? `with ${real.results.counts.identities} real persons from ${displayPath(realFile)}` : 'no results with real persons'}`);
 }
 
 async function main() {
