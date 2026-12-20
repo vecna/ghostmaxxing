@@ -8,7 +8,7 @@
 [![API](https://img.shields.io/badge/API-JSDoc-blue)](https://ghostmaxxing.vecna.eu/docs/jsdoc/)
 [![License](https://img.shields.io/badge/license-AGPL--3.0-blue)](#license)
 
-Ghostmaxxing is free software to test face-recognition camouflage. Start with [Ghostyle Showroom](ghostyle-showroom.html) to try a makeup pattern on your face in the browser. One tool, the Ghostyle Fuzzer, runs on your computer with Docker.
+Ghostmaxxing is free software to test face-recognition camouflage. The project opposes biometric mass surveillance. Start with [Ghostyle Showroom](ghostyle-showroom.html) to try a Ghostyle, a digital makeup pattern, on your face.
 
 A result is true for one model, one face and one set of conditions. Read [why a result is not a guarantee](https://ghostmaxxing.vecna.eu/docs/understand/#limits).
 
@@ -31,20 +31,18 @@ A Ghostyle is a makeup pattern in a JavaScript file. The tools draw it on a face
 
 To write one, copy [`ghostyles/00-template.js`](ghostyles/00-template.js), add an `{ "id", "url", "name" }` entry to [`ghostyles.json`](ghostyles.json), and read [Write a Ghostyle](https://ghostmaxxing.vecna.eu/docs/develop/ghostyle-authoring.html) and [CONTRIBUTING.md](CONTRIBUTING.md).
 
-## The tools
+## Primary tools
 
-Test real makeup:
+- [Ghostyle Showroom](https://ghostmaxxing.vecna.eu/ghostyle-showroom.html) lets you try patterns on your face and save your favourites. Read the [Showroom guide](https://ghostmaxxing.vecna.eu/docs/guides/ghostyle-showroom.html).
+- [Makeup Lab](https://ghostmaxxing.vecna.eu/lab.html) compares real makeup with saved faces, alone or in a workshop.
+- [Ghostyle Fuzzer](https://ghostmaxxing.vecna.eu/docs/guides/localfuzzer.html) tests many patterns on a video of one face. It runs with Docker.
 
-- [Makeup Lab](https://ghostmaxxing.vecna.eu/lab.html): save a clean face, then compare your makeup with it on the live camera.
+## Advanced tools
+
 - [Makeup Inspector](https://ghostmaxxing.vecna.eu/realtime.html): measure the change after each makeup step.
 - [Video Analyser](https://ghostmaxxing.vecna.eu/loader.html): compare moments of a recorded makeup video.
-
-Work with Ghostyles:
-
-- [Ghostyle Showroom](https://ghostmaxxing.vecna.eu/ghostyle-showroom.html) lets you try makeup patterns on your face and save your favourites.
 - [Ghostyle Editor](https://ghostmaxxing.vecna.eu/ghostyle-player.html): try a Ghostyle on your face, draw one or edit its code.
 - [Ghostyle Transfer](https://ghostmaxxing.vecna.eu/ghostyle-transfer.html): make a Ghostyle from two photos of the same face.
-- [Ghostyle Fuzzer](https://ghostmaxxing.vecna.eu/docs/guides/localfuzzer.html): find new Ghostyles for one face, with Docker.
 
 Each tool has a guide in the [documentation](https://ghostmaxxing.vecna.eu/docs/).
 
@@ -75,13 +73,13 @@ The interface strings for English, Italian and Portuguese are in `lab-js/i18n.js
 - The camera image, the face detection and the face comparison stay in the browser.
 - The models and the libraries are in `lab-js/vendor/`. The tools do not load them from a CDN.
 - Saved faces and upload receipts are in the browser `localStorage`. The captures of the Makeup Inspector are in IndexedDB.
-- The Makeup Lab and the Ghostyle Editor can upload a clip to the server, after consent. The Ghostyle Fuzzer can publish a summary without images, after consent.
+- The Makeup Lab and the Ghostyle Editor can upload a clip to the server after consent. The Ghostyle Fuzzer can publish a summary or send selected face pictures for research after separate consent.
 
 [Data protection](https://ghostmaxxing.vecna.eu/data-protection.html) lists what the server receives.
 
 ## Reports about face recognition in public space
 
-Ghostmaxxing does not receive reports. NINA's Universal Union operates a confidential reporting channel: read the [NINA reporting guidance](https://sindacato.nina.watch/en/ghostati/report/).
+Share information about how face recognition is used through the confidential reporting channel. Read the [reporting guidance from NINA's Universal Union](https://sindacato.nina.watch/en/ghostati/report/).
 
 ## Datasets
 

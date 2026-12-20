@@ -1,9 +1,9 @@
 {
-  "name": "Ghostmaxxing — face-recognition camouflage lab",
+  "name": "Ghostmaxxing",
   "short_name": "Ghostmaxxing",
-  "description": "A browser-side lab for testing face-recognition camouflage. Everything runs locally; your face data stays on your device.",
+  "description": "Test face-recognition camouflage. Try digital makeup patterns on your face.",
   "id": "/",
-  "start_url": "/lab.html",
+  "start_url": "/ghostyle-showroom.html",
   "scope": "/",
   "display": "standalone",
   "background_color": "#14100c",

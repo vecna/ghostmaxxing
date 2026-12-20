@@ -1,8 +1,8 @@
 # Ghostmaxxing
 
-> Ghostmaxxing is free software to test face-recognition camouflage. It has two makeup labs and three tools for makeup patterns called Ghostyles. The camera image and the face comparison stay in the browser. A clip goes to the public gallery only after the user gives consent.
+> Ghostmaxxing is free software to test face-recognition camouflage. A Ghostyle is a digital makeup pattern. Start with Ghostyle Showroom. The project opposes biometric mass surveillance.
 
-A result is valid for THAT ONE model, THAT ONE face and perhaps even THAT FEW conditions. Do not describe Ghostmaxxing as a tool that make people invisible against face recognition. The reasons are in https://ghostmaxxing.vecna.eu/docs/understand/#limits
+Read the limits of a test at https://ghostmaxxing.vecna.eu/docs/understand/#limits.
 
 Ghostmaxxing develops the software and operates the optional moderated gallery. NINA's Universal Union runs the Ghòstati! initiative, the workshops and the confidential reporting channel. Guidance for reports: https://sindacato.nina.watch/en/ghostati/report/
 
@@ -24,19 +24,19 @@ Licence: AGPL-3.0-or-later. Main author: Claudio Agosti (https://me.vecna.eu). S
 - [References](https://ghostmaxxing.vecna.eu/references/): Research, artworks and campaigns about face-recognition camouflage.
 - [NINA reporting guidance](https://sindacato.nina.watch/en/ghostati/report/): How to report a face-recognition deployment to NINA.
 
-## Test real makeup
+## Primary tools
 
 - [Makeup Lab](https://ghostmaxxing.vecna.eu/lab.html): Save a clean face, then compare your makeup with it on the live camera.
+- [Ghostyle Showroom](https://ghostmaxxing.vecna.eu/ghostyle-showroom.html): Try patterns on your face and save your favourites.
+- [Ghostyle Fuzzer](https://ghostmaxxing.vecna.eu/docs/guides/localfuzzer.html): Test patterns on a video of one face with Docker.
+- [Read a Ghostyle Fuzzer report](https://ghostmaxxing.vecna.eu/docs/guides/localfuzzer-report.html): Understand the results.
+
+## Advanced tools
+
 - [Makeup Inspector](https://ghostmaxxing.vecna.eu/realtime.html): Measure the change after each makeup step.
 - [Video Analyser](https://ghostmaxxing.vecna.eu/loader.html): Compare moments of a recorded makeup video.
-
-## Work with Ghostyles
-
-- [Ghostyle Showroom](https://ghostmaxxing.vecna.eu/ghostyle-showroom.html) lets you try makeup patterns on your face and save your favourites.
 - [Ghostyle Editor](https://ghostmaxxing.vecna.eu/ghostyle-player.html): Try a Ghostyle on your face, draw one or edit its code.
 - [Ghostyle Transfer](https://ghostmaxxing.vecna.eu/ghostyle-transfer.html): Make a Ghostyle from two photos of the same face.
-- [Ghostyle Fuzzer](https://ghostmaxxing.vecna.eu/docs/guides/localfuzzer.html): Find new Ghostyles for one face. It runs on the user's computer with Docker.
-- [Read a Ghostyle Fuzzer report](https://ghostmaxxing.vecna.eu/docs/guides/localfuzzer-report.html): The numbers and the views of the report.
 
 ## For developers
 

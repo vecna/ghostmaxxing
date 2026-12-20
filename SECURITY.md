@@ -10,7 +10,7 @@ We will tell you when a fix ships and credit you unless you ask us not to.
 
 ## Scope
 
-The tools are static pages. The face comparison runs in the browser. The server receives data in two cases only, each after consent: a clip that a user uploads for the gallery, and a summary that the Ghostyle Fuzzer publishes. [Data protection](https://ghostmaxxing.vecna.eu/data-protection.html) lists that data. The backend is a separate repository: [gstmxx-backend](https://github.com/vecna/gstmxx-backend).
+The face comparison runs in the browser. After consent, the server can receive a clip for the gallery, a Ghostyle Fuzzer summary, or selected face pictures for research. [Data protection](https://ghostmaxxing.vecna.eu/data-protection.html) lists that data. The backend is a separate repository: [gstmxx-backend](https://github.com/vecna/gstmxx-backend).
 
 **In scope**
 
@@ -29,7 +29,7 @@ The tools are static pages. The face comparison runs in the browser. The server 
 
 ## A note on the Ghostyle threat model
 
-A Ghostyle is JavaScript that runs in the browser of the user. For this reason, a maintainer reads the full file before a Ghostyle goes into the repository, and the tools load only the Ghostyles in the repository. A malicious Ghostyle is not a vulnerability. A way for a Ghostyle to go past the documented interface is a vulnerability.
+A Ghostyle is JavaScript that runs in the browser of the user. A maintainer reads the full file before a Ghostyle goes into the repository. Ghostyle Showroom also loads modules from its configured API origin. The site operator and API operator must be trusted. A way for a Ghostyle to go past the documented interface is a vulnerability.
 
 ## Machine-readable pointer
 

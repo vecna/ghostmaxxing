@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-title: "Ghostmaxxing: a browser-side lab for testing face-recognition camouflage"
+title: "Ghostmaxxing: free software to test face-recognition camouflage"
 message: "If you use this software or reference it in research, please cite it."
 type: software
 version: 1.3.0
@@ -8,12 +8,10 @@ authors:
 repository-code: "https://github.com/vecna/ghostmaxxing"
 url: "https://ghostmaxxing.vecna.eu/"
 abstract: >-
-  Ghostmaxxing is a static, client-side web application for testing
-  face-recognition camouflage. A local recognition pipeline runs against a
-  webcam feed in the browser; users enrol a baseline face, alter their
-  appearance through painted overlays or plugin "Ghostyles", and observe the
-  match response in real time. Results are local and conditional and are not
-  claims of protection against any deployed system.
+  Ghostmaxxing is free software to test face-recognition camouflage.
+  Ghostyle Showroom lets people try digital makeup patterns on their faces.
+  Makeup Lab compares real makeup with saved faces. Ghostyle Fuzzer tests
+  patterns on a video of one face. The project opposes biometric mass surveillance.
 keywords:
   - facial recognition
   - adversarial makeup
