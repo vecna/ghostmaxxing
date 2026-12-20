@@ -110,6 +110,13 @@ th:first-child, td:first-child { text-align: left; }
 .feedback-box h3 { margin-top: 0; }
 .research-receipt { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 12px; overflow-wrap: anywhere; }
 .feedback-box .consent { margin: 14px 0; align-items: flex-start; }
+.face-box { border-style: dashed; }
+.face-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; margin: 12px 0; }
+.face-pick { display: flex; flex-direction: column; gap: 4px; font-size: 12px; border: 1px solid var(--line); border-radius: 8px; padding: 6px; background: var(--panel); cursor: pointer; }
+.face-pick img { display: block; width: 100%; height: auto; border-radius: 5px; }
+.face-pick.off img { opacity: 0.3; }
+.face-consent { margin: 6px 0 12px; padding-left: 20px; }
+.face-consent li { margin: 3px 0; }
 .feedback-status { min-height: 1.5em; margin-bottom: 0; overflow-wrap: anywhere; }
 .legend { display: flex; gap: 14px; font-size: 12px; color: var(--muted); margin: 4px 0 8px; }
 .legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; background: var(--c); }

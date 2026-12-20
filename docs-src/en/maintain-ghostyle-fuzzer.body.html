@@ -145,6 +145,10 @@ It proves the HTTP service responds; it does not prove Chromium, ffmpeg, or a
 full fuzz job works. That is the smoke test's role.</p>
           <h2 id="public-research-endpoint">Public Research endpoint</h2>
           <p>After a job, the page can publish a summary to <code>https://ghostmaxxing.vecna.eu/api/fuzzer-results</code>, if the user gives consent. To test with a staging server, set <code>LOCALFUZZER_FEEDBACK_URL</code> to its endpoint. The two research pages must be on the same origin as the endpoint. The <a href="/data-protection.html#fuzzer">data protection page</a> lists what the summary contains.</p>
+          <h2 id="face-sets-endpoint">Face sets for research</h2>
+          <p>After a job, the page can also send 9 pictures at most of the face in the video to <code>https://ghostmaxxing.vecna.eu/api/face-sets</code>, if the user looks at them and gives consent. The local server cuts the pictures with ffmpeg and sends them. The page does not talk to the backend for this. The default endpoint is <code>/api/face-sets</code> on the host of <code>LOCALFUZZER_FEEDBACK_URL</code>. To use another one, set <code>LOCALFUZZER_FACE_SETS_URL</code>.</p>
+          <p>The consent text is the text of the backend (<code>GET /api/face-sets/consent</code>). <code>scripts-dev/localfuzzer/face-set-core.cjs</code> knows one consent version. If the backend has a newer version, the page sends nothing and asks for an update: change the code to keep the new promises, then change <code>CONSENT_VERSION</code>. The rules of the backend are in <code>tutorials/face-sets.md</code> of <code>gstmxx-backend</code>.</p>
+          <p>The answer of the backend has a delete token. The local server keeps it in <code>face-set/receipt.json</code> in the job folder. The page gets the token only when the user selects <strong>Save the receipt</strong>.</p>
           <h2 id="release-checklist">Release checklist</h2>
           <ol>
           <li>Run unit tests for fuzzer and local-service plan logic.</li>
@@ -155,6 +159,7 @@ resumes from the next seed.</li>
           <li>Inspect the image for both target platforms in CI.</li>
           <li>Pull the published digest and rerun the smoke test.</li>
           <li>Confirm the package is public and the provenance attestation verifies.</li>
+          <li>Open <code>/research-false-positives.html</code> and <code>/api/face-sets/consent</code> on the public site. The consent text of the face sets links to that page, and the backend must answer with the consent version that this release knows. Send a face set from a test job, check its state and delete it.</li>
           <li>Open the <a href="/docs/guides/localfuzzer.html">Ghostyle Fuzzer guide</a> and the <a href="/docs/guides/localfuzzer-report.html">report guide</a> and check that the release
 command and report behaviour still match the image.</li>
           </ol>
@@ -172,6 +177,7 @@ command and report behaviour still match the image.</li>
             <a href="#build-inputs-and-cache-invalidation">Build inputs and cache invalidation</a>
             <a href="#runtime-data-and-permissions">Runtime data and permissions</a>
             <a href="#public-research-endpoint">Public Research endpoint</a>
+            <a href="#face-sets-endpoint">Face sets for research</a>
             <a href="#release-checklist">Release checklist</a>
           </nav>
         </aside>

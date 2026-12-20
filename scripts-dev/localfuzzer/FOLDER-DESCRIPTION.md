@@ -18,8 +18,24 @@ download the Ghostyles). It is what the Docker image runs (`Dockerfile`,
 - `feedback-core.cjs` — the explicit allow-list for public experiment submissions;
   it builds a package without video, frames, descriptors, skin measurements,
   local paths, file names, labels, logs, or generated source.
+- `face-set-core.cjs` — the second invitation: a face set for the research on
+  false positives. Pure helpers: which poses of the atlas to send (9 at most,
+  the frontal one first), the square cut around the face, the manifest (file
+  names and head angles only), the check of the consent text of the backend,
+  the receipt without its delete token. Unit tests:
+  `tests/unit/localfuzzer-face-set.test.js`. `server.cjs` cuts the pictures
+  with ffmpeg and sends them to the backend (`POST /api/face-sets`); the page
+  never talks to the backend for this. The rules of the backend are in
+  `gstmxx-backend`, `tutorials/face-sets.md`.
 - `public/` — the page: `index.html`, `style.css`, `app.js` (plain DOM, no
-  framework; it publishes after explicit consent and checks research use when requested).
+  framework; it publishes after explicit consent and checks research use when
+  requested; it sends face pictures only after the person sees them and agrees
+  to the consent text of the backend). Browser tests with a mocked server:
+  `tests/e2e/research.spec.js`, `tests/e2e/localfuzzer-face-set.spec.js`.
 
 Data goes to `$LOCALFUZZER_DATA` (default `scratch/localfuzzer/`, `/data` in
-the image); one folder per job.
+the image); one folder per job. `<job>/face-set/` has the cut pictures and
+`receipt.json`. The receipt has the delete token of the face set on the
+backend: it is the only way to delete those pictures there, the server does
+not give this file to the page, and a job with such a receipt is not deleted
+without a second confirmation.

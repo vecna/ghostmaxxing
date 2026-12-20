@@ -7,6 +7,7 @@ const state = {
    info: null, upload: null, fromJob: null, preset: 'quick', plan: null,
    jobs: [], selected: new Set(), detailId: null, logFrom: 0, previewTimer: null, previewSeq: 0,
    shareSelected: new Set(), receipts: [],
+   face: null, // the face-set panel of the open job: { jobId, data, consent, consentError, picked, agree, link, busy, message }
 };
 
 try {
@@ -348,7 +349,12 @@ async function act(job, action, confirmText) {
 
 async function removeJob(job) {
    if (!confirm(`Delete "${job.label}" for good? This removes the video, the atlas, the logs and the Ghostyles of this job from the data folder.`)) return;
-   try { await api('DELETE', `/api/jobs/${job.id}`); } catch (e) { alert(e.message); return; }
+   try { await api('DELETE', `/api/jobs/${job.id}`); } catch (e) {
+      if (!(e.data && e.data.faceSet)) { alert(e.message); return; }
+      // The job folder has the receipt of the face pictures that are on the research server.
+      if (!confirm('You sent pictures of your face from this job. The receipt in this job is the only way to delete them from the research server. Delete them there first, or save the receipt.\n\nDelete the job and its receipt now?')) return;
+      try { await api('DELETE', `/api/jobs/${job.id}?force=1`); } catch (e2) { alert(e2.message); return; }
+   }
    state.selected.delete(job.id);
    if (state.detailId === job.id) closeDetail();
    refreshJobs();
@@ -485,6 +491,149 @@ function feedbackPanel(job) {
       h('div', { id: 'feedbackReceipts' }, ...receiptRows(job.id)));
 }
 
+// ---- face set for the research on false positives (the second invitation) ----
+
+const FACE_STATES = {
+   pending: 'The pictures wait for a review.',
+   approved: 'The research accepted the pictures.',
+   rejected: 'The research did not accept the pictures. The server deleted them.',
+   expired: 'Nobody reviewed the pictures in time. The server deleted them.',
+   deleted: 'The pictures are deleted from the server.',
+};
+const DROP_REASONS = { 'no-face': 'no face found', 'more-than-one-face': 'more than one face found', unreadable: 'the picture could not be read' };
+
+/** The public result of this job that goes to the same server, if the participant published one. */
+function linkableResult(jobId) {
+   const item = state.receipts.find((entry) => entry.jobId === jobId);
+   try { return item && new URL(item.endpoint).origin === new URL(state.info.faceSets.endpoint).origin ? item.submissionId : null; } catch { return null; }
+}
+
+async function faceCall(job, method, step, body, busyText) {
+   const face = state.face;
+   if (!face || face.jobId !== job.id || face.busy) return;
+   face.busy = true; face.message = busyText; renderFacePanel(job);
+   try {
+      const data = await api(method, `/api/jobs/${job.id}/face-set${step ? `/${step}` : ''}`, body);
+      if (state.face !== face) return;
+      // The pictures stay on the page only after "show me the pictures".
+      if (step !== 'prepare') data.frames = null;
+      face.data = data; face.message = '';
+      return data;
+   } catch (error) {
+      if (state.face === face) face.message = `Not done: ${error.message}.`;
+   } finally {
+      if (state.face === face) { face.busy = false; renderFacePanel(job); }
+   }
+}
+
+async function showFacePictures(job) {
+   const face = state.face;
+   const data = await faceCall(job, 'POST', 'prepare', {}, 'Cutting the pictures from your video…');
+   if (!data || !data.frames || state.face !== face) return;
+   face.picked = new Set(data.frames.map((frame) => frame.file));
+   face.agree = false;
+   try { face.consent = await api('GET', `/api/jobs/${job.id}/face-set/consent`); face.consentError = ''; }
+   catch (error) { face.consent = null; face.consentError = error.message; }
+   if (state.face === face) renderFacePanel(job);
+}
+
+async function sendFacePictures(job) {
+   const face = state.face;
+   if (!face.agree) { face.message = 'Tick the consent box before sending.'; renderFacePanel(job); return; }
+   const data = await faceCall(job, 'POST', 'send', {
+      consent: true, consentVersion: face.consent.consentVersion, files: [...face.picked],
+      fuzzerResultId: face.link ? linkableResult(job.id) : null,
+   }, 'Sending the pictures…');
+   if (data && data.receipt && state.face === face) { face.agree = false; face.message = 'Sent. Save the receipt: it is the only way to delete the pictures from the server.'; renderFacePanel(job); }
+}
+
+async function saveFaceReceipt(job) {
+   try {
+      const receipt = await api('POST', `/api/jobs/${job.id}/face-set/receipt`, {});
+      saveJson(`ghostmaxxing-face-set-${receipt.faceSetId}.json`, receipt);
+   } catch (error) { state.face.message = `Could not save the receipt: ${error.message}.`; renderFacePanel(job); }
+}
+
+function faceReceiptView(job, receipt) {
+   const live = receipt.canDelete && !['deleted', 'rejected', 'expired'].includes(receipt.status);
+   const dropped = receipt.dropped && receipt.dropped.length
+      ? ` It did not save ${receipt.dropped.length}: ${receipt.dropped.map((item) => DROP_REASONS[item.reason] || item.reason).join('; ')}.` : '';
+   return [
+      h('p', { class: 'small' }, `Sent on ${when(receipt.sentAt)}: ${receipt.sent} picture(s). The server saved ${receipt.accepted}.${dropped}`),
+      h('p', { class: 'small' }, h('b', {}, FACE_STATES[receipt.status] || receipt.status), receipt.status === 'pending' && receipt.pendingDays ? ` If nobody accepts them in ${receipt.pendingDays} days, the server deletes them.` : '', receipt.checkedAt ? ` Checked on ${when(receipt.checkedAt)}.` : ''),
+      receipt.linkedResultId ? h('p', { class: 'muted small' }, `Connected with your public result ${receipt.linkedResultId}.`) : null,
+      live ? h('div', { class: 'row' },
+         h('button', { type: 'button', disabled: state.face.busy, onclick: () => faceCall(job, 'POST', 'check', {}, 'Asking the research server…') }, 'Check the state'),
+         h('button', { type: 'button', onclick: () => saveFaceReceipt(job) }, 'Save the receipt'),
+         h('button', { type: 'button', class: 'danger', disabled: state.face.busy, onclick: () => { if (confirm('Delete your pictures from the research server?')) faceCall(job, 'DELETE', '', undefined, 'Deleting the pictures from the research server…'); } }, 'Delete my pictures from the server')) : null,
+      live ? h('p', { class: 'muted small' }, 'The receipt is in the folder of this job on this device. Without it nobody can delete the pictures before the research ends. Save a copy before you delete this job.') : null,
+   ];
+}
+
+function renderFacePanel(job) {
+   const box = $('facePanel');
+   const face = state.face;
+   if (!box || !face || face.jobId !== job.id) return;
+   const out = [
+      h('h3', {}, 'Give pictures of your face to the research on false positives'),
+      h('p', { class: 'small' }, 'This is a different choice from the results above. It sends pictures of your face, not numbers. The research measures how near the faces of different persons are for a face-recognition model, and what a Ghostyle changes. For this it needs the faces of real persons. The server keeps the pictures private and does not publish them.'),
+   ];
+   const data = face.data;
+   const receipt = data && data.receipt;
+   const live = receipt && receipt.canDelete && !['deleted', 'rejected', 'expired'].includes(receipt.status);
+   if (!data) out.push(h('p', { class: 'muted small' }, face.message || 'Loading…'));
+   else if (!data.available) out.push(h('p', { class: 'muted small' }, `Not possible for this job: ${data.reason || 'it has no pose atlas'}.`));
+   else {
+      if (receipt) out.push(...faceReceiptView(job, receipt));
+      if (!live && !data.frames) {
+         out.push(h('div', { class: 'row' },
+            h('button', { type: 'button', disabled: face.busy, onclick: () => showFacePictures(job) }, receipt ? 'Show me the pictures again' : 'Show me the pictures first'),
+            h('span', { class: 'muted small' }, `Up to ${data.maxFrames} pictures are cut from your video on this device. Nothing is sent now.`)));
+      }
+      if (!live && data.frames) {
+         const count = face.picked.size;
+         const linkId = linkableResult(job.id);
+         out.push(h('p', { class: 'small' }, `These ${data.frames.length} picture(s) are cut from your video: the face and a border. Remove the tick from a picture to keep it on this device. The frontal picture is necessary.`),
+            h('div', { class: 'face-grid' }, ...data.frames.map((frame) => h('label', { class: `face-pick${face.picked.has(frame.file) ? '' : ' off'}` },
+               h('img', { src: frame.url, alt: `${frame.anchor ? 'Frontal picture' : 'Picture'} of the face in your video, head turned ${frame.yaw}° to the side and ${frame.pitch}° up or down`, width: frame.side, height: frame.side, loading: 'lazy' }),
+               h('span', {}, h('input', { type: 'checkbox', checked: face.picked.has(frame.file), disabled: frame.anchor || face.busy, onchange: (event) => {
+                  if (event.target.checked) face.picked.add(frame.file); else face.picked.delete(frame.file);
+                  renderFacePanel(job);
+               } }), frame.anchor ? ' frontal' : ` yaw ${Math.round(frame.yaw)}°, pitch ${Math.round(frame.pitch)}°`)))));
+         if (face.consent && face.consent.supported) {
+            out.push(h('p', { class: 'small' }, h('b', {}, 'What you agree to:'), ' ', h('a', { href: face.consent.researchUrl, target: '_blank', rel: 'noopener' }, 'read about the research')),
+               h('ul', { class: 'small face-consent' }, ...face.consent.text.map((line) => h('li', {}, line))),
+               linkId ? h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: face.link, disabled: face.busy, onchange: (event) => { face.link = event.target.checked; } }), ` Also connect the pictures with the results that I published (${linkId}). The connection is private, but for the research those results are then not anonymous.`) : null,
+               h('label', { class: 'check consent' }, h('input', { type: 'checkbox', checked: face.agree, disabled: face.busy, onchange: (event) => { face.agree = event.target.checked; if (face.message) { face.message = ''; renderFacePanel(job); } } }), ' I agree. This is my face, and I am 18 or older.'),
+               h('div', { class: 'row' }, h('button', { type: 'button', class: 'primary', disabled: face.busy || !count, onclick: () => sendFacePictures(job) }, `Send ${count} picture${count === 1 ? '' : 's'}`)));
+         } else if (face.consent) {
+            out.push(h('p', { class: 'small' }, 'The consent text of the research server is newer than this Ghostyle Fuzzer. Update the Ghostyle Fuzzer to send pictures.'));
+         } else {
+            out.push(h('p', { class: 'small' }, `The research server did not give the consent text${face.consentError ? ` (${face.consentError})` : ''}. Nothing can be sent now.`),
+               h('div', { class: 'row' }, h('button', { type: 'button', disabled: face.busy, onclick: () => showFacePictures(job) }, 'Try again')));
+         }
+      }
+      out.push(h('p', { class: 'muted small feedback-status', 'aria-live': 'polite' }, face.message || ''));
+   }
+   box.replaceChildren(...out);
+}
+
+/** Start the face-set panel of a job, or keep its state when the detail is drawn again. */
+function mountFacePanel(job) {
+   if (!state.info.faceSets) return;
+   if (state.face && state.face.jobId === job.id) { renderFacePanel(job); return; }
+   const face = { jobId: job.id, data: null, consent: null, consentError: '', picked: new Set(), agree: false, link: false, busy: false, message: '' };
+   state.face = face;
+   renderFacePanel(job);
+   api('GET', `/api/jobs/${job.id}/face-set`).then((data) => {
+      if (state.face !== face) return;
+      face.data = data;
+      // Pictures that were cut in an earlier visit are shown only after a new request.
+      if (data.frames) data.frames = null;
+      renderFacePanel(job);
+   }).catch((error) => { if (state.face === face) { face.message = `Could not load: ${error.message}.`; renderFacePanel(job); } });
+}
+
 function renderDetail(job) {
    $('detailTitle').textContent = `${job.label} · ${job.status}`;
    const s = job.summary;
@@ -527,9 +676,11 @@ function renderDetail(job) {
                   h('a', { href: fileUrl(job, `${job.atlasDirName}/${m.files.csv}`, true) }, 'CSV')))))));
       }
       body.push(feedbackPanel(job));
+      if (state.info.faceSets) body.push(h('section', { class: 'feedback-box face-box', id: 'facePanel' }));
    }
    body.push(h('details', { class: 'commands' }, h('summary', {}, 'Commands run by this job'), h('pre', {}, job.commands.join('\n'))));
    $('detailBody').replaceChildren(...body);
+   if (s) mountFacePanel(job);
 }
 
 async function refreshDetail(force) {
