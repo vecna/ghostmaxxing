@@ -4,16 +4,15 @@ import { copyText, readShareLink, shareUrl } from '../../lab-js/ghostmaxxing/sha
 const PAGE = { origin: 'https://ghostmaxxing.vecna.eu', pathname: '/ghostyle-showroom.html', search: '' };
 
 describe('share link', () => {
-   it('builds a link with the Ghostyle and the optional colour', () => {
-      expect(shareUrl('uv-stripes', null, PAGE)).toBe('https://ghostmaxxing.vecna.eu/ghostyle-showroom.html?ghostyle=uv-stripes');
-      expect(shareUrl('uv-stripes', '#00E5FF', PAGE)).toBe('https://ghostmaxxing.vecna.eu/ghostyle-showroom.html?ghostyle=uv-stripes&colour=00e5ff');
-      expect(shareUrl('uv-stripes', 'red', PAGE)).toBe('https://ghostmaxxing.vecna.eu/ghostyle-showroom.html?ghostyle=uv-stripes');
+   it('builds a link with the Ghostyle', () => {
+      expect(shareUrl('fuzz-six-thin-lines-1058', PAGE)).toBe('https://ghostmaxxing.vecna.eu/ghostyle-showroom.html?ghostyle=fuzz-six-thin-lines-1058');
    });
 
-   it('reads a link back and ignores anything that is not an id or a hex colour', () => {
-      expect(readShareLink({ search: '?ghostyle=uv-stripes&colour=00e5ff' })).toEqual({ id: 'uv-stripes', colour: '#00e5ff' });
-      expect(readShareLink({ search: '?ghostyle=<script>&colour=javascript:1' })).toEqual({ id: null, colour: null });
-      expect(readShareLink({ search: '' })).toEqual({ id: null, colour: null });
+   it('reads a link back and ignores anything that is not an id', () => {
+      expect(readShareLink({ search: '?ghostyle=fuzz-six-thin-lines-1058&colour=00e5ff' })).toEqual({ id: 'fuzz-six-thin-lines-1058' });
+      expect(readShareLink({ search: '?ghostyle=<script>' })).toEqual({ id: null });
+      expect(readShareLink({ search: '?ghostyle=ab' })).toEqual({ id: null });
+      expect(readShareLink({ search: '' })).toEqual({ id: null });
    });
 });
 

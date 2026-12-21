@@ -23,8 +23,8 @@ const summary = {
    atlas: { imprints: 9, yaw: [-18, 16], pitch: [-19, 9], noiseFloor: { median: 0.28, p90: 0.47 }, unrecognisedBins: 0 },
    recipes: [{ recipeId: 'three-bands-aaaa', trials: 2, complete: 2, escape: 0.3889, lostRate: 0.3333, descriptorEscape: 0.0556, coverage: 0.143 }],
    materialised: [
-      { recipeId: 'three-bands-aaaa', seed: 1000, pruned: false, scores: { escapeRate: 0.5556, lostRate: 0.4444, descriptorEscape: 0.1111, worstCase: 0.248, medianMargin: 0.0029, lost: 4, imprints: 9 }, coverage: 0.131, palette: ['#87ff5f'], files: { image: 'runs/a-1000/anchor-overlay.jpg', ghostyle: 'runs/a-1000/ghostyle-fuzz-1000.js', csv: 'runs/a-1000/evasion-profile.csv', sheet: 'runs/a-1000/poses-overlay.jpg' } },
-      { recipeId: 'three-bands-aaaa', seed: 1001, pruned: false, scores: { escapeRate: 0.2222, lostRate: 0.2222, descriptorEscape: 0, worstCase: 0.2812, medianMargin: -0.0411, lost: 2, imprints: 9 }, coverage: 0.155, palette: ['#4e4e4e'], files: { image: 'runs/a-1001/anchor-overlay.jpg', ghostyle: 'runs/a-1001/ghostyle-fuzz-1001.js', csv: 'runs/a-1001/evasion-profile.csv', sheet: 'runs/a-1001/poses-overlay.jpg' } },
+      { recipeId: 'three-bands-aaaa', seed: 1000, pruned: false, scores: { escapeRate: 0.5556, lostRate: 0.4444, descriptorEscape: 0.1111, worstCase: 0.248, medianMargin: 0.0029, lost: 4, imprints: 9 }, coverage: 0.131, palette: ['#87ff5f'], files: { image: 'runs/a-1000/anchor-overlay.jpg', ghostyle: 'runs/a-1000/fuzz-three-bands-1000.json', csv: 'runs/a-1000/evasion-profile.csv', sheet: 'runs/a-1000/poses-overlay.jpg' } },
+      { recipeId: 'three-bands-aaaa', seed: 1001, pruned: false, scores: { escapeRate: 0.2222, lostRate: 0.2222, descriptorEscape: 0, worstCase: 0.2812, medianMargin: -0.0411, lost: 2, imprints: 9 }, coverage: 0.155, palette: ['#4e4e4e'], files: { image: 'runs/a-1001/anchor-overlay.jpg', ghostyle: 'runs/a-1001/fuzz-three-bands-1001.json', csv: 'runs/a-1001/evasion-profile.csv', sheet: 'runs/a-1001/poses-overlay.jpg' } },
    ],
 };
 const doneJob = { id: 'job-done', label: 'probe', status: 'done', percent: 100, etaSeconds: 0, stepIndex: 2, steps: [], error: null, preset: 'custom', video: { original: 'face.mp4', probe: { duration: 30 } }, atlasDirName: 'atlas_x', plan: { atlas: { bin: 15 }, cells: [] }, summary, headline: { seed: 1000, scores: summary.materialised[0].scores } };
@@ -50,17 +50,17 @@ before(async () => {
       if (url.pathname === '/api/jobs/job-done/log') return json(res, 200, { text: 'last line of the log' });
       if (url.pathname.startsWith('/jobs/job-done/files/atlas_x/')) {
          if (url.pathname.endsWith('.csv')) { res.writeHead(200); return res.end('pose,detected,dAtlas\n1,1,0.25\n'); }
-         if (url.pathname.endsWith('.js')) { res.writeHead(200); return res.end('export function paintUV() {}\n'); }
+         if (url.pathname.endsWith('.json')) { res.writeHead(200); return res.end('{"format":"ghostyle/1","id":"fuzz-three-bands-1000","shapes":[]}\n'); }
          res.writeHead(200); return res.end(Buffer.from([0xff, 0xd8, 0xff, 0xd9]));
       }
       return json(res, 404, { error: 'no such job' });
    }).listen(0, '127.0.0.1');
    api = http.createServer((req, res) => {
       const url = new URL(req.url, 'http://x');
-      if (url.pathname === '/api/ghostyles') return json(res, 200, { items: [{ id: 'uv-stripes', name: 'UV Stripes', url: '/api/ghostyles/uv-stripes/module.js' }], next_cursor: null });
-      if (url.pathname === '/api/ghostyles/uv-stripes') return json(res, 200, { id: 'uv-stripes', name: 'UV Stripes', url: '/api/ghostyles/uv-stripes/module.js' });
-      if (url.pathname === '/api/ghostyles/elsewhere') return json(res, 200, { id: 'elsewhere', url: 'https://example.org/x.js' });
-      if (url.pathname === '/api/ghostyles/uv-stripes/module.js') { res.writeHead(200, { 'Content-Type': 'text/javascript' }); return res.end('export function paintUV() {}'); }
+      if (url.pathname === '/api/ghostyles') return json(res, 200, { items: [{ id: 'fuzz-three-bands-1000', description: 'Three bands', url: '/api/ghostyles/fuzz-three-bands-1000/ghostyle.json' }], next_cursor: null });
+      if (url.pathname === '/api/ghostyles/fuzz-three-bands-1000') return json(res, 200, { id: 'fuzz-three-bands-1000', description: 'Three bands', url: '/api/ghostyles/fuzz-three-bands-1000/ghostyle.json' });
+      if (url.pathname === '/api/ghostyles/elsewhere') return json(res, 200, { id: 'elsewhere', url: 'https://example.org/x.json' });
+      if (url.pathname === '/api/ghostyles/fuzz-three-bands-1000/ghostyle.json') return json(res, 200, { format: 'ghostyle/1', id: 'fuzz-three-bands-1000', shapes: [] });
       if (url.pathname === '/api/fuzzer-results') return json(res, 200, { ok: true, submissions: [] });
       return json(res, 404, { error: 'not_found' });
    }).listen(0, '127.0.0.1');
@@ -125,7 +125,7 @@ test('returns one Ghostyle with its image', async () => {
    assert.equal(image.mimeType, 'image/jpeg');
    const none = await call('fuzzer_get_ghostyle', { job_id: 'job-done', image: 'none', include_source: true });
    assert.equal(none.result.content.filter((c) => c.type === 'image').length, 0);
-   assert.match(none.data.source, /paintUV/);
+   assert.match(none.data.source, /"format":"ghostyle\/1"/);
    const missing = await call('fuzzer_get_ghostyle', { job_id: 'job-done', rank: 7 });
    assert.equal(missing.error, true);
 });
@@ -133,7 +133,8 @@ test('returns one Ghostyle with its image', async () => {
 test('saves a Ghostyle below the output folder only', async () => {
    const { data } = await call('fuzzer_save_ghostyle', { job_id: 'job-done' });
    assert.ok(data.ghostyle_file.startsWith(path.join(tmp, 'out')));
-   assert.match(fs.readFileSync(data.ghostyle_file, 'utf8'), /paintUV/);
+   assert.match(data.ghostyle_file, /\.json$/);
+   assert.match(fs.readFileSync(data.ghostyle_file, 'utf8'), /"format":"ghostyle\/1"/);
    assert.ok(fs.existsSync(data.image_file));
 });
 
@@ -208,9 +209,9 @@ test('tells how to start the fuzzer when it does not answer', async () => {
 
 test('reads the public catalogue and refuses a file on a different server', async () => {
    const list = await call('catalogue_list_ghostyles');
-   assert.equal(list.data.items[0].id, 'uv-stripes');
-   const one = await call('catalogue_get_ghostyle', { id: 'uv-stripes', include_source: true });
-   assert.match(one.data.source, /paintUV/);
+   assert.equal(list.data.items[0].id, 'fuzz-three-bands-1000');
+   const one = await call('catalogue_get_ghostyle', { id: 'fuzz-three-bands-1000', include_source: true });
+   assert.match(one.data.source, /"format":"ghostyle\/1"/);
    const foreign = await call('catalogue_get_ghostyle', { id: 'elsewhere', include_source: true });
    assert.equal(foreign.error, true);
    assert.equal((await call('catalogue_get_ghostyle', { id: 'missing' })).error, true);

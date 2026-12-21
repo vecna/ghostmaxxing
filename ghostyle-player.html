@@ -25,7 +25,7 @@
           <option value="" data-i18n="player_none">No Ghostyle</option>
         </select>
       </label>
-      <button id="toggle-source" aria-controls="player-source-panel" aria-expanded="false" type="button" data-i18n="player_show_code">Show code</button>
+      <button id="toggle-source" aria-controls="player-source-panel" aria-expanded="false" type="button" data-i18n="player_show_code">Show JSON</button>
     </header>
 
     <div class="player-workspace">
@@ -34,22 +34,20 @@
           <div class="player-picture">
             <video id="video" autoplay muted playsinline></video>
             <canvas id="ghostyle-3d" aria-hidden="true"></canvas>
-            <canvas id="ghostyle-2d" aria-hidden="true"></canvas>
             <canvas id="landmarks-3d" aria-hidden="true" hidden></canvas>
             <canvas id="landmarks-2d" aria-hidden="true" hidden></canvas>
             <canvas id="brush-layer" aria-hidden="true"></canvas>
           </div>
           <p id="player-status" role="status" data-i18n="placeholder_loading_webcam">Loading models and requesting the webcam…</p>
         </div>
-        <div id="player-parameters" class="player-parameters" role="group" aria-label="Ghostyle settings" data-i18n-aria-label="player_parameters" hidden></div>
       </div>
 
-      <section id="player-source-panel" class="player-source" aria-label="Ghostyle code" data-i18n-aria-label="player_editor_label" hidden>
+      <section id="player-source-panel" class="player-source" aria-label="Ghostyle JSON" data-i18n-aria-label="player_editor_label" hidden>
         <div class="player-editor-toolbar">
-          <label for="ghostyle-source" data-i18n="player_editor_label">Ghostyle code</label>
+          <label for="ghostyle-source" data-i18n="player_editor_label">Ghostyle JSON</label>
           <div class="player-editor-actions">
-            <button id="indent-source" type="button" data-i18n="player_indent" disabled>Auto-indent</button>
-            <button id="download-source" type="button" data-i18n="player_download" disabled>Download .js</button>
+            <button id="indent-source" type="button" data-i18n="player_indent" disabled>Format</button>
+            <button id="download-source" type="button" data-i18n="player_download" disabled>Download .json</button>
             <button id="reload-source" type="button" data-i18n="player_apply" disabled>Reload</button>
           </div>
         </div>
@@ -70,7 +68,7 @@
            <label><span data-i18n="player_opacity">Opacity</span> <input id="brush-opacity" type="range" min="0.05" max="1" step="0.05" value="0.85"></label>
            <button id="brush-undo" type="button" data-i18n="player_undo" disabled>Undo</button>
            <button id="brush-clear" type="button" data-i18n="player_clear" disabled>Clear</button>
-           <button id="brush-bake" type="button" data-i18n="player_bake" disabled>Bake to code</button>
+           <button id="brush-bake" type="button" data-i18n="player_bake" disabled>Bake to JSON</button>
          </div>
          <div class="player-actions">
            <div class="player-overlay-actions" role="group" aria-label="Overlays" data-i18n-aria-label="lab_overlays">

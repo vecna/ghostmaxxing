@@ -1,34 +1,26 @@
 /** @module ghostmaxxing/share */
-import { hexToRgb, rgbToHex } from './colour.js';
+import { ID_PATTERN } from '../ghostyle-format.mjs';
 
 /**
- * Builds the link that reopens one Ghostyle, with the colour override if any.
+ * Builds the link that reopens one Ghostyle.
  * @param {string} id Ghostyle identifier.
- * @param {?string} colour Hex colour override, or null for the Ghostyle's own colours.
  * @param {Location} [locationLike] Page location.
  * @returns {string} Absolute URL.
  */
-export function shareUrl(id, colour, locationLike = globalThis.location) {
+export function shareUrl(id, locationLike = globalThis.location) {
    const url = new URL(locationLike.pathname, locationLike.origin);
    url.searchParams.set('ghostyle', id);
-   const rgb = colour ? hexToRgb(colour) : null;
-   if (rgb) url.searchParams.set('colour', rgbToHex(rgb).slice(1));
    return url.href;
 }
 
 /**
- * Reads the Ghostyle and colour requested by a share link.
+ * Reads the Ghostyle requested by a share link.
  * @param {Location} [locationLike] Page location.
- * @returns {{id: ?string, colour: ?string}} Requested id and hex colour, when valid.
+ * @returns {{id: ?string}} Requested id, when valid.
  */
 export function readShareLink(locationLike = globalThis.location) {
-   const query = new URLSearchParams(locationLike.search);
-   const id = query.get('ghostyle');
-   const rgb = hexToRgb(query.get('colour'));
-   return {
-      id: id && /^[a-z0-9][a-z0-9-]{0,63}$/.test(id) ? id : null,
-      colour: rgb ? rgbToHex(rgb) : null,
-   };
+   const id = new URLSearchParams(locationLike.search).get('ghostyle');
+   return { id: id && ID_PATTERN.test(id) ? id : null };
 }
 
 /**

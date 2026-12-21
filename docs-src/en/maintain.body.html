@@ -87,10 +87,10 @@
                 </ul>
                 <p>Changes: the PNG files, <code>manifest.json</code> and the index in the output folder. It replaces the files with the same names.</p></article>
 
-              <article class="docs-maintenance-item" id="validate-plugin"><h3>validate-plugin.js</h3>
-                <p><code>npm run validate:ghostyle -- ghostyles/&lt;file&gt;.js</code> for one file. <code>npm run validate:ghostyles</code> for all files: it stops at the first file that fails.</p>
-                <p>It reads the file and does not run it. It needs the header block, <code>@name</code>, <code>@description</code>, and an exported <code>onDraw</code> or <code>paintUV</code> function. It does not check <code>@slug</code>, <code>@version</code>, <code>@author</code> or <code>@license</code>.</p>
-                <p>Changes: no files. Exit status 1 on an error. Warnings give exit status 0.</p></article>
+              <article class="docs-maintenance-item" id="validate-ghostyle"><h3>validate-ghostyle.mjs</h3>
+                <p><code>npm run validate:ghostyle -- &lt;file&gt;.json [&lt;file&gt;.json ...]</code> for the files that you give. <code>npm run validate:ghostyles</code> for <code>ghostyles/</code> and <code>ghostyles.json</code>.</p>
+                <p>It checks each file with <code>lab-js/ghostyle-format.mjs</code>: the fields, the points, the colours and the limits of <a href="/docs/develop/ghostyle-authoring.html">Write a Ghostyle</a>. The file name must be the id with <code>.json</code>. With <code>--all</code>, it also checks the list: each entry points to <code>ghostyles/&lt;id&gt;.json</code>, the ids are unique, each file has an entry, and the folder has no other files except <code>FOLDER-DESCRIPTION.md</code>. It checks all the files and prints each problem with its place in the file.</p>
+                <p>Changes: no files. Exit status 1 if a file or the list has a problem.</p></article>
 
               <article class="docs-maintenance-item" id="projects-references"><h3>Projects, references and genealogy</h3>
                 <ul>
@@ -171,7 +171,7 @@
                 <ul>
                   <li><code>--dataset &lt;folder&gt;</code>: the face set, a folder with <code>dataset.json</code>. Default: <code>../gstmxx-backend/storage/research/false-positives/v0.1</code>, the synthetic face set in the backend checkout beside this repository.</li>
                   <li><code>--images-url &lt;url&gt;</code>: <code>page</code> only. The URL of the face set folder for the pictures of the page. Default for a set in <code>storage/research/</code> of the backend: <code>/api/research/&lt;experiment&gt;/&lt;version&gt;</code>.</li>
-                  <li><code>--ghostyles &lt;id,id&gt;</code>: <code>measure</code> only. Ghostyle ids from <code>ghostyles.json</code>. Each Ghostyle must export <code>paintUV</code>. <code>none</code> measures the clean images only.</li>
+                  <li><code>--ghostyles &lt;id,id&gt;</code>: <code>measure</code> only. Ghostyle ids from <code>ghostyles.json</code>. Each file must pass the check of <code>validate-ghostyle.mjs</code>. <code>none</code> measures the clean images only.</li>
                   <li><code>--composites &lt;n&gt;</code>: <code>measure</code> only. Save the painted images of the first n identities. Default: 6.</li>
                   <li><code>--output &lt;file&gt;</code>: <code>page</code> only. Default: <code>research-false-positives.html</code>.</li>
                   <li><code>--public-map</code>: <code>analyse</code> only, face sets of real persons. Also put the points of the descriptor map in the public file.</li>

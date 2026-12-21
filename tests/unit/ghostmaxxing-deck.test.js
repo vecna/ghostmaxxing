@@ -12,7 +12,7 @@ function memoryStorage(broken = false) {
    };
 }
 
-const entry = (id, source = 'default') => ({ id, name: id.toUpperCase(), url: 'https://example.test/' + id + '.js', source });
+const entry = (id, source = 'default') => ({ id, url: 'https://example.test/' + id + '.json', source });
 
 describe('swipeDecision', () => {
    it('saves on a long drag to the right and moves on with a long drag to the left', () => {
@@ -66,13 +66,13 @@ describe('createDeck', () => {
 });
 
 describe('saved store and storage helpers', () => {
-   it('persists saved Ghostyles with the four stored fields only', () => {
+   it('persists saved Ghostyles with the three stored fields only', () => {
       const storage = memoryStorage();
       const saved = createSavedStore(storage);
-      expect(saved.add({ ...entry('a', 'api'), module: {}, sha256: 'x' })).toBe(true);
+      expect(saved.add({ ...entry('a', 'api'), ghostyle: { shapes: [] }, description: 'x' })).toBe(true);
       expect(saved.add(entry('a'))).toBe(false);
       expect(JSON.parse(storage.getItem(SAVED_KEY))).toEqual([
-         { id: 'a', name: 'A', url: 'https://example.test/a.js', source: 'api' },
+         { id: 'a', url: 'https://example.test/a.json', source: 'api' },
       ]);
       expect(createSavedStore(storage).has('a')).toBe(true);
    });
@@ -87,10 +87,13 @@ describe('saved store and storage helpers', () => {
       expect(saved.list().map(item => item.id)).toEqual(['b']);
    });
 
-   it('drops malformed stored data', () => {
+   it('drops malformed stored data and the entries of the JavaScript format', () => {
       const storage = memoryStorage();
-      storage.setItem(SAVED_KEY, JSON.stringify([{ id: 'ok', url: 'u' }, { id: 5, url: 'u' }, null, 'text']));
-      expect(createSavedStore(storage).list()).toEqual([{ id: 'ok', name: 'ok', url: 'u', source: 'default' }]);
+      storage.setItem(SAVED_KEY, JSON.stringify([
+         { id: 'ok', url: 'ghostyles/ok.json', name: 'Old name' }, { id: 'old', url: 'ghostyles/old.js' },
+         { id: 'query', url: 'https://example.test/a.js?x=.json' }, { id: 5, url: 'u.json' }, null, 'text',
+      ]));
+      expect(createSavedStore(storage).list()).toEqual([{ id: 'ok', url: 'ghostyles/ok.json', source: 'default' }]);
       storage.setItem(SAVED_KEY, '{not json');
       expect(createSavedStore(storage).list()).toEqual([]);
    });

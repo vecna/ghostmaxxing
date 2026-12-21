@@ -1,5 +1,26 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createUvRenderer } from '../../lab-js/ghostyle3d-uv-renderer.js';
+import { paintableTriangles } from '../../lab-js/face-paint-mesh.mjs';
+import { GHOSTYLE_FORMAT, GHOSTYLE_MESH, TEXTURE_SIZE } from '../../lab-js/ghostyle-format.mjs';
+
+const ATLAS = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../data/face_canonical_uv.json'), 'utf8'));
+/** Landmarks at the UV position of each vertex: the texture maps onto the frame by a scale only. */
+const LANDMARKS = ATLAS.uv.map(([u, v]) => ({ x: u, y: v }));
+const GHOSTYLE = {
+  format: GHOSTYLE_FORMAT, id: 'two-shapes', mesh: GHOSTYLE_MESH, description: 'Test',
+  shapes: [{ points: [2, 8, 10], fill: '#c0306a' }, { points: [1, 4], stroke: 'blue' }],
+};
+
+/** Frame context that records the warping calls. */
+function frameContext(width = 2048, height = 1024) {
+  return {
+    canvas: { width, height },
+    save: vi.fn(), restore: vi.fn(), beginPath: vi.fn(), rect: vi.fn(), moveTo: vi.fn(), lineTo: vi.fn(),
+    closePath: vi.fn(), clip: vi.fn(), setTransform: vi.fn(), drawImage: vi.fn(),
+  };
+}
 
 function makeCanvasContext() {
   return {
@@ -151,301 +172,114 @@ describe('ghostyle3d-uv-renderer', () => {
     else delete document.baseURI;
   });
 
-  it('builds labels, applies a declarative mask, warns on undeclared params, and renders triangles', async () => {
-    const uvCanvas = makeCanvas(makeCanvasContext());
-    const paintCtx = makeCanvasContext();
-    const screenCtx = {
-      canvas: { width: 200, height: 100 },
-      save: vi.fn(),
-      restore: vi.fn(),
-      beginPath: vi.fn(),
-      moveTo: vi.fn(),
-      lineTo: vi.fn(),
-      closePath: vi.fn(),
-      clip: vi.fn(),
-      setTransform: vi.fn(),
-      drawImage: vi.fn()
-    };
+  describe('painting a Ghostyle', () => {
+    let textures;
 
-    document.createElement = vi.fn((tag) => {
-      if (tag === 'canvas') return uvCanvas;
-      return originalCreateElement(tag);
+    beforeEach(() => {
+      textures = [];
+      const create = document.createElement.bind(document);
+      document.createElement = vi.fn((tag) => {
+        if (tag !== 'canvas') return create(tag);
+        const context = { ...makeCanvasContext(), arc: vi.fn(), setLineDash: vi.fn() };
+        const canvas = makeCanvas(context);
+        context.canvas = canvas;
+        textures.push(canvas);
+        return canvas;
+      });
     });
 
-    const log = vi.fn();
-    const consoleWarnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    it('paints the texture one time for each Ghostyle and colour mode, at the fixed size', () => {
+      const renderer = createUvRenderer({ atlas: ATLAS });
+      const frame = frameContext();
+      renderer.render(GHOSTYLE, frame, LANDMARKS);
+      renderer.render(GHOSTYLE, frame, LANDMARKS);
+      expect(textures).toHaveLength(1);
+      expect([textures[0].width, textures[0].height]).toEqual([TEXTURE_SIZE, TEXTURE_SIZE]);
+      expect(textures[0].__ctx.fill).toHaveBeenCalledOnce();
+      expect(textures[0].__ctx.stroke).toHaveBeenCalledOnce();
+      expect(renderer.texture(GHOSTYLE)).toBe(textures[0]);
 
-    const renderer = createUvRenderer({ uvPath: 'data/face_canonical_uv.json', log });
-    global.fetch = vi.fn(() => Promise.resolve({
-      ok: true,
-      status: 200,
-      json: vi.fn(() => Promise.resolve({
-        numLandmarks: 3,
-        numTriangles: 1,
-        uv: [
-          [0.1, 0.1],
-          [0.8, 0.1],
-          [0.1, 0.8]
-        ],
-        triangles: [[0, 1, 2]]
-      }))
-    }));
-
-    const faceLandmarker = {
-      FACE_LANDMARKS_FACE_OVAL: [[0, 1], [1, 2], [2, 0]],
-      FACE_LANDMARKS_LEFT_EYEBROW: null,
-      FACE_LANDMARKS_RIGHT_EYEBROW: null,
-      FACE_LANDMARKS_LEFT_EYE: null,
-      FACE_LANDMARKS_RIGHT_EYE: null,
-      FACE_LANDMARKS_LIPS: null,
-      FACE_LANDMARKS_LEFT_IRIS: null,
-      FACE_LANDMARKS_RIGHT_IRIS: null
-    };
-
-    const module = {
-      textureSize: 8,
-      region: { include: 'skin' },
-      params: [{ name: 'known' }],
-      paintUV: vi.fn((ctx, params, helpers) => {
-        expect(params.known).toBe(123);
-        expect(params.unknown).toBe(456);
-        expect(helpers.regionAt(0.2, 0.2)).toBe('skin');
-        expect(helpers.regions.skin).toBe(1);
-        expect(helpers.regionsList).toContain('skin');
-        ctx.fillRect(0, 0, 1, 1);
-      })
-    };
-
-    const landmarks = [
-      { x: 0.1, y: 0.1 },
-      { x: 0.8, y: 0.1 },
-      { x: 0.1, y: 0.8 }
-    ];
-
-    const rendererWithFace = createUvRenderer({
-      uvPath: 'data/face_canonical_uv.json',
-      getFaceLandmarker: () => faceLandmarker,
-      log
+      renderer.render({ ...GHOSTYLE }, frame, LANDMARKS);
+      expect(textures).toHaveLength(2);
     });
 
-    await rendererWithFace.ensureLoaded();
-    rendererWithFace.render(module, screenCtx, landmarks, { known: 123, unknown: 456 });
-    rendererWithFace.render(module, screenCtx, landmarks, { known: 123, unknown: 456 });
-    rendererWithFace.render(module, screenCtx, null, { known: 123 });
-    rendererWithFace.render(null, screenCtx, landmarks, {});
-
-    expect(module.paintUV).toHaveBeenCalledTimes(1);
-    expect(consoleWarnSpy).toHaveBeenCalledWith("[uv-renderer] plugin legge param non dichiarato: 'unknown'");
-    expect(screenCtx.save).toHaveBeenCalledTimes(2);
-    expect(screenCtx.setTransform).toHaveBeenCalledTimes(2);
-    expect(screenCtx.drawImage).toHaveBeenCalledTimes(2);
-    expect(log).toHaveBeenCalledWith(expect.stringContaining('Label map 8×8:'));
-    expect(consoleErrorSpy).not.toHaveBeenCalled();
-    expect(consoleWarnSpy.mock.calls.length).toBeGreaterThan(0);
-    consoleWarnSpy.mockRestore();
-    consoleErrorSpy.mockRestore();
-  });
-
-  it('skips rendering when triangles are degenerate or landmarks are missing', async () => {
-    const screenCtx = {
-      canvas: { width: 100, height: 50 },
-      save: vi.fn(),
-      restore: vi.fn(),
-      beginPath: vi.fn(),
-      moveTo: vi.fn(),
-      lineTo: vi.fn(),
-      closePath: vi.fn(),
-      clip: vi.fn(),
-      setTransform: vi.fn(),
-      drawImage: vi.fn()
-    };
-    const renderer = createUvRenderer({ uvPath: 'data/face_canonical_uv.json' });
-
-    global.fetch = vi.fn(() => Promise.resolve({
-      ok: true,
-      status: 200,
-      json: vi.fn(() => Promise.resolve({
-        uv: [[0, 0], [0.5, 0.5], [1, 1]],
-        triangles: [[0, 1, 2]]
-      }))
-    }));
-
-    await renderer.ensureLoaded();
-    renderer.render({ paintUV: vi.fn(() => {}) }, screenCtx, [{ x: 0, y: 0 }, null, { x: 1, y: 1 }], {});
-    renderer.render({ paintUV: vi.fn(() => {}) }, screenCtx, [{ x: 0, y: 0 }, { x: 0.5, y: 0.5 }, { x: 1, y: 1 }], {});
-
-    expect(screenCtx.setTransform).not.toHaveBeenCalled();
-    expect(screenCtx.drawImage).not.toHaveBeenCalled();
-  });
-
-  it('returns early when the module does not provide paintUV or when UV data is not loaded', () => {
-    const renderer = createUvRenderer({ uvPath: 'data/face_canonical_uv.json' });
-    const ensureLoadedSpy = vi.spyOn(renderer, 'ensureLoaded');
-    const ctx = {
-      canvas: { width: 100, height: 50 },
-      save: vi.fn(),
-      restore: vi.fn(),
-      beginPath: vi.fn(),
-      moveTo: vi.fn(),
-      lineTo: vi.fn(),
-      closePath: vi.fn(),
-      clip: vi.fn(),
-      setTransform: vi.fn(),
-      drawImage: vi.fn()
-    };
-
-    global.fetch = vi.fn(() => new Promise(() => {}));
-
-    renderer.render({}, ctx, [], {});
-    renderer.render({ paintUV: vi.fn() }, null, [], {});
-
-    expect(ensureLoadedSpy).not.toHaveBeenCalled();
-    expect(ctx.drawImage).not.toHaveBeenCalled();
-  });
-
-  it('builds region helpers without a landmarker and applies include/exclude masks', async () => {
-    const uvCanvas = makeCanvas();
-    const originalCreateElement = document.createElement.bind(document);
-    document.createElement = vi.fn(tag => tag === 'canvas' ? uvCanvas : originalCreateElement(tag));
-    global.fetch = vi.fn(async () => ({
-      ok: true, status: 200,
-      json: async () => ({ uv: [[0, 0], [1, 0], [0, 1]], triangles: [[0, 1, 2]] }),
-    }));
-    const screenCtx = {
-      canvas: { width: 100, height: 50 }, save: vi.fn(), restore: vi.fn(), beginPath: vi.fn(),
-      moveTo: vi.fn(), lineTo: vi.fn(), closePath: vi.fn(), clip: vi.fn(), setTransform: vi.fn(), drawImage: vi.fn(),
-    };
-    const renderer = createUvRenderer({ uvPath: 'https://example.test/labels.json' });
-    await renderer.ensureLoaded();
-    const paintUV = vi.fn((_ctx, _params, helpers) => {
-      expect(helpers.regionAt(0.5, 0.5)).toBeNull();
-      expect(helpers.regionsList).toContain('iris');
+    it('inverts the colours of the painted pixels and keeps their opacity', () => {
+      const renderer = createUvRenderer({ atlas: ATLAS });
+      const normal = renderer.texture(GHOSTYLE);
+      const ctx = { ...makeCanvasContext(), arc: vi.fn(), setLineDash: vi.fn() };
+      const pixels = new Uint8ClampedArray([10, 20, 30, 255, 0, 0, 0, 0, 200, 100, 0, 128]);
+      ctx.getImageData = vi.fn(() => ({ data: pixels }));
+      document.createElement = vi.fn(() => {
+        const canvas = makeCanvas(ctx);
+        ctx.canvas = canvas;
+        return canvas;
+      });
+      const inverted = renderer.texture(GHOSTYLE, { invert: true });
+      expect(inverted).not.toBe(normal);
+      expect(ctx.getImageData).toHaveBeenCalledWith(0, 0, TEXTURE_SIZE, TEXTURE_SIZE);
+      expect(Array.from(ctx.putImageData.mock.calls[0][0].data)).toEqual([245, 235, 225, 255, 0, 0, 0, 0, 55, 155, 255, 128]);
+      expect(renderer.texture(GHOSTYLE, { invert: true })).toBe(inverted);
+      expect(renderer.texture(GHOSTYLE)).toBe(normal);
     });
-    const landmarks = [{ x: 0.1, y: 0.1 }, { x: 0.8, y: 0.1 }, { x: 0.1, y: 0.8 }];
-    renderer.render({ textureSize: 8, region: {}, paintUV }, screenCtx, landmarks, {});
-    renderer.render({ textureSize: 8, region: { include: ['unknown'], exclude: ['skin'] }, paintUV }, screenCtx, landmarks, {});
 
-    const log = vi.fn();
-    const maskedRenderer = createUvRenderer({
-      uvPath: 'https://example.test/mask.json',
-      getFaceLandmarker: () => ({ FACE_LANDMARKS_FACE_OVAL: [[0, 1], [1, 2]] }),
-      log,
-    });
-    await maskedRenderer.ensureLoaded();
-    maskedRenderer.render({ textureSize: 8, region: { include: 'missing-region' }, paintUV }, screenCtx, landmarks, {});
-    expect(log).toHaveBeenCalledWith(expect.stringContaining('0 px inclusi'));
-    document.createElement = originalCreateElement;
-  });
+    it('maps each paintable triangle onto the frame and keeps the eyes and the mouth clear', () => {
+      const renderer = createUvRenderer({ atlas: ATLAS });
+      const frame = frameContext(2048, 1024);
+      renderer.render(GHOSTYLE, frame, LANDMARKS);
 
-  it('rasterizes closed and open landmark chains and skips absent UV points', async () => {
-    const uvCanvas = makeCanvas();
-    const originalCreateElement = document.createElement.bind(document);
-    document.createElement = vi.fn(tag => tag === 'canvas' ? uvCanvas : originalCreateElement(tag));
-    global.fetch = vi.fn(async () => ({
-      ok: true, status: 200,
-      json: async () => ({
-        uv: [[0, 0], [1, 0], [0, 1], [1, 1], null],
-        triangles: [[0, 1, 2], [0, 1, 3], [0, 1, 4]],
-      }),
-    }));
-    const faceLandmarker = {
-      FACE_LANDMARKS_FACE_OVAL: [{ start: 0, end: 1 }, { start: 1, end: 4 }, { start: 4, end: 0 }],
-      FACE_LANDMARKS_LEFT_EYEBROW: [{ start: 2, end: 3 }, { start: 3, end: 4 }],
-      FACE_LANDMARKS_RIGHT_EYEBROW: null,
-      FACE_LANDMARKS_LEFT_EYE: null,
-      FACE_LANDMARKS_RIGHT_EYE: null,
-      FACE_LANDMARKS_LIPS: null,
-      FACE_LANDMARKS_LEFT_IRIS: null,
-      FACE_LANDMARKS_RIGHT_IRIS: null,
-    };
-    const screenCtx = {
-      canvas: { width: 100, height: 50 }, save: vi.fn(), restore: vi.fn(), beginPath: vi.fn(),
-      moveTo: vi.fn(), lineTo: vi.fn(), closePath: vi.fn(), clip: vi.fn(), setTransform: vi.fn(), drawImage: vi.fn(),
-    };
-    const renderer = createUvRenderer({
-      uvPath: 'https://example.test/chains.json', getFaceLandmarker: () => faceLandmarker,
+      const paintable = paintableTriangles(ATLAS.triangles);
+      expect(paintable.length).toBeLessThan(ATLAS.triangles.length);
+      expect(frame.drawImage).toHaveBeenCalledTimes(paintable.length);
+      expect(frame.clip.mock.calls.filter(([rule]) => rule === 'evenodd')).toHaveLength(3);
+      // The landmarks are the UV map, so each triangle maps by the same scale.
+      const [a, b, c, d, e, f] = frame.setTransform.mock.calls[0];
+      expect(a).toBeCloseTo(2048 / TEXTURE_SIZE, 6);
+      expect(d).toBeCloseTo(1024 / TEXTURE_SIZE, 6);
+      for (const value of [b, c, e, f]) expect(value).toBeCloseTo(0, 6);
+      expect(frame.save.mock.calls.length).toBe(frame.restore.mock.calls.length);
     });
-    await renderer.ensureLoaded();
-    const paintUV = vi.fn((_ctx, _params, helpers) => {
-      expect(helpers.regionAt(0.1, 0.1)).toBe('eyebrow');
-      helpers.labels[0] = 0;
-      helpers.labels[1] = 99;
-      helpers.labels[7] = 99;
-      expect(helpers.regionAt(0, 0)).toBeNull();
-      expect(helpers.regionAt(1, 0)).toBeNull();
-    });
-    renderer.render({ textureSize: 8, paintUV }, screenCtx, [
-      { x: 0.1, y: 0.1 }, { x: 0.8, y: 0.1 }, { x: 0.1, y: 0.8 }, { x: 0.8, y: 0.8 }, { x: 0.5, y: 0.5 },
-    ], { mode: 'warm' });
-    expect(uvCanvas.__ctx.fill).toHaveBeenCalled();
-    expect(uvCanvas.__ctx.stroke).toHaveBeenCalled();
-    expect(screenCtx.drawImage).toHaveBeenCalledTimes(2);
-    document.createElement = originalCreateElement;
-  });
 
-  it('supports exclude-only masks and reuses declarative masks across plugin modules', async () => {
-    const uvCanvas = makeCanvas();
-    const originalCreateElement = document.createElement.bind(document);
-    document.createElement = vi.fn(tag => tag === 'canvas' ? uvCanvas : originalCreateElement(tag));
-    global.fetch = vi.fn(async () => ({
-      ok: true, status: 200,
-      json: async () => ({ uv: [[0, 0], [1, 0], [0, 1]], triangles: [[0, 1, 2]] }),
-    }));
-    const renderer = createUvRenderer({
-      uvPath: 'https://example.test/exclude.json',
-      getFaceLandmarker: () => ({ FACE_LANDMARKS_FACE_OVAL: [{ start: 0, end: 1 }, { start: 1, end: 2 }] }),
-    });
-    await renderer.ensureLoaded();
-    const screenCtx = {
-      canvas: { width: 100, height: 50 }, save: vi.fn(), restore: vi.fn(), beginPath: vi.fn(),
-      moveTo: vi.fn(), lineTo: vi.fn(), closePath: vi.fn(), clip: vi.fn(), setTransform: vi.fn(), drawImage: vi.fn(),
-    };
-    const landmarks = [{ x: 0.1, y: 0.1 }, { x: 0.8, y: 0.1 }, { x: 0.1, y: 0.8 }];
-    const first = { region: { exclude: ['eye'] }, paintUV: vi.fn() };
-    const second = { region: { exclude: ['eye'] }, paintUV: vi.fn() };
-    renderer.render(first, screenCtx, landmarks, { mode: 'soft' });
-    const maskCount = document.createElement.mock.calls.length;
-    renderer.render(second, screenCtx, landmarks, { mode: 'soft' });
-    expect(document.createElement.mock.calls.length).toBe(maskCount + 1);
-    expect(first.paintUV).toHaveBeenCalledOnce();
-    expect(second.paintUV).toHaveBeenCalledOnce();
-    const cached = { textureSize: 8, paintUV: vi.fn() };
-    renderer.render(cached, screenCtx, landmarks, { mode: 'one' });
-    renderer.render(cached, screenCtx, landmarks, { mode: 'two' });
-    renderer.render(cached, screenCtx, landmarks, null);
-    expect(cached.paintUV).toHaveBeenCalledTimes(3);
-    document.createElement = originalCreateElement;
-  });
+    it('skips a triangle with a missing landmark and a frame without the eye and mouth landmarks', () => {
+      const renderer = createUvRenderer({ atlas: ATLAS });
+      const missing = LANDMARKS.slice();
+      missing[1] = null;
+      const frame = frameContext();
+      renderer.render(GHOSTYLE, frame, missing);
+      const withVertex = paintableTriangles(ATLAS.triangles).filter(triangle => triangle.includes(1)).length;
+      expect(withVertex).toBeGreaterThan(0);
+      expect(frame.drawImage).toHaveBeenCalledTimes(paintableTriangles(ATLAS.triangles).length - withVertex);
 
-  it('resizes cached textures, catches plugin paint errors, and skips missing UV data', async () => {
-    const uvCanvas = makeCanvas();
-    const originalCreateElement = document.createElement.bind(document);
-    document.createElement = vi.fn(tag => tag === 'canvas' ? uvCanvas : originalCreateElement(tag));
-    const paintCtx = makeCanvasContext();
-    uvCanvas.getContext.mockReturnValue(paintCtx);
-    global.fetch = vi.fn(async () => ({
-      ok: true, status: 200,
-      json: async () => ({ uv: [[0, 0], [1, 0], [0, 1], null], triangles: [[0, 1, 2], [0, 1, 3]] }),
-    }));
-    const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
-    const renderer = createUvRenderer({
-      uvPath: 'https://example.test/cache.json',
-      getFaceLandmarker: () => null,
+      const empty = frameContext();
+      renderer.render(GHOSTYLE, empty, LANDMARKS.slice(0, 100));
+      renderer.render(GHOSTYLE, empty, null);
+      renderer.render({ id: 'no-shapes' }, empty, LANDMARKS);
+      renderer.render(null, empty, LANDMARKS);
+      expect(empty.drawImage).not.toHaveBeenCalled();
     });
-    await renderer.ensureLoaded();
-    const screenCtx = {
-      canvas: { width: 100, height: 50 }, save: vi.fn(), restore: vi.fn(), beginPath: vi.fn(),
-      moveTo: vi.fn(), lineTo: vi.fn(), closePath: vi.fn(), clip: vi.fn(), setTransform: vi.fn(), drawImage: vi.fn(),
-    };
-    const broken = { textureSize: 8, paintUV: () => { throw new Error('paint failed'); } };
-    renderer.render(broken, screenCtx, [{ x: 0.1, y: 0.1 }, { x: 0.8, y: 0.1 }, { x: 0.1, y: 0.8 }], {});
-    broken.textureSize = 16;
-    renderer.render(broken, screenCtx, [{ x: 0.1, y: 0.1 }, { x: 0.8, y: 0.1 }, { x: 0.1, y: 0.8 }], {});
-    renderer.render({ paintUV: vi.fn() }, screenCtx, [{ x: 0.1, y: 0.1 }, { x: 0.8, y: 0.1 }, { x: 0.1, y: 0.8 }]);
-    expect(errors).toHaveBeenCalledWith('[uv-renderer] paintUV errore:', expect.any(Error));
-    expect(screenCtx.drawImage).toHaveBeenCalled();
-    document.createElement = originalCreateElement;
-    errors.mockRestore();
+
+    it('starts loading the atlas on the first frame and paints nothing before it is loaded', () => {
+      global.fetch = vi.fn(() => new Promise(() => {}));
+      const renderer = createUvRenderer({ uvPath: 'https://example.test/uv.json' });
+      const frame = frameContext();
+      expect(renderer.atlas()).toBeNull();
+      expect(renderer.texture(GHOSTYLE)).toBeNull();
+      renderer.render(GHOSTYLE, frame, LANDMARKS);
+      expect(global.fetch).toHaveBeenCalledOnce();
+      expect(frame.drawImage).not.toHaveBeenCalled();
+      expect(createUvRenderer({ atlas: ATLAS }).atlas()).toBe(ATLAS);
+    });
+
+    it('logs a Ghostyle that cannot be painted and keeps its empty texture', () => {
+      const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+      const renderer = createUvRenderer({ atlas: ATLAS });
+      const broken = { ...GHOSTYLE, shapes: [{ points: [9999, 1, 2], fill: 'red' }] };
+      const frame = frameContext();
+      renderer.render(broken, frame, LANDMARKS);
+      expect(consoleSpy).toHaveBeenCalledOnce();
+      expect(frame.drawImage).toHaveBeenCalled();
+      renderer.render(broken, frame, LANDMARKS);
+      expect(consoleSpy).toHaveBeenCalledOnce();
+      consoleSpy.mockRestore();
+    });
   });
 });

@@ -24,6 +24,7 @@ import {
 } from '../../lab-js/config.js';
 import { FaceLandmarker, FilesetResolver } from '../../lab-js/vendor/tasks-vision@0.10.35.js';
 import { createUvRenderer } from '../../lab-js/ghostyle3d-uv-renderer.js';
+import { parseGhostyle } from '../../lab-js/ghostyle-format.mjs';
 import { poseFromMatrix, round } from '../ghostyle-fuzz/fuzz-core.mjs';
 
 const UV_PATH = '/data/face_canonical_uv.json';
@@ -102,9 +103,9 @@ async function init({ ghostyles = [], age = false } = {}) {
    await S.renderer.ensureLoaded();
    S.ghostyles = [];
    for (const item of ghostyles) {
-      const module = await import(item.url);
-      if (typeof module.paintUV !== 'function') throw new Error(`${item.id}: the Ghostyle has no paintUV; only UV Ghostyles follow the head pose`);
-      S.ghostyles.push({ id: item.id, module });
+      const response = await fetch(item.url);
+      if (!response.ok) throw new Error(`${item.id}: HTTP ${response.status}`);
+      S.ghostyles.push({ id: item.id, ghostyle: parseGhostyle(await response.text()) });
    }
    const warm = document.createElement('canvas');
    warm.width = 160; warm.height = 160;
@@ -149,7 +150,7 @@ async function measure({ url, composites = false }) {
       const overlay = document.createElement('canvas');
       overlay.width = canvas.width;
       overlay.height = canvas.height;
-      S.renderer.render(ghostyle.module, overlay.getContext('2d'), mp.meshObjects, {});
+      S.renderer.render(ghostyle.ghostyle, overlay.getContext('2d'), mp.meshObjects);
       const ctx = painted.getContext('2d', { willReadFrequently: true });
       ctx.drawImage(canvas, 0, 0);
       ctx.drawImage(overlay, 0, 0);

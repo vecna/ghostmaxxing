@@ -1,477 +1,170 @@
       <section class="content-page__header-area gm-prose" aria-labelledby="page-title">
         <span class="content-page__kicker">Develop · Ghostyles</span>
         <h1 id="page-title">Write a Ghostyle</h1>
-        <p class="content-page__lead">The file format of a Ghostyle: the header, the two drawing functions, the parameters, the manifest entry and the review rules.</p>
-        <p class="content-page__deck"><strong>A Ghostyle is JavaScript that runs in the page. It must not load remote files, make network requests or read the camera.</strong></p>
+        <p class="content-page__lead">The file format of a Ghostyle: the points, the shapes, the colours, the list entry and the checks.</p>
+        <p class="content-page__deck"><strong>A Ghostyle is a JSON file. It contains data and no code.</strong></p>
       </section>
 
       <div class="docs-reader">
         <article class="docs-article gm-prose">
-          <h2 id="what-this-document-is-for">What this document is for</h2>
-          <p>A <strong>Ghostyle</strong> is a JavaScript module that draws a face-anchored visual pattern inside the Ghostmaxxing web app. A Ghostyle can be:</p>
-          <ul>
-          <li>a <strong>2D overlay</strong> drawn directly on the video/canvas layer using face-api landmarks;</li>
-          <li>a <strong>UV/3D overlay</strong> drawn into a canonical face texture and warped onto the MediaPipe face mesh;</li>
-          <li>a <strong>hybrid Ghostyle</strong> that exports both callbacks in the same file.</li>
-          </ul>
-          <p>Read this page before the API reference. The example to copy is:</p>
-<pre class="docs-pre"><code>ghostyles/00-template.js
-          </code></pre>
-          <p>Keep the comments in that file: it is also documentation.</p>
-          <h2 id="where-a-ghostyle-runs">Where a Ghostyle runs</h2>
-          <p>The <a href="/docs/guides/ghostyle-player.html">Ghostyle Editor</a> loads the Ghostyles in <code>ghostyles.json</code> and has a code editor and a brush. You can also start from <a href="/docs/guides/ghostyle-transfer.html">Ghostyle Transfer</a> or from the <a href="/docs/guides/localfuzzer.html">Ghostyle Fuzzer</a>: load the exported file in the editor.</p>
-          <p>The editor gives drawing helpers to a Ghostyle in the global object <code>window.gstmxx</code>. By convention, name it <code>G</code>:</p>
-<pre class="docs-pre"><code>const G = window.gstmxx;
-          </code></pre>
-          <h2 id="minimal-ghostyle">Minimal Ghostyle</h2>
-          <p>A Ghostyle is an ES module. It must export at least one render callback:</p>
-          <ul>
-          <li><code>onDraw(ctx, landmarks, box)</code> for 2D/pixel-space drawing;</li>
-          <li><code>paintUV(ctx, params, helpers)</code> for UV/3D drawing.</li>
-          </ul>
-          <p>A minimal 2D Ghostyle:</p>
-<pre class="docs-pre"><code>/**
- * ==Ghostyle==
- * @name         Minimal 2D Example
- * @slug         minimal-2d-example
- * @version      0.1.0
- * @author       Your Name
- * @license      AGPL-3.0-or-later
- * @release_date 2026-07-02
- * @description  Minimal pixel-space example that draws a small mark near the left eye.
- * ==/Ghostyle==
- */
+          <h2 id="what-a-ghostyle-file-is">What a Ghostyle file is</h2>
+          <p>A Ghostyle is a list of shapes on the points of the MediaPipe face mesh. The tools paint the shapes on a texture, the <a href="/docs/glossary/#uv-map">UV map</a>. In each camera frame, the tools put the texture on the face. The shapes follow the face when the head turns and when the expression changes.</p>
+          <p>The tools read the file, check it and paint it. They run no code from a Ghostyle. Thus a Ghostyle can come from any person: the worst file is a file that the tools refuse.</p>
+          <p>The format is defined in <a href="https://github.com/vecna/ghostmaxxing/blob/main/lab-js/ghostyle-format.mjs"><code>lab-js/ghostyle-format.mjs</code></a>. The browser tools, the scripts and the validator use that module.</p>
 
-const G = window.gstmxx;
-
-export function onDraw(ctx, landmarks, box) {
-  const leftEye = landmarks.getLeftEye();
-  const center = G.avgPoint(leftEye);
-
-  ctx.save();
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
-  ctx.beginPath();
-  ctx.arc(center.x, center.y, 8, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.restore();
+          <h2 id="example">An example</h2>
+<pre class="docs-pre"><code>{
+  &quot;format&quot;: &quot;ghostyle/1&quot;,
+  &quot;id&quot;: &quot;example-cheeks-and-line&quot;,
+  &quot;mesh&quot;: &quot;mediapipe-face-468&quot;,
+  &quot;description&quot;: &quot;Two cheek patches and a line under one eye.&quot;,
+  &quot;shapes&quot;: [
+    {&quot;points&quot;:[123,101,206,187],&quot;fill&quot;:&quot;#c0306a&quot;,&quot;globalAlpha&quot;:0.8},
+    {&quot;points&quot;:[330,352,411,426],&quot;fill&quot;:{&quot;createLinearGradient&quot;:[330,352],&quot;addColorStop&quot;:[[0,&quot;#c0306a&quot;],[1,&quot;transparent&quot;]]}},
+    {&quot;points&quot;:[228,230,[121,20,-15]],&quot;stroke&quot;:&quot;#111111&quot;,&quot;lineWidth&quot;:6,&quot;lineCap&quot;:&quot;round&quot;}
+  ]
 }
-          </code></pre>
-          <p>A minimal UV/3D Ghostyle:</p>
-<pre class="docs-pre"><code>/**
- * ==Ghostyle==
- * @name         Minimal UV Example
- * @slug         minimal-uv-example
- * @version      0.1.0
- * @author       Your Name
- * @license      AGPL-3.0-or-later
- * @release_date 2026-07-02
- * @description  Minimal UV-space example that draws a horizontal band on the face texture.
- * ==/Ghostyle==
- */
+</code></pre>
+          <p>The first shape fills four points on one cheek. The second shape fills four points on the other cheek with a gradient. The third shape draws a line under one eye. Its last point is a point with an offset, explained in <a href="#points">Points</a>.</p>
+          <p>To see a Ghostyle on your face, open the <a href="/docs/guides/ghostyle-player.html">Ghostyle Editor</a>, select <strong>Show JSON</strong>, replace the text and select <strong>Reload</strong>.</p>
 
-export function paintUV(ctx) {
-  const w = ctx.canvas.width;
-  const h = ctx.canvas.height;
+          <h2 id="fields">The fields of a file</h2>
+          <table>
+            <thead><tr><th>Field</th><th>Required</th><th>Content</th></tr></thead>
+            <tbody>
+              <tr><td><code>format</code></td><td>Yes</td><td>Always <code>"ghostyle/1"</code>.</td></tr>
+              <tr><td><code>id</code></td><td>Yes</td><td>The name of the Ghostyle: 3 to 64 lower case letters, digits and hyphens. It starts and ends with a letter or a digit. The id is unique, and the file name is the id with <code>.json</code>.</td></tr>
+              <tr><td><code>mesh</code></td><td>Yes</td><td>Always <code>"mediapipe-face-468"</code>: the mesh that the point numbers refer to.</td></tr>
+              <tr><td><code>description</code></td><td>Yes</td><td>One short text about the pattern. At most 1000 characters.</td></tr>
+              <tr><td><code>author</code></td><td>No</td><td>The person or the tool that made the Ghostyle.</td></tr>
+              <tr><td><code>created</code></td><td>No</td><td>The date, as <code>YYYY-MM-DD</code>.</td></tr>
+              <tr><td><code>generator</code></td><td>No</td><td>The tool that made the file and its settings. The Ghostyle Fuzzer writes its recipe, its seed and the command that makes the file again.</td></tr>
+              <tr><td><code>measured</code></td><td>No</td><td>The result of a tool that measured the Ghostyle. The Ghostyle Showroom shows <code>escape_rate</code> and <code>threshold</code>. Only a tool writes this field: see <a href="#review">Review</a>.</td></tr>
+              <tr><td><code>shapes</code></td><td>Yes</td><td>The list of shapes, from 1 to 500. See <a href="#shapes">Shapes</a>.</td></tr>
+            </tbody>
+          </table>
+          <p>A file with another field is refused. The check finds typing errors in this way.</p>
 
-  ctx.save();
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
-  ctx.fillRect(w * 0.2, h * 0.38, w * 0.6, h * 0.08);
-  ctx.restore();
-}
-          </code></pre>
-          <p>A hybrid Ghostyle exports both callbacks:</p>
-<pre class="docs-pre"><code>export function onDraw(ctx, landmarks, box) {
-  // 2D/pixel-space drawing.
-}
+          <h2 id="points">Points</h2>
+          <p>A point is a number from 0 to 467: the number of a point of the MediaPipe face mesh. The Ghostyle Editor shows the mesh when you select <strong>3D</strong>.</p>
+          <figure class="docs-figure">
+            <div class="docs-figure__frame"><svg style="display:block;width:100%;max-width:520px;height:auto;margin:0 auto" viewBox="0 0 520 540" width="520" height="540" role="img" aria-labelledby="ghostyle-map-title" xmlns="http://www.w3.org/2000/svg" font-family="ui-monospace, monospace" font-size="13" fill="#1b1a17"><rect width="100%" height="100%" fill="#fff3d6"/><title id="ghostyle-map-title">The 468 points of the UV map, with the axes x and y</title><path d="M356.8 205.3L352.5 207.5L347.4 210.5L339.7 214.3L328.9 216.3L318.9 215.5L307 214L299.5 212.1L295.6 210.4L300.1 204.5L309 199.4L319 196.6L328.9 196.4L339.7 197.7L347.4 199.8L352.5 202ZM163.2 205.3L167.5 207.5L172.6 210.5L180.3 214.3L191.1 216.3L201.1 215.5L213 214L220.6 212.1L224.4 210.3L219.9 204.5L211 199.4L201 196.6L191.1 196.4L180.3 197.7L172.6 199.8L167.5 202ZM217.6 345.3L221.8 346L228.3 345.9L237.4 345.9L248.1 345.9L260 345.9L271.9 345.9L282.6 345.9L291.7 345.9L298.2 346L302.4 345.3L298.1 344.6L290.3 344.6L281 344.6L270.8 344.6L260 344.6L249.2 344.6L239 344.6L229.7 344.6L221.9 344.6Z" fill="#1b1a17" fill-opacity="0.15" stroke="#1b1a17" stroke-width="1"/><path d="M260 327.1h0M260 280.9h0M260 305h0M252.1 247.7h0M260.1 271.9h0M260 259.2h0M259.8 216.5h0M167.5 207.5h0M260 177.5h0M260 158.8h0M260 87.1h0M260 333.1h0M260 338.9h0M260 344.6h0M260 345.9h0M260 350.6h0M260 356.5h0M260 364.3h0M260 383.8h0M259.9 287.7h0M248.5 292.5h0M86.2 151.8h0M201 220.2h0M189.1 221.7h0M176.9 220.2h0M160.8 211.2h0M213.1 217.6h0M191.9 191.4h0M202.8 192.3h0M180.5 192.8h0M171.1 195.6h0M149 220.8h0M214.6 410.8h0M163.2 205.3h0M86.8 216h0M132.4 212.2h0M196.6 275.1h0M247.6 326.2h0M248.6 339.3h0M233.5 329.2h0M222.4 333.3h0M238.2 339.6h0M228.7 340.4h0M205 360.2h0M254.2 281h0M253.5 272.1h0M153.4 178.4h0M216.5 240.3h0M229.1 281.4h0M225.4 274.8h0M161.8 274.1h0M252.7 259.8h0M188.4 164.5h0M170.4 169h0M114.5 125.3h0M236.9 173.1h0M212.7 195.7h0M196 346.6h0M69.6 361.2h0M234.8 292h0M241.1 297.3h0M208.1 345.7h0M212.7 345.4h0M161.9 159.7h0M225.9 287.8h0M209.8 163.8h0M208.6 152.6h0M185.8 92.7h0M141.2 142.1h0M200.4 123.2h0M141 171.8h0M116.2 162.6h0M248.1 333.1h0M236.6 334.2h0M226 336.5h0M235.9 295.2h0M210.8 345.3h0M217.3 350.9h0M217.6 345.3h0M242.4 285.1h0M229.7 344.6h0M239 344.6h0M249.2 344.6h0M245 382.8h0M247.8 363.9h0M248.2 355.9h0M248.2 350h0M248.1 345.9h0M228.3 345.9h0M227.7 349.6h0M226.2 353.2h0M224.1 356.8h0M211.6 321.4h0M46.1 286.4h0M260 295.3h0M221.8 346h0M220.2 348.8h0M246 304.7h0M226 297.8h0M243.8 301.3h0M203.7 248.3h0M187.2 258.3h0M221.1 280.7h0M146.6 105h0M167.9 128.6h0M184 152.9h0M215.8 369.5h0M234.4 155.1h0M229.1 122.6h0M221.4 87.9h0M167.1 215.5h0M136.3 231.6h0M221.6 215.5h0M153.1 196.4h0M228.2 232.7h0M237.3 276.3h0M118.6 241.3h0M148.8 241.2h0M166 245.8h0M186.4 242.7h0M202.3 236.8h0M215.5 230.4h0M249.6 218.6h0M123.3 270.5h0M140.7 193.5h0M255.9 287.5h0M218.1 253.5h0M48.6 216.7h0M227.5 225h0M214.7 281.5h0M157.2 205.9h0M233.2 268.3h0M54.2 323.5h0M224.4 210.3h0M243.6 262.5h0M145.2 383.1h0M127.2 406.1h0M87.3 277.9h0M120.8 365.7h0M99.1 186.8h0M209.7 428.6h0M256 294.9h0M208.2 263.8h0M116.7 215h0M180.3 214.3h0M191.1 216.3h0M214.3 352.5h0M122.7 299h0M229.6 455.4h0M180.4 435.2h0M157.1 422.7h0M260 123.9h0M260 460h0M201.1 215.5h0M213 214h0M220.6 212.1h0M125.8 190.5h0M211 199.4h0M201 196.6h0M191.1 196.4h0M180.3 197.7h0M172.6 199.8h0M65.6 180.4h0M172.6 210.5h0M260 312.1h0M223 314.6h0M236.1 289.1h0M245 313.1h0M260 194.7h0M167 400.8h0M187.5 415.2h0M233.8 437.1h0M96.4 388.5h0M219.9 204.5h0M240.5 238.8h0M259.9 440h0M205.2 446.6h0M90.3 310.6h0M237.4 345.9h0M237.1 350h0M236.7 355h0M235.7 361.5h0M229.2 377.4h0M219 341.7h0M216.3 339.7h0M212.7 338.2h0M201.9 332.1h0M149.1 304.6h0M239.2 225.2h0M232 198.4h0M223.1 202.2h0M221.9 344.6h0M140.3 340.8h0M246 195.2h0M221 393.9h0M260 246.7h0M250.8 234.8h0M260 233.4h0M230.1 257.2h0M259.9 421.4h0M260 401.6h0M240.9 400.4h0M191.6 368h0M206.7 292.6h0M204.7 383.3h0M180.7 291.1h0M197.1 305.9h0M169.9 313.5h0M237 419.5h0M220.8 263.8h0M178.1 381.1h0M195.8 397.5h0M182.8 349.8h0M123.2 324.4h0M163.1 354.4h0M98.9 340.4h0M188.2 323.7h0M229.1 245.3h0M240.4 281.4h0M232.3 285.9h0M245.6 273.2h0M222.5 187.5h0M205.9 182h0M191.4 180.9h0M177.7 181.8h0M164.8 186.6h0M146.1 208.4h0M85.3 246.3h0M157.7 226.8h0M171.1 230.6h0M186.7 230.9h0M201.2 227.5h0M214.2 223.3h0M224.9 220.5h0M43.3 251.5h0M230.5 290.6h0M241.8 250.8h0M248.3 280.1h0M249.5 288.1h0M246.1 284.2h0M231 296.2h0M252.7 287.7h0M252.3 294.3h0M227.6 211.5h0M233.2 214.5h0M238 216.2h0M167.5 202h0M161.7 199.9h0M267.9 247.7h0M352.5 207.5h0M271.5 292.5h0M433.8 151.8h0M319 220.2h0M330.9 221.7h0M343.1 220.2h0M359.2 211.2h0M306.9 217.6h0M328.1 191.4h0M317.2 192.3h0M339.5 192.8h0M348.9 195.6h0M371 220.8h0M305.3 410.9h0M356.8 205.3h0M433.2 216h0M387.6 212.2h0M323.4 275.2h0M272.4 326.2h0M271.4 339.3h0M286.5 329.2h0M297.6 333.3h0M281.8 339.6h0M291.3 340.4h0M314.9 360.4h0M265.7 280.8h0M266.6 272h0M366.6 178.4h0M303.4 240.2h0M290.9 281.4h0M294.6 274.8h0M358.2 274.1h0M267.2 259.8h0M331.6 164.5h0M349.6 169h0M405.5 125.3h0M283 173.1h0M307.3 195.7h0M324 346.6h0M450.4 361.2h0M285.2 292h0M278.9 297.3h0M311.9 345.7h0M307.3 345.4h0M358.1 159.7h0M294.1 287.8h0M310.2 163.8h0M311.4 152.6h0M334.1 92.8h0M378.8 142.1h0M319.6 123.3h0M379 171.8h0M403.8 162.7h0M271.9 333.1h0M283.4 334.2h0M294 336.5h0M284.1 295.2h0M309.2 345.3h0M302.7 350.9h0M302.4 345.3h0M277.6 285.1h0M290.3 344.6h0M281 344.6h0M270.8 344.6h0M275 382.8h0M272.2 363.9h0M271.8 355.9h0M271.8 350h0M271.9 345.9h0M291.7 345.9h0M292.3 349.6h0M293.8 353.2h0M295.9 356.8h0M308.4 321.6h0M473.9 286.4h0M298.2 346h0M299.8 348.8h0M274 304.7h0M294 297.8h0M276.2 301.3h0M316.1 248.3h0M332.9 258.2h0M298.9 280.6h0M373.4 105h0M352.1 128.7h0M336 152.9h0M304.2 369.6h0M285.6 155.1h0M290.9 122.7h0M298.8 88h0M352.9 215.5h0M383.7 231.6h0M298.4 215.5h0M366.9 196.4h0M291.7 232.6h0M282.8 276.1h0M401.4 241.3h0M371.2 241.2h0M354.1 245.8h0M333.5 242.7h0M317.7 236.7h0M304.4 230.3h0M270.3 218.5h0M396.7 270.5h0M379.3 193.5h0M264 287.6h0M301.9 253.4h0M471.4 216.7h0M292.3 224.8h0M305.3 281.4h0M362.8 205.9h0M286.7 268.4h0M465.8 323.5h0M295.6 210.4h0M276.6 262.4h0M374.8 383.1h0M392.8 406.1h0M432.7 277.9h0M399.2 365.7h0M420.9 186.8h0M310.2 428.6h0M263.9 295h0M311.9 263.7h0M403.3 215h0M339.7 214.3h0M328.9 216.3h0M305.7 352.5h0M397.3 299h0M289.9 455.6h0M339.6 435.2h0M362.9 422.7h0M318.9 215.5h0M307 214h0M299.5 212.1h0M394.2 190.5h0M309 199.4h0M319 196.6h0M328.9 196.4h0M339.7 197.7h0M347.4 199.8h0M454.4 180.4h0M347.4 210.5h0M297 314.6h0M283.9 289.1h0M275 313.1h0M352.9 400.8h0M332.4 415.3h0M286 437.2h0M423.6 388.5h0M300.1 204.5h0M279.5 238.7h0M314.8 446.6h0M429.7 310.6h0M282.6 345.9h0M282.9 350h0M283.3 355h0M284.3 361.5h0M290.8 377.5h0M301 341.7h0M303.7 339.7h0M307.3 338.2h0M318.1 331.9h0M370.9 304.6h0M280.8 225h0M288 198.3h0M296.9 202.2h0M298.1 344.6h0M379.6 340.8h0M273.9 195.1h0M298.9 394h0M269.2 234.7h0M289.9 257.1h0M279 400.5h0M328.3 368h0M313.2 292.6h0M315.2 383.3h0M339.3 291.1h0M322.8 305.9h0M350.1 313.5h0M282.9 419.5h0M299.2 263.8h0M341.8 381.2h0M324.1 397.6h0M337.2 349.8h0M396.8 324.4h0M356.9 354.5h0M421.1 340.4h0M331.8 323.6h0M290.8 245.2h0M279.6 281.3h0M287.6 285.9h0M274.1 273.3h0M297.5 187.5h0M314.1 182h0M328.6 180.9h0M342.3 181.8h0M355.3 186.6h0M373.9 208.4h0M434.7 246.3h0M362.3 226.8h0M348.9 230.6h0M333.3 230.9h0M318.7 227.5h0M305.7 223.3h0M295 220.4h0M476.7 251.5h0M289.6 290.5h0M278.2 250.7h0M271.7 280.3h0M270.5 288.1h0M273.9 284.2h0M289.1 296.2h0M267.2 287.7h0M267.7 294.3h0M292.4 211.5h0M286.7 213.9h0M281.9 215.9h0M352.5 202h0M358.3 199.9h0" stroke="#1b1a17" stroke-width="3" stroke-linecap="round" opacity="0.55"/><circle cx="163.2" cy="205.3" r="5" fill="none" stroke="#1b1a17" stroke-width="1.5"/><text x="149.2" y="197.3" text-anchor="end">33</text><circle cx="356.8" cy="205.3" r="5" fill="none" stroke="#1b1a17" stroke-width="1.5"/><text x="370.8" y="197.3" text-anchor="start">263</text><circle cx="260" cy="87.1" r="5" fill="none" stroke="#1b1a17" stroke-width="1.5"/><text x="260" y="75.1" text-anchor="middle">10</text><circle cx="260" cy="460" r="5" fill="none" stroke="#1b1a17" stroke-width="1.5"/><text x="260" y="482" text-anchor="middle">152</text><circle cx="260" cy="280.9" r="5" fill="none" stroke="#1b1a17" stroke-width="1.5"/><text x="274" y="284.9" text-anchor="start">1</text><g stroke="#1b1a17" stroke-width="2" fill="none"><path d="M30 520H130M122 514L130 520L122 526"/><path d="M30 520V420M24 428L30 420L36 428"/></g><text x="136" y="524">x</text><text x="30" y="412" text-anchor="middle">y</text></svg></div>
+            <figcaption>Illustration: the 468 points of the UV map, as a photograph of the face. Point 33 is at the outer corner of the right eye of the person, at the left of the photograph. The grey areas are the eyes, and the line is the closed mouth. The tools keep the eyes and the mouth clear.</figcaption>
+          </figure>
+          <p>A point can also be <code>[number, dx, dy]</code>: the mesh point, moved by <code>dx</code> and <code>dy</code>. Use it for a shape that is smaller than the distance between two mesh points, or for a corner between two mesh points.</p>
+          <ul>
+            <li>The unit is one thousandth of the UV map. The texture has 1024 pixels on each side, thus one unit is about one pixel of the texture.</li>
+            <li>A positive <code>dx</code> moves the point to the right of the photograph above. That is the left side of the person.</li>
+            <li>A positive <code>dy</code> moves the point up, to the forehead. A negative <code>dy</code> moves the point down, to the chin.</li>
+            <li>The offset can be from -1000 to 1000. Decimals are permitted.</li>
+          </ul>
+          <figure class="docs-figure">
+            <div class="docs-figure__frame"><svg style="display:block;width:100%;max-width:520px;height:auto;margin:0 auto" viewBox="0 0 520 520" width="520" height="520" role="img" aria-labelledby="ghostyle-offset-title" xmlns="http://www.w3.org/2000/svg" font-family="ui-monospace, monospace" font-size="13" fill="#1b1a17"><rect width="100%" height="100%" fill="#fff3d6"/><title id="ghostyle-offset-title">A shape on four points, a line, and the point [121, 20, -15]</title><path d="M229.6 66.1h0M505.7 355.9h0M343.9 109.4h0M303.1 114.5h0M261.7 109.2h0M207 78.7h0M385 100.6h0M312.9 11h0M350.1 14.1h0M274 15.9h0M241.9 25.4h0M166.7 111.2h0M215.1 58.4h0M109.9 82h0M328.7 296.6h0M502.6 470.6h0M454.7 480.8h0M416.9 494.8h0M396.8 177.8h0M439.7 317.9h0M427 295.6h0M210.3 293.1h0M383.6 25.8h0M459.1 354.2h0M480.6 372.2h0M428.8 339.8h0M504.3 494.3h0M465.2 497.8h0M429.1 505.8h0M463 365.1h0M485.1 330.7h0M380.1 454.4h0M497.1 397.3h0M429.1 374h0M489.6 385.7h0M353.2 205.1h0M296.8 239.1h0M412.5 315.4h0M228.4 93.4h0M123.4 148.1h0M414.2 93.5h0M180.7 28.2h0M436.5 151.9h0M467.5 300.4h0M62.8 181.3h0M166 180.8h0M224.4 196.5h0M294.2 186.1h0M348.1 165.8h0M393.4 144h0M509.6 103.7h0M78.9 280.9h0M138.4 18.4h0M402 222.7h0M434.4 125.6h0M390.5 318.2h0M194.7 60.5h0M453.7 273.4h0M423.6 75.7h0M489.2 253.6h0M368.6 257.9h0M56.6 91.5h0M273.2 89.4h0M310 95.9h0M76.8 377.8h0M344.3 93.2h0M384.8 88.3h0M410.6 81.6h0M87.5 8.2h0M378 38.4h0M343.9 29h0M310 28h0M273.2 32.5h0M247.1 39.7h0M247.1 76.2h0M418.8 431.3h0M463.5 344.1h0M493.8 426h0M408.2 55.8h0M478.4 172.7h0M383.6 511.6h0M346.8 490.9h0M166.9 397h0M474.2 126.3h0M449.6 34.8h0M419.2 48.1h0M497.4 24h0M513.7 159h0M443.2 235.4h0M363.4 356h0M274.5 351.1h0M330.7 401.4h0M237.9 427.4h0M411.5 258.1h0M78.6 464.4h0M300.2 462.1h0M439.8 194.8h0M478.3 317.9h0M450.7 333.3h0M495.9 289.9h0M156.9 69.2h0M196.4 131.8h0M241.8 144.8h0M295.2 145.8h0M344.6 134.2h0M389 120h0M425.2 110.3h0M444.4 349.3h0M483 213.6h0M505.2 313.6h0M509.1 340.7h0M497.7 327.6h0M446 368.5h0M434.7 79.7h0M453.5 89.7h0M470.1 95.7h0M229.6 47.4h0M210 40.1h0" stroke="#1b1a17" stroke-width="4" stroke-linecap="round" opacity="0.4"/><path d="M78.9 280.9L296.8 239.1L330.7 401.4L166.9 397Z" fill="#c0306a" fill-opacity="0.8"/><path d="M196.4 131.8L295.2 145.8L423.4 166.5" fill="none" stroke="#1b1a17" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="78.9" cy="280.9" r="5" fill="none" stroke="#1b1a17" stroke-width="1.5"/><text x="68.9" y="284.9" text-anchor="end">123</text><circle cx="296.8" cy="239.1" r="5" fill="none" stroke="#1b1a17" stroke-width="1.5"/><text x="306.8" y="257.1" text-anchor="start">101</text><circle cx="330.7" cy="401.4" r="5" fill="none" stroke="#1b1a17" stroke-width="1.5"/><text x="340.7" y="405.4" text-anchor="start">206</text><circle cx="166.9" cy="397" r="5" fill="none" stroke="#1b1a17" stroke-width="1.5"/><text x="156.9" y="391" text-anchor="end">187</text><circle cx="196.4" cy="131.8" r="5" fill="none" stroke="#1b1a17" stroke-width="1.5"/><text x="188.4" y="121.8" text-anchor="end">228</text><circle cx="295.2" cy="145.8" r="5" fill="none" stroke="#1b1a17" stroke-width="1.5"/><text x="295.2" y="133.8" text-anchor="middle">230</text><circle cx="393.4" cy="144" r="5" fill="none" stroke="#1b1a17" stroke-width="1.5"/><text x="389.4" y="132" text-anchor="end">121</text><g stroke="#1b1a17" stroke-width="1.5" stroke-dasharray="4 3" fill="none"><path d="M393.4 144H423.4V166.5"/></g><circle cx="423.4" cy="166.5" r="5"/><text x="408.4" y="134" text-anchor="start">dx 20</text><text x="433.4" y="159.3" text-anchor="start">dy -15</text><text x="423.4" y="190.5" text-anchor="middle">[121, 20, -15]</text></svg></div>
+            <figcaption>Illustration: the cheek and the line of the example. The point <code>[121, 20, -15]</code> is 20 units to the right of point 121 and 15 units down.</figcaption>
+          </figure>
+          <p>The scale of the UV map is not the same on all of the face. The same offset is larger on some parts of the face than on others. Check the result in the Ghostyle Editor.</p>
+          <p>The shapes are attached to the face, not to the screen. A camera that shows a mirror image and a camera that does not show a mirror image put the shapes on the same side of the face.</p>
 
-export function paintUV(ctx, params, helpers) {
-  // UV/3D texture drawing.
-}
-          </code></pre>
-          <p>Hybrid Ghostyles are valid and encouraged when they help compare 2D and 3D behavior.</p>
-          <h2 id="header-metadata">Header metadata</h2>
-          <p>Each Ghostyle should start with a structured header:</p>
-<pre class="docs-pre"><code>/**
- * ==Ghostyle==
- * @name         Smokey Eyes
- * @slug         smokey-eyes
- * @version      2.0.0
- * @author       NINA
- * @license      AGPL-3.0-or-later
- * @release_date 2026-07-02
- * @description  Short human-readable explanation of the visual pattern.
- * ==/Ghostyle==
- */
-          </code></pre>
-          <p>The header is documentation. It does not change what the Ghostyle can do: the tools find that from the exported functions (<code>onDraw</code>, <code>paintUV</code>).</p>
+          <h2 id="shapes">Shapes</h2>
+          <p>A shape has its points in <code>points</code>, a list of points. A shape with holes has its outlines in <code>paths</code>, a list of lists of points. A shape has one of the two fields, not both.</p>
+          <p>The other fields of a shape have the names of the Canvas 2D API of the browser. The tools apply them in the same way as the browser:</p>
           <table>
-          <thead>
-          <tr>
-          <th>Tag</th>
-          <th>Tier</th>
-          <th>Why</th>
-          </tr>
-          </thead>
-          <tbody>
-          <tr>
-          <td><code>@name</code></td>
-          <td><strong>required</strong></td>
-          <td>Human-readable display name (UI + card text).</td>
-          </tr>
-          <tr>
-          <td><code>@description</code></td>
-          <td><strong>required</strong></td>
-          <td>One-sentence explanation shown on the card.</td>
-          </tr>
-          <tr>
-          <td><code>@slug</code></td>
-          <td><strong>required</strong></td>
-          <td>Stable id, independent of filename.</td>
-          </tr>
-          <tr>
-          <td><code>@version</code></td>
-          <td><strong>required</strong></td>
-          <td>Semver-style version — provenance for baked Ghostyles that circulate outside git.</td>
-          </tr>
-          <tr>
-          <td><code>@author</code></td>
-          <td><strong>required</strong></td>
-          <td>Person, collective, or project — attribution travels with copyable files.</td>
-          </tr>
-          <tr>
-          <td><code>@license</code></td>
-          <td><strong>required</strong></td>
-          <td>SPDX string — the license must travel with an individually copyable module.</td>
-          </tr>
-          <tr>
-          <td><code>@technique</code></td>
-          <td>recommended</td>
-          <td>e.g. <code>cv-dazzle</code>, <code>contour</code>, <code>texture-stripes</code>. Future archive filter vocabulary.</td>
-          </tr>
-          <tr>
-          <td><code>@supports</code></td>
-          <td>recommended</td>
-          <td>e.g. <code>2d</code>, <code>uv</code>, <code>hybrid</code>. Documents capability for reviewers.</td>
-          </tr>
-          <tr>
-          <td><code>@regions</code></td>
-          <td>recommended</td>
-          <td>e.g. <code>eyes</code>, <code>brows</code>, <code>cheeks</code>, <code>full-face</code>, <code>uv-skin</code>.</td>
-          </tr>
-          <tr>
-          <td><code>@evidence</code></td>
-          <td>recommended</td>
-          <td><code>demo</code> / <code>experimental</code> / <code>workshop-tested</code> / <code>validated</code>.</td>
-          </tr>
-          <tr>
-          <td><code>@release_date</code></td>
-          <td>optional</td>
-          <td>ISO date; useful for archive cards. Duplicates git for in-repo files and goes stale on edits. Format-checked when present.</td>
-          </tr>
-          <tr>
-          <td><code>@references</code> <code>@workshop</code></td>
-          <td>optional</td>
-          <td>Ties a Ghostyle to the references dataset / a workshop-tested result.</td>
-          </tr>
-          </tbody>
+            <thead><tr><th>Field</th><th>Value</th><th>Effect</th></tr></thead>
+            <tbody>
+              <tr><td><code>fill</code></td><td>Colour or gradient</td><td>Fills the shape. A filled outline needs at least 3 points.</td></tr>
+              <tr><td><code>stroke</code></td><td>Colour or gradient</td><td>Draws the outline as a line. A line of one point is a dot, as wide as the line.</td></tr>
+              <tr><td><code>fillRule</code></td><td><code>"nonzero"</code> or <code>"evenodd"</code></td><td>With <code>"evenodd"</code>, an outline inside another outline is a hole.</td></tr>
+              <tr><td><code>closePath</code></td><td><code>true</code> or <code>false</code></td><td>Joins the last point of a line to the first point. A fill always does this.</td></tr>
+              <tr><td><code>globalAlpha</code></td><td>0 to 1</td><td>Opacity of the shape.</td></tr>
+              <tr><td><code>globalCompositeOperation</code></td><td>A blend mode</td><td>How the shape mixes with the shapes before it in the same Ghostyle: <code>source-over</code> (default), <code>multiply</code>, <code>screen</code>, <code>overlay</code>, <code>darken</code>, <code>lighten</code>, <code>color-dodge</code>, <code>color-burn</code>, <code>hard-light</code>, <code>soft-light</code>, <code>difference</code>, <code>exclusion</code>, <code>hue</code>, <code>saturation</code>, <code>color</code>, <code>luminosity</code>. It does not mix the shape with the skin.</td></tr>
+              <tr><td><code>lineWidth</code></td><td>0.1 to 200 units</td><td>Width of the line. The default is 1 unit.</td></tr>
+              <tr><td><code>lineCap</code></td><td><code>"butt"</code>, <code>"round"</code> or <code>"square"</code></td><td>Shape of the ends of a line.</td></tr>
+              <tr><td><code>lineJoin</code></td><td><code>"miter"</code>, <code>"round"</code> or <code>"bevel"</code></td><td>Shape of the corners of a line.</td></tr>
+              <tr><td><code>miterLimit</code></td><td>1 to 100</td><td>Limit of a <code>"miter"</code> corner.</td></tr>
+              <tr><td><code>setLineDash</code></td><td>List of lengths</td><td>Dashes of the line: a length with paint, a length without paint, and so on. At most 16 lengths.</td></tr>
+              <tr><td><code>lineDashOffset</code></td><td>Length</td><td>Where the dashes start.</td></tr>
+              <tr><td><code>shadowBlur</code></td><td>0 to 200 units</td><td>Soft shadow around the shape. With a transparent <code>fill</code> colour of the shape and a <code>shadowColor</code>, it gives soft edges.</td></tr>
+              <tr><td><code>shadowColor</code></td><td>Colour</td><td>Colour of the shadow.</td></tr>
+              <tr><td><code>shadowOffsetX</code>, <code>shadowOffsetY</code></td><td>Lengths</td><td>Position of the shadow, with the axes of the points.</td></tr>
+            </tbody>
           </table>
-          <p><strong>The validator checks less than this table.</strong> It gives an error only when <code>@name</code> or <code>@description</code> is missing. It checks the format of <code>@release_date</code> when the tag is there. It does not check <code>@slug</code>, <code>@version</code>, <code>@author</code> or <code>@license</code>. Write all the required tags in a new Ghostyle.</p>
-          <h2 id="2d-callback-ondraw-ctx-landmarks-box">2D callback: <code>onDraw(ctx, landmarks, box)</code></h2>
-          <p>Use <code>onDraw</code> when you want to draw directly on the live video canvas using face-api style landmarks.</p>
-          <p>Signature:</p>
-<pre class="docs-pre"><code>export function onDraw(ctx, landmarks, box) {}
-          </code></pre>
-          <p>Arguments:</p>
+          <p>A shape has <code>fill</code>, <code>stroke</code> or both. The tools paint the shapes in the order of the file: a shape covers the shapes before it.</p>
+
+          <h2 id="colours">Colours and gradients</h2>
+          <p>A colour is a CSS colour: <code>#rgb</code>, <code>#rgba</code>, <code>#rrggbb</code>, <code>#rrggbbaa</code>, <code>rgb()</code>, <code>rgba()</code>, <code>hsl()</code>, <code>hsla()</code>, a colour name such as <code>"teal"</code>, or <code>"transparent"</code>.</p>
+          <p>A gradient is an object with the name of one Canvas gradient and the list <code>addColorStop</code>:</p>
+<pre class="docs-pre"><code>{ "createLinearGradient": [330, 352], "addColorStop": [[0, "#c0306a"], [1, "transparent"]] }</code></pre>
           <table>
-          <thead>
-          <tr>
-          <th>Argument</th>
-          <th>Meaning</th>
-          </tr>
-          </thead>
-          <tbody>
-          <tr>
-          <td><code>ctx</code></td>
-          <td>Canvas 2D rendering context for the overlay layer.</td>
-          </tr>
-          <tr>
-          <td><code>landmarks</code></td>
-          <td>face-api landmark object with methods such as <code>getLeftEye()</code>, <code>getRightEye()</code>, <code>getNose()</code>, <code>getMouth()</code>, <code>getJawOutline()</code>.</td>
-          </tr>
-          <tr>
-          <td><code>box</code></td>
-          <td>Optional face bounding box <code>{ x, y, width, height }</code>.</td>
-          </tr>
-          </tbody>
+            <thead><tr><th>Gradient</th><th>Values</th></tr></thead>
+            <tbody>
+              <tr><td><code>createLinearGradient</code></td><td><code>[start point, end point]</code></td></tr>
+              <tr><td><code>createRadialGradient</code></td><td><code>[centre point, radius, centre point, radius]</code>: the first circle and the last circle. The radius is in units.</td></tr>
+              <tr><td><code>createConicGradient</code></td><td><code>[angle, centre point]</code>. The angle is in degrees, from the x axis to the y axis.</td></tr>
+            </tbody>
           </table>
-          <p>Useful API helpers exposed by the runtime include:</p>
-<pre class="docs-pre"><code>G.avgPoint(points)
-G.point(x, y)
-G.lerp(a, b, t)
-G.scaleFrom(center, point, scale)
-G.drawClosedPath(ctx, points, fillStyle, strokeStyle, lineWidth)
-G.drawOpenPath(ctx, points, strokeStyle, lineWidth, dashed)
-G.drawLabel(ctx, text, x, y)
-G.expandEyePolygon(eye, eyebrow, scale, eyebrowLift)
-G.clipLeftHalf(ctx, landmarks)
-G.clipRightHalf(ctx, landmarks)
-          </code></pre>
-          <p>Use the helper functions before writing raw geometry. They make plugins shorter and more consistent.</p>
-          <h3 id="2d-best-practices">2D best practices</h3>
-          <ul>
-          <li>Keep <code>onDraw</code> synchronous. It runs in the hot render path.</li>
-          <li>Always wrap drawing in <code>ctx.save()</code> / <code>ctx.restore()</code>.</li>
-          <li>Avoid direct landmark indexing unless you know the exact structure. Prefer getters and helpers.</li>
-          <li>Be tolerant of missing landmarks. If data is incomplete, return early.</li>
-          <li>Do not perform network requests inside <code>onDraw</code>.</li>
-          <li>Do not allocate large images, arrays, or canvases every frame unless necessary.</li>
-          <li>Do not mutate global runtime state unless the API explicitly documents it.</li>
-          </ul>
-          <h2 id="uv-3d-callback-paintuv-ctx-params-helpers">UV/3D callback: <code>paintUV(ctx, params, helpers)</code></h2>
-          <p>Use <code>paintUV</code> when you want to draw onto a canonical texture that is later warped onto the MediaPipe face mesh.</p>
-          <p>Signature:</p>
-<pre class="docs-pre"><code>export function paintUV(ctx, params, helpers) {}
-          </code></pre>
-          <p>Arguments:</p>
+          <p><code>addColorStop</code> is a list of 1 to 16 pairs <code>[position, colour]</code>. The position is from 0 (start) to 1 (end). The points of a gradient are points of the face, thus the gradient follows the face. A browser without conic gradients paints the first colour of the list.</p>
+
+          <h2 id="eyes-mouth">Eyes, mouth and iris</h2>
+          <p>The tools never paint inside the eyes and inside the mouth. A shape that crosses an eye or the mouth stops at its edge, also when the mouth opens. The nostrils have no hole in the mesh: a shape on the nostrils is painted. The points of the iris (468 to 477) are not permitted.</p>
+
+          <h2 id="limits">Limits</h2>
           <table>
-          <thead>
-          <tr>
-          <th>Argument</th>
-          <th>Meaning</th>
-          </tr>
-          </thead>
-          <tbody>
-          <tr>
-          <td><code>ctx</code></td>
-          <td>Canvas 2D context of the UV texture.</td>
-          </tr>
-          <tr>
-          <td><code>params</code></td>
-          <td>Current parameter values derived from <code>export const params = [...]</code>.</td>
-          </tr>
-          <tr>
-          <td><code>helpers</code></td>
-          <td>Optional helper object supplied by the UV renderer.</td>
-          </tr>
-          </tbody>
+            <thead><tr><th>Item</th><th>Limit</th></tr></thead>
+            <tbody>
+              <tr><td>Size of the file</td><td>256 KiB</td></tr>
+              <tr><td>Shapes</td><td>500</td></tr>
+              <tr><td>Points in the file</td><td>20,000</td></tr>
+              <tr><td>Outlines in one shape</td><td>1000</td></tr>
+              <tr><td>Offset of a point</td><td>-1000 to 1000 units</td></tr>
+              <tr><td>Width, blur and dash lengths</td><td>200 units</td></tr>
+            </tbody>
           </table>
-          <p>The coordinate system is not video pixels. It is the plugin texture:</p>
-<pre class="docs-pre"><code>const w = ctx.canvas.width;
-const h = ctx.canvas.height;
-const u = x / w;
-const v = y / h;
-          </code></pre>
-          <p>The UV renderer takes the texture produced by <code>paintUV</code> and maps it onto the detected face mesh.</p>
-          <h3 id="uv-best-practices">UV best practices</h3>
-          <ul>
-          <li>Think in normalized face texture space, not screen coordinates.</li>
-          <li>Keep important content away from the extreme edges of the texture unless you intend it to wrap or clip.</li>
-          <li>Make alpha/transparency explicit.</li>
-          <li>Use simple loops carefully; per-pixel operations can be expensive.</li>
-          <li>Use declared <code>params</code> for user-tunable values instead of hard-coding everything.</li>
-          <li>Avoid reading undeclared parameter names. The renderer may warn when a plugin reads a param it did not declare.</li>
-          </ul>
-          <h2 id="parameters">Parameters</h2>
-          <p>UV plugins can expose controls by exporting <code>params</code>:</p>
-<pre class="docs-pre"><code>export const params = [
-  { name: 'angle', type: 'range', label: 'Angle', min: 0, max: Math.PI, step: 0.01, default: 0.37 },
-  { name: 'alpha', type: 'range', label: 'Opacity', min: 0, max: 1, step: 0.01, default: 0.4 },
-  { name: 'gap', type: 'bool', label: 'Transparent gap', default: true },
-  { name: 'mode', type: 'select', label: 'Mode', options: ['stripe', 'chevron'], default: 'chevron' },
-  { name: 'color1', type: 'color', label: 'Color 1', default: '#ffffff' }
-];
-          </code></pre>
-          <p>Supported parameter types:</p>
-          <table>
-          <thead>
-          <tr>
-          <th>Type</th>
-          <th>Expected fields</th>
-          </tr>
-          </thead>
-          <tbody>
-          <tr>
-          <td><code>range</code></td>
-          <td><code>min</code>, <code>max</code>, <code>step</code>, <code>default</code></td>
-          </tr>
-          <tr>
-          <td><code>bool</code></td>
-          <td><code>default</code></td>
-          </tr>
-          <tr>
-          <td><code>select</code></td>
-          <td><code>options</code>, <code>default</code></td>
-          </tr>
-          <tr>
-          <td><code>color</code></td>
-          <td><code>default</code> as CSS color string</td>
-          </tr>
-          </tbody>
-          </table>
-          <p>Parameter names should be stable. If you rename a parameter, old URLs, saved experiments, or screenshots may become harder to interpret.</p>
-          <h2 id="manifest-entry">Manifest entry</h2>
-          <p>To add a Ghostyle to the tools, add one entry to <code>ghostyles.json</code>:</p>
-<pre class="docs-pre"><code>{ &quot;id&quot;: &quot;my-ghostyle&quot;, &quot;url&quot;: &quot;ghostyles/my-ghostyle.js&quot;, &quot;name&quot;: &quot;My Ghostyle&quot; }
-          </code></pre>
-          <p><code>name</code> is the text that the Ghostyle Editor shows in its list.</p>
-          <p>ID conventions:</p>
-          <ul>
-          <li>lowercase;</li>
-          <li>hyphen-separated;</li>
-          <li>stable once published;</li>
-          <li>no spaces;</li>
-          <li>no project-name prefix unless needed.</li>
-          </ul>
-          <p>Good:</p>
-<pre class="docs-pre"><code>uv-stripes
-soft-contour
-cv-dazzle-1
-          </code></pre>
-          <p>Avoid:</p>
-<pre class="docs-pre"><code>New Plugin FINAL
-plugin_test_3
-GhostmaxxingSuperThing
-          </code></pre>
-          <h2 id="validation">Validation</h2>
-          <p>Run the plugin validator before opening a pull request:</p>
-<pre class="docs-pre"><code>npm run validate:ghostyle -- ghostyles/my-ghostyle.js
-          </code></pre>
-          <p>The current validator checks:</p>
-          <ul>
-          <li>presence of the <code>==Ghostyle==</code> header;</li>
-          <li>required tags such as <code>@name</code> and <code>@description</code>;</li>
-          <li>valid <code>@release_date</code> when present;</li>
-          <li>at least one render callback: <code>onDraw</code> or <code>paintUV</code>;</li>
-          <li>risky patterns such as async drawing or direct landmark access without guards.</li>
-          </ul>
-          <p>Validation is not proof of visual quality. It only catches obvious structural problems.</p>
-          <h2 id="review-checklist-for-accepting-a-ghostyle">Review checklist for accepting a Ghostyle</h2>
+
+          <h2 id="add-to-the-site">Add a Ghostyle to the site</h2>
+          <ol>
+            <li>Save the file as <code>ghostyles/&lt;id&gt;.json</code>.</li>
+            <li>Add an entry to <code>ghostyles.json</code>: <code>{ "id": "&lt;id&gt;", "url": "ghostyles/&lt;id&gt;.json" }</code>.</li>
+            <li>Run <code>npm run validate:ghostyles</code>.</li>
+            <li>Open the Ghostyle in the Ghostyle Editor and look at it on your face.</li>
+          </ol>
+          <p>The tools show the id as the name of the Ghostyle. Choose an id that a person can read, such as <code>cheek-chevrons</code>.</p>
+
+          <h2 id="check">Check a file</h2>
+<pre class="docs-pre"><code>npm run validate:ghostyle -- path/to/file.json
+npm run validate:ghostyles</code></pre>
+          <p>The first command checks the files that you give. The second command checks each file in <code>ghostyles/</code> and the list in <code>ghostyles.json</code>: each entry has a file, each file has an entry, and the ids are unique. Each problem has its place in the file, for example <code>shapes[2].points[4]: not a valid point</code>.</p>
+          <p>The Ghostyle Editor does the same check when you select <strong>Reload</strong>, and shows the first problems.</p>
+          <p>The check does not tell if the pattern is good. Look at it in the Ghostyle Editor and measure it with the tools.</p>
+
+          <h2 id="published">Published Ghostyles</h2>
+          <p>The Ghostyle Showroom also shows the Ghostyles that the server of the project publishes. The server gives the list and the files. The Showroom checks each file in the same way and refuses a file that is not valid.</p>
+
+          <h2 id="review">Review</h2>
           <p>A Ghostyle is acceptable if:</p>
           <ul>
-          <li>it has a valid header;</li>
-          <li>it exports <code>onDraw</code>, <code>paintUV</code>, or both;</li>
-          <li>it appears in <code>ghostyles.json</code> with a stable ID;</li>
-          <li>it does not load remote code, fonts, images, or models;</li>
-          <li>it does not make network requests;</li>
-          <li>it does not access the camera, microphone, storage, cookies, or DOM directly;</li>
-          <li>it does not block the render loop;</li>
-          <li>it handles missing landmarks or inactive 3D state without throwing;</li>
-          <li>it is visually legible in the app;</li>
-          <li>it has a short description of the technique or visual idea;</li>
-          <li>it passes the validator.</li>
+            <li>it passes the check;</li>
+            <li>its description says what the pattern is, in plain words;</li>
+            <li>it is visible and stays on the face when the head turns;</li>
+            <li>it is different from the Ghostyles in the list.</li>
           </ul>
-          <p>A Ghostyle can be rejected or hidden from the default gallery if:</p>
-          <ul>
-          <li>it is too slow on ordinary laptops or phones;</li>
-          <li>it is visually indistinguishable from an existing plugin;</li>
-          <li>it is too fragile across lighting/camera conditions;</li>
-          <li>it relies on undocumented runtime internals;</li>
-          <li>it contains unrelated political slogans, branding, tracking, or external assets;</li>
-          <li>it is not useful for either workshop play, visual exploration, or adversarial testing.</li>
-          </ul>
-          <h2 id="security-and-distribution-decisions">Security and distribution decisions</h2>
-          <p>The tools load only the Ghostyles that are in the repository. They do not load a Ghostyle from a URL that a user gives.</p>
-          <p>Development workflow:</p>
-          <ol>
-          <li>Create or edit a local file in <code>ghostyles/</code>.</li>
-          <li>Add or update its entry in <code>ghostyles.json</code>.</li>
-          <li>Use the app's reload/development affordance.</li>
-          <li>Validate the plugin.</li>
-          <li>Submit a pull request.</li>
-          </ol>
-          <p>Public/user workflow:</p>
-          <ol>
-          <li>Users see only plugins accepted into the repository.</li>
-          <li>The online Ghostyle system serves static files from the repository clone.</li>
-          <li>The gallery/archive can announce accepted Ghostyles after merge.</li>
-          </ol>
-          <p>This is simpler and safer than letting users paste arbitrary plugin URLs into the production app. A plugin is executable JavaScript; treating remote loading as a normal user feature would create avoidable security and trust problems.</p>
-          <h2 id="common-mistakes">Common mistakes</h2>
-          <h3 id="mistake-assuming-uv-coordinates-are-screen-pixels">Mistake: assuming UV coordinates are screen pixels</h3>
-          <p><code>paintUV</code> draws a texture, not the camera frame. Use <code>ctx.canvas.width</code> and <code>ctx.canvas.height</code>, then think in normalized percentages.</p>
-          <h3 id="mistake-async-work-in-render-callbacks">Mistake: async work in render callbacks</h3>
-          <p>Do not do this:</p>
-<pre class="docs-pre"><code>export async function onDraw(ctx, landmarks) {
-  await something();
-}
-          </code></pre>
-          <p>Render callbacks should be synchronous and fast.</p>
-          <h3 id="mistake-no-ctx-restore-after-clipping">Mistake: no <code>ctx.restore()</code> after clipping</h3>
-          <p>Do this:</p>
-<pre class="docs-pre"><code>ctx.save();
-try {
-  // draw
-} finally {
-  ctx.restore();
-}
-          </code></pre>
-          <p>Or, if not using <code>try/finally</code>, return only after restoring the context.</p>
-          <h2 id="suggested-file-template">Suggested file template</h2>
-          <p>Copy this into <code>ghostyles/my-ghostyle.js</code>:</p>
-<pre class="docs-pre"><code>/**
- * ==Ghostyle==
- * @name         My Ghostyle
- * @slug         my-ghostyle
- * @version      0.1.0
- * @author       Your Name
- * @license      AGPL-3.0-or-later
- * @release_date 2026-07-02
- * @description  One-sentence description of the pattern and its visual intention.
- * ==/Ghostyle==
- */
-
-const G = window.gstmxx;
-
-export const params = [
-  { name: 'alpha', type: 'range', label: 'Opacity', min: 0, max: 1, step: 0.01, default: 0.45 }
-];
-
-export function onDraw(ctx, landmarks, box) {
-  if (!landmarks || !G) return;
-
-  const leftEye = landmarks.getLeftEye?.();
-  if (!leftEye || leftEye.length === 0) return;
-
-  const c = G.avgPoint(leftEye);
-
-  ctx.save();
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
-  ctx.beginPath();
-  ctx.arc(c.x, c.y, 10, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.restore();
-}
-
-export function paintUV(ctx, params) {
-  const w = ctx.canvas.width;
-  const h = ctx.canvas.height;
-  const alpha = params?.alpha ?? 0.45;
-
-  ctx.save();
-  ctx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
-  ctx.fillRect(w * 0.25, h * 0.35, w * 0.5, h * 0.08);
-  ctx.restore();
-}
-          </code></pre>
-          <p>Then add the <a href="#manifest-entry">manifest entry</a>.</p>
+          <p>Write a number in <code>measured</code> only if a tool measured it on this file. The tools of Ghostmaxxing measure one model on some faces: read <a href="/docs/understand/#limits">the limits of a result</a>. A changed shape needs a new measurement.</p>
         </article>
 
         <aside class="docs-toc">
           <h2>On this page</h2>
           <nav>
-            <a href="#what-this-document-is-for">What this document is for</a>
-            <a href="#where-a-ghostyle-runs">Where a Ghostyle runs</a>
-            <a href="#minimal-ghostyle">Minimal Ghostyle</a>
-            <a href="#header-metadata">Header metadata</a>
-            <a href="#2d-callback-ondraw-ctx-landmarks-box">2D callback: onDraw(ctx, landmarks, box)</a>
-            <a href="#uv-3d-callback-paintuv-ctx-params-helpers">UV/3D callback: paintUV(ctx, params, helpers)</a>
-            <a href="#parameters">Parameters</a>
-            <a href="#manifest-entry">Manifest entry</a>
-            <a href="#validation">Validation</a>
-            <a href="#review-checklist-for-accepting-a-ghostyle">Review checklist for accepting a Ghostyle</a>
-            <a href="#security-and-distribution-decisions">Security and distribution decisions</a>
-            <a href="#common-mistakes">Common mistakes</a>
-            <a href="#suggested-file-template">Suggested file template</a>
+            <a href="#what-a-ghostyle-file-is">What a Ghostyle file is</a>
+            <a href="#example">An example</a>
+            <a href="#fields">The fields of a file</a>
+            <a href="#points">Points</a>
+            <a href="#shapes">Shapes</a>
+            <a href="#colours">Colours and gradients</a>
+            <a href="#eyes-mouth">Eyes, mouth and iris</a>
+            <a href="#limits">Limits</a>
+            <a href="#add-to-the-site">Add a Ghostyle to the site</a>
+            <a href="#check">Check a file</a>
+            <a href="#published">Published Ghostyles</a>
+            <a href="#review">Review</a>
           </nav>
         </aside>
       </div>

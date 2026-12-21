@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 import { createCanvas, loadImage } from '@napi-rs/canvas';
+import { parseGhostyle } from '../../lab-js/ghostyle-format.mjs';
 
 const fixtures = 'tests/fixtures/synthetic-faces';
 const cleanPhoto = fixtures + '/figure3-clean.jpeg';
@@ -22,11 +23,11 @@ async function controlledPhoto() {
    return { name: 'painted-control.png', mimeType: 'image/png', buffer: canvas.toBuffer('image/png') };
 }
 
-test('extracts from two files and downloads the Ghostyle used in the preview', async ({ page }) => {
+test('extracts from two files and downloads the JSON Ghostyle used in the preview', async ({ page }) => {
    await page.goto('/ghostyle-transfer.html');
    const clean = page.getByRole('button', { name: 'Clean photo', exact: true });
    const painted = page.getByRole('button', { name: 'Painted photo', exact: true });
-   const download = page.getByRole('button', { name: 'Download Ghostyle .js' });
+   const download = page.getByRole('button', { name: 'Download Ghostyle .json' });
    const slider = page.getByRole('slider', { name: 'Sensitivity' });
    const status = page.locator('#transfer-status');
    const preview = page.getByRole('img', { name: 'Ghostyle preview' });
@@ -54,11 +55,12 @@ test('extracts from two files and downloads the Ghostyle used in the preview', a
    const downloaded = page.waitForEvent('download');
    await download.click();
    const file = await downloaded;
-   expect(file.suggestedFilename()).toBe('ghostyle-transfer.js');
-   const source = await readFile(await file.path(), 'utf8');
-   expect(source).toContain('export function paintUV');
-   expect(source).toContain('#19e4db');
-   expect(source).toContain('#ba1be5');
+   const ghostyle = parseGhostyle(await readFile(await file.path(), 'utf8'));
+   expect(file.suggestedFilename()).toBe(ghostyle.id + '.json');
+   expect(ghostyle.id).toMatch(/^transfer-[a-z0-9]{8}$/);
+   expect(ghostyle.generator).toMatchObject({ tool: 'ghostyle-transfer' });
+   expect(ghostyle.shapes.map(shape => shape.fill).sort()).toEqual(['#19e4db', '#ba1be5']);
+   expect(ghostyle.shapes.every(shape => shape.fillRule === 'evenodd' && shape.paths.length >= 1)).toBe(true);
 
    await slider.fill('78');
    await expect(page.locator('#transfer-sensitivity-value')).toHaveText('78');
@@ -87,7 +89,7 @@ test('recovers from an invalid photo on mobile and shares its saved reference wi
       faces: [{ id: 4, descriptor: Array(128).fill(0), realtime: { calibrated: true } }],
    })), archiveKey);
    const painted = page.getByRole('button', { name: 'Painted photo', exact: true });
-   const download = page.getByRole('button', { name: 'Download Ghostyle .js' });
+   const download = page.getByRole('button', { name: 'Download Ghostyle .json' });
    const save = page.getByRole('button', { name: 'Save clean face to Lab' });
    await page.getByRole('button', { name: 'Clean photo', exact: true }).setInputFiles(cleanPhoto);
    await painted.setInputFiles({ name: 'invalid.png', mimeType: 'image/png', buffer: Buffer.from('invalid') });

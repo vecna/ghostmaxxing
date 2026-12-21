@@ -16,9 +16,9 @@
             <table>
               <thead><tr><th>To do this</th><th>Read</th><th>Then look at</th></tr></thead>
               <tbody>
-                <tr><td>Write or change a Ghostyle</td><td><a href="/docs/develop/ghostyle-authoring.html">Write a Ghostyle</a></td><td><a href="https://github.com/vecna/ghostmaxxing/blob/main/ghostyles/00-template.js"><code>ghostyles/00-template.js</code></a></td></tr>
+                <tr><td>Write or change a Ghostyle</td><td><a href="/docs/develop/ghostyle-authoring.html">Write a Ghostyle</a></td><td><a href="https://github.com/vecna/ghostmaxxing/blob/main/lab-js/ghostyle-format.mjs"><code>lab-js/ghostyle-format.mjs</code></a></td></tr>
                 <tr><td>Use a module of the tools</td><td><a href="/docs/jsdoc/">API reference</a></td><td><a href="https://github.com/vecna/ghostmaxxing/tree/main/lab-js"><code>lab-js/</code></a></td></tr>
-                <tr><td>Use the drawing helpers</td><td><a href="https://github.com/vecna/ghostmaxxing/blob/main/lab-js/Ghostmaxxing.d.ts"><code>Ghostmaxxing.d.ts</code></a></td><td><code>window.gstmxx</code> in <code>lab-js/ghostyle-player/main.js</code></td></tr>
+                <tr><td>Change how a Ghostyle is painted on the face</td><td><a href="/docs/jsdoc/">API reference</a>: <code>ghostyle-format</code> and <code>ghostyle3d-uv-renderer</code></td><td><a href="https://github.com/vecna/ghostmaxxing/blob/main/lab-js/ghostyle3d-uv-renderer.js"><code>lab-js/ghostyle3d-uv-renderer.js</code></a></td></tr>
                 <tr><td>Change how the Makeup Inspector measures</td><td><a href="/docs/develop/makeup-inspector.html">How the Makeup Inspector measures</a></td><td><a href="https://github.com/vecna/ghostmaxxing/tree/main/lab-js/realtime"><code>lab-js/realtime/</code></a></td></tr>
                 <tr><td>Change how the Video Analyser measures</td><td><a href="/docs/develop/video-analyser.html">How the Video Analyser measures</a></td><td><a href="https://github.com/vecna/ghostmaxxing/tree/main/lab-js/video-loader"><code>lab-js/video-loader/</code></a></td></tr>
                 <tr><td>Change the upload of a clip</td><td><a href="/docs/develop/upload-and-receipts.html">Upload, consent and receipts</a></td><td><code>lab-js/upload-consent.js</code></td></tr>
@@ -49,18 +49,16 @@
 
           <section id="plugin-contract">
             <h2>The Ghostyle file</h2>
-            <p>A Ghostyle is an ES module with an entry in <code>ghostyles.json</code>. The tools find what it can do from its exported functions, not from its header.</p>
+            <p>A Ghostyle is a JSON file with an entry in <code>ghostyles.json</code>. It lists shapes on the points of the MediaPipe face mesh. The tools check the file and paint it. They run no code from a Ghostyle.</p>
             <table>
-              <thead><tr><th>Export</th><th>What it does</th><th>Rule</th></tr></thead>
+              <thead><tr><th>Part</th><th>Where</th></tr></thead>
               <tbody>
-                <tr><td><code>onDraw(ctx, landmarks, box)</code></td><td>Draws in 2D on the camera image, with the face-api landmarks.</td><td>It runs for each frame. Keep it synchronous. Return if the landmarks are missing.</td></tr>
-                <tr><td><code>paintUV(ctx, params, helpers)</code></td><td>Paints a texture that the tools put on the MediaPipe mesh.</td><td>Use texture coordinates, not screen coordinates.</td></tr>
-                <tr><td><code>onInit()</code></td><td>Optional setup.</td><td>Also export <code>onClear</code>.</td></tr>
-                <tr><td><code>onClear(ctx)</code></td><td>Optional cleanup.</td><td>Remove the listeners and the state that the Ghostyle made.</td></tr>
-                <tr><td><code>params</code></td><td>Optional controls for the user.</td><td>Keep the names stable.</td></tr>
+                <tr><td>The format, the check and the painting of the shapes</td><td><code>lab-js/ghostyle-format.mjs</code></td></tr>
+                <tr><td>The texture on the face in each frame, with the eyes and the mouth clear</td><td><code>lab-js/ghostyle3d-uv-renderer.js</code></td></tr>
+                <tr><td>The check of the files in <code>ghostyles/</code> and of the list</td><td><code>scripts-dev/validate-ghostyle.mjs</code></td></tr>
               </tbody>
             </table>
-            <div class="docs-command"><code>npm run validate:ghostyle -- ghostyles/your-ghostyle.js</code></div>
+            <div class="docs-command"><code>npm run validate:ghostyles</code></div>
             <p>The full format is in <a href="/docs/develop/ghostyle-authoring.html">Write a Ghostyle</a>.</p>
           </section>
 

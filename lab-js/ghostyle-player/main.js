@@ -1,21 +1,28 @@
-/** @module ghostyle-player/main */
+/**
+ * @module ghostyle-player/main
+ * @description
+ * Entry point of the Ghostyle Editor: shows a Ghostyle on the live camera,
+ * with its JSON text beside the picture and a brush that adds shapes.
+ */
 import { initI18n, t } from '../i18n.js';
 import { initUploadConsentFlow } from '../upload-consent.js';
-import * as drawing from '../utils.js';
+import {
+   GHOSTYLE_FORMAT, GHOSTYLE_MESH, parseGhostyle, randomGhostyleId, stringifyGhostyle, validateGhostyle,
+} from '../ghostyle-format.mjs';
 import { loadFaceMesh, openCamera, recordClip } from '../workshop/media.js';
 import { copySnapshot } from '../workshop/snapshot.js';
 import { createBrush } from './brush.js';
-import { compileSource, ghostyleDefaults, loadCatalog, loadSource } from './catalog.js';
-import { createSourceHighlight, downloadGhostyle, indentJavaScript } from './editor.js';
-import { showParameterControls } from './parameters.js';
+import { loadCatalog, loadSource } from './catalog.js';
+import { createSourceHighlight, downloadGhostyle, formatJson } from './editor.js';
 import { createPreview, loadLandmarks2d } from './preview.js';
 
 const CATALOG = new URL('../../ghostyles.json', import.meta.url);
 const CAPTURE_MS = 2000;
-const SKETCH_ID = 'brush-sketch';
+/** Number of problems that the Editor lists after a failed check. */
+const SHOWN_ERRORS = 3;
 
 /**
- * Starts the Player with the catalog, source editor, geometry preview and brush.
+ * Starts the Editor with the list, the JSON text, the geometry preview and the brush.
  * @param {Console} [logger] Diagnostic logger.
  * @returns {void}
  */
@@ -28,7 +35,6 @@ export function initGhostylePlayer(logger = console) {
    const reload = byId('reload-source');
    const indent = byId('indent-source');
    const download = byId('download-source');
-   const parameters = byId('player-parameters');
    const highlight = createSourceHighlight(editor, byId('source-highlight'));
    const status = byId('player-status');
    const editorStatus = byId('player-editor-status');
@@ -41,7 +47,6 @@ export function initGhostylePlayer(logger = console) {
    const copyButton = byId('copySnapshotBtn');
    const layers = {
       uv: byId('ghostyle-3d'),
-      effect: byId('ghostyle-2d'),
       mesh: byId('landmarks-3d'),
       points: byId('landmarks-2d'),
       brush: byId('brush-layer'),
@@ -57,31 +62,37 @@ export function initGhostylePlayer(logger = console) {
    let stream = null;
    let recordingCanvas = null;
    let lastFrame = -1;
+   let renderedBrush = -1;
+   let brushPreview = null;
    let generation = 0;
    let sampleTimer;
    let animation;
    let noticeTimer;
    let selection = 0;
 
-   const preview = createPreview(layers, () => faceMesh?.topology);
+   const preview = createPreview(layers);
+   void preview.renderer.ensureLoaded();
    const brush = createBrush(layers.brush, {
       settings: () => ({
          color: byId('brush-color').value,
          size: Number(byId('brush-size').value),
          opacity: Number(byId('brush-opacity').value),
       }),
+      getAtlas: () => preview.renderer.atlas(),
       unavailable: () => notice(t('no_face_in_frame_status')),
       changed: count => { for (const action of brushActions) action.disabled = !count; },
    });
 
-   window.gstmxx = {
-      ...drawing,
-      log: (message, source) => logger.info(source ? '[' + source + '] ' + message : message),
-      events,
+   /** Read-only state for diagnostics, browser tests and scripts-dev/lab-capture.cjs. */
+   window.gstmxxTool = {
       getActiveEffect: () => active?.id ?? null,
       getLastResult: () => detection,
       get lastLandmarks3d() { return meshPoints; },
-      get FaceLandmarker() { return faceMesh?.topology; },
+      getState: () => ({
+         ghostyle: active?.id ?? null,
+         brushStrokes: brush.shapes().length,
+         hasMesh: Boolean(meshPoints),
+      }),
    };
 
    /** Shows camera and clip feedback above the live picture. */
@@ -109,34 +120,20 @@ export function initGhostylePlayer(logger = console) {
       if (open) highlight.update();
    }
 
-   /** Switches the active callbacks and cleans up the previously selected module. */
-   async function activate(entry, module, token) {
-      const values = module
-         ? (entry.parameters?.module === module ? entry.parameters.values : ghostyleDefaults(module))
-         : null;
-      if (module && module !== active?.module) await module.onInit?.();
-      if (token !== selection) return false;
-      const previous = active;
-      if (previous?.module !== module) {
-         try { previous?.module.onClear?.(layers.effect.getContext('2d')); } catch (error) { logger.warn(error); }
-      }
-      active = module ? { id: entry.id, module, values } : null;
-      if (active) entry.parameters = { module, values };
-      const current = active;
-      showParameterControls(parameters, module?.params ?? [], values, (name, value) => {
-         if (active !== current) return;
-         current.values[name] = value;
-         renderEffects();
-      });
+   /** Makes a Ghostyle the one on the camera. */
+   function activate(entry, ghostyle) {
+      active = ghostyle ? { id: entry.id, ghostyle } : null;
       player.dataset.activeGhostyle = active?.id ?? '';
-      events.dispatchEvent(new CustomEvent('effectChanged', {
-         detail: { activeEffect: active?.id ?? null, previous: previous?.id ?? null },
-      }));
       renderEffects();
-      return true;
    }
 
-   /** Loads the named catalog entry with its original source or its existing in-memory draft. */
+   /** Writes the first problems of a failed check. */
+   function describeError(error) {
+      const more = (error.errors ?? []).slice(1, SHOWN_ERRORS);
+      return [error.message, ...more].join('\n');
+   }
+
+   /** Loads the named entry with its original text or its draft in memory. */
    async function selectGhostyle(id) {
       const token = ++selection;
       const entry = entries.get(id);
@@ -147,31 +144,30 @@ export function initGhostylePlayer(logger = console) {
       indent.disabled = true;
       download.disabled = true;
       if (!entry) {
-         await activate(null, null, token);
+         activate(null, null);
          report('');
          return;
       }
       try {
-         if (entry.source == null) entry.appliedSource = entry.source = await loadSource(entry.url);
+         if (entry.text == null) entry.appliedText = entry.text = await loadSource(entry.url);
          if (token !== selection) return;
-         editor.value = entry.source;
+         editor.value = entry.text;
          editor.scrollTop = 0;
          editor.scrollLeft = 0;
          highlight.update();
          editor.disabled = false;
          indent.disabled = false;
          download.disabled = false;
-         if (entry.url || entry.module) {
-            const module = entry.module ?? await import(entry.url);
-            if (token !== selection) return;
-            entry.module = module;
-            if (await activate(entry, module, token) && !active.faulted) {
-               const message = entry.error ?? (entry.source !== entry.appliedSource ? t('player_pending') : '');
-               report(message, Boolean(entry.error));
+         if (!entry.ghostyle && !entry.error) {
+            try {
+               entry.ghostyle = parseGhostyle(entry.appliedText);
+            } catch (error) {
+               entry.error = describeError(error);
             }
-         } else {
-            report(t('player_pending'));
          }
+         activate(entry, entry.ghostyle ?? null);
+         const message = entry.error ?? (entry.text !== entry.appliedText ? t('player_pending') : '');
+         report(message, Boolean(entry.error));
       } catch (error) {
          if (token === selection) report(error.message, true);
       } finally {
@@ -179,44 +175,49 @@ export function initGhostylePlayer(logger = console) {
       }
    }
 
-   /** Compiles and applies the current draft. Invalid code leaves the previous effect active. */
-   async function applySource() {
+   /** Checks and applies the current draft. An invalid draft leaves the previous Ghostyle on the camera. */
+   function applySource() {
       const entry = entries.get(selector.value);
       if (!entry) return;
-      const token = ++selection;
-      const source = editor.value;
-      reload.disabled = true;
+      const text = editor.value;
       try {
-         const module = await compileSource(source);
-         if (token !== selection) return;
-         if (await activate(entry, module, token)) {
-            entry.module = module;
-            entry.appliedSource = source;
-            entry.error = null;
-            if (!active.faulted) {
-               if (entry.id === SKETCH_ID) brush.clear();
-               report(editor.value === source ? t('player_applied') : t('player_pending'));
-            }
-         }
+         const ghostyle = parseGhostyle(text);
+         entry.ghostyle = ghostyle;
+         entry.appliedText = text;
+         entry.error = null;
+         activate(entry, ghostyle);
+         report(t('player_applied'));
       } catch (error) {
-         if (token !== selection) return;
-         entry.error = error.message;
-         report(error.message, true);
-      } finally {
-         if (token === selection) reload.disabled = false;
+         entry.error = describeError(error);
+         report(entry.error, true);
       }
    }
 
-   /** Redraws the two Ghostyle layers and isolates failures from native brush and geometry. */
+   /** The Ghostyle on the camera with the brush strokes added. */
+   function previewGhostyle() {
+      const strokes = brush.shapes();
+      if (!strokes.length) return active?.ghostyle ?? null;
+      if (!brushPreview || brushPreview.base !== active?.ghostyle || brushPreview.version !== brush.version) {
+         brushPreview = {
+            base: active?.ghostyle,
+            version: brush.version,
+            ghostyle: { shapes: [...(active?.ghostyle?.shapes ?? []), ...strokes] },
+         };
+      }
+      return brushPreview.ghostyle;
+   }
+
+   /** Redraws the Ghostyle layer. A failure clears the layer and keeps the brush and geometry. */
    function renderEffects() {
       if (!video.videoWidth) return;
+      renderedBrush = brush.version;
       try {
-         preview.render(video, active?.faulted ? null : active, detection, meshPoints);
+         preview.render(video, active?.faulted ? null : previewGhostyle(), meshPoints);
       } catch (error) {
          logger.warn('Ghostyle draw failed', error);
          if (active) active.faulted = true;
          report(error.message, true);
-         preview.render(video, null, null, null);
+         preview.render(video, null, null);
       }
    }
 
@@ -228,7 +229,7 @@ export function initGhostylePlayer(logger = console) {
          try {
             meshPoints = faceMesh?.detector.detectForVideo(video, performance.now()).faceLandmarks[0] ?? null;
          } catch (error) {
-            logger.warn('Ghostyle Player mesh tracking failed', error);
+            logger.warn('Ghostyle Editor mesh tracking failed', error);
             meshPoints = null;
             faceMesh?.detector.close?.();
             faceMesh = null;
@@ -239,7 +240,7 @@ export function initGhostylePlayer(logger = console) {
             if (run !== generation) return;
             detection = result;
          } catch (error) {
-            logger.warn('Ghostyle Player landmark tracking failed', error);
+            logger.warn('Ghostyle Editor landmark tracking failed', error);
             detection = null;
          }
          preview.annotate(video, detection, meshPoints);
@@ -248,9 +249,10 @@ export function initGhostylePlayer(logger = console) {
       if (run === generation) sampleTimer = setTimeout(sample, 90);
    }
 
-   /** Paints the pointer stroke smoothly and supplies composed frames while recording. */
+   /** Shows a brush stroke as it grows and supplies composed frames while recording. */
    function animate() {
-      brush.draw(detection?.landmarks.positions);
+      brush.update(meshPoints);
+      if (brush.version !== renderedBrush) renderEffects();
       if (recordingCanvas && video.readyState >= 2) preview.capture(video, recordingCanvas);
       animation = requestAnimationFrame(animate);
    }
@@ -273,7 +275,7 @@ export function initGhostylePlayer(logger = console) {
          events.dispatchEvent(new CustomEvent('clipRecorded', { detail: clip }));
          notice(t('lab_clip_ready'));
       } catch (error) {
-         logger.warn('Ghostyle Player recording failed', error);
+         logger.warn('Ghostyle Editor recording failed', error);
          notice(t('lab_clip_error'));
       } finally {
          capture?.getTracks().forEach(track => track.stop());
@@ -287,28 +289,49 @@ export function initGhostylePlayer(logger = console) {
    async function copy() {
       if (!stream || video.readyState < 2) return;
       try {
-         const name = active && !active.faulted ? entries.get(active.id)?.name : null;
+         const name = active && !active.faulted ? active.ghostyle.id : null;
          const detail = name ? t('player_snapshot_ghostyle', { name }) : '';
          const outcome = await copySnapshot(video, Object.values(layers), detail);
          if (outcome !== 'cancelled') notice(t('lab_snapshot_' + outcome));
       } catch (error) {
-         logger.warn('Could not deliver Ghostyle Player snapshot', error);
+         logger.warn('Could not deliver Ghostyle Editor snapshot', error);
          notice(t('lab_snapshot_error'));
       }
    }
 
-   /** Turns the current native drawing into a named, editable Ghostyle draft. */
+   /**
+    * Writes the brush strokes in a new Ghostyle: the shapes of the Ghostyle on
+    * the camera, then the strokes. The new Ghostyle has its own id.
+    */
    function bake() {
+      const strokes = brush.shapes();
+      if (!strokes.length) return;
       if (!desktopEditor.matches) {
          notice(t('player_desktop_code'));
          return;
       }
-      const entry = { id: SKETCH_ID, name: t('player_sketch'), source: brush.toSource() };
-      if (!entries.has(SKETCH_ID)) selector.add(new Option(entry.name, SKETCH_ID));
-      entries.set(SKETCH_ID, entry);
-      selector.value = SKETCH_ID;
+      const base = active?.ghostyle ?? null;
+      const ghostyle = {
+         format: GHOSTYLE_FORMAT,
+         id: randomGhostyleId('brush'),
+         mesh: GHOSTYLE_MESH,
+         description: base ? `Brush drawing over ${base.id}, from the Ghostyle Editor.` : 'Brush drawing from the Ghostyle Editor.',
+         created: new Date().toISOString().slice(0, 10),
+         generator: { tool: 'ghostyle-editor', ...(base && { base: base.id }) },
+         shapes: [...(base?.shapes ?? []), ...strokes],
+      };
+      const check = validateGhostyle(ghostyle);
+      if (!check.ok) {
+         report(check.errors.slice(0, SHOWN_ERRORS).join('\n'), true);
+         return;
+      }
+      const text = stringifyGhostyle(ghostyle);
+      entries.set(ghostyle.id, { id: ghostyle.id, text, appliedText: text, ghostyle });
+      selector.add(new Option(ghostyle.id, ghostyle.id));
+      selector.value = ghostyle.id;
+      brush.clear();
       setEditorVisible(true);
-      void selectGhostyle(SKETCH_ID);
+      void selectGhostyle(ghostyle.id);
    }
 
    /** Loads the named Ghostyles before opening the default preview. */
@@ -317,10 +340,10 @@ export function initGhostylePlayer(logger = console) {
          const catalog = await loadCatalog(CATALOG);
          for (const entry of catalog) {
             entries.set(entry.id, entry);
-            selector.add(new Option(entry.name, entry.id));
+            selector.add(new Option(entry.id, entry.id));
          }
          selector.disabled = false;
-         selector.value = entries.has('beauty-2d') ? 'beauty-2d' : catalog[0]?.id ?? '';
+         selector.value = catalog[0]?.id ?? '';
          await selectGhostyle(selector.value);
       } catch (error) {
          logger.warn('Could not load the Ghostyle catalog', error);
@@ -335,7 +358,7 @@ export function initGhostylePlayer(logger = console) {
          loadLandmarks2d(globalThis.faceapi).then(detector => {
             if (run === generation) detect2d = detector;
          }).catch(error => {
-            logger.warn('Ghostyle Player 2D tracking unavailable', error);
+            logger.warn('Ghostyle Editor 2D tracking unavailable', error);
             if (run === generation) notice(t('player_tracking_error'));
          });
       }
@@ -344,7 +367,7 @@ export function initGhostylePlayer(logger = console) {
             if (run === generation) faceMesh = mesh;
             else mesh.detector.close?.();
          }).catch(error => {
-            logger.warn('Ghostyle Player 3D tracking unavailable', error);
+            logger.warn('Ghostyle Editor 3D tracking unavailable', error);
             if (run === generation) notice(t('lab_mesh_error'));
          });
       }
@@ -362,7 +385,7 @@ export function initGhostylePlayer(logger = console) {
          void sample();
          animate();
       } catch (error) {
-         logger.warn('Could not open the Ghostyle Player camera', error);
+         logger.warn('Could not open the Ghostyle Editor camera', error);
          if (run === generation) notice(t('lab_camera_error'), true);
       }
    }
@@ -379,20 +402,28 @@ export function initGhostylePlayer(logger = console) {
    editor.addEventListener('input', () => {
       const entry = entries.get(selector.value);
       if (!entry) return;
-      entry.source = editor.value;
+      entry.text = editor.value;
       entry.error = null;
       report(t('player_pending'));
    });
    reload.addEventListener('click', applySource);
    indent.addEventListener('click', () => {
       const source = editor.value;
-      const formatted = indentJavaScript(source);
+      const formatted = formatJson(source);
       if (formatted === source) return;
       editor.setRangeText(formatted, 0, source.length, 'preserve');
       editor.dispatchEvent(new Event('input', { bubbles: true }));
       editor.focus({ preventScroll: true });
    });
-   download.addEventListener('click', () => downloadGhostyle(editor.value, selector.value));
+   download.addEventListener('click', () => {
+      let id = selector.value;
+      try {
+         id = JSON.parse(editor.value).id || id;
+      } catch {
+         // A draft that is not JSON keeps the name of its entry.
+      }
+      downloadGhostyle(editor.value, String(id));
+   });
    brushToggle.addEventListener('click', () => {
       const enabled = brushToggle.getAttribute('aria-pressed') !== 'true';
       brushToggle.setAttribute('aria-pressed', String(enabled));

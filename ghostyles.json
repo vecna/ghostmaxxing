@@ -1,10 +1,5 @@
 [
-  {"id": "00-template", "url": "ghostyles/00-template.js", "name": "Template"},
-  {"id": "beauty-2d", "url": "ghostyles/beauty-2d.js", "name": "Demo-2D"},
-  {"id": "cv-dazzle-1", "url": "ghostyles/cv-dazzle-1.js", "name": "Blobs Random1"},
-  {"id": "soft-contour", "url": "ghostyles/soft-contour.js", "name": "Soft Contour (split demo)"},
-  {"id": "uv-stripes", "url": "ghostyles/uv-stripes.js", "name": "UV Stripes"},
-  {"id": "seed-1058-l", "url": "ghostyles/l6-fuzz-1058.js", "name": "Fuzz six-thin-lines #1058"},
-  {"id": "seed-1044-d", "url": "ghostyles/d3-fuzz-1044.js", "name": "Fuzz three-bands-opaque #1044"},
-  {"id": "seed-1068-h", "url": "ghostyles/h6-fuzz-1068.js", "name": "Fuzz six-thin-lines #1068"}
+  {"id": "fuzz-six-thin-lines-1058", "url": "ghostyles/fuzz-six-thin-lines-1058.json"},
+  {"id": "fuzz-three-bands-opaque-1044", "url": "ghostyles/fuzz-three-bands-opaque-1044.json"},
+  {"id": "fuzz-six-thin-lines-1068", "url": "ghostyles/fuzz-six-thin-lines-1068.json"}
 ]

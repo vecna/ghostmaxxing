@@ -24,7 +24,7 @@ person  ->  AI application (client)  ->  this MCP server  ->  Ghostyle Fuzzer (D
 | `fuzzer_get_job` | Reads the progress of a job and, when there are results, the best Ghostyles with their scores. | Your computer |
 | `fuzzer_list_jobs` | Lists the jobs. | Your computer |
 | `fuzzer_get_ghostyle` | Reads one Ghostyle: scores, result on each pose, and an image of it on the face. | Your computer |
-| `fuzzer_save_ghostyle` | Writes the `.js` file and the image of one Ghostyle to a folder. | Your computer |
+| `fuzzer_save_ghostyle` | Writes the `.json` file and the image of one Ghostyle to a folder. | Your computer |
 | `fuzzer_cancel_job` | Stops a job. | Your computer |
 | `fuzzer_job_log` | Reads the end of the log of a job. | Your computer |
 | `catalogue_list_ghostyles`, `catalogue_get_ghostyle` | Read the published Ghostyles. | Public server |

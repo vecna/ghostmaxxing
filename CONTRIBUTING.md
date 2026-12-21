@@ -37,25 +37,24 @@ These things do not come through a pull request:
 
 ## Add a Ghostyle
 
-1. Copy [`ghostyles/00-template.js`](ghostyles/00-template.js) to `ghostyles/your-slug.js`.
-2. Fill in the header: `@name`, `@description`, `@slug`, `@version`, `@author`, `@license`.
-3. Export `onDraw` (2D), `paintUV` (texture on the face mesh), or the two.
-4. Run the validator. Correct each `✗` error. Correct each `⚠` warning, or explain it in the pull request.
-   ```bash
-   npm run validate:ghostyle -- ghostyles/your-slug.js
-   ```
-5. Add one line to [`ghostyles.json`](ghostyles.json). Do not add other fields.
+1. Read [Write a Ghostyle](https://ghostmaxxing.vecna.eu/docs/develop/ghostyle-authoring.html). A Ghostyle is a JSON file.
+2. Make the file in the Ghostyle Editor (`http://127.0.0.1:8080/ghostyle-player.html`) with the brush and **Bake to JSON**, or write it in a text editor.
+3. Save it as `ghostyles/your-id.json`. The `id` in the file must be `your-id`.
+4. Add one line to [`ghostyles.json`](ghostyles.json). Do not add other fields.
    ```json
-   { "id": "your-slug", "url": "ghostyles/your-slug.js", "name": "Your name for it" }
+   { "id": "your-id", "url": "ghostyles/your-id.json" }
    ```
-6. Try it in the Ghostyle Editor: `http://127.0.0.1:8080/ghostyle-player.html`.
+5. Run the validator and correct each error.
+   ```bash
+   npm run validate:ghostyles
+   ```
+6. Try it in the Ghostyle Editor.
 7. Open a pull request with a screenshot or a short clip of the Ghostyle on a face.
 
 Rules for a Ghostyle:
 
-- Keep `onDraw` synchronous and light. It runs for each frame: no `await` and no large allocation. Return if the landmarks are missing.
-- Do not load remote files and do not make network requests.
-- Do not read the camera, the storage or the page outside the drawing context.
+- Write a `description` that says what the pattern is.
+- Write a `measured` field only if a tool measured this file. Do not copy a result from another file.
 
 ## Change text
 

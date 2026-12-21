@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { resolvePoint, validateGhostyle } from '../../lab-js/ghostyle-format.mjs';
 import {
    ZONES,
-   buildGhostyleSource,
+   buildGhostyle,
+   ghostyleId,
    clipToConvex,
    convexHull,
    convexPolygonsOverlap,
@@ -177,22 +179,48 @@ describe('ghostyle-fuzz core: recipe and Ghostyle source', () => {
       expect(() => normaliseRecipe({ palette: { colours: 4 } })).toThrow(/unknown key/);
    });
 
-   it('writes a paintUV Ghostyle that meets the plugin contract', () => {
-      const recipe = normaliseRecipe({ name: 'x', count: 1 });
-      const source = buildGhostyleSource({
+   it('writes a valid Ghostyle with one shape for each stroke and the fragments as paths', () => {
+      const uv = JSON.parse(readFileSync(resolve(__dirname, '../../data/face_canonical_uv.json'), 'utf8')).uv;
+      const recipe = normaliseRecipe({ name: 'x', count: 2, opacity: 0.8 });
+      const fragments = [[[0.4, 0.4], [0.45, 0.4], [0.45, 0.45]], [[0.45, 0.4], [0.5, 0.4], [0.5, 0.45], [0.45, 0.45]]];
+      const ghostyle = buildGhostyle({
          recipe,
          recipeId: 'x-00000000',
          seed: 5,
          date: '2026-10-20',
+         uv,
          palette: { colours: [{ hex: '#000000', xterm: 16, deltaL: 60 }] },
-         strokes: [{ colour: '#000000', uvPolygons: [[[0.1, 0.1], [0.2, 0.1], [0.2, 0.2]]] }],
+         strokes: [
+            { colour: '#000000', uvPolygons: fragments },
+            { colour: '#ffffff', uvPolygons: [] },
+         ],
+         measured: { escape_rate: 0.5, threshold: 0.6, tool: 'ghostyle-fuzz test' },
       });
-      expect(source).toMatch(/==Ghostyle==[\s\S]*@name\s+Fuzz x #5[\s\S]*@description\s+\S[\s\S]*==\/Ghostyle==/);
-      expect(source).toMatch(/export\s+function\s+paintUV\s*\(/);
-      expect(source).toContain('export const textureSize = 1024;');
-      expect(source).toContain('export const preserveFaceOpenings = true;');
+      expect(validateGhostyle(ghostyle)).toEqual({ ok: true, errors: [] });
+      expect(ghostyle).toMatchObject({
+         id: 'fuzz-x-5',
+         author: 'Ghostyle Fuzzer',
+         created: '2026-10-20',
+         generator: { tool: 'ghostyle-fuzz', recipeId: 'x-00000000', seed: 5, palette: ['#000000'], atlas: null },
+         measured: { escape_rate: 0.5 },
+      });
+      expect(ghostyle.shapes).toHaveLength(1);
+      expect(ghostyle.shapes[0]).toMatchObject({ fill: '#000000', globalAlpha: 0.8 });
+      expect(ghostyle.shapes[0].paths).toHaveLength(2);
+      ghostyle.shapes[0].paths.forEach((path, i) => path.forEach((point, j) => {
+         const [u, v] = resolvePoint(point, uv);
+         expect(Math.abs(u - fragments[i][j][0])).toBeLessThanOrEqual(0.00005 + 1e-12);
+         expect(Math.abs(v - fragments[i][j][1])).toBeLessThanOrEqual(0.00005 + 1e-12);
+      }));
       expect(trialRecipeId(recipe)).toBe(`x-${recipeHash(recipe)}-g2`);
       expect(trialRecipeId(recipe, 1)).toBe(`x-${recipeHash(recipe)}`);
+   });
+
+   it('names the Ghostyle of a trial after its recipe and seed, as a valid id', () => {
+      expect(ghostyleId({ name: 'six-thin-lines' }, 1058)).toBe('fuzz-six-thin-lines-1058');
+      expect(ghostyleId({ name: 'My Recipe_2' }, 7)).toBe('fuzz-my-recipe-2-7');
+      expect(ghostyleId({ name: '' }, 7)).toBe('fuzz-trial-7');
+      expect(ghostyleId({ name: 'x'.repeat(80) }, 7)).toHaveLength(64);
    });
 });
 
@@ -266,6 +294,23 @@ describe('ghostyle-fuzz core 1.1.0: forced colour, overlap, zones, paired seeds'
       expect(z[152]).toBe('mouth-chin'); // chin
       expect(z[33]).toBe('eyes'); // eye corner
       for (const zone of ZONES) expect(z.filter((v) => v === zone).length).toBeGreaterThan(10);
+   });
+
+   it('writes a valid Ghostyle for each recipe of the repository, also for long bands with many fragments', () => {
+      const anchor = syntheticAnchor();
+      const folder = resolve(process.cwd(), 'scripts-dev/ghostyle-fuzz/recipes');
+      let largest = 0;
+      for (const name of readdirSync(folder).filter((file) => file.endsWith('.json'))) {
+         const recipe = normaliseRecipe(JSON.parse(readFileSync(resolve(folder, name), 'utf8')));
+         for (const seed of [1, 2, 3]) {
+            const trial = drawTrial(seed, recipe, anchor, skin);
+            const ghostyle = buildGhostyle({ ...trial, recipe, recipeId: trialRecipeId(recipe), date: '2026-12-20', uv: anchor.uv });
+            expect(validateGhostyle(ghostyle), `${name} seed ${seed}`).toEqual({ ok: true, errors: [] });
+            largest = Math.max(largest, ...ghostyle.shapes.map((shape) => shape.paths.length));
+         }
+      }
+      // A band of several centimetres crosses more than 64 triangles of the mesh.
+      expect(largest).toBeGreaterThan(64);
    });
 
    it('draws the same strokes for a seed with --color and --paired, unlike the default', () => {

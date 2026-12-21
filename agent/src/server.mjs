@@ -206,7 +206,7 @@ export function createServer(options = {}) {
          rank: z.number().int().min(1).optional().describe('Position in the list of fuzzer_get_job. Default 1.'),
          seed: z.number().int().optional().describe('Seed of the Ghostyle. Use it in place of rank.'),
          image: z.enum(['front', 'all_poses', 'none']).optional().describe('front: the frontal frame with the Ghostyle (default). all_poses: one sheet with each head pose and its result. none: no image.'),
-         include_source: z.boolean().optional().describe('Also return the JavaScript of the Ghostyle. Default false: the file is about 15 kB of coordinates.'),
+         include_source: z.boolean().optional().describe('Also return the JSON file of the Ghostyle. Default false: the file is some kilobytes of mesh points.'),
       }),
       annotations: { readOnlyHint: true, openWorldHint: false },
    }, guarded(async (args) => {
@@ -230,7 +230,7 @@ export function createServer(options = {}) {
       };
       const profile = await fuzzer.jobFile(job, item.files.csv, { maxBytes: 256 * 1024 });
       out.result_for_each_pose_csv = profile.toString('utf8');
-      if (args.include_source) out.source = (await fuzzer.jobFile(job, item.files.ghostyle, { maxBytes: 512 * 1024 })).toString('utf8');
+      if (args.include_source) out.source = (await fuzzer.jobFile(job, item.files.ghostyle, { maxBytes: 256 * 1024 })).toString('utf8');
       const extra = [];
       const which = args.image || 'front';
       if (which !== 'none') {
@@ -242,7 +242,7 @@ export function createServer(options = {}) {
 
    server.registerTool('fuzzer_save_ghostyle', {
       title: 'Save one Ghostyle as a file',
-      description: 'Writes one Ghostyle of a job to the folder for saved Ghostyles on this computer: the .js file and the image of the frontal frame. Returns the paths. The user can then open the .js file in the Ghostyle Player.',
+      description: 'Writes one Ghostyle of a job to the folder for saved Ghostyles on this computer: the .json file and the image of the frontal frame. Returns the paths. The user can then open the .json file in the Ghostyle Editor.',
       inputSchema: z.object({
          job_id: z.string().describe('Identifier of the job.'),
          rank: z.number().int().min(1).optional().describe('Position in the list of fuzzer_get_job. Default 1.'),
@@ -252,11 +252,11 @@ export function createServer(options = {}) {
    }, guarded(async (args) => {
       const job = await fuzzer.getJob(args.job_id);
       const { item, rank } = pickGhostyle(job, args);
-      const source = await fuzzer.jobFile(job, item.files.ghostyle, { maxBytes: 512 * 1024 });
+      const source = await fuzzer.jobFile(job, item.files.ghostyle, { maxBytes: 256 * 1024 });
       const image = await fuzzer.jobFile(job, item.files.image);
       const stem = `ghostyle-fuzz-${item.seed}-${item.recipeId}`.replace(/[^\w-]/g, '_');
       const [ghostylePath, imagePath] = fuzzer.saveFiles(job.id, [
-         { name: `${stem}.js`, buffer: source },
+         { name: `${stem}.json`, buffer: source },
          { name: `${stem}.jpg`, buffer: image },
       ]);
       return ok({
@@ -264,7 +264,7 @@ export function createServer(options = {}) {
          seed: item.seed,
          ghostyle_file: ghostylePath,
          image_file: imagePath,
-         how_to_try_it: 'Open https://ghostmaxxing.vecna.eu/ghostyle-player.html on a desktop browser. Select "Show code". Replace the text with the text of the .js file. Select "Reload".',
+         how_to_try_it: 'Open https://ghostmaxxing.vecna.eu/ghostyle-player.html on a desktop browser. Select "Show JSON". Replace the text with the text of the .json file. Select "Reload".',
       });
    }));
 
@@ -295,7 +295,7 @@ export function createServer(options = {}) {
 
    server.registerTool('catalogue_list_ghostyles', {
       title: 'List published Ghostyles',
-      description: 'Lists the Ghostyles that the Ghostmaxxing project published, from the public server. Returns their identifier, name and other data, with a cursor for the next page.',
+      description: 'Lists the Ghostyles that the Ghostmaxxing project published, from the public server. Returns their identifier, description and other data, with a cursor for the next page.',
       inputSchema: z.object({
          limit: z.number().int().min(1).max(50).optional().describe('How many entries. Default 20.'),
          cursor: z.string().optional().describe('The next_cursor of the page before.'),
@@ -305,10 +305,10 @@ export function createServer(options = {}) {
 
    server.registerTool('catalogue_get_ghostyle', {
       title: 'Read one published Ghostyle',
-      description: 'Returns one published Ghostyle from the public server: its data and, if you ask, its JavaScript.',
+      description: 'Returns one published Ghostyle from the public server: its data and, if you ask, its JSON file.',
       inputSchema: z.object({
          id: z.string().describe('Identifier of the Ghostyle.'),
-         include_source: z.boolean().optional().describe('Also return the JavaScript. Default false.'),
+         include_source: z.boolean().optional().describe('Also return the JSON file. Default false.'),
       }),
       annotations: { readOnlyHint: true, openWorldHint: true },
    }, guarded(async ({ id, include_source: includeSource }) => {

@@ -12,13 +12,12 @@
  *   loadAtlas   keep the atlas frames and meshes in memory for a run
  *   control     re-describe the clean frames: drift against the atlas
  *   runTrial    draw, paint and measure one trial
- *   materialise anchor picture + Ghostyle source of one trial
+ *   materialise anchor picture + Ghostyle file of one trial
  *
  * Painting goes through the lab's own createUvRenderer (lab-js/
  * ghostyle3d-uv-renderer.js) and the composite is measured exactly like
  * engine.js compositeAndDetect: DETECTOR_OPTIONS first, a score-0.1 retry
- * second. The Ghostyle measured is the generated source itself, imported as a
- * module.
+ * second. The Ghostyle measured is the generated JSON object itself.
  */
 
 import {
@@ -44,15 +43,9 @@ const S = {
    anchor: null,        // { meshPx, pxPerCm, triangles, uv }
    recipe: null,
    recipeId: null,
-   // One stable object for the renderer's texture cache (a WeakMap keyed by
-   // module): the trial's own module is swapped in, and a per-trial params
-   // value forces the texture to be repainted.
-   slot: {
-      textureSize: core.GHOSTYLE_TEXTURE_SIZE,
-      current: null,
-      get preserveFaceOpenings() { return this.current?.preserveFaceOpenings; },
-      paintUV(ctx, params) { this.current.paintUV(ctx, params); },
-   },
+   // The Ghostyle of the current trial. The renderer keeps one texture for
+   // each Ghostyle object, so a new trial paints a new texture.
+   ghostyle: null,
 };
 
 const statusEl = () => document.getElementById('status');
@@ -343,16 +336,7 @@ async function control() {
    return out;
 }
 
-async function importSource(source) {
-   const url = URL.createObjectURL(new Blob([source], { type: 'text/javascript' }));
-   try {
-      return await import(url);
-   } finally {
-      URL.revokeObjectURL(url);
-   }
-}
-
-function composite(frameIndex, seed) {
+function composite(frameIndex) {
    const frame = S.frames[frameIndex];
    const out = document.createElement('canvas');
    out.width = frame.canvas.width;
@@ -360,23 +344,24 @@ function composite(frameIndex, seed) {
    const overlay = document.createElement('canvas');
    overlay.width = out.width;
    overlay.height = out.height;
-   S.renderer.render(S.slot, overlay.getContext('2d'), frame.meshObjects, { trial: seed });
+   S.renderer.render(S.ghostyle, overlay.getContext('2d'), frame.meshObjects);
    const ctx = out.getContext('2d');
    ctx.drawImage(frame.canvas, 0, 0);
    ctx.drawImage(overlay, 0, 0);
    return out;
 }
 
-function trialSource(draw, extraComment = '') {
-   return core.buildGhostyleSource({
+function trialGhostyle(draw, measured = null) {
+   return core.buildGhostyle({
       recipe: S.recipe,
       recipeId: S.recipeId,
       seed: draw.seed,
       strokes: draw.strokes,
       palette: draw.palette,
       date: new Date().toISOString().slice(0, 10),
+      uv: S.uvData.uv,
       atlasSource: S.atlas.source && S.atlas.source.file,
-      extraComment,
+      measured,
    });
 }
 
@@ -388,14 +373,14 @@ function trialSource(draw, extraComment = '') {
 async function runTrial({ seed, subset = [], prune = null }) {
    const started = performance.now();
    const draw = core.drawTrial(seed, S.recipe, S.anchor, S.atlas.skinSwatch.lab);
-   S.slot.current = await importSource(trialSource(draw));
+   S.ghostyle = trialGhostyle(draw);
    const imprints = S.atlas.imprints;
    const order = subset.concat(imprints.map((_, i) => i).filter((i) => !subset.includes(i)));
    const rows = [];
    let pruned = false;
    for (let k = 0; k < order.length; k += 1) {
       const i = order[k];
-      const canvas = composite(i, seed);
+      const canvas = composite(i);
       const { result, detection } = await describe(canvas, true);
       rows.push(core.profileRow(imprints[i], result ? Array.from(result.descriptor) : null, imprints, detection, result ? result.detection.score : null));
       show(canvas, `seed ${seed} · imprint ${imprints[i].id} (yaw ${imprints[i].yaw}°) · ${detection}${result ? ` · dAtlas ${rows[rows.length - 1].dAtlas}` : ''}`);
@@ -410,21 +395,20 @@ async function runTrial({ seed, subset = [], prune = null }) {
    return { seed, palette: draw.palette, strokes: draw.strokes, coverage: draw.coverage, rows, pruned, ms: Math.round(performance.now() - started) };
 }
 
-/** Anchor frame with the overlay, and the Ghostyle source, for one trial. */
-async function materialise({ seed, extraComment = '', rows = [] }) {
+/** Anchor frame with the overlay, and the Ghostyle file, for one trial. */
+async function materialise({ seed, measured = null, rows = [] }) {
    const draw = core.drawTrial(seed, S.recipe, S.anchor, S.atlas.skinSwatch.lab);
-   const source = trialSource(draw, extraComment);
-   S.slot.current = await importSource(source);
-   const canvas = composite(S.anchor.index, seed);
+   S.ghostyle = trialGhostyle(draw, measured);
+   const canvas = composite(S.anchor.index);
    show(canvas, `materialised seed ${seed}`);
-   return { source, jpeg: canvas.toDataURL('image/jpeg', 0.9), sheet: contactSheet(seed, rows) };
+   return { ghostyle: S.ghostyle, jpeg: canvas.toDataURL('image/jpeg', 0.9), sheet: contactSheet(rows) };
 }
 
 /**
  * Every imprint with the overlay, face-cropped, in a grid, labelled with
  * pose and result: the evidence that the overlay follows the skin.
  */
-function contactSheet(seed, rows) {
+function contactSheet(rows) {
    const byId = new Map(rows.map((row) => [row.id, row]));
    const imprints = S.atlas.imprints;
    const cellW = 220;
@@ -437,7 +421,7 @@ function contactSheet(seed, rows) {
    ctx.fillStyle = '#14161a';
    ctx.fillRect(0, 0, sheet.width, sheet.height);
    imprints.forEach((imp, i) => {
-      const frame = composite(i, seed);
+      const frame = composite(i);
       const meshPx = core.meshToPx(imp.mesh, imp.width, imp.height);
       const oval = core.LANDMARK_SETS.faceOval.map((k) => meshPx[k]);
       const xs = oval.map((p) => p.x);

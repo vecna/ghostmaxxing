@@ -13,9 +13,8 @@ export const SWIPE_FLICK_MIN = 24;
 /**
  * One Ghostyle in the deck.
  * @typedef {object} DeckEntry
- * @property {string} id Stable identifier, also used in the share link.
- * @property {string} name Display name.
- * @property {string} url Absolute URL of the ES module.
+ * @property {string} id Stable identifier, also shown as the name and used in the share link.
+ * @property {string} url Absolute URL of the Ghostyle JSON file.
  * @property {'default'|'api'} source Bundled with the site, or received from the API.
  */
 
@@ -128,19 +127,29 @@ export function writeStored(storage, key, value) {
    }
 }
 
+/** Tells if a URL points to a JSON file. */
+function isJsonUrl(value) {
+   try {
+      return new URL(value, 'https://localhost/').pathname.endsWith('.json');
+   } catch {
+      return false;
+   }
+}
+
 /**
- * Keeps the Ghostyles saved with a right swipe. Only id, name, url and source
- * are stored, in this browser.
+ * Keeps the Ghostyles saved with a right swipe. Only id, url and source are
+ * stored, in this browser. An entry that does not point to a `.json` file is
+ * dropped: it comes from the format before the JSON files.
  * @param {Storage} storage localStorage or a test double.
  * @returns {object} Saved-list operations.
  */
 export function createSavedStore(storage) {
    const stored = readStored(storage, SAVED_KEY, []);
    let saved = (Array.isArray(stored) ? stored : [])
-      .filter(item => item && typeof item.id === 'string' && typeof item.url === 'string')
+      .filter(item => item && typeof item.id === 'string' && typeof item.url === 'string'
+         && isJsonUrl(item.url))
       .map(item => ({
          id: item.id,
-         name: typeof item.name === 'string' ? item.name : item.id,
          url: item.url,
          source: item.source === 'api' ? 'api' : 'default',
       }));
@@ -151,7 +160,7 @@ export function createSavedStore(storage) {
       /** Saves an entry once and returns whether the list changed. */
       add(entry) {
          if (!entry?.id || saved.some(item => item.id === entry.id)) return false;
-         saved = [...saved, { id: entry.id, name: entry.name, url: entry.url, source: entry.source }];
+         saved = [...saved, { id: entry.id, url: entry.url, source: entry.source }];
          writeStored(storage, SAVED_KEY, saved);
          return true;
       },

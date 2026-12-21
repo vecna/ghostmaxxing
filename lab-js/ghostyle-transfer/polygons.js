@@ -1,5 +1,6 @@
 /** @module ghostyle-transfer/polygons */
-import { medianBin, TRANSFER_TEXTURE_SIZE } from './uv-diff.js';
+import { GHOSTYLE_FORMAT, GHOSTYLE_MESH, nearestPoint, randomGhostyleId } from '../ghostyle-format.mjs';
+import { medianBin } from './uv-diff.js';
 
 const DX = [1, 0, -1, 0];
 const DY = [0, 1, 0, -1];
@@ -146,46 +147,31 @@ export function extractPolygons({ size, scores, rgb }, sensitivity, {
 }
 
 /**
- * Writes a standalone Ghostyle from vector geometry. Preview imports this
- * exact source, so the same fill rule and colors are used after downloading.
+ * Writes a Ghostyle from the extracted polygons. Each polygon becomes one
+ * shape with the even-odd fill rule, so the holes of a region stay clear.
+ * Each corner becomes the nearest mesh vertex and an offset.
  * @param {TransferPolygon[]} polygons Extracted shapes.
- * @returns {string} Source of an ES module compatible with the UV renderer.
+ * @param {number[][]} uv UV coordinates of the mesh vertices.
+ * @param {object} [options] Values for tests.
+ * @param {string} [options.id] Ghostyle id. The default is a new random id.
+ * @param {string} [options.created] Date as YYYY-MM-DD. The default is today.
+ * @returns {object} A Ghostyle. Check it with `validateGhostyle` before use.
  */
-export function buildTransferSource(polygons) {
-   const shapes = polygons.map(polygon => '   ' + JSON.stringify(polygon)).join(',\n');
-   return `/**
- * ==Ghostyle==
- * @name         Ghostyle Transfer
- * @version      1.0.0
- * @description  Flat color polygons extracted from two photos in canonical face UV coordinates.
- * ==/Ghostyle==
- */
-
-export const textureSize = ${TRANSFER_TEXTURE_SIZE};
-
-const polygons = [
-${shapes}
-];
-
-/**
- * Paints the polygons in normalized UV space so the renderer can follow the
- * face mesh. Even-odd fill keeps unpainted holes inside a painted region.
- * @param {CanvasRenderingContext2D} ctx Destination texture context.
- */
-export function paintUV(ctx) {
-   const { width, height } = ctx.canvas;
-   ctx.save();
-   for (const { color, rings } of polygons) {
-      ctx.beginPath();
-      for (const [[u, v], ...points] of rings) {
-         ctx.moveTo(u * width, v * height);
-         for (const [x, y] of points) ctx.lineTo(x * width, y * height);
-         ctx.closePath();
-      }
-      ctx.fillStyle = color;
-      ctx.fill('evenodd');
-   }
-   ctx.restore();
-}
-`;
+export function buildTransferGhostyle(polygons, uv, {
+   id = randomGhostyleId('transfer'),
+   created = new Date().toISOString().slice(0, 10),
+} = {}) {
+   return {
+      format: GHOSTYLE_FORMAT,
+      id,
+      mesh: GHOSTYLE_MESH,
+      description: 'Flat colour polygons extracted from two photos by Ghostyle Transfer.',
+      created,
+      generator: { tool: 'ghostyle-transfer' },
+      shapes: polygons.map(({ color, rings }) => ({
+         paths: rings.map(ring => ring.map(([u, v]) => nearestPoint(u, v, uv))),
+         fill: color,
+         fillRule: 'evenodd',
+      })),
+   };
 }

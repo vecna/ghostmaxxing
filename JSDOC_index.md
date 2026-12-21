@@ -10,7 +10,7 @@ To use a tool, read the [guides](/docs/). To change the code, start with [Develo
 |---|---|
 | How do I use a tool? | [Guides](/docs/) |
 | What is a distance, a match threshold or a descriptor? | [Understand the results](/docs/understand/) and the [glossary](/docs/glossary/) |
-| How do I write a Ghostyle? | [Write a Ghostyle](/docs/develop/ghostyle-authoring.html), then [`ghostyles/00-template.js`](module-ghostyles_00-template.html) |
+| How do I write a Ghostyle? | [Write a Ghostyle](/docs/develop/ghostyle-authoring.html), then [`ghostyle-format`](module-ghostyle-format.html) |
 | Which module or function do I need? | The menu of this site, and the module table in [Develop](/docs/develop/#lab-runtime) |
 | What does a script do and which files does it change? | [Maintain](/docs/maintain/) |
 
@@ -27,16 +27,13 @@ To use a tool, read the [guides](/docs/). To change the code, start with [Develo
 
 ## Ghostyle interface
 
-A Ghostyle is an ES module with an entry in `ghostyles.json`. The tools find what it can do from its exports:
+A Ghostyle is a JSON file with an entry in `ghostyles.json`. It lists shapes on the points of the MediaPipe face mesh. The tools run no code from a Ghostyle.
 
-- `onDraw(ctx, landmarks, box)` draws in 2D on the camera image;
-- `paintUV(ctx, params, helpers)` paints a texture for the MediaPipe mesh;
-- `onInit()` and `onClear(ctx)` are optional;
-- `params` gives optional controls to the user.
+- [`ghostyle-format`](module-ghostyle-format.html) checks a file, resolves the points and paints the shapes on the UV texture;
+- [`ghostyle3d-uv-renderer`](module-ghostyle3d-uv-renderer.html) puts the texture on the face in each frame and keeps the eyes and the mouth clear;
+- [`face-paint-mesh`](module-face-paint-mesh.html) gives the eye and mouth openings.
 
-The Ghostyle Editor gives the drawing helpers in `window.gstmxx`. Their types are in [Ghostmaxxing.d.ts](https://github.com/vecna/ghostmaxxing/blob/main/lab-js/Ghostmaxxing.d.ts).
-
-`npm run validate:ghostyle` checks the header block, `@name`, `@description` and the exports. It does not check the other required tags.
+`npm run validate:ghostyles` checks each file in `ghostyles/` and the list in `ghostyles.json`.
 
 ## Build this site
 
@@ -52,6 +49,6 @@ The sources are the JSDoc comments in the code, this file (`JSDOC_index.md`) and
 
 1. Read the guide of the tool, to know what the user expects.
 2. Read the module and its page in this reference.
-3. Check `Ghostmaxxing.d.ts`, the code that listens to the events, and the tests.
+3. Check the code that listens to the events, and the tests.
 4. Change the code comments and the guide in the same commit.
 5. Run the tests for that module, then the browser tests for that tool.

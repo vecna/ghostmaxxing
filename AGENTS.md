@@ -20,7 +20,7 @@ npm run docs:functional    # build docs/ from docs-src/en/
 npm run docs               # build docs/jsdoc/ from the code comments
 npm run docs:all           # the two builds above
 npm run i18n:extract       # rebuild the translation files after a string change
-npm run validate:ghostyle -- ghostyles/<file>.js
+npm run validate:ghostyle -- ghostyles/<id>.json
 ```
 
 If Playwright does not find its browser, set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` to a Chromium executable.
@@ -31,7 +31,7 @@ If Playwright does not find its browser, set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PAT
 |---|---|---|
 | `*.html` in the root | Site pages and tool pages | Yes |
 | `lab-js/` | Code of the tools | Yes. Not `lab-js/vendor/` |
-| `ghostyles/`, `ghostyles.json` | Ghostyles and their list | Yes |
+| `ghostyles/`, `ghostyles.json` | Ghostyles (JSON files) and their list | Yes. The format is in `lab-js/ghostyle-format.mjs` |
 | `styles/`, `pages-js/` | Styles and scripts of the site pages | Yes |
 | `docs-src/en/*.body.html`, `pages.json` | Source of the documentation | Yes |
 | `tutorials/` | `brand-voice.md` (names, writing rules), `seo.md`, `research-to-be-done.md` | Yes |
@@ -53,7 +53,7 @@ Each source folder has a `FOLDER-DESCRIPTION.md`. Read it before you change the 
 5. **Header and footer.** Each page has its own copy. When you change a menu, change all the copies. The list is in `docs-src/en/maintain.body.html`, section "Header and footer copies".
 6. **Interface strings.** Put each string in `lab-js/i18n.js` with `en`, `it` and `pt`. Then run `npm run i18n:extract`. Do not translate the tool names.
 7. **Network.** Do not add a request to a third party, a CDN file or a dependency. The libraries and the models are in `lab-js/vendor/`. The only uploads are in `lab-js/upload-consent.js` and in the Ghostyle Fuzzer, each after consent.
-8. **Ghostyles.** `onDraw` is synchronous and runs for each frame. A Ghostyle makes no network request and loads no remote file.
+8. **Ghostyles.** A Ghostyle is a JSON file with data only. Do not add a way to run code from a Ghostyle. A change to the format changes `lab-js/ghostyle-format.mjs`, its tests, `docs-src/en/develop-ghostyle-authoring.body.html` and the backend copy of the checks in `../gstmxx-backend/ghostyleStore.js`.
 9. **Evidence.** Do not write a number, a result, a partner or a feature that you did not verify in the code or measure. A claim without a measurement goes to `tutorials/research-to-be-done.md`.
 10. **Documentation with the code.** If you change what a tool does, change its guide in `docs-src/en/`. If you change a script, change its entry in `docs-src/en/maintain.body.html`.
 11. **Fuzzer report notes.** The eight notes in `scripts-dev/ghostyle-fuzz/report.cjs` must be the same text as the paragraphs in `docs-src/en/localfuzzer-report.body.html`. A browser test checks this.

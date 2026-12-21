@@ -1,11 +1,31 @@
 import { expect, test } from '@playwright/test';
+import { readFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
+import { RIGHT_EYE } from '../../lab-js/face-paint-mesh.mjs';
+import { stringifyGhostyle } from '../../lab-js/ghostyle-format.mjs';
 import { captureClipboardImages } from './helpers/workshop.js';
 
-const original = `export function onDraw(ctx) {
-   ctx.fillStyle = '#ff0000';
-   ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
-}`;
+const atlas = JSON.parse(readFileSync('data/face_canonical_uv.json', 'utf8'));
+
+// The mocked face: the UV map as a photograph, scaled into the frame.
+const FACE = { offset: 0.1, scale: 0.8 };
+const FACE_OVAL = [10, 338, 297, 332, 284, 251, 389, 356, 454, 323, 361, 288, 397, 365, 379, 378, 400, 377, 152, 148, 176, 149, 150, 136, 172, 58, 132, 93, 234, 127, 162, 21, 54, 103, 67, 109];
+const centre = indices => [0, 1].map(axis => indices.reduce((sum, i) => sum + atlas.uv[i][axis], 0) / indices.length);
+const CHEEK = centre([123, 101, 206, 187]);
+const EYE = centre(RIGHT_EYE);
+const NOSE_BRIDGE = [0.5, 0.5];
+
+/** A Ghostyle that fills the face oval with one colour. */
+function faceFill(id, fill) {
+   return stringifyGhostyle({
+      format: 'ghostyle/1',
+      id,
+      mesh: 'mediapipe-face-468',
+      description: 'The face oval in one colour, for the browser tests.',
+      shapes: [{ points: FACE_OVAL, fill }],
+   });
+}
+const original = faceFill('test-red', '#ff0000');
 const changed = original.replace('#ff0000', '#0044ff');
 
 /** Supplies independent geometry mocks and rejects any requested recognition model. */
@@ -34,89 +54,154 @@ async function mockPlayerModels(page) {
          };
       `,
    }));
+   const mesh = atlas.uv.map(([u, v]) => ({ x: FACE.offset + FACE.scale * u, y: FACE.offset + FACE.scale * (1 - v), z: 0 }));
    await page.route('/lab-js/vendor/tasks-vision@0.10.35.js', route => route.fulfill({
       contentType: 'application/javascript',
       body: `
+         const MESH = ${JSON.stringify(mesh)};
          export class FilesetResolver { static async forVisionTasks() { return {}; } }
          export class FaceLandmarker {
             static async createFromOptions() {
-               return { detectForVideo: () => ({
-                  faceLandmarks: [Array.from({ length: 478 }, (_, index) => ({
-                     x: 0.25 + 0.001 * index, y: 0.35,
-                  }))],
-               }) };
+               return { detectForVideo: () => ({ faceLandmarks: [MESH.map(point => ({ ...point }))] }) };
             }
          }
       `,
    }));
-   await page.route('/ghostyles/beauty-2d.js', route => route.fulfill({
-      contentType: 'application/javascript',
-      body: original,
+}
+
+/** Replaces the list of Ghostyles with two test files. */
+async function mockCatalog(page) {
+   await page.route('/ghostyles.json', route => route.fulfill({
+      json: [
+         { id: 'test-red', url: 'ghostyles/test-red.json' },
+         { id: 'test-green', url: 'ghostyles/test-green.json' },
+      ],
+   }));
+   await page.route('/ghostyles/test-red.json', route => route.fulfill({ contentType: 'application/json', body: original }));
+   await page.route('/ghostyles/test-green.json', route => route.fulfill({
+      contentType: 'application/json', body: faceFill('test-green', '#00ff00'),
    }));
 }
 
-/** Reads actual pixels from a Player canvas. */
-function pixel(canvas) {
-   return canvas.evaluate(element => [...element.getContext('2d').getImageData(0, 0, 1, 1).data]);
+/**
+ * Reads the most opaque pixel of a canvas near a UV position of the mocked face.
+ * Triangle edges of the mesh can leave a pixel partly painted.
+ */
+function facePixel(page, selector, [u, v], radius = 2) {
+   return page.locator(selector).evaluate((canvas, { u, v, radius, face }) => {
+      const x = Math.round(canvas.width * (face.offset + face.scale * u));
+      const y = Math.round(canvas.height * (face.offset + face.scale * (1 - v)));
+      const size = 2 * radius + 1;
+      const data = canvas.getContext('2d').getImageData(x - radius, y - radius, size, size).data;
+      let best = [0, 0, 0, 0];
+      for (let i = 0; i < data.length; i += 4) if (data[i + 3] > best[3]) best = [...data.slice(i, i + 4)];
+      return best;
+   }, { u, v, radius, face: FACE });
 }
+
+const cheek = page => facePixel(page, '#ghostyle-3d', CHEEK);
 
 test.beforeEach(async ({ page }) => {
    await mockPlayerModels(page);
 });
 
-test('opens named Ghostyles and applies edited source to the desktop preview', async ({ page }) => {
+test('opens Ghostyles from the list and applies an edited JSON file to the desktop preview', async ({ page }) => {
+   await mockCatalog(page);
    await page.setViewportSize({ width: 1280, height: 820 });
    const recognitionRequests = [];
    page.on('request', request => {
       if (/recognition_model|mobilenet|face-archive/.test(request.url())) recognitionRequests.push(request.url());
    });
    await page.goto('/ghostyle-player.html');
-   const editor = page.getByRole('textbox', { name: 'Ghostyle code' });
+   const editor = page.getByRole('textbox', { name: 'Ghostyle JSON' });
    const selector = page.getByRole('combobox', { name: 'Ghostyle' });
    const reload = page.getByRole('button', { name: 'Reload' });
-   const layer = page.locator('#ghostyle-2d');
-   await expect(selector).toHaveValue('beauty-2d');
-   await expect(selector.locator('option')).toContainText(['Demo-2D', 'UV Stripes']);
+   const status = page.locator('#player-editor-status');
+   await expect(selector).toHaveValue('test-red');
+   await expect(selector.locator('option')).toContainText(['test-red', 'test-green']);
    await expect(selector.locator('option[value="brush"]')).toHaveCount(0);
    await expect(editor).toHaveValue(original);
    const [previewBox, editorBox] = await Promise.all([
       page.locator('#viewer').boundingBox(), page.locator('#player-source-panel').boundingBox(),
    ]);
    expect(previewBox.width).toBe(editorBox.width);
-   await expect.poll(() => pixel(layer)).toEqual([255, 0, 0, 255]);
+   await expect.poll(() => cheek(page)).toEqual([255, 0, 0, 255]);
+   // The eyes stay clear, also under a shape that covers them.
+   expect(await facePixel(page, '#ghostyle-3d', EYE, 0)).toEqual([0, 0, 0, 0]);
 
    await editor.fill(changed);
-   expect(await pixel(layer)).toEqual([255, 0, 0, 255]);
+   await expect(status).toHaveText('Reload to apply your changes.');
+   expect(await cheek(page)).toEqual([255, 0, 0, 255]);
    await reload.click();
-   await expect(page.locator('#player-editor-status')).toHaveText('Code applied');
-   await expect.poll(() => pixel(layer)).toEqual([0, 68, 255, 255]);
+   await expect(status).toHaveText('Ghostyle applied');
+   await expect.poll(() => cheek(page)).toEqual([0, 68, 255, 255]);
 
-   await editor.fill('export function onDraw( {');
+   await editor.fill('{ "format": "ghostyle/1",');
    await reload.click();
-   await expect(page.locator('#player-editor-status')).toHaveAttribute('data-error', '');
-   expect(await pixel(layer)).toEqual([0, 68, 255, 255]);
+   await expect(status).toHaveAttribute('data-error', '');
+   await expect(status).toContainText('The Ghostyle is not valid JSON');
+   expect(await cheek(page)).toEqual([0, 68, 255, 255]);
+
+   await editor.fill(changed.replace('#0044ff', 'redd'));
+   await reload.click();
+   await expect(status).toContainText('shapes[0].fill: "redd" is not a supported CSS colour');
+   expect(await cheek(page)).toEqual([0, 68, 255, 255]);
 
    await selector.selectOption('');
    await expect(editor).toBeDisabled();
-   await expect.poll(() => pixel(layer)).toEqual([0, 0, 0, 0]);
-   await selector.selectOption('beauty-2d');
-   await expect(editor).toHaveValue('export function onDraw( {');
-   await expect.poll(() => pixel(layer)).toEqual([0, 68, 255, 255]);
+   await expect.poll(() => cheek(page)).toEqual([0, 0, 0, 0]);
+   await selector.selectOption('test-red');
+   await expect(editor).toHaveValue(changed.replace('#0044ff', 'redd'));
+   await expect(status).toHaveAttribute('data-error', '');
+   await expect.poll(() => cheek(page)).toEqual([0, 68, 255, 255]);
+   await selector.selectOption('test-green');
+   await expect.poll(() => cheek(page)).toEqual([0, 255, 0, 255]);
+   await expect(status).not.toHaveAttribute('data-error');
+
+   const colors = await Promise.all([
+      page.getByRole('button', { name: 'Brush', exact: true }),
+      page.getByRole('button', { name: '2D points' }),
+      page.getByRole('button', { name: 'Record 2s' }),
+   ].map(button => button.evaluate(element => getComputedStyle(element).color)));
+   expect(new Set(colors).size).toBe(3);
    expect(recognitionRequests).toEqual([]);
 });
 
-test('paints natively on mobile and toggles diagnostics independently', async ({ page }) => {
+test('opens each Ghostyle of the repository list without a problem', async ({ page }) => {
+   await page.setViewportSize({ width: 1280, height: 820 });
+   await page.goto('/ghostyle-player.html');
+   const selector = page.getByRole('combobox', { name: 'Ghostyle' });
+   const editor = page.getByRole('textbox', { name: 'Ghostyle JSON' });
+   const list = JSON.parse(readFileSync('ghostyles.json', 'utf8'));
+   await expect(selector).toHaveValue(list[0].id);
+   for (const { id } of list) {
+      await selector.selectOption(id);
+      await expect(editor).toHaveValue(new RegExp(`"id": "${id}"`));
+      await expect(page.locator('#player-editor-status')).not.toHaveAttribute('data-error');
+      await expect.poll(() => page.locator('#ghostyle-3d').evaluate(canvas => {
+         const data = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
+         let painted = 0;
+         for (let i = 3; i < data.length; i += 4) if (data[i]) painted++;
+         return painted;
+      }), { message: id }).toBeGreaterThan(100);
+   }
+});
+
+test('paints with the brush on mobile, bakes the strokes to JSON on desktop and toggles diagnostics', async ({ page }) => {
+   await mockCatalog(page);
    await page.setViewportSize({ width: 390, height: 844 });
    await page.goto('/ghostyle-player.html');
-   const editor = page.getByRole('textbox', { name: 'Ghostyle code' });
+   const editor = page.getByRole('textbox', { name: 'Ghostyle JSON' });
+   const selector = page.getByRole('combobox', { name: 'Ghostyle' });
    const layer = page.locator('#brush-layer');
    const mesh = page.locator('#landmarks-3d');
    const points = page.locator('#landmarks-2d');
    await expect(editor).toBeHidden();
-   await page.getByRole('button', { name: 'Show code' }).click();
-   await expect(page.locator('#player-status')).toHaveText('Code editor is available on desktop only.');
+   await page.getByRole('button', { name: 'Show JSON' }).click();
+   await expect(page.locator('#player-status')).toHaveText('The JSON editor is available on desktop only.');
    await expect(editor).toBeHidden();
-   await page.getByRole('combobox', { name: 'Ghostyle' }).selectOption('');
+   await expect(selector).toHaveValue('test-red');
+   await selector.selectOption('');
    await page.getByRole('button', { name: 'Brush', exact: true }).click();
    await expect(page.getByRole('button', { name: '2D points' })).toBeVisible();
    await page.getByRole('button', { name: '2D points' }).click();
@@ -127,25 +212,49 @@ test('paints natively on mobile and toggles diagnostics independently', async ({
    await expect(mesh).toBeVisible();
    await expect(points).toBeHidden();
 
+   // A click on the middle of the frame makes a dot on the nose bridge.
    const canPaint = await layer.boundingBox();
    const click = async () => page.mouse.click(canPaint.x + canPaint.width / 2, canPaint.y + canPaint.height / 2);
    await expect(async () => {
       await click();
       expect(await page.getByRole('button', { name: 'Undo' }).isEnabled()).toBe(true);
    }).toPass({ timeout: 8000 });
-   await page.getByRole('button', { name: 'Bake to code' }).click();
-   await expect(page.locator('#player-status')).toHaveText('Code editor is available on desktop only.');
+   await expect.poll(async () => {
+      const [r, g, b, a] = await facePixel(page, '#ghostyle-3d', NOSE_BRIDGE);
+      return r < 40 && g > 200 && b > 230 && a > 150;
+   }).toBe(true);
+   await page.getByRole('button', { name: 'Undo' }).click();
+   await expect.poll(() => facePixel(page, '#ghostyle-3d', NOSE_BRIDGE)).toEqual([0, 0, 0, 0]);
+   await expect(page.getByRole('button', { name: 'Undo' })).toBeDisabled();
+   await click();
+   await expect(page.getByRole('button', { name: 'Undo' })).toBeEnabled();
+
+   await page.getByRole('button', { name: 'Bake to JSON' }).click();
+   await expect(page.locator('#player-status')).toHaveText('The JSON editor is available on desktop only.');
    await expect(editor).toBeHidden();
    await page.setViewportSize({ width: 1280, height: 800 });
-   await page.getByRole('button', { name: 'Bake to code' }).click();
+   await page.getByRole('button', { name: 'Bake to JSON' }).click();
    await expect(editor).toBeVisible();
-   await expect(editor).toHaveValue(/export function onDraw/);
-   await page.getByRole('button', { name: 'Reload' }).click();
-   await expect(page.locator('#player-editor-status')).toHaveText('Code applied');
+   await expect(selector).toHaveValue(/^brush-[a-z0-9]{8}$/);
+   const baked = JSON.parse(await editor.inputValue());
+   expect(baked).toMatchObject({
+      format: 'ghostyle/1',
+      id: await selector.inputValue(),
+      mesh: 'mediapipe-face-468',
+      generator: { tool: 'ghostyle-editor' },
+   });
+   expect(baked.shapes).toHaveLength(1);
+   expect(baked.shapes[0]).toMatchObject({ stroke: '#00e5ff', globalAlpha: 0.85, lineCap: 'round' });
+   expect(baked.shapes[0].points).toHaveLength(1);
+   expect(baked.shapes[0].lineWidth).toBeGreaterThan(0);
    await expect(page.getByRole('button', { name: 'Undo' })).toBeDisabled();
+   await page.getByRole('button', { name: 'Reload' }).click();
+   await expect(page.locator('#player-editor-status')).toHaveText('Ghostyle applied');
+   await expect.poll(async () => (await facePixel(page, '#ghostyle-3d', NOSE_BRIDGE))[3]).toBeGreaterThan(150);
 });
 
 test('records the composited output for about two seconds and requires upload consent', async ({ page }) => {
+   await mockCatalog(page);
    await page.addInitScript(() => {
       Object.defineProperty(navigator, 'clipboard', { value: undefined });
       Object.defineProperty(navigator, 'canShare', { value: () => false });
@@ -160,7 +269,7 @@ test('records the composited output for about two seconds and requires upload co
       });
    });
    await page.goto('/ghostyle-player.html');
-   await expect.poll(() => pixel(page.locator('#ghostyle-2d'))).toEqual([255, 0, 0, 255]);
+   await expect.poll(() => cheek(page)).toEqual([255, 0, 0, 255]);
    const recordingStarted = Date.now();
    await page.getByRole('button', { name: 'Record 2s' }).click();
    await page.locator('#gm-nav-upload').click();
@@ -172,20 +281,23 @@ test('records the composited output for about two seconds and requires upload co
    await copy.click();
    expect((await download).suggestedFilename()).toMatch(/\.(webm|mp4)$/);
 
-   const clip = await dialog.locator('video').evaluate(async video => {
+   const clip = await dialog.locator('video').evaluate(async (video, { u, v, face }) => {
       video.muted = true;
       await video.play();
       await new Promise(resolve => video.requestVideoFrameCallback(resolve));
       video.pause();
       const canvas = document.createElement('canvas');
-      canvas.width = canvas.height = 1;
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
       const context = canvas.getContext('2d');
-      context.drawImage(video, 0, 0, 1, 1);
-      return [...context.getImageData(0, 0, 1, 1).data];
-   });
-   expect(clip[0]).toBeGreaterThan(230);
-   expect(clip[1]).toBeLessThan(25);
-   expect(clip[2]).toBeLessThan(25);
+      context.drawImage(video, 0, 0);
+      const x = Math.round(canvas.width * (face.offset + face.scale * u));
+      const y = Math.round(canvas.height * (face.offset + face.scale * (1 - v)));
+      return [...context.getImageData(x, y, 1, 1).data];
+   }, { u: CHEEK[0], v: CHEEK[1], face: FACE });
+   expect(clip[0]).toBeGreaterThan(180);
+   expect(clip[1]).toBeLessThan(80);
+   expect(clip[2]).toBeLessThan(80);
 
    const submit = dialog.getByRole('button', { name: 'Submit to moderation' });
    await expect(submit).toBeDisabled();
@@ -195,126 +307,61 @@ test('records the composited output for about two seconds and requires upload co
    await expect(dialog.locator('#gm-upload-status')).toHaveAttribute('data-kind', 'ok');
    expect(uploaded.toString()).toContain('name="channel"\r\n\r\nghostyles');
    expect(uploaded.toString()).toContain('name="ghostyle_id"');
-   expect(uploaded.toString()).toContain('beauty-2d');
+   expect(uploaded.toString()).toContain('test-red');
 });
 
-
-test('swaps the code label, highlights and indents the draft, and downloads the JavaScript', async ({ page }) => {
+test('swaps the JSON label, colours and formats the draft, and downloads the JSON file', async ({ page }) => {
+   await mockCatalog(page);
    await page.setViewportSize({ width: 1250, height: 800 });
    await page.goto('/ghostyle-player.html');
-   const editor = page.getByRole('textbox', { name: 'Ghostyle code' });
+   const editor = page.getByRole('textbox', { name: 'Ghostyle JSON' });
    const highlight = page.locator('#source-highlight');
 
-   await expect(page.getByRole('button', { name: 'Hide code' })).toHaveAttribute('aria-expanded', 'true');
-   await page.getByRole('button', { name: 'Hide code' }).click();
-   await expect(page.getByRole('button', { name: 'Show code' })).toHaveAttribute('aria-expanded', 'false');
+   await expect(page.getByRole('button', { name: 'Hide JSON' })).toHaveAttribute('aria-expanded', 'true');
+   await page.getByRole('button', { name: 'Hide JSON' }).click();
+   await expect(page.getByRole('button', { name: 'Show JSON' })).toHaveAttribute('aria-expanded', 'false');
    await expect(editor).toBeHidden();
-   await page.getByRole('button', { name: 'Show code' }).click();
+   await page.getByRole('button', { name: 'Show JSON' }).click();
    await expect(editor).toHaveValue(original);
-   await expect(highlight.locator('.source-keyword').first()).toHaveText('export');
-   await expect(highlight.locator('.source-string')).toHaveText("'#ff0000'");
+   await expect(highlight.locator('.source-keyword').first()).toHaveText('"format"');
+   await expect(highlight.locator('.source-string').first()).toHaveText('"ghostyle/1"');
+   await expect(highlight.locator('.source-number').first()).toHaveText('10');
 
-   const manyLines = Array.from({ length: 95 }, (_, index) => '// ' + index).join('\n');
-   await editor.fill(manyLines + '\n//' + ' long'.repeat(120));
+   const manyLines = Array.from({ length: 95 }, (_, index) => '"line ' + index + '",').join('\n');
+   await editor.fill('[\n' + manyLines + '\n"' + ' long'.repeat(120) + '"]');
    await editor.evaluate(control => { control.scrollTop = 75; control.scrollLeft = 60; });
    await expect(highlight).toHaveCSS('transform', 'matrix(1, 0, 0, 1, -60, -75)');
 
-   await editor.fill(changed.replace(/^   /gm, ''));
-   await page.getByRole('button', { name: 'Auto-indent' }).click();
+   await editor.fill(JSON.stringify(JSON.parse(changed)));
+   await page.getByRole('button', { name: 'Format' }).click();
    await expect(editor).toHaveValue(changed);
-   await expect(highlight.locator('.source-string')).toHaveText("'#0044ff'");
+   await expect(highlight.locator('.source-string').filter({ hasText: '#0044ff' })).toHaveCount(1);
 
+   await editor.fill(changed.replace('"id": "test-red"', '"id": "test-blue"'));
    const downloading = page.waitForEvent('download');
-   await page.getByRole('button', { name: 'Download .js' }).click();
+   await page.getByRole('button', { name: 'Download .json' }).click();
    const file = await downloading;
-   expect(file.suggestedFilename()).toBe('beauty-2d.js');
-   expect(await readFile(await file.path(), 'utf8')).toBe(changed);
-   await expect.poll(() => pixel(page.locator('#ghostyle-2d'))).toEqual([255, 0, 0, 255]);
+   expect(file.suggestedFilename()).toBe('test-blue.json');
+   expect(await readFile(await file.path(), 'utf8')).toBe(changed.replace('"id": "test-red"', '"id": "test-blue"'));
+   // A download does not apply the draft.
+   await expect.poll(() => cheek(page)).toEqual([255, 0, 0, 255]);
 });
 
-test('puts live Ghostyle parameters in their own row above the themed controls', async ({ page }) => {
-   await page.route('/ghostyles/uv-stripes.js', route => route.fulfill({
-      contentType: 'application/javascript',
-      body: `
-         export const params = [
-            { name: 'opacity', label: 'Effect opacity', type: 'range', min: 0, max: 1, step: 0.1, default: 1 },
-            { name: 'enabled', label: 'Pattern enabled', type: 'bool', default: true },
-            { name: 'mode', type: 'select', options: ['bands', 'lines'], default: 'bands' },
-            { name: 'color', label: 'Effect color', type: 'color', default: '#ff0000' },
-         ];
-         export function onDraw(ctx, landmarks, box, params) {
-            if (!params.enabled) return;
-            ctx.globalAlpha = params.opacity;
-            ctx.fillStyle = params.mode === 'bands' ? 'rgb(' + params.color.join(',') + ')' : '#0000ff';
-            ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
-         }
-      `,
-   }));
-   await page.goto('/ghostyle-player.html');
-   const settings = page.getByRole('group', { name: 'Ghostyle settings' });
-   const select = page.getByRole('combobox', { name: 'Ghostyle' });
-   const layer = page.locator('#ghostyle-2d');
-   await expect(settings).toBeHidden();
-   await select.selectOption('uv-stripes');
-   await expect(settings).toBeVisible();
-   const [row, viewer, editor, controls] = await Promise.all([
-      settings.boundingBox(), page.locator('#viewer').boundingBox(),
-      page.locator('#player-source-panel').boundingBox(), page.locator('.player-controls').boundingBox(),
-   ]);
-   expect(row.x).toBeGreaterThan(viewer.x);
-   expect(row.width).toBeLessThan(viewer.width);
-   expect(row.x + row.width).toBeLessThan(editor.x);
-   expect(row.y + row.height).toBeLessThanOrEqual(controls.y);
-
-   await settings.getByLabel('Effect color').fill('#00ff00');
-   await expect.poll(() => pixel(layer)).toEqual([0, 255, 0, 255]);
-   await settings.getByRole('slider', { name: /Effect opacity/ }).fill('0.5');
-   await expect.poll(async () => (await pixel(layer))[3]).toBe(128);
-   await settings.getByRole('combobox', { name: 'mode' }).selectOption({ label: 'lines' });
-   await expect.poll(async () => (await pixel(layer))[2]).toBe(255);
-   await settings.getByRole('checkbox', { name: 'Pattern enabled' }).uncheck();
-   await expect.poll(() => pixel(layer)).toEqual([0, 0, 0, 0]);
-
-   await select.selectOption('beauty-2d');
-   await expect(settings).toBeHidden();
-   await select.selectOption('uv-stripes');
-   await expect(settings.getByRole('checkbox', { name: 'Pattern enabled' })).not.toBeChecked();
-
-   const colors = await Promise.all([
-      page.getByRole('button', { name: 'Brush', exact: true }),
-      page.getByRole('button', { name: '2D points' }),
-      page.getByRole('button', { name: 'Record 2s' }),
-   ].map(button => button.evaluate(element => getComputedStyle(element).color)));
-   expect(new Set(colors).size).toBe(3);
-   await page.setViewportSize({ width: 390, height: 844 });
-   await expect(page.locator('#player-source-panel')).toBeHidden();
-   await expect(page.getByRole('button', { name: 'Show code' })).toBeVisible();
-   expect((await settings.boundingBox()).width).toBeLessThan(390);
-   expect(await settings.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
-   const lines = await settings.locator('label').evaluateAll(items => new Set(
-      items.map(item => {
-         const bounds = item.getBoundingClientRect();
-         return Math.round(bounds.top + bounds.height / 2);
-      }),
-   ).size);
-   expect(lines).toBeGreaterThan(1);
-});
-
-test('copies the live composite with the active Ghostyle name and the project URL', async ({ page }) => {
+test('copies the live composite with the active Ghostyle id and the project URL', async ({ page }) => {
+   await mockCatalog(page);
    await captureClipboardImages(page);
    await page.goto('/ghostyle-player.html');
-   await expect.poll(() => pixel(page.locator('#ghostyle-2d'))).toEqual([255, 0, 0, 255]);
+   await expect.poll(() => cheek(page)).toEqual([255, 0, 0, 255]);
    const copy = page.getByRole('button', { name: 'Copy image' });
    await expect(copy).toBeEnabled();
    await copy.click();
    await expect(page.locator('#player-status')).toHaveText('Image copied');
    const styled = await page.evaluate(() => window.copiedImages[0]);
-   expect(styled.text).toBe('Ghostmaxxing · https://ghostmaxxing.vecna.eu/\nGhostyle Demo-2D');
-   expect(styled.framePixel).toEqual([255, 0, 0, 255]);
+   expect(styled.text).toBe('Ghostmaxxing · https://ghostmaxxing.vecna.eu/\nGhostyle test-red');
    expect(styled.footerPixel).toEqual([16, 13, 10, 255]);
 
    await page.getByRole('combobox', { name: 'Ghostyle' }).selectOption('');
-   await expect.poll(() => pixel(page.locator('#ghostyle-2d'))).toEqual([0, 0, 0, 0]);
+   await expect.poll(() => cheek(page)).toEqual([0, 0, 0, 0]);
    await copy.click();
    await expect.poll(() => page.evaluate(() => window.copiedImages.length)).toBe(2);
    const plain = await page.evaluate(() => window.copiedImages[1]);

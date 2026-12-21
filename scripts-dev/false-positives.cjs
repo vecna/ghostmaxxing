@@ -50,13 +50,13 @@ const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { chromium } = require('@playwright/test');
 
-const VERSION = '0.2.0';
+const VERSION = '0.3.0';
 const TOOL = `false-positives ${VERSION}`;
 const ROOT = path.resolve(__dirname, '..');
 const HARNESS_PATH = '/scripts-dev/false-positives/harness.html';
 const DEFAULT_DATASET = path.resolve(ROOT, '..', 'gstmxx-backend', 'storage', 'research', 'false-positives', 'v0.1');
 const DEFAULT_PAGE = path.join(ROOT, 'research-false-positives.html');
-const DEFAULT_GHOSTYLES = ['seed-1044-d', 'seed-1068-h', 'seed-1058-l'];
+const DEFAULT_GHOSTYLES = ['fuzz-three-bands-opaque-1044', 'fuzz-six-thin-lines-1068', 'fuzz-six-thin-lines-1058'];
 const COMMANDS = ['probe', 'measure', 'analyse', 'page'];
 const PUBLIC_RESULTS = 'results.public.json';
 /** The public numbers of the real persons, when they are in the repository. `page` uses this file if it is there. */
@@ -102,7 +102,7 @@ Usage:
 
 Options:
   --dataset <folder>    Face set with dataset.json. Default: ${displayPath(DEFAULT_DATASET)}
-  --ghostyles <id,id>   Ghostyle ids from ghostyles.json. Each must export paintUV.
+  --ghostyles <id,id>   Ghostyle ids from ghostyles.json.
                         "none" measures the clean images only.
                         Default: ${DEFAULT_GHOSTYLES.join(',')}
   --composites <n>      measure: also save the painted images of the first n identities. Default: 6
@@ -258,7 +258,7 @@ function resolveGhostyles(ids) {
    return ids.map((id) => {
       const entry = list.find((g) => g.id === id);
       if (!entry) throw new Error(`Ghostyle ${id} is not in ghostyles.json`);
-      return { id, name: entry.name, file: entry.url, url: `/${entry.url}` };
+      return { id, name: id, file: entry.url, url: `/${entry.url}` };
    });
 }
 

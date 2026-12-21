@@ -8,8 +8,8 @@ Ghostyles over the head poses of one video. User documentation:
   models: seeded RNG, CIELAB and CIEDE2000, the xterm-256 palette pool and
   contrast palette, polygon geometry, MediaPipe landmark sets, pose from the
   transformation matrix, iris scale, anchor-to-UV baking, trial drawing,
-  distances, scores, Pareto front, recipe validation and the generated
-  Ghostyle source. Unit tests: `tests/unit/ghostyle-fuzz-core.test.js`.
+  distances, scores, Pareto front, recipe validation and the generated JSON
+  Ghostyle (the fragments of the strokes as mesh points with offsets). Unit tests: `tests/unit/ghostyle-fuzz-core.test.js`.
 - `harness.html`, `harness.js` — the page Playwright drives. No lab UI and no
   render loop; it exposes `window.fuzz` (scan, analyse, skin swatch, load
   atlas, control, run trial, materialise) and uses the lab's vendored face-api,

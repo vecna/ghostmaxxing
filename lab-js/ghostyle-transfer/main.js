@@ -3,12 +3,12 @@ import { createFaceArchive, FACE_ARCHIVE_KEY } from '../face-archive.js';
 import { isFaceDescriptor } from '../face-descriptor.js';
 import { captureThumbnail } from '../face-thumbnails.js';
 import { createUvRenderer } from '../ghostyle3d-uv-renderer.js';
-import { compileSource } from '../ghostyle-player/catalog.js';
+import { stringifyGhostyle, validateGhostyle } from '../ghostyle-format.mjs';
 import { downloadGhostyle } from '../ghostyle-player/editor.js';
 import { initI18n, t } from '../i18n.js';
 import { createFaceDetector, loadFaceMesh } from '../workshop/media.js';
 import { classifyRecognition } from '../workshop/recognition.js';
-import { buildTransferSource, extractPolygons } from './polygons.js';
+import { buildTransferGhostyle, extractPolygons } from './polygons.js';
 import { compareFaces } from './uv-diff.js';
 
 const MAX_IMAGE_EDGE = 1600;
@@ -149,14 +149,14 @@ function initTransfer() {
       save.disabled = saving || !clean?.mesh || !isFaceDescriptor(clean?.recognition?.descriptor);
    }
 
-   /** Applies the current exported module to the selected preview face. */
+   /** Paints the current Ghostyle on the selected preview face. */
    function renderPreview() {
       const clean = slots.clean.current;
       const target = slots.target.current;
       const selected = target?.frame ? target : clean;
       const frame = selected?.frame ?? null;
       const ctx = drawFrame(preview, frame);
-      if (ctx && result && selected.mesh) renderer.render(result.module, ctx, selected.mesh, {});
+      if (ctx && result && selected.mesh) renderer.render(result.ghostyle, ctx, selected.mesh);
    }
 
    /** Clears stale downloads as soon as the photo pair or threshold changes. */
@@ -170,8 +170,8 @@ function initTransfer() {
    }
 
    /**
-    * Retraces the cached UV samples and imports the exact source offered for
-    * download. A revision check keeps a late import from replacing a newer
+    * Retraces the cached UV samples and builds the Ghostyle offered for
+    * download. A revision check keeps a late result from replacing a newer
     * input or slider value.
     */
    function schedulePolygons() {
@@ -185,10 +185,11 @@ function initTransfer() {
                report(status, 'transfer_no_pattern');
                return;
             }
-            const source = buildTransferSource(polygons);
-            const module = await compileSource(source);
+            const ghostyle = buildTransferGhostyle(polygons, (await loadAtlas()).uv);
+            const check = validateGhostyle(ghostyle);
+            if (!check.ok) throw new Error(check.errors.join('; '));
             if (revision !== generation) return;
-            result = { source, module };
+            result = { ghostyle, text: stringifyGhostyle(ghostyle) };
             renderPreview();
             report(status, polygons.length === 1 ? 'transfer_one_polygon' : 'transfer_polygons', { count: polygons.length });
             download.disabled = false;
@@ -362,7 +363,7 @@ function initTransfer() {
       schedulePolygons();
    });
    download.addEventListener('click', () => {
-      if (result) downloadGhostyle(result.source, 'ghostyle-transfer');
+      if (result) downloadGhostyle(result.text, result.ghostyle.id);
    });
    save.addEventListener('click', saveReference);
    window.addEventListener('storage', event => {

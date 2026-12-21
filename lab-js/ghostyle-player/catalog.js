@@ -1,73 +1,50 @@
-/** @module ghostyle-player/catalog */
+/**
+ * @module ghostyle-player/catalog
+ * @description
+ * Reads the list of bundled Ghostyles and the Ghostyle files. A Ghostyle is
+ * JSON data: it is parsed and checked with `ghostyle-format.mjs` before a
+ * tool paints it.
+ */
+import { parseGhostyle } from '../ghostyle-format.mjs';
 
 /**
- * Reads the bundled catalog and resolves each named Ghostyle from the site root.
- * @param {URL} manifest Catalog location.
+ * Reads the bundled list and resolves each Ghostyle URL from the site root.
+ * @param {URL} manifest List location (`ghostyles.json`).
  * @param {Function} [request] Browser fetch or a test double.
- * @returns {Promise<object[]>} Catalog entries with resolved module URLs.
+ * @returns {Promise.<Array.<{id: string, url: string}>>} List entries with absolute URLs.
  */
 export async function loadCatalog(manifest, request = fetch) {
    const response = await request(manifest);
-   if (!response.ok) throw new Error('Ghostyle catalog returned HTTP ' + response.status);
+   if (!response.ok) throw new Error('Ghostyle list returned HTTP ' + response.status);
    const entries = await response.json();
    return entries.map(entry => ({
       id: entry.id,
-      name: entry.name || entry.id,
       url: new URL(entry.url, manifest).href,
    }));
 }
 
 /**
- * Reads the editable source of a bundled Ghostyle.
- * @param {string} url URL from the local catalog.
- * @returns {Promise<string>} Original module source.
+ * Reads the text of a Ghostyle file.
+ * @param {string} url Ghostyle URL.
+ * @param {Function} [request] Browser fetch or a test double.
+ * @returns {Promise<string>} The JSON text.
  */
-export async function loadSource(url) {
-   const response = await fetch(url);
-   if (!response.ok) throw new Error('Ghostyle source returned HTTP ' + response.status);
+export async function loadSource(url, request = fetch) {
+   const response = await request(url);
+   if (!response.ok) throw new Error('Ghostyle file returned HTTP ' + response.status);
    return response.text();
 }
 
 /**
- * Evaluates an editor draft locally as a fresh ES module.
- * @param {string} source Editable Ghostyle JavaScript.
- * @returns {Promise<object>} Module exports, including the drawing callbacks.
+ * Reads and checks a Ghostyle file.
+ * @param {string} url Ghostyle URL.
+ * @param {string} [id] Expected id. A file with another id is refused.
+ * @param {Function} [request] Browser fetch or a test double.
+ * @returns {Promise<{ghostyle: object, text: string}>} The Ghostyle and its text.
  */
-export async function compileSource(source) {
-   const url = URL.createObjectURL(new Blob([source], { type: 'text/javascript' }));
-   try {
-      return await import(url);
-   } finally {
-      URL.revokeObjectURL(url);
-   }
-}
-
-/**
- * Checks that a module can draw and returns a snapshot of its UV defaults.
- * @param {object} module Ghostyle ES module exports.
- * @returns {object} Values passed to the UV renderer.
- */
-export function ghostyleDefaults(module) {
-   if (typeof module.onDraw !== 'function' && typeof module.paintUV !== 'function') {
-      throw new Error('Export onDraw or paintUV to render this Ghostyle.');
-   }
-   return Object.fromEntries((module.params ?? []).map(parameter => [
-      parameter.name,
-      parameter.type === 'color' ? colorValue(parameter.default) : parameter.default,
-   ]));
-}
-
-/**
- * Normalizes a declared RGB or CSS hex default for the existing UV API.
- * @param {string|number[]} value A plugin color value.
- * @returns {number[]} RGB channels.
- */
-export function colorValue(value) {
-   if (Array.isArray(value)) {
-      return [0, 1, 2].map(index => Math.max(0, Math.min(255, Math.round(Number(value[index]) || 0))));
-   }
-   const match = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(value);
-   if (!match) return [0, 0, 0];
-   const hex = match[1].length === 3 ? [...match[1]].map(digit => digit.repeat(2)).join('') : match[1];
-   return hex.match(/../g).map(channel => Number.parseInt(channel, 16));
+export async function loadGhostyle(url, id, request = fetch) {
+   const text = await loadSource(url, request);
+   const ghostyle = parseGhostyle(text);
+   if (id && ghostyle.id !== id) throw new Error(`The file has the id ${ghostyle.id}, not ${id}`);
+   return { ghostyle, text };
 }

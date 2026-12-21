@@ -42,7 +42,7 @@ Related-project generation lives beside its data in `projects/`, mirroring the e
 
 - `update-coverage-badge.js` — refreshes the coverage badge block in the main `README.md` using the latest Vitest JSON report. It updates only the badge section and leaves the surrounding documentation intact.
 
-- `validate-plugin.js` — validates a Ghostyle plugin file against the expected framework contract. It checks for the required `==Ghostyle==` header metadata, required exports such as `onDraw` or `paintUV`, and flags risky patterns like direct landmark indexing or async `onDraw` logic.
+- `validate-ghostyle.mjs` — checks JSON Ghostyle files with `lab-js/ghostyle-format.mjs` and that each file name is its id. With `--all` it checks `ghostyles/` and `ghostyles.json` together: entries, unique ids, a file for each entry and an entry for each file.
 
 ## Typical maintenance workflow
 

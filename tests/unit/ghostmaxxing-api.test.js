@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
-   MODULE_MAX_BYTES, allowedModuleUrl, allowedOrigins, apiOrigin, createGhostyleApi, fetchRemoteSource,
-   parseGhostyleHeader, sha256Hex, validateEntry,
+   allowedGhostyleUrl, allowedOrigins, apiOrigin, createGhostyleApi, fetchRemoteGhostyle, validateEntry,
 } from '../../lab-js/ghostmaxxing/api.js';
+import { GHOSTYLE_FORMAT, GHOSTYLE_MESH } from '../../lab-js/ghostyle-format.mjs';
 
 const SITE = { origin: 'https://ghostmaxxing.vecna.eu', hostname: 'ghostmaxxing.vecna.eu', href: 'https://ghostmaxxing.vecna.eu/ghostyle-showroom.html' };
 const ORIGINS = ['https://ghostmaxxing.vecna.eu'];
@@ -23,7 +23,7 @@ function documentWith(content) {
    return { querySelector: () => (content == null ? null : { getAttribute: () => content }) };
 }
 
-describe('API origin and module origins', () => {
+describe('API origin and Ghostyle origins', () => {
    it('uses the site backend unless the page configures another HTTPS origin', () => {
       expect(apiOrigin(documentWith(null), SITE)).toBe('https://ghostmaxxing.vecna.eu');
       expect(apiOrigin(documentWith('https://api.example.org/v1'), SITE)).toBe('https://api.example.org');
@@ -37,25 +37,25 @@ describe('API origin and module origins', () => {
       expect(allowedOrigins('https://ghostmaxxing.vecna.eu', SITE)).toEqual(['https://ghostmaxxing.vecna.eu']);
    });
 
-   it('accepts module URLs on an allowed origin and rejects the rest', () => {
-      expect(allowedModuleUrl('ghostyles/a.js', CONTEXT.base, ORIGINS)).toBe('https://ghostmaxxing.vecna.eu/api/ghostyles/a.js');
-      expect(allowedModuleUrl('/ghostyles/a.js', CONTEXT.base, ORIGINS)).toBe('https://ghostmaxxing.vecna.eu/ghostyles/a.js');
+   it('accepts Ghostyle URLs on an allowed origin and rejects the rest', () => {
+      expect(allowedGhostyleUrl('ghostyles/a.json', CONTEXT.base, ORIGINS)).toBe('https://ghostmaxxing.vecna.eu/api/ghostyles/a.json');
+      expect(allowedGhostyleUrl('/ghostyles/a.json', CONTEXT.base, ORIGINS)).toBe('https://ghostmaxxing.vecna.eu/ghostyles/a.json');
       for (const bad of [
-         'https://evil.example/a.js',
-         '//evil.example/a.js',
-         'http://ghostmaxxing.vecna.eu/a.js',
-         'https://user:pass@ghostmaxxing.vecna.eu/a.js',
-         'data:text/javascript,alert(1)',
+         'https://evil.example/a.json',
+         '//evil.example/a.json',
+         'http://ghostmaxxing.vecna.eu/a.json',
+         'https://user:pass@ghostmaxxing.vecna.eu/a.json',
+         'data:application/json,{}',
          'blob:https://ghostmaxxing.vecna.eu/1',
          'javascript:alert(1)',
          '',
          null,
          7,
       ]) {
-         expect(allowedModuleUrl(bad, CONTEXT.base, ORIGINS)).toBeNull();
+         expect(allowedGhostyleUrl(bad, CONTEXT.base, ORIGINS)).toBeNull();
       }
-      expect(allowedModuleUrl('http://localhost:4040/g/a.js', 'http://localhost:4040/api/ghostyles', ['http://localhost:4040']))
-         .toBe('http://localhost:4040/g/a.js');
+      expect(allowedGhostyleUrl('http://localhost:4040/g/a.json', 'http://localhost:4040/api/ghostyles', ['http://localhost:4040']))
+         .toBe('http://localhost:4040/g/a.json');
    });
 });
 
@@ -63,38 +63,37 @@ describe('validateEntry', () => {
    it('keeps the known fields and marks the entry as coming from the API', () => {
       const entry = validateEntry({
          id: 'six-lines-1058',
-         name: '  Six thin lines  ',
-         url: '/api/ghostyles/six-lines-1058/module.js',
-         author: 'ghostyle-fuzz',
-         description: 'x'.repeat(900),
+         name: 'Not a field any more',
+         url: '/api/ghostyles/six-lines-1058/ghostyle.json',
+         author: '  Ghostyle Fuzzer  ',
+         created: '2026-11-20',
+         description: 'x'.repeat(1200),
          sha256: 'AB'.repeat(32),
-         measured: { escape_rate: 0.92, threshold: 0.6, tool: 'ghostyle-fuzz 1.1.0', extra: 'dropped' },
+         measured: { escape_rate: 0.92, threshold: 0.6, tool: 'ghostyle-fuzz 1.3.0', extra: 'dropped' },
          onclick: 'ignored',
       }, CONTEXT);
-      expect(entry).toMatchObject({
+      expect(entry).toEqual({
          id: 'six-lines-1058',
-         name: 'Six thin lines',
-         url: 'https://ghostmaxxing.vecna.eu/api/ghostyles/six-lines-1058/module.js',
+         url: 'https://ghostmaxxing.vecna.eu/api/ghostyles/six-lines-1058/ghostyle.json',
          source: 'api',
-         author: 'ghostyle-fuzz',
-         sha256: 'ab'.repeat(32),
-         measured: { escape_rate: 0.92, threshold: 0.6, tool: 'ghostyle-fuzz 1.1.0' },
+         author: 'Ghostyle Fuzzer',
+         created: '2026-11-20',
+         description: 'x'.repeat(1000),
+         measured: { escape_rate: 0.92, threshold: 0.6, tool: 'ghostyle-fuzz 1.3.0' },
       });
-      expect(entry.description).toHaveLength(400);
-      expect(entry).not.toHaveProperty('onclick');
-      expect(entry.measured).not.toHaveProperty('extra');
    });
 
-   it('falls back to the id as name and drops malformed optional fields', () => {
-      const entry = validateEntry({ id: 'a1', url: 'a1.js', name: 5, sha256: 'short', measured: { escape_rate: 'high' } }, CONTEXT);
-      expect(entry).toEqual({ id: 'a1', name: 'a1', url: 'https://ghostmaxxing.vecna.eu/api/a1.js', source: 'api' });
+   it('drops malformed optional fields', () => {
+      const entry = validateEntry({ id: 'a1b', url: 'a1b.json', author: 5, created: '', measured: { escape_rate: 'high' } }, CONTEXT);
+      expect(entry).toEqual({ id: 'a1b', url: 'https://ghostmaxxing.vecna.eu/api/a1b.json', source: 'api' });
    });
 
    it('rejects bad ids and module URLs outside the allowed origins', () => {
-      expect(validateEntry({ id: 'Bad Id', url: 'a.js' }, CONTEXT)).toBeNull();
-      expect(validateEntry({ id: '../x', url: 'a.js' }, CONTEXT)).toBeNull();
-      expect(validateEntry({ id: 'ok', url: 'https://evil.example/a.js' }, CONTEXT)).toBeNull();
-      expect(validateEntry({ id: 'ok' }, CONTEXT)).toBeNull();
+      expect(validateEntry({ id: 'Bad Id', url: 'a.json' }, CONTEXT)).toBeNull();
+      expect(validateEntry({ id: '../x', url: 'a.json' }, CONTEXT)).toBeNull();
+      expect(validateEntry({ id: 'ok', url: 'a.json' }, CONTEXT)).toBeNull();
+      expect(validateEntry({ id: 'fine', url: 'https://evil.example/a.json' }, CONTEXT)).toBeNull();
+      expect(validateEntry({ id: 'fine' }, CONTEXT)).toBeNull();
       expect(validateEntry(null, CONTEXT)).toBeNull();
       expect(validateEntry('text', CONTEXT)).toBeNull();
    });
@@ -104,15 +103,15 @@ describe('createGhostyleApi', () => {
    it('pages with the cursor, filters rejected entries and stops after the last page', async () => {
       const request = vi.fn()
          .mockResolvedValueOnce(respond({
-            items: [{ id: 'a', url: '/g/a.js' }, { id: 'evil', url: 'https://evil.example/e.js' }],
+            items: [{ id: 'aaa', url: '/g/aaa.json' }, { id: 'evil', url: 'https://evil.example/e.json' }],
             next_cursor: 'c2',
          }))
-         .mockResolvedValueOnce(respond({ items: [{ id: 'b', url: '/g/b.js', name: 'B' }], next_cursor: null }));
+         .mockResolvedValueOnce(respond({ items: [{ id: 'bbb', url: '/g/bbb.json' }], next_cursor: null }));
       const api = createGhostyleApi({ origin: ORIGINS[0], origins: ORIGINS, request, limit: 2 });
 
-      expect((await api.nextPage()).map(entry => entry.id)).toEqual(['a']);
+      expect((await api.nextPage()).map(entry => entry.id)).toEqual(['aaa']);
       expect(api.exhausted).toBe(false);
-      expect((await api.nextPage()).map(entry => entry.id)).toEqual(['b']);
+      expect((await api.nextPage()).map(entry => entry.id)).toEqual(['bbb']);
       expect(api.exhausted).toBe(true);
       expect(await api.nextPage()).toEqual([]);
 
@@ -123,7 +122,7 @@ describe('createGhostyleApi', () => {
    });
 
    it('shares one request between calls made while a page is loading', async () => {
-      const request = vi.fn().mockResolvedValue(respond({ items: [{ id: 'a', url: '/g/a.js' }], next_cursor: null }));
+      const request = vi.fn().mockResolvedValue(respond({ items: [{ id: 'aaa', url: '/g/aaa.json' }], next_cursor: null }));
       const api = createGhostyleApi({ origin: ORIGINS[0], origins: ORIGINS, request });
       const [first, second] = await Promise.all([api.nextPage(), api.nextPage()]);
       expect(first).toBe(second);
@@ -135,13 +134,13 @@ describe('createGhostyleApi', () => {
          .mockResolvedValueOnce(respond({ error: 'down' }, { status: 503 }))
          .mockRejectedValueOnce(new TypeError('Failed to fetch'))
          .mockResolvedValueOnce(respond({ unexpected: true }))
-         .mockResolvedValueOnce(respond({ items: [{ id: 'a', url: '/g/a.js' }] }));
+         .mockResolvedValueOnce(respond({ items: [{ id: 'aaa', url: '/g/aaa.json' }] }));
       const api = createGhostyleApi({ origin: ORIGINS[0], origins: ORIGINS, request });
       await expect(api.nextPage()).rejects.toThrow('HTTP 503');
       await expect(api.nextPage()).rejects.toThrow('Failed to fetch');
       await expect(api.nextPage()).rejects.toThrow('unexpected list');
       expect(api.exhausted).toBe(false);
-      expect((await api.nextPage()).map(entry => entry.id)).toEqual(['a']);
+      expect((await api.nextPage()).map(entry => entry.id)).toEqual(['aaa']);
       expect(api.exhausted).toBe(true);
    });
 
@@ -154,60 +153,39 @@ describe('createGhostyleApi', () => {
    });
 
    it('reads one Ghostyle by id and refuses invalid ids without a request', async () => {
-      const request = vi.fn().mockResolvedValue(respond({ id: 'a', url: '/g/a.js' }));
+      const request = vi.fn().mockResolvedValue(respond({ id: 'aaa', url: '/g/aaa.json' }));
       const api = createGhostyleApi({ origin: ORIGINS[0], origins: ORIGINS, request });
       expect(await api.byId('../../etc')).toBeNull();
       expect(request).not.toHaveBeenCalled();
-      expect((await api.byId('a')).url).toBe('https://ghostmaxxing.vecna.eu/g/a.js');
-      expect(request.mock.calls[0][0]).toBe('https://ghostmaxxing.vecna.eu/api/ghostyles/a');
+      expect((await api.byId('aaa')).url).toBe('https://ghostmaxxing.vecna.eu/g/aaa.json');
+      expect(request.mock.calls[0][0]).toBe('https://ghostmaxxing.vecna.eu/api/ghostyles/aaa');
    });
 });
 
-describe('fetchRemoteSource', () => {
-   const source = 'export function paintUV() {}';
-   const entry = { id: 'a', url: 'https://ghostmaxxing.vecna.eu/g/a.js' };
+describe('fetchRemoteGhostyle', () => {
+   const ghostyle = { format: GHOSTYLE_FORMAT, id: 'aaa', mesh: GHOSTYLE_MESH, description: 'A', shapes: [{ points: [2, 8, 10], fill: 'red' }] };
+   const text = JSON.stringify(ghostyle);
+   const entry = { id: 'aaa', url: 'https://ghostmaxxing.vecna.eu/g/aaa.json' };
 
-   it('returns the source when origin, size and checksum are right', async () => {
-      const sha256 = await sha256Hex(source);
-      expect(sha256).toMatch(/^[0-9a-f]{64}$/);
-      const request = vi.fn().mockResolvedValue(respond(source));
-      expect(await fetchRemoteSource({ ...entry, sha256 }, { request, origins: ORIGINS })).toBe(source);
+   it('returns the checked Ghostyle when origin, size, format and id are right', async () => {
+      const request = vi.fn().mockResolvedValue(respond(text));
+      expect(await fetchRemoteGhostyle(entry, { request, origins: ORIGINS })).toEqual({ ghostyle, text });
       expect(request.mock.calls[0][1]).toMatchObject({ credentials: 'omit', redirect: 'error' });
    });
 
-   it('refuses a checksum mismatch, an oversized module, an HTTP error and a foreign origin', async () => {
-      const request = vi.fn().mockResolvedValue(respond(source));
-      await expect(fetchRemoteSource({ ...entry, sha256: '0'.repeat(64) }, { request, origins: ORIGINS }))
-         .rejects.toThrow('checksum');
-      await expect(fetchRemoteSource(entry, { request, origins: ORIGINS, maxBytes: 5 })).rejects.toThrow('too large');
-      await expect(fetchRemoteSource(entry, { request: async () => respond('', { status: 404 }), origins: ORIGINS }))
+   it('refuses a large file, an HTTP error, a foreign origin, another id and code', async () => {
+      const request = vi.fn().mockResolvedValue(respond(text));
+      await expect(fetchRemoteGhostyle(entry, { request, origins: ORIGINS, maxBytes: 5 })).rejects.toThrow('too large');
+      await expect(fetchRemoteGhostyle(entry, { request: async () => respond('', { status: 404 }), origins: ORIGINS }))
          .rejects.toThrow('HTTP 404');
       const foreign = vi.fn();
-      await expect(fetchRemoteSource({ id: 'e', url: 'https://evil.example/e.js' }, { request: foreign, origins: ORIGINS }))
+      await expect(fetchRemoteGhostyle({ id: 'eee', url: 'https://evil.example/e.json' }, { request: foreign, origins: ORIGINS }))
          .rejects.toThrow('allowed origin');
       expect(foreign).not.toHaveBeenCalled();
-      expect(MODULE_MAX_BYTES).toBe(512 * 1024);
-   });
-});
-
-describe('parseGhostyleHeader', () => {
-   it('reads the fields between the Ghostyle markers', () => {
-      const header = parseGhostyleHeader([
-         '/**',
-         ' * ==Ghostyle==',
-         ' * @name         UV Stripes',
-         ' * @version      1.0.0',
-         ' * @author       edne',
-         ' * @release_date 2026-10-15',
-         ' * @description  Oblique stripes in UV space.',
-         ' * ==/Ghostyle==',
-         ' */',
-         '/** @param {number} x not a header field */',
-      ].join('\n'));
-      expect(header).toEqual({
-         name: 'UV Stripes', version: '1.0.0', author: 'edne', release_date: '2026-10-15',
-         description: 'Oblique stripes in UV space.',
-      });
-      expect(parseGhostyleHeader('export const x = 1;')).toEqual({});
+      await expect(fetchRemoteGhostyle({ ...entry, id: 'bbb' }, { request, origins: ORIGINS })).rejects.toThrow('another id');
+      const code = vi.fn().mockResolvedValue(respond('export function paintUV(ctx) { fetch("https://evil.example"); }'));
+      await expect(fetchRemoteGhostyle(entry, { request: code, origins: ORIGINS })).rejects.toThrow('not valid JSON');
+      const invalid = vi.fn().mockResolvedValue(respond(JSON.stringify({ ...ghostyle, shapes: [{ points: [1], fill: 'url(x)' }] })));
+      await expect(fetchRemoteGhostyle(entry, { request: invalid, origins: ORIGINS })).rejects.toThrow('error(s)');
    });
 });

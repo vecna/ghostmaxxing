@@ -1,5 +1,24 @@
 # Changelog
 
+## Unreleased
+
+- A Ghostyle is now a JSON file (`ghostyle/1`) with data only: shapes on the
+  468 points of the MediaPipe face mesh, each point with an optional offset in
+  thousandths of the UV map, and Canvas 2D fills, strokes and gradients. The
+  tools run no code from a Ghostyle. The format is in
+  `lab-js/ghostyle-format.mjs` and in "Write a Ghostyle". There is no support
+  for the JavaScript Ghostyles.
+- The eyes and the mouth are always clear. The 2D drawing on face-api
+  landmarks, the Ghostyle parameters, the licence and the name of a Ghostyle
+  are removed. The id is the name.
+- Kept three Fuzzer Ghostyles, converted to JSON without their measurement.
+  Removed the other included Ghostyles.
+- Ghostyle Showroom: **Invert** replaces the colour wheel. Ghostyle Editor: a
+  JSON editor, and a brush that attaches each stroke to the face mesh and bakes
+  the strokes to JSON. Ghostyle Transfer and the Ghostyle Fuzzer write JSON.
+- `scripts-dev/validate-ghostyle.mjs` replaces `validate-plugin.js`.
+- The MCP server in `agent/` is version 0.2.0.
+
 ## 1.3.0 (20 December 2026)
 
 - Rebuilt the Makeup Lab for live physical-makeup tests with numbered face

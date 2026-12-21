@@ -5,7 +5,7 @@
  * requests go to the internet and send no data of the user.
  */
 
-const MAX_MODULE_BYTES = 512 * 1024;
+const MAX_GHOSTYLE_BYTES = 256 * 1024;
 
 export class CatalogueError extends Error {}
 
@@ -22,7 +22,7 @@ export function createCatalogueClient(options = {}) {
    async function get(pathname, { json = true } = {}) {
       let response;
       try {
-         response = await fetch(`${baseUrl}${pathname}`, { headers: { Accept: json ? 'application/json' : 'text/javascript' }, redirect: 'error', signal: AbortSignal.timeout(20000) });
+         response = await fetch(`${baseUrl}${pathname}`, { headers: { Accept: 'application/json' }, redirect: 'error', signal: AbortSignal.timeout(20000) });
       } catch (error) {
          throw new CatalogueError(`The Ghostmaxxing server at ${baseUrl} did not answer (${error.name}).`);
       }
@@ -39,12 +39,12 @@ export function createCatalogueClient(options = {}) {
          return get(`/api/ghostyles?${query}`);
       },
       getGhostyle: (id) => get(`/api/ghostyles/${encodeURIComponent(id)}`),
-      /** Reads the JavaScript of a published Ghostyle. Same origin only. */
+      /** Reads the JSON file of a published Ghostyle, as text. Same origin only. */
       async ghostyleSource(entry) {
          const url = new URL(entry.url, baseUrl);
          if (url.origin !== origin) throw new CatalogueError('The Ghostyle file is on a different server. It is not read.');
          const text = await get(`${url.pathname}${url.search}`, { json: false });
-         if (Buffer.byteLength(text, 'utf8') > MAX_MODULE_BYTES) throw new CatalogueError('The Ghostyle file is too large.');
+         if (Buffer.byteLength(text, 'utf8') > MAX_GHOSTYLE_BYTES) throw new CatalogueError('The Ghostyle file is too large.');
          return text;
       },
       listResearch({ limit = 10, before } = {}) {

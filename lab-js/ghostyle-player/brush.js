@@ -1,104 +1,17 @@
 /**
  * @module ghostyle-player/brush
- * @description Brush of the Ghostyle Player: converts strokes to coordinates
- * relative to the face landmarks, and back. The geometry comes from the earlier
- * Face Brush tool by vecna (AGPL-3.0-only).
+ * @description
+ * Brush of the Ghostyle Editor. The brush places each pointer sample on the
+ * triangle of the MediaPipe mesh under the pointer, and writes it as a
+ * Ghostyle point: the nearest mesh vertex and an offset in thousandths of
+ * the UV map. A drag becomes a line, a click becomes a dot. The strokes are
+ * Ghostyle shapes, so the UV renderer paints them on the face.
  */
-const LEFT_EYE = [36, 37, 38, 39, 40, 41];
-const RIGHT_EYE = [42, 43, 44, 45, 46, 47];
+import { paintableTriangles } from '../face-paint-mesh.mjs';
+import { LIMITS, MAP_UNITS, MESH_POINT_COUNT, nearestPoint } from '../ghostyle-format.mjs';
 
-/** Returns the center of a set of landmark points. */
-function avg(points) {
-   let x = 0;
-   let y = 0;
-   for (const p of points) {
-      x += p.x;
-      y += p.y;
-   }
-   return { x: x / points.length, y: y / points.length };
-}
-
-/** Build a similarity frame (origin-less): eye centres, unit axes, scale. */
-function eyeFrame(positions) {
-   const le = avg(LEFT_EYE.map((i) => positions[i]));
-   const re = avg(RIGHT_EYE.map((i) => positions[i]));
-   const dx = re.x - le.x;
-   const dy = re.y - le.y;
-   const eyeDist = Math.max(1, Math.hypot(dx, dy));
-   const xhat = { x: dx / eyeDist, y: dy / eyeDist };
-   const yhat = { x: -xhat.y, y: xhat.x }; // +90°: down the face
-   return { le, re, eyeDist, xhat, yhat };
-}
-
-/** Finds the landmark used to anchor the pointer sample. */
-function nearestIndex(p, positions) {
-   let best = 0;
-   let bestD = Infinity;
-   for (let i = 0; i < positions.length; i++) {
-      const dx = positions[i].x - p.x;
-      const dy = positions[i].y - p.y;
-      const d = dx * dx + dy * dy;
-      if (d < bestD) {
-         bestD = d;
-         best = i;
-      }
-   }
-   return best;
-}
-
-/** Screen point -> face-relative sample {i,a,b}. */
-function toLocal(p, positions, frame) {
-   const i = nearestIndex(p, positions);
-   const anchor = positions[i];
-   const dx = p.x - anchor.x;
-   const dy = p.y - anchor.y;
-   const a = (dx * frame.xhat.x + dy * frame.xhat.y) / frame.eyeDist;
-   const b = (dx * frame.yhat.x + dy * frame.yhat.y) / frame.eyeDist;
-   return { i, a, b };
-}
-
-/** Face-relative sample -> screen point, using the CURRENT landmarks. */
-function toScreen(s, positions, frame) {
-   const anchor = positions[s.i];
-   const ux = frame.xhat.x * s.a + frame.yhat.x * s.b;
-   const uy = frame.xhat.y * s.a + frame.yhat.y * s.b;
-   return { x: anchor.x + frame.eyeDist * ux, y: anchor.y + frame.eyeDist * uy };
-}
-
-// ------------------------------ rendering ----------------------------------
-
-/** Reprojects and draws a stored stroke on the current face. */
-function paintStroke(ctx, stroke, positions, frame) {
-   const pts = stroke.samples.map((s) => toScreen(s, positions, frame));
-   if (!pts.length) return;
-   const width = Math.max(1, stroke.nWidth * frame.eyeDist);
-
-   ctx.save();
-   ctx.globalAlpha = stroke.alpha;
-   ctx.strokeStyle = stroke.color;
-   ctx.fillStyle = stroke.color;
-   ctx.lineWidth = width;
-   ctx.lineCap = 'round';
-   ctx.lineJoin = 'round';
-
-   if (pts.length === 1) {
-      ctx.beginPath();
-      ctx.arc(pts[0].x, pts[0].y, width / 2, 0, Math.PI * 2);
-      ctx.fill();
-   } else {
-      ctx.beginPath();
-      ctx.moveTo(pts[0].x, pts[0].y);
-      for (let i = 1; i < pts.length - 1; i++) {
-         const mx = (pts[i].x + pts[i + 1].x) / 2;
-         const my = (pts[i].y + pts[i + 1].y) / 2;
-         ctx.quadraticCurveTo(pts[i].x, pts[i].y, mx, my);
-      }
-      const last = pts[pts.length - 1];
-      ctx.lineTo(last.x, last.y);
-      ctx.stroke();
-   }
-   ctx.restore();
-}
+/** Shortest pointer movement, in camera pixels, that adds a point to a line. */
+export const SAMPLE_SPACING_PX = 2;
 
 /**
  * Finds the visible camera image inside a centered object-fit: contain layer.
@@ -119,17 +32,68 @@ export function containedFrame(bounds, width, height) {
 }
 
 /**
- * Creates the native brush and anchors each pointer sample to face landmarks.
- * @param {HTMLCanvasElement} canvas Dedicated brush layer.
- * @param {object} options Brush control readers and status callbacks.
- * @returns {object} Brush operations for rendering and editing.
+ * Finds the UV coordinate under a camera position. When two projected
+ * triangles cover the position, the one nearer to the camera wins.
+ * @param {{x: number, y: number}} position Position in camera pixels.
+ * @param {Array.<{x: number, y: number, z: (number|undefined)}>} mesh MediaPipe landmarks, normalised to the frame.
+ * @param {number} width Camera width in pixels.
+ * @param {number} height Camera height in pixels.
+ * @param {number[][]} uv UV coordinates of the mesh vertices.
+ * @param {number[][]} triangles Triangles that can carry paint.
+ * @returns {?{u: number, v: number, scale: number}} The UV coordinate, and the
+ *   thousandths of the UV map in one camera pixel at that place. Null outside the face.
  */
-export function createBrush(canvas, { settings, unavailable, changed }) {
+export function locateOnMesh(position, mesh, width, height, uv, triangles) {
+   let best = null;
+   for (const [a, b, c] of triangles) {
+      const A = mesh[a];
+      const B = mesh[b];
+      const C = mesh[c];
+      if (!A || !B || !C) continue;
+      const ax = A.x * width; const ay = A.y * height;
+      const bx = B.x * width; const by = B.y * height;
+      const cx = C.x * width; const cy = C.y * height;
+      const den = (by - cy) * (ax - cx) + (cx - bx) * (ay - cy);
+      if (Math.abs(den) < 1e-9) continue;
+      const wa = ((by - cy) * (position.x - cx) + (cx - bx) * (position.y - cy)) / den;
+      const wb = ((cy - ay) * (position.x - cx) + (ax - cx) * (position.y - cy)) / den;
+      const wc = 1 - wa - wb;
+      if (wa < -1e-9 || wb < -1e-9 || wc < -1e-9) continue;
+      const z = wa * (A.z ?? 0) + wb * (B.z ?? 0) + wc * (C.z ?? 0);
+      if (best && z >= best.z) continue;
+      const [ua, ub, uc] = [uv[a], uv[b], uv[c]];
+      const uvArea = Math.abs((ub[1] - uc[1]) * (ua[0] - uc[0]) + (uc[0] - ub[0]) * (ua[1] - uc[1])) * MAP_UNITS * MAP_UNITS;
+      best = {
+         u: wa * ua[0] + wb * ub[0] + wc * uc[0],
+         v: wa * ua[1] + wb * ub[1] + wc * uc[1],
+         z,
+         scale: Math.sqrt(uvArea / Math.abs(den)),
+      };
+   }
+   return best && { u: best.u, v: best.v, scale: best.scale };
+}
+
+/**
+ * Creates the brush. Pointer events arrive on the brush layer, which shows
+ * the camera mirrored.
+ * @param {HTMLCanvasElement} canvas Brush layer, with the camera dimensions.
+ * @param {object} options Brush settings and callbacks.
+ * @param {function(): {color: string, size: number, opacity: number}} options.settings
+ *   Colour, line width in camera pixels and opacity of a new stroke.
+ * @param {function(): ?object} options.getAtlas Returns the UV map, or null before it is loaded.
+ * @param {function(): void} options.unavailable Called when there is no face to paint on.
+ * @param {function(number): void} options.changed Called with the number of strokes after a change.
+ * @returns {object} Brush operations.
+ */
+export function createBrush(canvas, { settings, getAtlas, unavailable, changed }) {
    const strokes = [];
    let gesture = null;
-   let latest = null;
+   let mesh = null;
+   let triangles = null;
+   let version = 0;
+   let cached = { version: -1, shapes: [] };
 
-   /** Converts pointer coordinates from the mirrored preview to source pixels. */
+   /** Converts pointer coordinates from the mirrored preview to camera pixels. */
    function point(event) {
       const frame = containedFrame(canvas.getBoundingClientRect(), canvas.width, canvas.height);
       const x = (event.clientX - frame.left) / frame.scale;
@@ -138,92 +102,98 @@ export function createBrush(canvas, { settings, unavailable, changed }) {
       return { x: canvas.width - x, y };
    }
 
-   /** Commits the active pointer stroke when its gesture ends. */
+   /** Places a camera position on the face. */
+   function locate(position) {
+      const atlas = getAtlas();
+      if (!atlas || !mesh) return null;
+      triangles ??= paintableTriangles(atlas.triangles);
+      const found = locateOnMesh(position, mesh, canvas.width, canvas.height, atlas.uv, triangles);
+      return found && { ...found, point: nearestPoint(found.u, found.v, atlas.uv) };
+   }
+
+   /** Commits the active stroke when its gesture ends. */
    function finish(event) {
       if (!gesture || (event && gesture.pointerId !== event.pointerId)) return;
-      strokes.push(gesture.stroke);
+      strokes.push(gesture.shape);
       gesture = null;
+      version += 1;
       changed(strokes.length);
    }
 
    canvas.addEventListener('pointerdown', event => {
       if (gesture || event.button !== 0) return;
-      if (!latest) return unavailable();
+      if (!mesh || !getAtlas()) return unavailable();
       const position = point(event);
       if (!position) return;
+      const found = locate(position);
+      if (!found) return;
       event.preventDefault();
       canvas.setPointerCapture(event.pointerId);
       const { color, size, opacity } = settings();
+      const lineWidth = Math.round(Math.min(LIMITS.length, Math.max(0.1, size * found.scale)) * 10) / 10;
       gesture = {
          pointerId: event.pointerId,
-         stroke: {
-            color,
-            alpha: opacity,
-            nWidth: size / latest.frame.eyeDist,
-            samples: [toLocal(position, latest.positions, latest.frame)],
+         last: position,
+         shape: {
+            points: [found.point],
+            stroke: color,
+            lineWidth,
+            lineCap: 'round',
+            lineJoin: 'round',
+            ...(opacity < 1 && { globalAlpha: opacity }),
          },
       };
+      version += 1;
    });
    canvas.addEventListener('pointermove', event => {
-      if (gesture?.pointerId !== event.pointerId || !latest) return;
+      if (gesture?.pointerId !== event.pointerId) return;
       const position = point(event);
       if (!position) return;
-      const samples = gesture.stroke.samples;
-      const previous = toScreen(samples.at(-1), latest.positions, latest.frame);
-      if (Math.hypot(position.x - previous.x, position.y - previous.y) >= 2) {
-         samples.push(toLocal(position, latest.positions, latest.frame));
-      }
+      if (Math.hypot(position.x - gesture.last.x, position.y - gesture.last.y) < SAMPLE_SPACING_PX) return;
+      const found = locate(position);
+      if (!found) return;
+      gesture.shape.points.push(found.point);
+      gesture.last = position;
+      version += 1;
    });
    canvas.addEventListener('pointerup', finish);
    canvas.addEventListener('pointercancel', finish);
    canvas.addEventListener('lostpointercapture', finish);
 
    return {
-      /** Redraws all brush strokes over the latest landmarks and clears them when the face leaves. */
-      draw(positions) {
-         const ctx = canvas.getContext('2d');
-         ctx.clearRect(0, 0, canvas.width, canvas.height);
-         latest = positions?.length >= 68 ? { positions, frame: eyeFrame(positions) } : null;
-         if (!latest) return;
-         for (const stroke of strokes) paintStroke(ctx, stroke, positions, latest.frame);
-         if (gesture) paintStroke(ctx, gesture.stroke, positions, latest.frame);
+      /**
+       * Gives the brush the landmarks of the current frame.
+       * @param {?object[]} landmarks MediaPipe landmarks, or null when no face is found.
+       */
+      update(landmarks) {
+         mesh = landmarks?.length >= MESH_POINT_COUNT ? landmarks : null;
+      },
+      /** A number that changes each time the strokes change. */
+      get version() { return version; },
+      /**
+       * The strokes as Ghostyle shapes, the stroke in progress included.
+       * @returns {object[]} Shapes. The same array until the next change.
+       */
+      shapes() {
+         if (cached.version !== version) {
+            cached = { version, shapes: gesture ? [...strokes, gesture.shape] : strokes.slice() };
+         }
+         return cached.shapes;
       },
       /** Ends an active gesture when Brush is switched off. */
       finish,
       /** Removes the most recent stroke. */
       undo() {
          strokes.pop();
+         version += 1;
          changed(strokes.length);
       },
       /** Removes the current drawing. */
       clear() {
          gesture = null;
          strokes.length = 0;
+         version += 1;
          changed(0);
-      },
-      /** Exports a self-contained Ghostyle draft that can replay the current drawing. */
-      toSource() {
-         return [
-            '/**',
-            ' * ==Ghostyle==',
-            ' * @name Brush Sketch',
-            ' * @slug brush-sketch',
-            ' * @version 1.0.0',
-            ' * @author Ghostyle Player',
-            ' * @license AGPL-3.0-only',
-            ' * @description Face-anchored drawing from the Ghostyle Player brush.',
-            ' * ==/Ghostyle==',
-            ' */',
-            'const strokes = ' + JSON.stringify(strokes) + ';',
-            'const LEFT_EYE = ' + JSON.stringify(LEFT_EYE) + ';',
-            'const RIGHT_EYE = ' + JSON.stringify(RIGHT_EYE) + ';',
-            avg, eyeFrame, toScreen, paintStroke,
-            'export function onDraw(ctx, landmarks) {',
-            '   const positions = landmarks.positions;',
-            '   const frame = eyeFrame(positions);',
-            '   for (const stroke of strokes) paintStroke(ctx, stroke, positions, frame);',
-            '}',
-         ].join('\n\n');
       },
    };
 }

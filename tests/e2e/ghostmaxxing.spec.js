@@ -1,18 +1,31 @@
+import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
+import { stringifyGhostyle } from '../../lab-js/ghostyle-format.mjs';
 import { captureClipboardImages } from './helpers/workshop.js';
 
 const API = 'http://localhost:4040';
 const CORS = { 'access-control-allow-origin': '*' };
-const REMOTE_SOURCE = `/**
- * ==Ghostyle==
- * @name         Remote red
- * @author       api-test
- * ==/Ghostyle==
- */
-export function onDraw(ctx) {
-   ctx.fillStyle = '#ff0000';
-   ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
-}`;
+const atlas = JSON.parse(readFileSync('data/face_canonical_uv.json', 'utf8'));
+const bundled = JSON.parse(readFileSync('ghostyles.json', 'utf8')).map(entry => entry.id);
+
+// The mocked face: the UV map as a photograph, scaled into the frame.
+const FACE = { offset: 0.1, scale: 0.8 };
+const FACE_OVAL = [10, 338, 297, 332, 284, 251, 389, 356, 454, 323, 361, 288, 397, 365, 379, 378, 400, 377, 152, 148, 176, 149, 150, 136, 172, 58, 132, 93, 234, 127, 162, 21, 54, 103, 67, 109];
+const CHEEK = [0, 1].map(axis => [123, 101, 206, 187].reduce((sum, i) => sum + atlas.uv[i][axis], 0) / 4);
+
+/** The file that the test API serves for an id: the face oval in red. */
+function remoteFile(id) {
+   return stringifyGhostyle({
+      format: 'ghostyle/1',
+      id,
+      mesh: 'mediapipe-face-468',
+      description: 'Served by the test API.',
+      shapes: [{ points: FACE_OVAL, fill: '#ff0000' }],
+   });
+}
+
+/** A list entry of the test API. */
+const remote = (id, extra = {}) => ({ id, url: `/api/ghostyles/${id}/ghostyle.json`, ...extra });
 
 /**
  * Replaces the models with controlled observations. A frame taken from the
@@ -67,25 +80,20 @@ async function mockModels(page) {
          };
       `,
    }));
+   const mesh = atlas.uv.map(([u, v]) => ({ x: FACE.offset + FACE.scale * u, y: FACE.offset + FACE.scale * (1 - v), z: 0 }));
    await page.route('/lab-js/vendor/tasks-vision@0.10.35.js', route => route.fulfill({
       contentType: 'application/javascript',
       body: `
+         const MESH = ${JSON.stringify(mesh)};
          export class FilesetResolver { static async forVisionTasks() { return {}; } }
          export class FaceLandmarker {
             static async createFromOptions() {
                return { detectForVideo: () => ({
-                  faceLandmarks: window.gxRaw === null ? [] : [Array.from({ length: 478 }, (_, index) => ({
-                     x: 0.35 + 0.0006 * index, y: 0.3 + 0.0008 * index,
-                  }))],
+                  faceLandmarks: window.gxRaw === null ? [] : [MESH.map(point => ({ ...point }))],
                }) };
             }
          }
       `,
-   }));
-   // The bundled 2D demo needs real landmark helpers. Use a plain fill instead.
-   await page.route('/ghostyles/beauty-2d.js', route => route.fulfill({
-      contentType: 'application/javascript',
-      body: "export function onDraw(ctx) { ctx.fillStyle = '#00ff00'; ctx.fillRect(0, 0, 8, 8); }",
    }));
 }
 
@@ -94,8 +102,11 @@ async function mockApi(page, pages = null) {
    let listCalls = 0;
    await page.route(API + '/api/ghostyles**', route => {
       const url = new URL(route.request().url());
-      if (url.pathname.endsWith('/module.js')) {
-         return route.fulfill({ contentType: 'application/javascript', headers: CORS, body: REMOTE_SOURCE });
+      if (url.pathname.endsWith('/ghostyle.json')) {
+         const id = url.pathname.split('/').at(-2);
+         // `bad-file` serves the file of another Ghostyle.
+         const body = remoteFile(id === 'bad-file' ? 'remote-red' : id);
+         return route.fulfill({ contentType: 'application/json', headers: CORS, body });
       }
       if (!pages) return route.abort('connectionrefused');
       if (url.pathname === '/api/ghostyles') {
@@ -114,6 +125,20 @@ async function mockApi(page, pages = null) {
 }
 
 const state = page => page.evaluate(() => window.gstmxxTool.getState());
+
+/** Reads the most opaque pixel of the Ghostyle layer near the cheek of the mocked face. */
+function cheek(page) {
+   return page.locator('#ghostyle-3d').evaluate((canvas, { u, v, face }) => {
+      const x = Math.round(canvas.width * (face.offset + face.scale * u));
+      const y = Math.round(canvas.height * (face.offset + face.scale * (1 - v)));
+      const data = canvas.getContext('2d').getImageData(x - 2, y - 2, 5, 5).data;
+      let best = [0, 0, 0, 0];
+      for (let i = 0; i < data.length; i += 4) if (data[i + 3] > best[3]) best = [...data.slice(i, i + 4)];
+      return best;
+   }, { u: CHEEK[0], v: CHEEK[1], face: FACE });
+}
+
+const layerOpacity = page => page.locator('#ghostyle-3d').evaluate(canvas => getComputedStyle(canvas).opacity);
 
 /** Starts the camera and waits for the deck. */
 async function startDeck(page, path = '/ghostyle-showroom.html') {
@@ -159,17 +184,17 @@ test.describe('Ghostmaxxing tool', () => {
       await expect.poll(async () => (await state(page)).phase, { timeout: 20000 }).toBe('deck');
       const ready = await state(page);
       expect(ready.hasBaseline).toBe(true);
-      expect(ready.deckSize).toBe(7);
+      expect(ready.deckSize).toBe(bundled.length);
       await expect(page.locator('#gx-invite')).toBeHidden();
-      await expect(page.locator('#gx-count')).toHaveText('1 / 7');
+      await expect(page.locator('#gx-count')).toHaveText('1 / ' + bundled.length);
       await expect(page.locator('#gx-notice')).toHaveText('More Ghostyles could not be loaded. Showing the included ones.');
       await expect.poll(async () => (await state(page)).apiFailed).toBe(true);
-      // The authoring template is not offered as a look.
-      expect(await page.evaluate(() => window.gstmxxTool.getState().ghostyle)).not.toBe('00-template');
+      expect((await state(page)).ghostyle).toBe(bundled[0]);
+      await expect(page.locator('#gx-name')).toHaveText(bundled[0]);
    });
 
    test('explains swiping once, saves to the right and skips to the left', async ({ page }) => {
-      await mockApi(page);
+      await mockApi(page, [{ items: ['remote-a', 'remote-b', 'remote-c', 'remote-d'].map(id => remote(id)), next_cursor: null }]);
       await startDeck(page);
 
       await expect(page.locator('#gx-coach')).toBeVisible();
@@ -177,6 +202,7 @@ test.describe('Ghostmaxxing tool', () => {
       await expect(page.locator('#gx-coach')).toContainText('Left shows the next one.');
       await page.locator('#gx-coach-close').click();
       await expect(page.locator('#gx-coach')).toBeHidden();
+      await expect.poll(async () => (await state(page)).deckSize).toBe(bundled.length + 4);
 
       const first = (await state(page)).ghostyle;
       await drag(page, 0.45);
@@ -219,67 +245,60 @@ test.describe('Ghostmaxxing tool', () => {
       expect((await state(page)).saved).toHaveLength(2);
    });
 
-   test('appends Ghostyles from the API, rejects foreign modules and applies the colour override', async ({ page }) => {
+   test('appends Ghostyles from the API, rejects foreign URLs and wrong files, and inverts the colours', async ({ page }) => {
       await page.addInitScript(() => localStorage.setItem('ghostmaxxing-swipe-coach-seen', 'true'));
       const api = await mockApi(page, [
          {
             items: [
-               { id: 'remote-red', name: 'Remote red', url: '/api/ghostyles/remote-red/module.js', author: 'api-test' },
-               { id: 'foreign', name: 'Foreign', url: 'https://evil.example/x.js' },
-               { id: 'bad-sum', name: 'Bad checksum', url: '/api/ghostyles/bad-sum/module.js', sha256: '0'.repeat(64) },
+               remote('remote-red', { author: 'api-test', description: 'From the list.', measured: { escape_rate: 0.42, threshold: 0.6, tool: 'ghostyle-fuzz' } }),
+               { id: 'foreign', url: 'https://evil.example/x.json' },
+               remote('Not_An_Id'),
+               remote('bad-file'),
             ],
             next_cursor: 'page-2',
          },
-         { items: [{ id: 'remote-two', name: 'Remote two', url: '/api/ghostyles/remote-two/module.js' }], next_cursor: null },
+         { items: [remote('remote-two')], next_cursor: null },
       ]);
       await startDeck(page);
 
-      // 7 bundled + 2 accepted from the first page. The foreign module is dropped.
-      await expect.poll(async () => (await state(page)).deckSize).toBe(9);
+      // The bundled Ghostyles, then the two valid entries of the first page, then the second page.
+      await expect.poll(async () => (await state(page)).deckSize).toBeGreaterThanOrEqual(bundled.length + 2);
       await expect(page.locator('#gx-notice')).not.toContainText('could not be loaded');
-
-      for (let index = 0; index < 7; index += 1) {
+      for (let index = 0; index < bundled.length; index += 1) {
          await page.keyboard.press('ArrowLeft');
          await expect.poll(async () => (await state(page)).index).toBe(index + 1);
       }
       await expect.poll(async () => (await state(page)).ghostyle).toBe('remote-red');
-      // Getting close to the end loaded the second page.
-      await expect.poll(async () => (await state(page)).deckSize).toBe(10);
+      await expect.poll(async () => (await state(page)).deckSize).toBe(bundled.length + 3);
       expect((await state(page)).apiExhausted).toBe(true);
       expect(api.calls()).toBe(2);
+      await expect.poll(() => cheek(page)).toEqual([255, 0, 0, 255]);
 
-      const pixel = () => page.locator('#ghostyle-2d').evaluate(canvas => {
-         const context = canvas.getContext('2d');
-         return [...context.getImageData(canvas.width / 2, canvas.height / 2, 1, 1).data];
-      });
-      await expect.poll(pixel).toEqual([255, 0, 0, 255]);
-
-      // Info comes from the list entry.
+      // Info comes from the file, then from the list entry.
       await page.locator('#gx-open-info').click();
       await expect(page.locator('[data-i18n="gx_guide"]')).toHaveAttribute('href', '/docs/guides/ghostyle-showroom.html');
-      await expect(page.locator('#gx-info-title')).toHaveText('Remote red');
+      await expect(page.locator('#gx-info-title')).toHaveText('remote-red');
+      await expect(page.locator('#gx-info-description')).toHaveText('Served by the test API.');
       await expect(page.locator('#gx-info-facts')).toContainText('api-test');
       await expect(page.locator('#gx-info-facts')).toContainText('Loaded from the Ghostyle list');
-
-      // Colour wheel: the bottom of the ring is hue 180.
-      await page.locator('#gx-open-colours').click();
-      await expect(page.locator('#gx-sheet-info')).toBeHidden();
-      const wheel = await page.locator('#gx-wheel').boundingBox();
-      await page.mouse.click(wheel.x + wheel.width / 2, wheel.y + wheel.height - 6);
-      await expect.poll(async () => (await state(page)).colour).toMatch(/^#[0-9a-f]{6}$/);
-      await expect(page.locator('#gx-wheel')).toHaveAttribute('aria-valuenow', '180');
-      await expect.poll(async () => {
-         const [red, green, blue, alpha] = await pixel();
-         return alpha === 255 && red < 60 && green > 150 && blue > 150;
-      }).toBe(true);
-      await page.locator('#gx-colours-reset').click();
-      await expect.poll(pixel).toEqual([255, 0, 0, 255]);
-      expect((await state(page)).colour).toBeNull();
+      await expect(page.locator('#gx-info-facts')).toContainText('Escaped in 42% of test poses at threshold 0.60');
       await page.keyboard.press('Escape');
+      await expect(page.locator('#gx-sheet-info')).toBeHidden();
 
-      // The entry whose checksum does not match is skipped with a message.
+      // Invert gives the opposite colour of each painted pixel.
+      await page.locator('#gx-invert').click();
+      await expect(page.locator('#gx-invert')).toHaveAttribute('aria-pressed', 'true');
+      await expect(page.locator('#gx-notice')).toHaveText('Colours inverted. The reading is taken with the inverted colours.');
+      await expect.poll(() => cheek(page)).toEqual([0, 255, 255, 255]);
+      expect((await state(page)).invert).toBe(true);
+      await page.locator('#gx-invert').click();
+      await expect(page.locator('#gx-notice')).toHaveText('The Ghostyle has its own colours.');
+      await expect.poll(() => cheek(page)).toEqual([255, 0, 0, 255]);
+      expect((await state(page)).invert).toBe(false);
+
+      // A file with another id is skipped with a message.
       await page.keyboard.press('ArrowLeft');
-      await expect(page.locator('#gx-notice')).toHaveText('“Bad checksum” could not be loaded.');
+      await expect(page.locator('#gx-notice')).toHaveText('“bad-file” could not be loaded.');
       await expect.poll(async () => (await state(page)).ghostyle).toBe('remote-two');
    });
 
@@ -314,7 +333,7 @@ test.describe('Ghostmaxxing tool', () => {
       await expect(reading).toHaveAttribute('data-status', 'matched');
       await expect(page.locator('#gx-reading-value')).toHaveText('0.00');
       await expect(page.locator('#gx-card')).toHaveAttribute('data-guide', 'visible');
-      await expect.poll(() => page.locator('#ghostyle-2d').evaluate(canvas => getComputedStyle(canvas).opacity)).toBe('0.6');
+      await expect.poll(() => layerOpacity(page)).toBe('0.6');
       await page.evaluate(() => { window.gxRaw = 0.7; });
       await expect(reading).toHaveAttribute('data-status', 'far');
 
@@ -333,11 +352,12 @@ test.describe('Ghostmaxxing tool', () => {
 
    test('opens a share link', async ({ page }) => {
       await page.addInitScript(() => localStorage.setItem('ghostmaxxing-swipe-coach-seen', 'true'));
-      await mockApi(page, [{ items: [{ id: 'remote-red', name: 'Remote red', url: '/api/ghostyles/remote-red/module.js' }] }]);
+      await mockApi(page, [{ items: [remote('remote-red')] }]);
 
-      await startDeck(page, '/ghostyle-showroom.html?ghostyle=uv-stripes&colour=ff0000');
-      expect(await state(page)).toMatchObject({ ghostyle: 'uv-stripes', colour: '#ff0000' });
-      await expect(page.locator('#gx-name')).toHaveText('UV Stripes');
+      // A link from the colour version keeps working: the colour is ignored.
+      await startDeck(page, `/ghostyle-showroom.html?ghostyle=${bundled[1]}&colour=ff0000`);
+      expect(await state(page)).toMatchObject({ ghostyle: bundled[1], invert: false });
+      await expect(page.locator('#gx-name')).toHaveText(bundled[1]);
 
       // A Ghostyle that is not bundled is fetched by id.
       await startDeck(page, '/ghostyle-showroom.html?ghostyle=remote-red');
@@ -353,42 +373,50 @@ test.describe('Ghostmaxxing tool', () => {
    test('copies the current camera image and visible Ghostyle with a footer', async ({ page }) => {
       await captureClipboardImages(page);
       await page.addInitScript(() => localStorage.setItem('ghostmaxxing-swipe-coach-seen', 'true'));
-      await mockApi(page, [{ items: [{ id: 'remote-red', name: 'Remote red', url: '/api/ghostyles/remote-red/module.js' }] }]);
+      await mockApi(page, [{ items: [remote('remote-red')] }]);
       await startDeck(page, '/ghostyle-showroom.html?ghostyle=remote-red');
       await expect.poll(async () => (await state(page)).ghostyle).toBe('remote-red');
-      await expect.poll(() => page.locator('#ghostyle-2d').evaluate(canvas => canvas.width)).toBeGreaterThan(0);
-      await page.evaluate(() => {
+      await expect.poll(() => cheek(page)).toEqual([255, 0, 0, 255]);
+      await page.evaluate(({ u, v, face }) => {
+         const video = document.getElementById('video');
+         window.copySamplePoint = [
+            Math.round(video.videoWidth * (face.offset + face.scale * u)),
+            Math.round(video.videoHeight * (face.offset + face.scale * (1 - v))),
+         ];
          window.footerLines = [];
          const fillText = CanvasRenderingContext2D.prototype.fillText;
          CanvasRenderingContext2D.prototype.fillText = function (text, ...args) {
             window.footerLines.push(text);
             return fillText.call(this, text, ...args);
          };
-      });
+      }, { u: CHEEK[0], v: CHEEK[1], face: FACE });
 
       await page.locator('#gx-copy').click();
       await expect(page.locator('#gx-notice')).toHaveText('Image in clipboard');
       const copied = await page.evaluate(() => ({ image: window.copiedImages[0], lines: window.footerLines }));
-      expect(copied.image.text).toBe('Ghostmaxxing · https://ghostmaxxing.vecna.eu/\nGhostyle Remote red');
-      expect(copied.lines).toEqual(expect.arrayContaining(['Ghostmaxxing · https://ghostmaxxing.vecna.eu/', 'Ghostyle Remote red']));
+      expect(copied.image.text).toBe('Ghostmaxxing · https://ghostmaxxing.vecna.eu/\nGhostyle remote-red');
+      expect(copied.lines).toEqual(expect.arrayContaining(['Ghostmaxxing · https://ghostmaxxing.vecna.eu/', 'Ghostyle remote-red']));
       expect(copied.image.height).toBeGreaterThan(copied.image.videoHeight);
       expect(copied.image.footerPixel).toEqual([16, 13, 10, 255]);
-      expect(copied.image.framePixel).toEqual([255, 0, 0, 255]);
+      const [red, green, blue] = copied.image.samplePixel;
+      expect(red).toBeGreaterThan(200);
+      expect(green).toBeLessThan(60);
+      expect(blue).toBeLessThan(60);
 
       await page.locator('#gx-makeup').click();
-      await expect.poll(() => page.locator('#ghostyle-2d').evaluate(canvas => getComputedStyle(canvas).opacity)).toBe('0.6');
+      await expect.poll(() => layerOpacity(page)).toBe('0.6');
       await page.locator('#gx-copy').click();
       await expect.poll(() => page.evaluate(() => window.copiedImages.length)).toBe(2);
-      const faded = await page.evaluate(() => window.copiedImages[1].framePixel);
+      const faded = await page.evaluate(() => window.copiedImages[1].samplePixel);
       expect(faded[0]).toBeGreaterThanOrEqual(153);
-      expect(faded).not.toEqual(copied.image.framePixel);
+      expect(faded).not.toEqual(copied.image.samplePixel);
 
       await page.evaluate(() => { window.gxRaw = null; });
       await expect(page.locator('#gx-card')).toHaveAttribute('data-guide', 'hidden');
-      await expect.poll(() => page.locator('#ghostyle-2d').evaluate(canvas => getComputedStyle(canvas).opacity)).toBe('0');
+      await expect.poll(() => layerOpacity(page)).toBe('0');
       await page.locator('#gx-copy').click();
       await expect.poll(() => page.evaluate(() => window.copiedImages.length)).toBe(3);
-      expect(await page.evaluate(() => window.copiedImages[2].framePixel)).not.toEqual(copied.image.framePixel);
+      expect(await page.evaluate(() => window.copiedImages[2].samplePixel)).not.toEqual(copied.image.samplePixel);
    });
 
    test('downloads the image when clipboard and sharing are unavailable', async ({ page }) => {
@@ -423,8 +451,8 @@ test.describe('Ghostmaxxing tool', () => {
 
 test('opens a Showroom share link on a small screen', async ({ page }) => {
    await page.setViewportSize({ width: 320, height: 568 });
-   await page.goto('/ghostyle-showroom.html?ghostyle=uv-stripes&colour=ff0000');
-   await expect(page).toHaveURL(/ghostyle-showroom\.html\?ghostyle=uv-stripes&colour=ff0000$/);
+   await page.goto(`/ghostyle-showroom.html?ghostyle=${bundled[1]}`);
+   await expect(page).toHaveURL(new RegExp(`ghostyle-showroom\\.html\\?ghostyle=${bundled[1]}$`));
    await expect(page.getByRole('heading', { name: 'Ghostyle Showroom' })).toBeVisible();
    const target = await page.locator('.gx-target').boundingBox();
    const text = await page.locator('.gx-invite__text').boundingBox();
