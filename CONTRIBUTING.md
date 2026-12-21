@@ -33,7 +33,7 @@ These things do not come through a pull request:
 - A security problem: read [SECURITY.md](SECURITY.md).
 - A result of the Ghostyle Fuzzer: publish the summary from the fuzzer page to [Public Research](https://ghostmaxxing.vecna.eu/research.html).
 - A clip of your makeup: upload it from the Makeup Lab or the Ghostyle Editor.
-- Information about a face-recognition system in use: use the confidential reporting channel. Read the [NINA reporting guidance](https://sindacato.nina.watch/en/ghostati/report/).
+- Information about a face-recognition system in use: [Make a Confidential Disclosure](https://raccontaci.nina.watch/#/submission?context=9c38a82e-5575-4083-8de5-f7cc132350d4). Read the [NINA safety check-up](https://sindacato.nina.watch/en/ghostati/report/) first.
 
 ## Add a Ghostyle
 

@@ -1210,9 +1210,9 @@ msgstr ""
 
 #. Glossary: deployment.
 #. key: report_deployment_title
-#. it: Segnala un deployment
+#. it: Divulgazione riservata
 #: lab.html:175
-msgid "Report a deployment"
+msgid "Confidential Disclosure"
 msgstr ""
 
 #. Glossary: face recognition.
@@ -1220,6 +1220,12 @@ msgstr ""
 #. it: Dove il riconoscimento facciale appare nello spazio pubblico, chi lo gestisce, che aspetto ha.
 #: lab.html:175
 msgid "Where face recognition appears in public space, who runs it, what it looks like."
+msgstr ""
+
+#. key: safety_check_up_first
+#. it: Controllo di sicurezza prima
+#: lab.html:175
+msgid "Safety check-up first"
 msgstr ""
 
 #. key: shared_gallery_title
@@ -1303,7 +1309,7 @@ msgstr ""
 #. key: initiative_note
 #. it: Software indipendente usato da Ghòstati!, l'iniziativa del Sindacato Universale di NINA che organizza workshop e gestisce le segnalazioni.
 #: lab.html:199
-msgid "Independent software used by Ghòstati!, the initiative of NINA’s Universal Union that organises workshops and handles whistleblowing reports."
+msgid "Independent software used by Ghòstati!, the initiative of NINA’s Universal Union that organises workshops and handles Confidential Disclosure."
 msgstr ""
 
 #. key: main_nav_label
@@ -2696,9 +2702,9 @@ msgstr ""
 
 #. Glossary: workshops, match.
 #. key: homepage_small_html
-#. it: Pensato per <a href="https://sindacato.nina.watch/it/blog/ghostati-workshop-ottobre-2026/">workshop</a> pratici e auto-esperimenti: verifica di persona quando un look ferma un match, nelle tue condizioni — non è una promessa che funzionerà ovunque.
+#. it: Pensato per <a href="https://sindacato.nina.watch/en/blog/how-to-run-a-ghostati-workshop/">workshop</a> pratici e auto-esperimenti: verifica di persona quando un look ferma un match, nelle tue condizioni — non è una promessa che funzionerà ovunque.
 #: index.html:50
-msgid "Built for hands-on <a href=\"https://sindacato.nina.watch/en/blog/ghostati-workshop-october-2026/\">workshops</a> and self-experiments: see for yourself when a look stops a match, under your own conditions — not a promise that it will hold anywhere else."
+msgid "Built for hands-on <a href=\"https://sindacato.nina.watch/en/blog/how-to-run-a-ghostati-workshop/\">workshops</a> and self-experiments: see for yourself when a look stops a match, under your own conditions — not a promise that it will hold anywhere else."
 msgstr ""
 
 #. key: open_lab_link_html

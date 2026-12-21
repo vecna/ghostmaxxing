@@ -2,7 +2,7 @@
   {
     "source": "index.body.html",
     "output": "docs/index.html",
-    "title": "Documentation — Ghostmaxxing",
+    "title": "Documentation",
     "description": "Choose a primary or advanced tool. Start with Ghostyle Showroom to try digital makeup with your camera.",
     "section": "tools",
     "mainClass": "docs-main--landing"
@@ -10,7 +10,7 @@
   {
     "source": "ghostyle-showroom.body.html",
     "output": "docs/guides/ghostyle-showroom.html",
-    "title": "Use Ghostyle Showroom — Ghostmaxxing",
+    "title": "Use Ghostyle Showroom",
     "section": "tools",
     "description": "Try digital makeup with your camera. Change the colours and save patterns you want to test again.",
     "mainClass": "docs-main--guide"
@@ -18,7 +18,7 @@
   {
     "source": "lab.body.html",
     "output": "docs/guides/lab.html",
-    "title": "Use the Makeup Lab — Ghostmaxxing",
+    "title": "Use the Makeup Lab",
     "description": "Test real makeup. Compare your face before and after you apply it, alone or in a workshop.",
     "section": "tools",
     "mainClass": "docs-main--guide"
@@ -26,7 +26,7 @@
   {
     "source": "localfuzzer.body.html",
     "output": "docs/guides/localfuzzer.html",
-    "title": "Use the Ghostyle Fuzzer — Ghostmaxxing",
+    "title": "Use the Ghostyle Fuzzer",
     "description": "Test many patterns on a video of your face. Compare the results across different head positions. Install Docker to run the fuzzer on your computer.",
     "section": "tools",
     "mainClass": "docs-main--guide"
@@ -34,7 +34,7 @@
   {
     "source": "localfuzzer-report.body.html",
     "output": "docs/guides/localfuzzer-report.html",
-    "title": "Read a Ghostyle Fuzzer report — Ghostmaxxing",
+    "title": "Read a Ghostyle Fuzzer report",
     "description": "The numbers and the views of a Ghostyle Fuzzer report: escape rate, lost rate, dAtlas, pose map, fuzz matrix.",
     "section": "tools",
     "mainClass": "docs-main--guide"
@@ -42,7 +42,7 @@
   {
     "source": "realtime.body.html",
     "output": "docs/guides/realtime.html",
-    "title": "Use the Makeup Inspector — Ghostmaxxing",
+    "title": "Use the Makeup Inspector",
     "description": "Measure how each step of real makeup changes the distance from your starting image.",
     "section": "tools",
     "mainClass": "docs-main--guide"
@@ -50,7 +50,7 @@
   {
     "source": "ghostyle-player.body.html",
     "output": "docs/guides/ghostyle-player.html",
-    "title": "Use the Ghostyle Editor — Ghostmaxxing",
+    "title": "Use the Ghostyle Editor",
     "description": "Draw a pattern with the brush or edit its code. Preview it on your face.",
     "section": "tools",
     "mainClass": "docs-main--guide"
@@ -58,7 +58,7 @@
   {
     "source": "ghostyle-transfer.body.html",
     "output": "docs/guides/ghostyle-transfer.html",
-    "title": "Use Ghostyle Transfer — Ghostmaxxing",
+    "title": "Use Ghostyle Transfer",
     "description": "Create a pattern from two photos of the same face, one with makeup and one without.",
     "section": "tools",
     "mainClass": "docs-main--guide"
@@ -66,7 +66,7 @@
   {
     "source": "video-loader.body.html",
     "output": "docs/guides/video-loader.html",
-    "title": "Use the Video Analyser — Ghostmaxxing",
+    "title": "Use the Video Analyser",
     "description": "Compare frames in a recorded makeup session and export a report.",
     "section": "tools",
     "mainClass": "docs-main--guide"
@@ -74,7 +74,7 @@
   {
     "source": "ghostyle.body.html",
     "output": "docs/understand/ghostyle.html",
-    "title": "What is a Ghostyle? — Ghostmaxxing",
+    "title": "What is a Ghostyle?",
     "description": "A Ghostyle is a digital makeup pattern. The tools draw it on your face in the camera image.",
     "section": "understand",
     "definedTerm": {
@@ -86,7 +86,7 @@
   {
     "source": "understand-results.body.html",
     "output": "docs/understand/index.html",
-    "title": "Understand the results — Ghostmaxxing",
+    "title": "Understand the results",
     "description": "How to read a distance, the match threshold of 0.60 and the colours, and why a result is not a guarantee against other systems.",
     "section": "understand",
     "mainClass": "docs-main--guide"
@@ -94,7 +94,7 @@
   {
     "source": "face-recognition.body.html",
     "output": "docs/understand/face-recognition.html",
-    "title": "How face recognition works — Ghostmaxxing",
+    "title": "How face recognition works",
     "description": "The five steps of the face-api model: image, detection, landmarks, descriptor and comparison.",
     "section": "understand",
     "mainClass": "docs-main--guide"
@@ -102,7 +102,7 @@
   {
     "source": "glossary.body.html",
     "output": "docs/glossary/index.html",
-    "title": "Glossary — Ghostmaxxing",
+    "title": "Glossary",
     "description": "One definition for each technical term that the Ghostmaxxing tools and guides use.",
     "section": "glossary",
     "mainClass": "docs-main--guide"
@@ -110,71 +110,71 @@
   {
     "source": "develop.body.html",
     "output": "docs/develop/index.html",
-    "title": "Develop — Ghostmaxxing",
+    "title": "Develop",
     "description": "Where to start to write a Ghostyle or change the code of the tools.",
     "section": "develop"
   },
   {
     "source": "develop-ghostyle-authoring.body.html",
     "output": "docs/develop/ghostyle-authoring.html",
-    "title": "Write a Ghostyle — Ghostmaxxing",
+    "title": "Write a Ghostyle",
     "description": "The file format of a Ghostyle: points, shapes, colours, list entry, checks and review rules.",
     "section": "develop"
   },
   {
     "source": "develop-makeup-inspector.body.html",
     "output": "docs/develop/makeup-inspector.html",
-    "title": "How the Makeup Inspector measures — Ghostmaxxing",
+    "title": "How the Makeup Inspector measures",
     "description": "The pipeline, the algorithms and the source of each threshold in the Makeup Inspector.",
     "section": "develop"
   },
   {
     "source": "develop-video-analyser.body.html",
     "output": "docs/develop/video-analyser.html",
-    "title": "How the Video Analyser measures — Ghostmaxxing",
+    "title": "How the Video Analyser measures",
     "description": "The baseline, the model signals, the events, the report and the technical log of the Video Analyser.",
     "section": "develop"
   },
   {
     "source": "develop-upload-and-receipts.body.html",
     "output": "docs/develop/upload-and-receipts.html",
-    "title": "Upload, consent and receipts — Ghostmaxxing",
+    "title": "Upload, consent and receipts",
     "description": "The contract between the browser and the server for a clip: recording, consent, upload, receipt and deletion.",
     "section": "develop"
   },
   {
     "source": "maintain.body.html",
     "output": "docs/maintain/index.html",
-    "title": "Maintain — Ghostmaxxing",
+    "title": "Maintain",
     "description": "Each maintenance script of Ghostmaxxing: its command, its options and the files that it changes.",
     "section": "maintain"
   },
   {
     "source": "maintain-lab-capture.body.html",
     "output": "docs/maintain/lab-capture.html",
-    "title": "lab-capture.cjs — Ghostmaxxing",
+    "title": "lab-capture.cjs",
     "description": "Draw the lab layers on a picture, measure the distance between two pictures and make the workshop screenshots.",
     "section": "maintain"
   },
   {
     "source": "maintain-ghostyle-fuzzer.body.html",
     "output": "docs/maintain/ghostyle-fuzzer.html",
-    "title": "Ghostyle Fuzzer image — Ghostmaxxing",
+    "title": "Ghostyle Fuzzer image",
     "description": "What the Ghostyle Fuzzer Docker image contains, how to build and test it, and how it is published.",
     "section": "maintain"
   },
   {
     "source": "maintain-globaleaks-channels.body.html",
     "output": "docs/maintain/globaleaks-channels.html",
-    "title": "GlobaLeaks channels — Ghostmaxxing",
-    "description": "The five questionnaires of the confidential reporting channel that NINA operates.",
+    "title": "GlobaLeaks channels",
+    "description": "The five questionnaires of the Confidential Disclosure channel that NINA operates.",
     "section": "maintain"
   },
   {
     "source": "maintain-receiving-submissions.body.html",
     "output": "docs/maintain/receiving-submissions.html",
-    "title": "Receiving submissions — Ghostmaxxing",
-    "description": "Why the questionnaires of the reporting channel have this form, and the draft protocol to handle a report.",
+    "title": "Receiving submissions",
+    "description": "Why the questionnaires of the Confidential Disclosure channel have this form, and the draft protocol to handle a report.",
     "section": "maintain"
   }
 ]

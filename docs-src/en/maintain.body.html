@@ -43,7 +43,7 @@
             <ul>
               <li><a href="/docs/maintain/lab-capture.html">lab-capture.cjs</a>: draw the lab layers on a picture, measure a distance, make the workshop screenshots. Distances at or below 0.60 use the match colour.</li>
               <li><a href="/docs/maintain/ghostyle-fuzzer.html">Ghostyle Fuzzer</a>: the Docker image, its build and its publication. The fuzzer scores full-precision distances above 0.60 as escapes and recomputes scores from stored rows when it generates a report. Older rows may contain rounded distances.</li>
-              <li><a href="/docs/maintain/globaleaks-channels.html">GlobaLeaks channels</a>: the questionnaires of the reporting channel at NINA.</li>
+              <li><a href="/docs/maintain/globaleaks-channels.html">GlobaLeaks channels</a>: the questionnaires of the Confidential Disclosure channel at NINA.</li>
               <li><a href="/docs/maintain/receiving-submissions.html">Receiving submissions</a>: how the recipients handle a report.</li>
             </ul>
           </section>
@@ -65,11 +65,12 @@
 
               <article class="docs-maintenance-item" id="build-functional-docs"><h3>build-functional-docs.cjs</h3>
                 <p><code>npm run docs:functional</code>. No options.</p>
-                <p>Reads <code>docs-src/en/pages.json</code> and the <code>*.body.html</code> files. Adds the site header, the documentation menu and the footer.</p>
+                <p>Reads <code>docs-src/en/pages.json</code> and the <code>*.body.html</code> files. Adds the site header, the documentation menu and the footer, including the Universal Union blog links. Uses each page title for both HTML and Open Graph.</p>
                 <p>An entry in <code>pages.json</code> can have <code>definedTerm</code> (<code>name</code>, <code>description</code>): the page then declares that term in its structured data.</p>
                 <p>Changes: each <code>output</code> file in <code>pages.json</code>, below <code>docs/</code>. Git ignores these files.</p></article>
 
               <article class="docs-maintenance-item" id="jsdoc"><h3>JSDoc and enrich-jsdoc-seo.cjs</h3>
+                <p>The enrichment script uses the page title without a project suffix for HTML and Open Graph.</p>
                 <p><code>npm run docs</code>. No options. The configuration is <code>jsdoc.clean.json</code>. The home page is <code>JSDOC_index.md</code>. The files in <code>tutorials/</code> become tutorial pages.</p>
                 <p>Changes: <code>docs/jsdoc/</code>. <code>npm run docs:clean</code> deletes that folder only.</p></article>
 
@@ -97,7 +98,7 @@
                   <li><code>npm run validate:projects</code> checks <code>projects/PROJECTS.json</code> and the images in <code>images/projects/</code>. Changes: no files.</li>
                   <li><code>npm run update:projects</code> validates, then fills <code>projects/templates/projects.template.html</code>. Changes: <code>projects/index.html</code>.</li>
                   <li><code>npm run update:references</code> validates <code>references/REFERENCES.json</code>, then fills <code>references/templates/references.template.html</code>. Changes: <code>references/index.html</code>.</li>
-                  <li><code>npm run update:genealogy</code> runs <code>scripts-dev/build-genealogy.py</code>. It reads the two JSON files. It stops if an entry has a <code>target</code> that the script does not know. Changes: <code>genealogy.html</code>, <code>styles/genealogy.css</code>.</li>
+                  <li><code>npm run update:genealogy</code> runs <code>scripts-dev/build-genealogy.py</code>. It reads the two JSON files, sets the page title without a project suffix and adds the footer with Universal Union blog links. It stops if an entry has a <code>target</code> that the script does not know. Changes: <code>genealogy.html</code>, <code>styles/genealogy.css</code>.</li>
                 </ul>
                 <p>No options. Edit the JSON files and the templates, not the output files.</p></article>
 
@@ -182,7 +183,7 @@
                 <p><code>python3 scripts-dev/false-positives/synthetic/generate-faces.py all --weights &lt;file&gt;</code> makes the synthetic face set of version 0.1. It needs PyTorch and weights that are not in the repository: see <code>scripts-dev/false-positives/synthetic/README.md</code>.</p>
                 <p>Changes: <code>measurements.json</code>, <code>results.json</code> and <code>composites/</code> in the face set folder; <code>research-false-positives.html</code>. The face sets are not in this repository. The backend keeps them and serves the synthetic ones at <code>/api/research/</code>, so the pictures of the method page need the backend. The format of a face set is in <code>tutorials/face-sets.md</code> of the backend repository.</p>
                 <p><strong>Face sets of real persons.</strong> The backend makes them with <code>npm run export:face-sets</code>. Each identity has one frontal picture and 0 to 8 other pictures with measured head angles. The script gives each picture the name of a pose from its angles (below 8 degrees the head is not turned) and also groups the probes by the head turn from the frontal picture. The folder and these files are private: <code>measurements.json</code> has the face descriptors, <code>results.json</code> has a row for each person. <code>measure</code> saves no painted picture. <code>analyse</code> also writes <code>results.public.json</code>: sums, rates and histograms only. It is the one file that you can publish. There is no public file below 10 identities, and a group below 5 probes shows its size only. <code>page --dataset</code> refuses a face set of real persons, because the page shows the pictures of that face set.</p>
-                <p><strong>The method page.</strong> <code>/research-false-positives.html</code> is version 0.2. The consent text of the face sets links to it, thus it tells a volunteer what happens to the pictures. To put the numbers of the real persons on the page, copy <code>results.public.json</code> from the export folder to <code>data/false-positives/results.public.json</code> and run <code>page</code>. The script refuses a file that is not a public results file. The page then has two sets of results and a comparison. It shows no picture of a real person. Without the file, the page says that there is no result with real persons yet. The numbers 9 pictures, 30 days, 10 persons and 5 probes in the text come from the code, but the 30 days are a copy of <code>PENDING_DAYS</code> of the backend: change the two together.</p>
+                <p><strong>The method page.</strong> The generated page title has no project suffix. <code>/research-false-positives.html</code> is version 0.2. The consent text of the face sets links to it, thus it tells a volunteer what happens to the pictures. To put the numbers of the real persons on the page, copy <code>results.public.json</code> from the export folder to <code>data/false-positives/results.public.json</code> and run <code>page</code>. The script refuses a file that is not a public results file. The page then has two sets of results and a comparison. It shows no picture of a real person. Without the file, the page says that there is no result with real persons yet. The numbers 9 pictures, 30 days, 10 persons and 5 probes in the text come from the code, but the 30 days are a copy of <code>PENDING_DAYS</code> of the backend: change the two together.</p>
                 <p>When a person deletes a face set, the backend removes the pictures from each export and deletes <code>measurements.json</code> and <code>results.json</code> there. Run <code>measure</code> and <code>analyse</code> again. Do the analysis in the export folder of the backend, not on a copy: the backend cannot clean a copy.</p></article>
 
               <article class="docs-maintenance-item" id="mark-ai-images"><h3>mark-ai-images.cjs</h3>

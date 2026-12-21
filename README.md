@@ -1,6 +1,6 @@
 # Ghostmaxxing
 <!-- coverage-badge:start -->
-[![Unit Test Coverage](https://img.shields.io/badge/coverage-62.43%25-yellow)](coverage/)
+[![Unit Test Coverage](https://img.shields.io/badge/coverage-85.56%25-green)](coverage/)
 <!-- coverage-badge:end -->
 
 [![CI](https://github.com/vecna/ghostmaxxing/actions/workflows/ci.yml/badge.svg)](https://github.com/vecna/ghostmaxxing/actions/workflows/ci.yml)
@@ -79,7 +79,7 @@ The interface strings for English, Italian and Portuguese are in `lab-js/i18n.js
 
 ## Reports about face recognition in public space
 
-Share information about how face recognition is used through the confidential reporting channel. Read the [reporting guidance from NINA's Universal Union](https://sindacato.nina.watch/en/ghostati/report/).
+Share information about how face recognition is used through [Confidential Disclosure](https://raccontaci.nina.watch/#/submission?context=9c38a82e-5575-4083-8de5-f7cc132350d4). Read the [safety check-up from NINA's Universal Union](https://sindacato.nina.watch/en/ghostati/report/) first.
 
 ## Datasets
 

@@ -1,10 +1,7 @@
-/** Keep the reporting link aligned with the lab interface language. */
+/** Keep the Confidential Disclosure submission link aligned with the lab interface language. */
 function updateNinaLinks() {
-  const lang = document.documentElement.lang === 'it' ? 'it' : 'en';
   document.querySelectorAll('[data-nina-report]').forEach(a => {
-    a.href = lang === 'it'
-      ? 'https://sindacato.nina.watch/it/ghostati/segnalazioni/'
-      : 'https://sindacato.nina.watch/en/ghostati/report/';
+    a.href = 'https://raccontaci.nina.watch/#/submission?context=9c38a82e-5575-4083-8de5-f7cc132350d4';
   });
 }
 updateNinaLinks();

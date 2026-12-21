@@ -1108,9 +1108,9 @@ export const messages = {
    },
    report_deployment_title: {
       context: 'lab.html:175',
-      it: 'Segnala un deployment',
-      en: 'Report a deployment',
-      pt: 'Relatar uma instalação',
+      it: 'Divulgazione riservata',
+      en: 'Confidential Disclosure',
+      pt: 'Divulgação confidencial',
       notes: 'Glossary: deployment.',
    },
    report_deployment_description: {
@@ -1119,6 +1119,12 @@ export const messages = {
       en: 'Where face recognition appears in public space, who runs it, what it looks like.',
       pt: 'Onde o reconhecimento facial aparece no espaço público, quem opera e como ele se parece.',
       notes: 'Glossary: face recognition.',
+   },
+   safety_check_up_first: {
+      context: 'lab.html:175',
+      it: 'Controllo di sicurezza prima',
+      en: 'Safety check-up first',
+      pt: 'Verificação de segurança primeiro',
    },
    shared_gallery_title: {
       context: 'lab.html:179; lab.html:182; lab.html:223',
@@ -1196,7 +1202,7 @@ export const messages = {
    initiative_note: {
       context: 'lab.html:199',
       it: 'Software indipendente usato da Ghòstati!, l\'iniziativa del Sindacato Universale di NINA che organizza workshop e gestisce le segnalazioni.',
-      en: 'Independent software used by Ghòstati!, the initiative of NINA’s Universal Union that organises workshops and handles whistleblowing reports.',
+      en: 'Independent software used by Ghòstati!, the initiative of NINA’s Universal Union that organises workshops and handles Confidential Disclosure.',
       pt: 'Software independente usado por Ghòstati!, a iniciativa da União Universal da NINA que organiza workshops e recebe denúncias.',
    },
    main_nav_label: {
@@ -2558,9 +2564,9 @@ export const messages = {
    },
    homepage_small_html: {
       context: 'index.html:50',
-      it: 'Pensato per <a href="https://sindacato.nina.watch/it/blog/ghostati-workshop-ottobre-2026/">workshop</a> pratici e auto-esperimenti: verifica di persona quando un look ferma un match, nelle tue condizioni — non è una promessa che funzionerà ovunque.',
-      en: 'Built for hands-on <a href="https://sindacato.nina.watch/en/blog/ghostati-workshop-october-2026/">workshops</a> and self-experiments: see for yourself when a look stops a match, under your own conditions — not a promise that it will hold anywhere else.',
-      pt: 'Feito para <a href="https://sindacato.nina.watch/en/blog/ghostati-workshop-october-2026/">workshops</a> práticos e autoexperimentos: veja por conta própria quando um visual interrompe uma correspondência, nas suas condições — não é uma promessa de que funcionará em qualquer outro lugar.',
+      it: 'Pensato per <a href="https://sindacato.nina.watch/en/blog/how-to-run-a-ghostati-workshop/">workshop</a> pratici e auto-esperimenti: verifica di persona quando un look ferma un match, nelle tue condizioni — non è una promessa che funzionerà ovunque.',
+      en: 'Built for hands-on <a href="https://sindacato.nina.watch/en/blog/how-to-run-a-ghostati-workshop/">workshops</a> and self-experiments: see for yourself when a look stops a match, under your own conditions — not a promise that it will hold anywhere else.',
+      pt: 'Feito para <a href="https://sindacato.nina.watch/en/blog/how-to-run-a-ghostati-workshop/">workshops</a> práticos e autoexperimentos: veja por conta própria quando um visual interrompe uma correspondência, nas suas condições — não é uma promessa de que funcionará em qualquer outro lugar.',
       notes: 'Glossary: workshops, match.',
    },
    open_lab_link_html: {

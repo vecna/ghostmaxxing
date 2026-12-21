@@ -249,7 +249,7 @@ function structuredData(refs) {
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
     '@id': `${SITE_URL}/references/#webpage`,
-    name: 'Cultural references — Ghostmaxxing',
+    name: 'Cultural references',
     description: 'Research, artworks and campaigns about face-recognition camouflage and physical attacks on computer vision.',
     url: `${SITE_URL}/references/`,
     inLanguage: 'en',

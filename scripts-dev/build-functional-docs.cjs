@@ -85,8 +85,8 @@ function siteHeader() {
   <li><a href="/fediverse.html">Follow project updates</a></li>
   <li><a href="https://github.com/vecna/ghostmaxxing">Source code ↗</a></li>
 </ul></div><div><p class="gm-site-menu__kicker">Workshops and reports</p><ul>
-  <li><a href="https://sindacato.nina.watch/en/initiatives/ghostati/">Run a workshop ↗</a></li>
-  <li><a href="https://sindacato.nina.watch/en/ghostati/report/" target="_blank" rel="noopener noreferrer">Confidential reporting at NINA ↗</a></li>
+  <li><a href="https://sindacato.nina.watch/en/blog/how-to-run-a-ghostati-workshop/">Run a workshop ↗</a></li>
+  <li><a href="https://raccontaci.nina.watch/#/submission?context=9c38a82e-5575-4083-8de5-f7cc132350d4" target="_blank" rel="noopener noreferrer">Confidential Disclosure ↗</a></li>
 </ul></div></div>
 </details>
   </nav>
@@ -145,13 +145,13 @@ function siteFooter() {
   <li><a href="https://github.com/vecna/gstmxx-backend">Backend source ↗</a></li>
 </ul></section>
 <section><h2>Workshops and reports</h2><ul>
-  <li><a href="https://sindacato.nina.watch/en/initiatives/ghostati/">Run a workshop ↗</a></li>
-  <li><a href="https://sindacato.nina.watch/en/ghostati/report/" target="_blank" rel="noopener noreferrer">Confidential reporting at NINA ↗</a></li>
-  <li><a href="https://sindacato.nina.watch/it/blog/">Union blog · Italiano ↗</a></li>
-  <li><a href="https://sindacato.nina.watch/en/blog/">Union blog · English ↗</a></li>
+  <li><a href="https://sindacato.nina.watch/en/blog/how-to-run-a-ghostati-workshop/">Run a workshop ↗</a></li>
+  <li><a href="https://raccontaci.nina.watch/#/submission?context=9c38a82e-5575-4083-8de5-f7cc132350d4" target="_blank" rel="noopener noreferrer">Confidential Disclosure ↗</a></li>
+  <li><a href="https://sindacato.nina.watch/it/blog/">Universal Union blog · Italiano ↗</a></li>
+  <li><a href="https://sindacato.nina.watch/en/blog/">Universal Union blog · English ↗</a></li>
 </ul></section>
   </nav>
-    <p class="gm-site-footer__responsibility">Ghostmaxxing develops the software. Ghòstati!, part of <a href="https://sindacato.nina.watch/en/">NINA’s Universal Union ↗</a>, organises workshops and handles confidential reporting.</p>
+    <p class="gm-site-footer__responsibility">Ghostmaxxing develops the software. Ghòstati!, part of <a href="https://sindacato.nina.watch/en/">NINA’s Universal Union ↗</a>, organises workshops and handles Confidential Disclosure.</p>
   </div>
 </footer>`;
 }

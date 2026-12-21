@@ -26,11 +26,11 @@ Use one stable Person node for the author:
 }
 ```
 
-NINA is not the publisher or owner of the full project. NINA is the organization for which vecna developed the initial concept. NINA is currently responsible for the workshops and for the separate whistleblowing/leaking platform. The workshop and reporting pages now live on sindacato.nina.watch. Reflect that limited responsibility there and in about.html; do not assign NINA as publisher of the lab, archives, documentation or other project pages.
+NINA is not the publisher or owner of the full project. NINA is the organization for which vecna developed the initial concept. NINA is currently responsible for the workshops and for the separate Confidential Disclosure platform. The workshop and Confidential Disclosure pages now live on sindacato.nina.watch. Reflect that limited responsibility there and in about.html; do not assign NINA as publisher of the lab, archives, documentation or other project pages.
 
 ## Titles and descriptions
 
-Titles use `Page — Ghostmaxxing`, with the page name first. Descriptions say what the visitor will find. Prefer a short noun phrase or direct sentence. Avoid slogans, rhetorical questions, promises, superlatives and claims of protection.
+The homepage title is `Ghostmaxxing — Tools to challenge face recognition`. Tool titles use `Tool — Ghostmaxxing`. Other pages omit the project suffix. Open Graph titles match the HTML title. Descriptions say what the visitor will find. Prefer a short noun phrase or direct sentence. Avoid slogans, rhetorical questions, promises, superlatives and claims of protection.
 
 Open Graph and Twitter descriptions may be shorter than the search description. They should still describe the specific page, not Ghostmaxxing in general.
 

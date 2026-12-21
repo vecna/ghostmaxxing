@@ -537,7 +537,7 @@ node scripts-dev/false-positives.cjs page    --dataset ${esc(datasetPath)}</code
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>${esc(title)} — Ghostmaxxing</title>
+    <title>${esc(title)}</title>
     <meta name="description" content="${esc(description)}" />
     <!-- The page is not in the menu and not in the sitemap. Remove this line when search engines can list it. -->
     <meta name="robots" content="noindex" />

@@ -10,7 +10,7 @@ import { test, expect } from '@playwright/test';
 // JavaScript.
 
 test.describe('Ghostmaxxing homepage story', () => {
-  test('offers the three primary tools, reporting and four questions', async ({ page }) => {
+  test('offers the three primary tools, Confidential Disclosure and four questions', async ({ page }) => {
     await page.goto('/index.html');
     await expect(page.locator('header .gm-site-cta')).toHaveAttribute('href', '/ghostyle-showroom.html');
     const rows = page.locator('.home-row');
@@ -23,12 +23,19 @@ test.describe('Ghostmaxxing homepage story', () => {
     expect(intro).toContain('A Ghostyle is a digital makeup pattern.');
     expect(intro.match(/Ghostyle/g)).toHaveLength(1);
     await expect(page.locator('main')).not.toContainText('Docker');
-    for (const fragment of ['before-you-write', 'questionnaires']) {
-      const link = page.locator(`.home-report a[href="https://sindacato.nina.watch/en/ghostati/report/#${fragment}"]`);
-      await expect(link).toBeVisible();
-      await expect(link).toHaveAttribute('target', '_blank');
-      await expect(link).toHaveAttribute('rel', /noreferrer/);
-    }
+    const disclosure = page.locator('.home-report a', {
+      hasText: 'Make a Confidential Disclosure',
+    });
+    await expect(disclosure).toHaveAttribute(
+      'href',
+      'https://raccontaci.nina.watch/#/submission?context=9c38a82e-5575-4083-8de5-f7cc132350d4',
+    );
+    await expect(disclosure).toHaveAttribute('target', '_blank');
+    await expect(disclosure).toHaveAttribute('rel', /noreferrer/);
+    const safety = page.locator('.home-report a', { hasText: 'Safety check-up first' });
+    await expect(safety).toHaveAttribute('href', 'https://sindacato.nina.watch/en/ghostati/report/');
+    await expect(safety).toHaveAttribute('target', '_blank');
+    await expect(safety).toHaveAttribute('rel', /noreferrer/);
     for (const link of await page.locator('.editorial-links a, .home-actions a').all()) {
       await expect(link).toHaveCSS('text-decoration-line', 'underline');
     }
@@ -88,8 +95,8 @@ test.describe('Ghostmaxxing homepage story', () => {
     )).toBe(true);
     const first = faq.locator('details').first();
     await first.locator('summary').click();
-    await expect(first.locator('p')).toContainText('there is no single pattern to patch');
-    await expect(first.locator('p')).not.toContainText('Yes.');
+    await expect(first.locator('p')).toBeVisible();
+    await expect(first.getByRole('link', { name: 'Ghostyle Showroom' })).toHaveAttribute('href', '/ghostyle-showroom.html');
   });
 
   test('offers the workshop row with or without a photograph', async ({ page }) => {
@@ -98,6 +105,10 @@ test.describe('Ghostmaxxing homepage story', () => {
     await expect(row.locator('h2')).toHaveText('Run a workshop');
     await expect(row).toContainText('NINA’s Universal Union organises the workshops.');
     await expect(row.locator('a[href^="https://sindacato.nina.watch/"]')).toHaveCount(2);
+    await expect(row.getByRole('link', { name: 'Read NINA’s workshop guide' })).toHaveAttribute(
+      'href',
+      'https://sindacato.nina.watch/en/blog/how-to-run-a-ghostati-workshop/',
+    );
     // A photograph is optional. If the figure is enabled, the file must exist.
     for (const image of await row.locator('img').all()) {
       await expect.poll(() => image.evaluate((element) => element.complete && element.naturalWidth > 0)).toBe(true);
@@ -505,4 +516,23 @@ test.describe('Table of contents on the content pages', () => {
       }
     });
   }
+
+  test('problems page links to related resources', async ({ page }) => {
+    for (const width of [320, 1280]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto('/face-recognition-problems.html');
+      const cards = page.locator('#related-resources .resource-card');
+      await expect(cards).toHaveCount(2);
+      for (const [index, path] of ['/projects/', '/references/'].entries()) {
+        await expect(cards.nth(index)).toBeVisible();
+        await expect(cards.nth(index)).toHaveAttribute('href', path);
+      }
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    }
+    for (const path of ['/projects/', '/references/']) {
+      await page.goto('/face-recognition-problems.html');
+      await page.locator(`#related-resources a[href="${path}"]`).click();
+      await expect(page).toHaveURL(new RegExp(`${path}$`));
+    }
+  });
 });

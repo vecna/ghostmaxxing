@@ -17,7 +17,7 @@ function structuredData(projects) {
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
     '@id': `${SITE_URL}/projects/#webpage`,
-    name: 'Related projects — Ghostmaxxing',
+    name: 'Related projects',
     description: 'A catalogue of clothing, makeup, masks, light and other projects tested or proposed against computer vision.',
     url: `${SITE_URL}/projects/`,
     inLanguage: 'en',

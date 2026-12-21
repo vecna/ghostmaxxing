@@ -59,7 +59,7 @@ function enrich(filePath) {
   const plainTitle = decodeHtml(titleMatch[1].replace(/<[^>]*>/g, '').trim())
     .replace(/\s*[|—-]\s*Ghostmaxxing$/i, '')
     .trim();
-  const title = `${plainTitle} — Ghostmaxxing`;
+  const title = relative === 'index.html' && plainTitle === 'Home' ? 'API reference' : plainTitle;
   const escapedTitle = escapeHtml(title);
   const structuredData = JSON.stringify({
     '@context': 'https://schema.org',

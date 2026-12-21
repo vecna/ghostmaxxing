@@ -8,7 +8,7 @@ Read this file before you write or change public text. The [visual styleguide](/
 
 An activist should be able to try a pattern before learning the technical terms. A reader who supports surveillance should be able to check our claims against sources and repeat our tests. Keep our political position and satire. Separate what we measured, what others documented, what we believe and what we still need to test.
 
-Lead with Ghostmaxxing. Name NINA in About and at links to its services. Give confidential reporting a visible place on the homepage. Invite people who know how surveillance is used, even if they cannot prove abuse.
+Lead with Ghostmaxxing. Name NINA in About and at links to its services. Give Confidential Disclosure a visible place on the homepage. Invite people who know how surveillance is used, even if they cannot prove abuse.
 
 ## 1. Who does what
 
@@ -16,23 +16,25 @@ Lead with Ghostmaxxing. Name NINA in About and at links to its services. Give co
 
 The project comes from political hacking. It is against the normalisation of biometric surveillance. Say that position with experiments, documented deployments and methods that a reader can inspect.
 
-**Ghòstati!** is the initiative of **NINA's Universal Union** (in Italian: Sindacato Universale di NINA). Keep the name Ghòstati! in all languages. The Union organises the workshops and operates the confidential reporting channel. Ghostmaxxing supplies the software.
+**Ghòstati!** is the initiative of **NINA's Universal Union** (in Italian: Sindacato Universale di NINA). Keep the name Ghòstati! in all languages. The Universal Union organises the workshops and operates **Confidential Disclosure**. Ghostmaxxing supplies the software.
 
 Give the full attribution in About. Vecna maintains Ghostmaxxing.
 
-> Ghostmaxxing develops the software. Ghòstati!, part of NINA's Universal Union, organises workshops and handles confidential reporting.
+> Ghostmaxxing develops the software. Ghòstati!, part of NINA's Universal Union, organises workshops and handles Confidential Disclosure.
 
-A public gallery submission is not a confidential report. Name the organisation that receives each thing.
+A public gallery submission is not a confidential disclosure. Name the organisation that receives each thing.
 
 Link to these pages. Do not copy questionnaires, Onion Service addresses or security instructions from them:
 
 | Purpose | English | Italian |
 |---|---|---|
-| Initiative and workshops | https://sindacato.nina.watch/en/initiatives/ghostati/ | https://sindacato.nina.watch/it/iniziative/ghostati/ |
-| Confidential reporting | https://sindacato.nina.watch/en/ghostati/report/ | https://sindacato.nina.watch/it/ghostati/segnalazioni/ |
-| Union blog | https://sindacato.nina.watch/en/blog/ | https://sindacato.nina.watch/it/blog/ |
+| Initiative | https://sindacato.nina.watch/en/initiatives/ghostati/ | https://sindacato.nina.watch/it/iniziative/ghostati/ |
+| Workshop guide | https://sindacato.nina.watch/en/blog/how-to-run-a-ghostati-workshop/ | https://sindacato.nina.watch/en/blog/how-to-run-a-ghostati-workshop/ |
+| Confidential Disclosure safety check-up | https://sindacato.nina.watch/en/ghostati/report/ | https://sindacato.nina.watch/it/ghostati/segnalazioni/ |
+| Confidential Disclosure submission | https://raccontaci.nina.watch/#/submission?context=9c38a82e-5575-4083-8de5-f7cc132350d4 | https://raccontaci.nina.watch/#/submission?context=9c38a82e-5575-4083-8de5-f7cc132350d4 |
+| Universal Union blog | https://sindacato.nina.watch/en/blog/ | https://sindacato.nina.watch/it/blog/ |
 
-The Union blog has other initiatives too. Do not call it the Ghostmaxxing blog.
+The Universal Union blog has other initiatives too. Do not call it the Ghostmaxxing blog.
 
 ## 2. Names
 
@@ -70,7 +72,7 @@ Write new text in simple technical English. There are two exceptions: a hard jud
 6. Avoid rhetoric, evocative phrases, slogans and metaphors. Do not ask rhetorical questions or build suspense. Use a heading that names the task or states the finding. Explain what changed and what the model did. Reserve questions for real reader questions, such as those in the FAQ.
 7. Do not use promotion words: revolutionary, groundbreaking, unlock, seamless, empower, leverage.
 8. Do not use em dashes in new text. Use a full stop, a comma, a colon or parentheses.
-9. Name the action and the receiver in a link: "Open the Makeup Lab", "Read NINA's reporting guidance". Do not write "Discover the possibilities" or "Leak to us".
+9. Name the action and the receiver in a link: "Open the Makeup Lab", "Read NINA's safety check-up". Do not write "Discover the possibilities" or "Leak to us".
 10. Do not invent evidence: no invented results, partners, numbers, quotes or features. A claim without a measurement links to `tutorials/research-to-be-done.md`, where the experiment is described.
 11. Keep the argument against biometric surveillance. Do not make it neutral and do not add marketing.
 12. Use a table only to compare a list of entries on the same properties. Use a sentence or a list for the rest. Use a coloured box only for a different topic or for optional information.
@@ -87,7 +89,7 @@ Examples:
 | Your face is now invisible. | The detector found no face in this frame. |
 | Green means you are safe to go. | The distance is above the match threshold in this test. |
 | A seamless ecosystem of resistance. | Record the test conditions, thus another person can repeat the test. |
-| Our anonymous reporting backend. | NINA's Universal Union operates the confidential reporting channel. |
+| Our anonymous reporting backend. | NINA's Universal Union operates Confidential Disclosure. |
 
 ## 4. The limits statement
 
@@ -108,7 +110,7 @@ The statement that a result is not a guarantee is in **one place**: [Why a resul
 - For a result, give the tool, the model, the threshold and the conditions: pose, light, camera, distance.
 - A planned feature has the label "planned". Do not show it as an available action.
 - "Local" describes where the face comparison runs. An optional upload sends a clip to the server: [data-protection.html](/data-protection.html) has the facts. Do not write "nothing leaves your device".
-- The Fediverse publishes approved public clips. A confidential report does not go to the gallery or to the Fediverse.
+- The Fediverse publishes approved public clips. A confidential disclosure does not go to the gallery or to the Fediverse.
 
 Words that need a specific model or result next to them: evasion, attack, spoofing, defeated, camouflage, anonymisation.
 
@@ -131,7 +133,7 @@ Rules:
 - Link the name to `https://ghostmaxxing.vecna.eu/` and the source code to `https://github.com/vecna/ghostmaxxing`.
 - Give research to its authors. Separate the result of a paper from a test that we repeated.
 - An integration, an article or a review is not a partnership.
-- Use the image of a participant only with permission for that publication. Do not show private receipts or faces from confidential reports.
+- Use the image of a participant only with permission for that publication. Do not show private receipts or faces from confidential disclosures.
 
 ## 7. Text by page
 

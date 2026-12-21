@@ -23,7 +23,7 @@ The face comparison runs in the browser. After consent, the server can receive a
 **Out of scope**
 
 - The model does not match a face, or a Ghostyle does not prevent a match. This is the subject of the project, not a defect.
-- The confidential reporting channel. NINA operates it at https://raccontaci.nina.watch. Report a problem with the GlobaLeaks software to https://globaleaks.org, and a problem with the [NINA reporting page](https://sindacato.nina.watch/en/ghostati/report/) to NINA.
+- The Confidential Disclosure channel. NINA operates it at https://raccontaci.nina.watch. Report a problem with the GlobaLeaks software to https://globaleaks.org, and a problem with the [NINA Confidential Disclosure page](https://sindacato.nina.watch/en/ghostati/report/) to NINA.
 - A report from an automatic scanner without a demonstrated effect.
 - A missing hardening header without a consequence that an attacker can use.
 
