@@ -28,6 +28,26 @@
   has nowhere else. The questions have the heading "FAQ", an icon each, and a
   new answer about model updates.
 - `data-protection.html` has a table of contents in the right column.
+- A Ghostyle has no `description`. `generator` is required: the `tool` that
+  made the file, and optionally the `parent` Ghostyle and the `method`. The
+  Ghostyle Fuzzer is version 1.4.0.
+- Ghostyle Showroom, rebuilt:
+  - The first screen says what the tool is for. The five frames of the
+    reference reading are kept in the page as the start images.
+  - Swipe left or **Next** shows the next Ghostyle, **Previous** goes back,
+    🔍 opens a Ghostyle by id. The Showroom opens at the last Ghostyle.
+  - The meter has the shape of the homepage meter and the colours of the
+    results; the border of the camera image has the same colour. The meter
+    shows the paint share of the face and the five directions tested.
+  - **Ranking** measures the Ghostyles on the start images: the best result
+    first, then the least paint.
+  - Swipe right or **Make it yours**: the searches **Less paint** and
+    **Colours** run on the start images, with a number of tests and the time
+    they need. **Keep it** adds the new Ghostyle (`showroom-…`) to the list.
+  - **Publish** sends a Ghostyle made with “Make it yours” to the server,
+    where an administrator examines it. It sends no image and no descriptor.
+  - **Copy** puts the id of the Ghostyle with the image. **Invert** and
+    **Saved** are removed.
 
 ## 1.3.0 (20 December 2026)
 

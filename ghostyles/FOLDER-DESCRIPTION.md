@@ -4,4 +4,6 @@ This folder contains the Ghostyles that the site includes. Each Ghostyle is one 
 
 The file name is the id of the Ghostyle with `.json`. Each file has an entry in `../ghostyles.json`. Check the folder and the list with `npm run validate:ghostyles`, or some files with `npm run validate:ghostyle -- ghostyles/<id>.json`.
 
+A Ghostyle has no name and no description: its id identifies it, and its `generator` says which tool made it and from which Ghostyle.
+
 The `fuzz-*` files were made by the Ghostyle Fuzzer (`npm run localfuzzer`) and converted from the JavaScript format. They have no `measured` field, because their earlier measurement painted over the eyes and the mouth, and the renderer now keeps those areas clear. Do not treat an `Escaped` result as proof of protection, anonymity, or transfer to an external recognition system.

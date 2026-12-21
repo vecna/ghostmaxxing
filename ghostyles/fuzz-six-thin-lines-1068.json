@@ -2,7 +2,6 @@
   "format": "ghostyle/1",
   "id": "fuzz-six-thin-lines-1068",
   "mesh": "mediapipe-face-468",
-  "description": "Ghostyle Fuzzer trial: 6 bands of 5 x 1 cm, opacity 0.8, recipe six-thin-lines, seed 1068.",
   "author": "Ghostyle Fuzzer",
   "created": "2026-10-30",
   "generator": {

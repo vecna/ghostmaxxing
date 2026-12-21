@@ -57,8 +57,8 @@ before(async () => {
    }).listen(0, '127.0.0.1');
    api = http.createServer((req, res) => {
       const url = new URL(req.url, 'http://x');
-      if (url.pathname === '/api/ghostyles') return json(res, 200, { items: [{ id: 'fuzz-three-bands-1000', description: 'Three bands', url: '/api/ghostyles/fuzz-three-bands-1000/ghostyle.json' }], next_cursor: null });
-      if (url.pathname === '/api/ghostyles/fuzz-three-bands-1000') return json(res, 200, { id: 'fuzz-three-bands-1000', description: 'Three bands', url: '/api/ghostyles/fuzz-three-bands-1000/ghostyle.json' });
+      if (url.pathname === '/api/ghostyles') return json(res, 200, { items: [{ id: 'fuzz-three-bands-1000', generator: { tool: 'ghostyle-fuzz' }, url: '/api/ghostyles/fuzz-three-bands-1000/ghostyle.json' }], next_cursor: null });
+      if (url.pathname === '/api/ghostyles/fuzz-three-bands-1000') return json(res, 200, { id: 'fuzz-three-bands-1000', generator: { tool: 'ghostyle-fuzz' }, url: '/api/ghostyles/fuzz-three-bands-1000/ghostyle.json' });
       if (url.pathname === '/api/ghostyles/elsewhere') return json(res, 200, { id: 'elsewhere', url: 'https://example.org/x.json' });
       if (url.pathname === '/api/ghostyles/fuzz-three-bands-1000/ghostyle.json') return json(res, 200, { format: 'ghostyle/1', id: 'fuzz-three-bands-1000', shapes: [] });
       if (url.pathname === '/api/fuzzer-results') return json(res, 200, { ok: true, submissions: [] });

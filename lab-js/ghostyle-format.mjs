@@ -14,6 +14,11 @@
  * The keys of a shape are names of the Canvas 2D API: `fill`, `stroke`,
  * `globalAlpha`, `lineWidth`, `createLinearGradient` and others. Lengths are
  * in thousandths of the UV map, angles in degrees.
+ *
+ * A Ghostyle has no name and no free text description. `generator` tells
+ * where it comes from: the tool that made it (`tool`), and for a Ghostyle
+ * made from another one, the id of that Ghostyle (`parent`) and how it was
+ * changed (`method`).
  */
 
 /** Value of the `format` field. */
@@ -41,8 +46,8 @@ export const LIMITS = Object.freeze({
    points: 20000,
    pathsPerShape: 1000,
    colorStops: 16,
-   descriptionLength: 1000,
    authorLength: 200,
+   generatorName: 40,
    offset: 1000,
    length: 200,
    dashSegments: 16,
@@ -53,7 +58,10 @@ export const ID_PATTERN = /^[a-z0-9][a-z0-9-]{1,62}[a-z0-9]$/;
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
-const TOP_KEYS = new Set(['format', 'id', 'mesh', 'description', 'author', 'created', 'generator', 'measured', 'shapes']);
+const TOP_KEYS = new Set(['format', 'id', 'mesh', 'author', 'created', 'generator', 'measured', 'shapes']);
+
+/** Pattern of `generator.tool` and `generator.method`: lower case letters, digits and hyphens. */
+export const GENERATOR_NAME_PATTERN = /^[a-z0-9][a-z0-9-]{0,39}$/;
 
 /** Values of `globalCompositeOperation` that a shape can use. */
 export const COMPOSITE_OPERATIONS = Object.freeze([
@@ -252,6 +260,24 @@ function checkShape(shape, where, errors, counter) {
    if ('shadowColor' in shape && !isCssColor(shape.shadowColor)) errors.push(`${where}.shadowColor: "${shape.shadowColor}" is not a supported CSS colour`);
 }
 
+/** Checks `generator`: the tool that made the Ghostyle, and its parent and method if it has them. */
+function checkGenerator(generator, errors) {
+   const name = `1 to ${LIMITS.generatorName} lower case letters, digits or hyphens`;
+   if (!isObject(generator)) {
+      errors.push('generator: must be an object with the "tool" that made the Ghostyle');
+      return;
+   }
+   if (typeof generator.tool !== 'string' || !GENERATOR_NAME_PATTERN.test(generator.tool)) {
+      errors.push(`generator.tool: must have ${name}`);
+   }
+   if ('parent' in generator && (typeof generator.parent !== 'string' || !ID_PATTERN.test(generator.parent))) {
+      errors.push('generator.parent: must be the id of a Ghostyle');
+   }
+   if ('method' in generator && (typeof generator.method !== 'string' || !GENERATOR_NAME_PATTERN.test(generator.method))) {
+      errors.push(`generator.method: must have ${name}`);
+   }
+}
+
 /**
  * Checks a Ghostyle against the format. The check is the same in the
  * browser, in Node.js and in the validation script.
@@ -270,10 +296,6 @@ export function validateGhostyle(ghostyle) {
       errors.push('id: must have 3 to 64 lower case letters, digits or hyphens, and start and end with a letter or a digit');
    }
    if (ghostyle.mesh !== GHOSTYLE_MESH) errors.push(`mesh: must be "${GHOSTYLE_MESH}"`);
-   if (typeof ghostyle.description !== 'string' || !ghostyle.description.trim()
-      || ghostyle.description.length > LIMITS.descriptionLength) {
-      errors.push(`description: must be a text of 1 to ${LIMITS.descriptionLength} characters`);
-   }
    if ('author' in ghostyle && (typeof ghostyle.author !== 'string' || !ghostyle.author.trim()
       || ghostyle.author.length > LIMITS.authorLength)) {
       errors.push(`author: must be a text of 1 to ${LIMITS.authorLength} characters`);
@@ -282,7 +304,7 @@ export function validateGhostyle(ghostyle) {
       || Number.isNaN(Date.parse(ghostyle.created)))) {
       errors.push('created: must be a date as YYYY-MM-DD');
    }
-   if ('generator' in ghostyle && !isObject(ghostyle.generator)) errors.push('generator: must be an object');
+   checkGenerator(ghostyle.generator, errors);
    if ('measured' in ghostyle && !isObject(ghostyle.measured)) errors.push('measured: must be an object');
    if (!Array.isArray(ghostyle.shapes) || ghostyle.shapes.length < 1 || ghostyle.shapes.length > LIMITS.shapes) {
       errors.push(`shapes: must be a list of 1 to ${LIMITS.shapes} shapes`);

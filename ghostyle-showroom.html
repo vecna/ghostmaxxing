@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <link rel="canonical" href="https://ghostmaxxing.vecna.eu/ghostyle-showroom.html">
   <title>Ghostyle Showroom — Ghostmaxxing</title>
-  <meta name="description" content="Try digital makeup overlays on your face with the camera. Compare the face-recognition reading and save patterns to use again.">
+  <meta name="description" content="Try virtual makeup on your face with the camera, see what fits your face against face recognition, and customize it.">
   <!-- Optional. Sets the origin of the Ghostyle list API. Default: the site backend (lab-js/backend-url.js).
   <meta name="ghostmaxxing-api" content="https://ghostmaxxing.vecna.eu">
   -->
   <meta property="og:title" content="Ghostyle Showroom — Ghostmaxxing">
-  <meta property="og:description" content="Try digital makeup overlays on your face with the camera. Compare the face-recognition reading and save patterns to use again.">
+  <meta property="og:description" content="Try virtual makeup on your face with the camera, see what fits your face against face recognition, and customize it.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://ghostmaxxing.vecna.eu/ghostyle-showroom.html">
   <meta property="og:image" content="https://ghostmaxxing.vecna.eu/images/social/ghostmaxxing-generic.jpg">
@@ -20,7 +20,7 @@
   <meta property="og:image:alt" content="Ghostmaxxing: test face-recognition camouflage in your browser.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Ghostyle Showroom — Ghostmaxxing">
-  <meta name="twitter:description" content="Try digital makeup overlays on your face with the camera. Compare the face-recognition reading and save patterns to use again.">
+  <meta name="twitter:description" content="Try virtual makeup on your face with the camera, see what fits your face against face recognition, and customize it.">
   <meta name="twitter:image" content="https://ghostmaxxing.vecna.eu/images/social/ghostmaxxing-generic.jpg">
   <meta name="twitter:image:alt" content="Ghostmaxxing: test face-recognition camouflage in your browser.">
   <link rel="icon" type="image/svg+xml" href="/images/logo/mark-favicon.svg">
@@ -30,15 +30,16 @@
   <link rel="stylesheet" href="/styles/ghostmaxxing.css">
 </head>
 <body class="gm-tool-page--lab gx-page">
-  <main class="gx" id="gx" data-phase="invite">
+  <main class="gx" id="gx" data-phase="invite" data-status="empty">
     <header class="gx-top">
       <a class="match-home" href="/" aria-label="Home" data-i18n-aria-label="lab_home">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10h-6v-6H9v6H3z"/></svg>
       </a>
-      <div id="gx-reading" class="gx-reading" data-status="empty" role="group" aria-label="Recognition reading" data-i18n-aria-label="gx_reading_label">
-        <span class="gx-reading__swatch" aria-hidden="true"></span>
-        <span class="gx-reading__numbers"><span id="gx-reading-value">—</span> <span class="gx-reading__threshold">/ <a id="gx-threshold" href="/docs/glossary/#match-threshold">0.60</a></span></span>
-        <span id="gx-reading-state" class="gx-reading__state" role="status" data-i18n="gx_state_empty">No baseline yet</span>
+      <div id="gx-reading" class="gx-meter" data-status="empty" role="group" aria-label="Recognition reading" data-i18n-aria-label="gx_reading_label">
+        <span class="gx-meter__bar" aria-hidden="true"><span class="gx-meter__dot"></span></span>
+        <span class="gx-meter__reading"><b id="gx-reading-value">—</b> <span class="gx-meter__threshold">/ <a id="gx-threshold" href="/docs/understand/#colours">0.60</a></span></span>
+        <span id="gx-reading-state" class="gx-meter__verdict" role="status" data-i18n="gx_state_empty">No baseline yet</span>
+        <span class="gx-meter__paint" title="Part of the face with paint" data-i18n-title="gx_paint_title"><span data-i18n="gx_paint_label">Paint</span> <b id="gx-paint">—</b></span>
       </div>
       <span id="gx-mode" class="gx-mode" hidden data-i18n="gx_mode_makeup">Makeup mode: reading your real face</span>
     </header>
@@ -49,9 +50,17 @@
           <video id="video" autoplay muted playsinline></video>
           <canvas id="ghostyle-3d" aria-hidden="true"></canvas>
         </div>
-        <span class="gx-stamp gx-stamp--save" aria-hidden="true" data-i18n="gx_stamp_save">Save</span>
+        <span class="gx-stamp gx-stamp--mine" aria-hidden="true" data-i18n="gx_stamp_mine">Make it yours</span>
         <span class="gx-stamp gx-stamp--next" aria-hidden="true" data-i18n="gx_stamp_next">Next</span>
       </div>
+
+      <ol id="gx-directions" class="gx-directions" aria-label="Directions tested with this Ghostyle" data-i18n-aria-label="gx_directions_label" hidden>
+        <li data-direction="up" title="Up" data-i18n-title="gx_direction_up"></li>
+        <li data-direction="left" title="Left" data-i18n-title="gx_direction_left"></li>
+        <li data-direction="centre" title="Centre" data-i18n-title="gx_direction_centre"></li>
+        <li data-direction="right" title="Right" data-i18n-title="gx_direction_right"></li>
+        <li data-direction="down" title="Down" data-i18n-title="gx_direction_down"></li>
+      </ol>
 
       <div id="gx-invite" class="gx-invite">
         <h1 class="gx-invite__name">Ghostyle Showroom</h1>
@@ -61,7 +70,8 @@
           <circle class="gx-target__point" cx="60" cy="60" r="4"/>
         </svg>
         <div class="gx-invite__text">
-          <p id="gx-invite-title" class="gx-invite__title" data-i18n="gx_invite_title">Look at the point and keep your face centred.</p>
+          <p class="gx-invite__purpose" data-i18n="gx_invite_purpose">Try virtual makeup, see what fits your face, and customize it.</p>
+          <p id="gx-invite-title" class="gx-invite__title" data-i18n="gx_invite_title">Start without makeup. Look at the point and keep your face centred.</p>
           <p class="gx-invite__local" data-i18n="gx_invite_local">No data is sent, it only runs locally.</p>
           <p id="gx-invite-hint" class="gx-invite__hint" role="status"></p>
           <div class="gx-invite__actions">
@@ -72,64 +82,113 @@
       </div>
 
       <div id="gx-coach" class="gx-coach" role="dialog" aria-labelledby="gx-coach-title" hidden>
-        <p id="gx-coach-title" class="gx-coach__title" data-i18n="gx_coach_title">Swipe to choose</p>
+        <p id="gx-coach-title" class="gx-coach__title" data-i18n="gx_coach_title">Swipe the picture</p>
         <div class="gx-coach__demo" aria-hidden="true">
           <span class="gx-coach__arrow gx-coach__arrow--next">←</span>
           <span class="gx-coach__hand"></span>
-          <span class="gx-coach__arrow gx-coach__arrow--save">→</span>
+          <span class="gx-coach__arrow gx-coach__arrow--mine">→</span>
         </div>
         <ul class="gx-coach__rules">
-          <li><strong data-i18n="gx_coach_right">Right</strong> <span data-i18n="gx_coach_right_text">saves this Ghostyle.</span></li>
-          <li><strong data-i18n="gx_coach_left">Left</strong> <span data-i18n="gx_coach_left_text">shows the next one.</span></li>
+          <li><strong data-i18n="gx_coach_left">Left</strong> <span data-i18n="gx_coach_left_text">shows the next Ghostyle.</span></li>
+          <li><strong data-i18n="gx_coach_right">Right</strong> <span data-i18n="gx_coach_right_text">opens “Make it yours”: the Showroom adapts the Ghostyle to your face.</span></li>
         </ul>
         <button id="gx-coach-close" class="gx-primary" type="button" data-i18n="gx_coach_close">Got it</button>
       </div>
+
+      <section id="gx-panel-mine" class="gx-panel" role="dialog" aria-labelledby="gx-mine-title" hidden>
+        <header><h2 id="gx-mine-title" data-i18n="gx_mine_title">Make it yours</h2>
+          <button class="gx-sheet__close" type="button" data-close-sheet aria-label="Close" data-i18n-aria-label="close_button">×</button></header>
+        <p class="gx-panel__intro" data-i18n="gx_mine_intro">The Showroom changes this Ghostyle and tests each change on your start images. You can put the phone down while it works.</p>
+        <p id="gx-mine-unavailable" class="gx-panel__warning" hidden></p>
+        <fieldset id="gx-mine-form" class="gx-mine">
+          <legend class="gx-visually-hidden" data-i18n="gx_mine_method">Search</legend>
+          <label class="gx-choice"><input type="radio" name="gx-method" value="less-paint" checked>
+            <span><strong data-i18n="gx_mine_less">Less paint</strong> <span data-i18n="gx_mine_less_text">Removes paint and keeps the result.</span></span></label>
+          <label class="gx-choice"><input type="radio" name="gx-method" value="colours">
+            <span><strong data-i18n="gx_mine_colours">Colours</strong> <span data-i18n="gx_mine_colours_text">Tries other colours on the same shapes.</span></span></label>
+          <label class="gx-tests" for="gx-tests"><span data-i18n="gx_mine_tests">Tests</span>
+            <input id="gx-tests" type="range" min="10" max="200" step="10" value="40"></label>
+          <output id="gx-estimate" for="gx-tests" class="gx-estimate"></output>
+          <button id="gx-mine-start" class="gx-primary" type="button" data-i18n="gx_mine_start">Start</button>
+        </fieldset>
+        <div id="gx-mine-run" class="gx-mine-run" hidden>
+          <progress id="gx-mine-progress" max="1" value="0"></progress>
+          <p id="gx-mine-status" role="status"></p>
+          <button id="gx-mine-stop" type="button" data-i18n="gx_mine_stop">Stop</button>
+        </div>
+        <div id="gx-mine-result" class="gx-mine-result" hidden>
+          <p id="gx-mine-summary" role="status"></p>
+          <div class="gx-mine-result__actions">
+            <button id="gx-mine-keep" class="gx-primary" type="button" data-i18n="gx_mine_keep">Keep it</button>
+            <button id="gx-mine-discard" type="button" data-i18n="gx_mine_discard">Discard</button>
+          </div>
+        </div>
+      </section>
 
       <p id="gx-notice" class="gx-notice" role="status"></p>
     </section>
 
     <div class="gx-choose">
-      <button id="gx-next" type="button" disabled aria-keyshortcuts="ArrowLeft"><span aria-hidden="true">←</span> <span data-i18n="gx_next">Next</span></button>
-      <p class="gx-name"><span id="gx-name"></span> <span id="gx-count" class="gx-count"></span></p>
-      <button id="gx-save" type="button" disabled aria-keyshortcuts="ArrowRight"><span data-i18n="gx_save">Save</span> <span aria-hidden="true">→</span></button>
+      <button id="gx-previous" type="button" disabled aria-keyshortcuts="ArrowLeft" aria-label="Previous" data-i18n-aria-label="gx_previous"><span aria-hidden="true">←</span></button>
+      <button id="gx-find" type="button" disabled aria-controls="gx-sheet-find" aria-expanded="false" aria-label="Find a Ghostyle by id" data-i18n-aria-label="gx_find">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg>
+      </button>
+      <button id="gx-name-button" class="gx-name" type="button" disabled aria-controls="gx-sheet-info" aria-expanded="false" title="Information about this Ghostyle" data-i18n-title="gx_info_open"><span id="gx-name"></span> <span id="gx-count" class="gx-count"></span></button>
+      <button id="gx-next" type="button" disabled aria-keyshortcuts="ArrowRight"><span data-i18n="gx_next">Next</span> <span aria-hidden="true">→</span></button>
     </div>
 
     <nav class="gx-dock" aria-label="Ghostyle actions" data-i18n-aria-label="gx_dock_label">
-      <button id="gx-open-saved" type="button" aria-controls="gx-sheet-saved" aria-expanded="false" disabled>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg>
-        <span data-i18n="gx_dock_saved">Saved</span> <span id="gx-saved-count" class="workshop-count" hidden></span>
+      <button id="gx-open-ranking" type="button" aria-controls="gx-sheet-ranking" aria-expanded="false" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V12M12 20V5M19 20v-6"/></svg>
+        <span data-i18n="gx_dock_ranking">Ranking</span>
+      </button>
+      <button id="gx-open-mine" type="button" aria-controls="gx-panel-mine" aria-expanded="false" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>
+        <span data-i18n="gx_dock_mine">Make it yours</span>
       </button>
       <button id="gx-makeup" type="button" aria-pressed="false" disabled>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4l6 6-9 9H5v-6z"/><path d="M12.5 5.5l6 6"/></svg>
         <span data-i18n="gx_dock_makeup">Makeup</span>
       </button>
-      <button id="gx-open-info" type="button" aria-controls="gx-sheet-info" aria-expanded="false" disabled>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>
-        <span data-i18n="gx_dock_info">Info</span>
-      </button>
-      <button id="gx-invert" type="button" aria-pressed="false" disabled>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>
-        <span data-i18n="gx_dock_invert">Invert</span>
-      </button>
       <button id="gx-copy" type="button" disabled aria-label="Copy image" data-i18n-aria-label="lab_copy_snapshot">
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>
         <span data-i18n="gx_dock_copy">Copy</span>
       </button>
+      <button id="gx-publish" type="button" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>
+        <span data-i18n="gx_dock_publish">Publish</span>
+      </button>
     </nav>
 
-    <section id="gx-sheet-saved" class="gx-sheet" role="dialog" aria-labelledby="gx-saved-title" hidden>
-      <header><h2 id="gx-saved-title" data-i18n="gx_saved_title">Saved Ghostyles</h2>
+    <section id="gx-sheet-ranking" class="gx-sheet" role="dialog" aria-labelledby="gx-ranking-title" hidden>
+      <header><h2 id="gx-ranking-title" data-i18n="gx_ranking_title">Your ranking</h2>
         <button class="gx-sheet__close" type="button" data-close-sheet aria-label="Close" data-i18n-aria-label="close_button">×</button></header>
-      <p id="gx-saved-empty" data-i18n="gx_saved_empty">Nothing saved yet. Swipe right to save a Ghostyle.</p>
-      <ul id="gx-saved-list" class="gx-saved-list"></ul>
-      <p class="gx-sheet__note" data-i18n="gx_saved_note">The list is kept in this browser only.</p>
+      <p id="gx-ranking-intro" data-i18n="gx_ranking_intro">Measured on your start images: the best result first, then the least paint.</p>
+      <div class="gx-ranking-actions">
+        <button id="gx-ranking-all" type="button"></button>
+        <progress id="gx-ranking-progress" max="1" value="0" hidden></progress>
+      </div>
+      <p id="gx-ranking-empty" data-i18n="gx_ranking_empty">No result yet. Each Ghostyle is measured on your start images after a few seconds on the screen.</p>
+      <ol id="gx-ranking-list" class="gx-ranking"></ol>
+      <p class="gx-sheet__note" data-i18n="gx_ranking_note">The results are about your face. They stay in this page and are lost when you close it.</p>
+    </section>
+
+    <section id="gx-sheet-find" class="gx-sheet" role="dialog" aria-labelledby="gx-find-title" hidden>
+      <header><h2 id="gx-find-title" data-i18n="gx_find_title">Find a Ghostyle</h2>
+        <button class="gx-sheet__close" type="button" data-close-sheet aria-label="Close" data-i18n-aria-label="close_button">×</button></header>
+      <form id="gx-find-form" class="gx-find">
+        <label for="gx-find-id" data-i18n="gx_find_label">Ghostyle id</label>
+        <input id="gx-find-id" type="text" inputmode="url" autocapitalize="none" autocomplete="off" spellcheck="false" maxlength="64" placeholder="fuzz-six-thin-lines-1058">
+        <button class="gx-primary" type="submit" data-i18n="gx_find_open">Open</button>
+      </form>
+      <p id="gx-find-status" role="status"></p>
     </section>
 
     <section id="gx-sheet-info" class="gx-sheet" role="dialog" aria-labelledby="gx-info-title" hidden>
       <header><h2 id="gx-info-title"></h2>
         <button class="gx-sheet__close" type="button" data-close-sheet aria-label="Close" data-i18n-aria-label="close_button">×</button></header>
-      <p id="gx-info-description"></p>
       <dl id="gx-info-facts" class="gx-facts"></dl>
+      <p><button id="gx-download" type="button" data-i18n="gx_info_download">Download .json</button></p>
       <p class="gx-sheet__note"><a href="/docs/guides/ghostyle-showroom.html" target="_blank" rel="noopener" data-i18n="gx_guide">Use Ghostyle Showroom ↗</a></p>
       <p class="gx-sheet__note"><a href="/docs/glossary/#ghostyle" data-i18n="gx_info_docs">What a Ghostyle is</a></p>
     </section>

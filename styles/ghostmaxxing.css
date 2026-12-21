@@ -1,5 +1,7 @@
-/* Ghostmaxxing tool: try Ghostyles on camera, swipe to save or skip.
-   Uses the Workshop palette, so the reading box has the Lab's colours. */
+/* Ghostyle Showroom: try Ghostyles on camera, swipe to the next one or to
+   "Make it yours". Uses the Workshop palette. The meter has the shape of the
+   homepage meter (a bar, the threshold tick and the reading dot) and the
+   colours of /docs/understand/#colours: red, yellow, green, grey stripes. */
 @import url("./workshop.css");
 
 .gx {
@@ -23,36 +25,69 @@
 .gx a { color: inherit; text-underline-offset: 3px; }
 .gx .gx-primary { background: var(--workshop-cream); color: var(--workshop-ink); border-color: var(--workshop-cream); }
 
-/* --- Top: the recognition reading ---------------------------------------- */
+/* --- Top: the meter ------------------------------------------------------ */
+.gx {
+  --status: var(--workshop-neutral);
+  --stripes: repeating-linear-gradient(135deg, #b7aa98 0 4px, #4f443a 4px 9px);
+}
+.gx[data-status="matched"] { --status: var(--workshop-red); }
+.gx[data-status="near"] { --status: var(--workshop-yellow); }
+.gx[data-status="far"] { --status: var(--workshop-green); }
 .gx-top {
   grid-area: 1 / 1; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px;
   padding: calc(5px + env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) 5px max(8px, env(safe-area-inset-left));
   border-bottom: 1px solid var(--workshop-line);
 }
-.gx-reading {
-  --observation: var(--workshop-neutral);
-  display: flex; align-items: center; gap: 8px; min-width: 0;
-  padding: 4px 10px; border: 2px solid var(--observation); border-radius: 6px;
-  font: 600 clamp(.8rem, 3.2vw, .95rem) var(--mono); font-variant-numeric: tabular-nums;
+.gx-meter {
+  --reading: 0; --threshold: 0.6;
+  flex: 1 1 16rem; min-width: 0;
+  display: grid; grid-template-columns: auto 1fr auto; grid-template-areas: "bar bar bar" "reading verdict paint";
+  align-items: baseline; gap: 4px 10px;
+  font: 600 clamp(.78rem, 3.1vw, .9rem) var(--mono); font-variant-numeric: tabular-nums;
 }
-/* Same mapping as .match-bar in workshop.css. */
-.gx-reading[data-status="matched"] { --observation: var(--workshop-red); }
-.gx-reading[data-status="near"] { --observation: var(--workshop-yellow); }
-.gx-reading[data-status="far"] { --observation: var(--workshop-green); }
-.gx-reading[data-status="absent"] { --observation: #837567; }
-.gx-reading__swatch {
-  flex: none; width: 14px; height: 14px; border-radius: 3px; background: var(--observation);
+.gx-meter__bar {
+  grid-area: bar; position: relative; display: block; height: 6px; margin: 6px 0 2px;
+  background: color-mix(in srgb, var(--workshop-cream) 26%, transparent);
 }
-.gx-reading[data-status="absent"] .gx-reading__swatch {
-  background: repeating-linear-gradient(135deg, #706257 0 2px, #4f443a 2px 5px);
+/* The threshold tick. */
+.gx-meter__bar::before {
+  content: ""; position: absolute; top: -6px; bottom: -6px; left: calc(var(--threshold) * 100%);
+  width: 2px; margin-left: -1px; background: var(--workshop-cream);
 }
-.gx-reading__numbers { white-space: nowrap; }
-.gx-reading__threshold { color: var(--workshop-muted); }
-.gx-reading__state { color: var(--observation); font-family: var(--sans); overflow-wrap: anywhere; }
+/* The reading dot, in the colour of the status. */
+.gx-meter__dot {
+  position: absolute; top: 50%; left: calc(var(--reading) * 100%);
+  width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--workshop-ink);
+  transform: translate(-50%, -50%); background: var(--status);
+  transition: left .25s ease-out;
+}
+.gx-meter:not([data-status="matched"], [data-status="near"], [data-status="far"]) .gx-meter__dot { display: none; }
+/* No face, no reading: the bar is striped. */
+.gx-meter[data-status="absent"] .gx-meter__bar { background: var(--stripes); }
+.gx-meter[data-status="absent"] .gx-meter__bar::before { content: none; }
+.gx-meter__reading { grid-area: reading; white-space: nowrap; }
+.gx-meter__reading b { color: var(--status); }
+.gx-meter__threshold { color: var(--workshop-muted); font-weight: 400; }
+.gx-meter__verdict {
+  grid-area: verdict; color: var(--status); font-family: var(--sans); text-transform: uppercase; letter-spacing: .04em;
+  overflow-wrap: anywhere;
+}
+.gx-meter[data-status="absent"] .gx-meter__verdict { color: var(--workshop-cream); }
+.gx-meter__paint { grid-area: paint; justify-self: end; white-space: nowrap; color: var(--workshop-muted); font-weight: 400; }
+.gx-meter__paint b { color: var(--workshop-cream); font-weight: 700; }
 .gx-mode { color: var(--workshop-muted); font-weight: 400; }
 
 /* --- Stage: camera, Ghostyle layers, invite, coach ------------------------- */
 .gx-stage { grid-area: 2 / 1; position: relative; min-height: 0; overflow: hidden; background: #080705; }
+/* The border of the camera has the colour of the reading. */
+.gx-stage::after {
+  content: ""; position: absolute; inset: 0; z-index: 4; pointer-events: none;
+  border: 5px solid var(--status); opacity: 0; transition: opacity .2s linear;
+}
+.gx[data-phase="deck"]:is([data-status="matched"], [data-status="near"], [data-status="far"]) .gx-stage::after { opacity: 1; }
+.gx[data-phase="deck"][data-status="absent"] .gx-stage::after {
+  opacity: 1; border-color: transparent; border-image: var(--stripes) 5;
+}
 .gx-card {
   position: absolute; inset: 0; --gx-pull: 0;
   touch-action: pan-y; user-select: none; -webkit-user-select: none;
@@ -75,7 +110,7 @@
   font: 700 1.3rem var(--sans); text-transform: uppercase; letter-spacing: .06em;
   opacity: 0; pointer-events: none;
 }
-.gx-stamp--save { left: 8%; color: var(--workshop-green); transform: rotate(-10deg); opacity: max(0, var(--gx-pull)); }
+.gx-stamp--mine { left: 8%; color: var(--workshop-cream); transform: rotate(-10deg); opacity: max(0, var(--gx-pull)); }
 .gx-stamp--next { right: 8%; color: var(--workshop-cream); transform: rotate(10deg); opacity: max(0, calc(-1 * var(--gx-pull))); }
 
 .gx-invite {
@@ -97,7 +132,8 @@
   font: 700 1.4rem/1.1 var(--serif);
 }
 @media (max-height: 700px) {
-  .gx-target { align-self: start; margin-top: 2.7rem; width: min(50vw, 26vh); }
+  .gx-target { align-self: start; margin-top: 2.7rem; width: min(50vw, 22vh); }
+  .gx-invite__purpose { font-size: 1.05rem; }
 }
 .gx-invite__text {
   grid-area: 1 / 1; align-self: end; display: grid; gap: 6px; justify-items: center;
@@ -105,7 +141,8 @@
   background: #100d0ae6; border: 1px solid var(--workshop-line); border-radius: 8px;
 }
 .gx-invite__text p { margin: 0; }
-.gx-invite__title { font: 600 1.15rem/1.25 var(--serif); }
+.gx-invite__purpose { font: 700 1.2rem/1.25 var(--serif); }
+.gx-invite__title { font-weight: 400; }
 .gx-invite__local { font-weight: 700; color: var(--workshop-green); }
 .gx-invite__hint { min-height: 1.3em; color: var(--workshop-muted); font-weight: 400; }
 .gx-invite__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
@@ -120,7 +157,7 @@
 .gx-coach button { pointer-events: auto; }
 .gx-coach__title { margin: 0; font: 600 1.15rem var(--serif); }
 .gx-coach__demo { display: flex; align-items: center; gap: 14px; font-size: 1.4rem; }
-.gx-coach__arrow--save { color: var(--workshop-green); }
+.gx-coach__arrow--mine { color: var(--workshop-cream); }
 .gx-coach__hand {
   width: 22px; height: 22px; border-radius: 50%; background: var(--workshop-cream);
   animation: gx-coach-swipe 2.4s ease-in-out infinite;
@@ -140,16 +177,45 @@
 }
 .gx-notice:empty { display: none; }
 
+/* --- Directions tested with this Ghostyle ---------------------------------- */
+.gx-directions {
+  position: absolute; right: 10px; bottom: 10px; z-index: 2; margin: 0; padding: 5px; list-style: none;
+  display: grid; grid-template: repeat(3, 12px) / repeat(3, 12px); gap: 3px;
+  background: #100d0acc; border-radius: 6px; pointer-events: none;
+}
+.gx-directions li {
+  width: 12px; height: 12px; border-radius: 50%;
+  border: 1.5px solid var(--workshop-muted); box-sizing: border-box;
+}
+.gx-directions [data-direction="up"] { grid-area: 1 / 2; }
+.gx-directions [data-direction="left"] { grid-area: 2 / 1; }
+.gx-directions [data-direction="centre"] { grid-area: 2 / 2; }
+.gx-directions [data-direction="right"] { grid-area: 2 / 3; }
+.gx-directions [data-direction="down"] { grid-area: 3 / 2; }
+.gx-directions [data-status] { border: 0; }
+.gx-directions [data-status="matched"] { background: var(--workshop-red); }
+.gx-directions [data-status="near"] { background: var(--workshop-yellow); }
+.gx-directions [data-status="far"] { background: var(--workshop-green); }
+.gx-directions [data-status="absent"] { background: var(--stripes); }
+.gx-directions [data-current] { outline: 2px solid var(--workshop-cream); outline-offset: 1px; }
+
 /* --- Choose row and dock ------------------------------------------------- */
 .gx-choose {
-  grid-area: 3 / 1; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px;
+  grid-area: 3 / 1; display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; align-items: center; gap: 6px;
   padding: 6px max(8px, env(safe-area-inset-right)) 6px max(8px, env(safe-area-inset-left));
   border-top: 1px solid var(--workshop-line);
 }
-.gx-name { margin: 0; text-align: center; overflow-wrap: anywhere; }
-.gx[data-current-saved] #gx-name::after { content: " ✓"; color: var(--workshop-green); }
+.gx .gx-name {
+  min-width: 0; text-align: center; overflow-wrap: anywhere; background: none; border-color: transparent;
+  text-decoration: underline dotted; text-underline-offset: 4px;
+}
 .gx-count { color: var(--workshop-muted); font: .78em var(--mono); white-space: nowrap; }
-#gx-save { border-color: var(--workshop-green); }
+.gx-choose svg, .gx-dock svg {
+  width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+#gx-find { display: grid; place-items: center; padding: 4px 8px; }
+#gx-next { border-color: var(--workshop-cream); }
 
 .gx-dock {
   grid-area: 4 / 1; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px;
@@ -157,16 +223,11 @@
   border-top: 1px solid var(--workshop-line);
 }
 .gx-dock button {
-  display: grid; justify-items: center; align-content: center; gap: 2px;
+  position: relative; display: grid; justify-items: center; align-content: center; gap: 2px;
   min-height: 52px; padding: 4px 2px; border-color: transparent; background: none;
-  font-size: .74rem; overflow-wrap: anywhere;
+  font-size: .74rem; line-height: 1.15; overflow-wrap: anywhere;
 }
-.gx-dock .workshop-count { position: absolute; margin: -2px 0 0 30px; }
-.gx-dock button { position: relative; }
-.gx-dock svg {
-  width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8;
-  stroke-linecap: round; stroke-linejoin: round;
-}
+.gx-dock #gx-publish:not(:disabled) { color: var(--workshop-green); }
 
 /* --- Sheets -------------------------------------------------------------- */
 .gx-sheet {
@@ -181,9 +242,61 @@
 .gx-sheet p { margin: 8px 0 0; }
 .gx-sheet .gx-sheet__close { min-width: 40px; padding: 0; font-size: 1.3rem; line-height: 1; }
 .gx-sheet__note { color: var(--workshop-muted); font-size: .8rem; }
-.gx-saved-list { display: grid; gap: 6px; margin: 8px 0 0; padding: 0; list-style: none; }
-.gx-saved-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; }
-.gx-saved-list .gx-saved-open { text-align: left; overflow-wrap: anywhere; }
+/* Ranking. */
+.gx-ranking-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
+.gx-ranking-actions progress { flex: 1 1 8rem; }
+.gx-ranking { display: grid; gap: 6px; margin: 8px 0 0; padding: 0; list-style: none; counter-reset: rank; }
+.gx-ranking li { counter-increment: rank; }
+.gx-ranking button {
+  width: 100%; display: grid; grid-template-columns: 1.6em 14px minmax(0, 1fr) auto; align-items: center; gap: 4px 8px;
+  text-align: left; font-weight: 400;
+}
+.gx-ranking button::before { content: counter(rank); color: var(--workshop-muted); font-family: var(--mono); }
+.gx-ranking [data-current] button { border-color: var(--workshop-cream); }
+.gx-rank__swatch { width: 14px; height: 14px; border-radius: 3px; background: var(--workshop-neutral); }
+.gx-rank__swatch[data-status="matched"] { background: var(--workshop-red); }
+.gx-rank__swatch[data-status="near"] { background: var(--workshop-yellow); }
+.gx-rank__swatch[data-status="far"] { background: var(--workshop-green); }
+.gx-rank__swatch[data-status="absent"] { background: var(--stripes); }
+.gx-rank__id { font-weight: 600; overflow-wrap: anywhere; }
+.gx-rank__detail { grid-column: 3 / -1; color: var(--workshop-muted); font-size: .8rem; }
+.gx-rank__paint { font-family: var(--mono); white-space: nowrap; }
+/* Find by id. */
+.gx-find { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; margin-top: 8px; }
+.gx-find label { grid-column: 1 / -1; }
+.gx-find input {
+  min-height: 40px; padding: 4px 8px; color: inherit; background: var(--workshop-ink);
+  border: 1px solid var(--workshop-line); border-radius: 6px; font: 1rem var(--mono);
+}
+/* "Make it yours": a panel on the left of the picture. */
+.gx-panel {
+  position: absolute; inset: 0 auto auto 0; z-index: 3; box-sizing: border-box;
+  width: min(100%, 24rem); max-height: 100%; overflow-y: auto; padding: 10px 14px 14px; font-weight: 400;
+  background: #1d1710f2; border: 1px solid var(--workshop-line); border-width: 0 1px 1px 0;
+  border-radius: 0 0 10px 0;
+  animation: gx-panel-in .2s ease-out;
+}
+@keyframes gx-panel-in { from { transform: translateX(-100%); } to { transform: none; } }
+.gx-panel header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.gx-panel h2 { margin: 0; font: 600 1.2rem var(--serif); }
+.gx-panel p { margin: 8px 0 0; }
+.gx-panel__warning { color: var(--workshop-yellow); }
+.gx-mine { display: grid; gap: 8px; margin: 10px 0 0; padding: 0; border: 0; }
+.gx-choice {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; align-items: start;
+  padding: 8px; border: 1px solid var(--workshop-line); border-radius: 6px; cursor: pointer;
+}
+.gx-choice:has(input:checked) { border-color: var(--workshop-cream); }
+.gx-choice strong { display: block; }
+.gx-tests { display: grid; gap: 4px; }
+.gx-tests input { width: 100%; accent-color: var(--workshop-cream); }
+.gx-estimate { font-family: var(--mono); color: var(--workshop-muted); }
+.gx-mine-run, .gx-mine-result { display: grid; gap: 8px; margin-top: 10px; }
+.gx-mine-run progress { width: 100%; }
+.gx-mine-result__actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.gx-visually-hidden {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
 .gx-facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 3px 12px; margin: 8px 0 0; }
 .gx-facts dt { color: var(--workshop-muted); }
 .gx-facts dd { margin: 0; overflow-wrap: anywhere; }
@@ -192,6 +305,6 @@
   .gx-picture video, .gx-picture canvas { object-fit: contain; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .gx-card, .gx-picture canvas, .gx-target__progress { transition: none; }
-  .gx-coach__hand { animation: none; }
+  .gx-card, .gx-picture canvas, .gx-target__progress, .gx-meter__dot, .gx-stage::after { transition: none; }
+  .gx-coach__hand, .gx-panel { animation: none; }
 }

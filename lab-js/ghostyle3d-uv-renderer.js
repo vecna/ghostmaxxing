@@ -18,7 +18,7 @@ import { TEXTURE_SIZE, paintGhostyle } from './ghostyle-format.mjs';
  * @param {string} [options.uvPath] - URL to load when an atlas is not already available.
  * @param {object} [options.atlas] - Preloaded canonical geometry shared with UV tools.
  * @param {function(string): void} [options.log] - Diagnostic callback.
- * @returns {{ ensureLoaded: (function(): Promise<void>), atlas: (function(): ?object), render: (function(object, CanvasRenderingContext2D, any[], object=): void), texture: (function(object, object=): ?HTMLCanvasElement) }}
+ * @returns {{ ensureLoaded: (function(): Promise<void>), atlas: (function(): ?object), render: (function(object, CanvasRenderingContext2D, any[]): void), texture: (function(object): ?HTMLCanvasElement) }}
  */
 export function createUvRenderer(options) {
    const uvPath = options && options.uvPath;
@@ -66,52 +66,31 @@ export function createUvRenderer(options) {
       return loadPromise;
    }
 
-   // One texture for each Ghostyle object and colour mode. A WeakMap keeps no
-   // Ghostyle in memory after the tool drops it.
+   // One texture for each Ghostyle object. A WeakMap keeps no Ghostyle in
+   // memory after the tool drops it.
    const cache = new WeakMap();
-
-   /** Inverts the colours of the painted pixels and keeps their opacity. */
-   function invertColours(ctx) {
-      const image = ctx.getImageData(0, 0, TEXTURE_SIZE, TEXTURE_SIZE);
-      const data = image.data;
-      for (let i = 0; i < data.length; i += 4) {
-         if (data[i + 3] === 0) continue;
-         data[i] = 255 - data[i];
-         data[i + 1] = 255 - data[i + 1];
-         data[i + 2] = 255 - data[i + 2];
-      }
-      ctx.putImageData(image, 0, 0);
-   }
 
    /**
     * Returns the UV texture of a Ghostyle, painted on the first call.
     *
     * @param {object} ghostyle - A valid Ghostyle.
-    * @param {{invert: (boolean|undefined)}} [settings] - `invert` inverts the colours.
     * @returns {?HTMLCanvasElement} The texture, or null before the atlas is loaded.
     */
-   function texture(ghostyle, settings = {}) {
+   function texture(ghostyle) {
       if (!uvData || !ghostyle) return null;
-      const mode = settings.invert ? 'inverted' : 'normal';
-      let entries = cache.get(ghostyle);
-      if (!entries) {
-         entries = {};
-         cache.set(ghostyle, entries);
-      }
-      if (!entries[mode]) {
-         const canvas = document.createElement('canvas');
+      let canvas = cache.get(ghostyle);
+      if (!canvas) {
+         canvas = document.createElement('canvas');
          canvas.width = TEXTURE_SIZE;
          canvas.height = TEXTURE_SIZE;
-         const ctx = canvas.getContext('2d', { willReadFrequently: Boolean(settings.invert) });
          try {
-            paintGhostyle(ctx, ghostyle, uvData.uv, TEXTURE_SIZE);
-            if (settings.invert) invertColours(ctx);
+            paintGhostyle(canvas.getContext('2d'), ghostyle, uvData.uv, TEXTURE_SIZE);
          } catch (err) {
             console.error(t('console_uv_paint_error'), err);
          }
-         entries[mode] = canvas;
+         cache.set(ghostyle, canvas);
       }
-      return entries[mode];
+      return canvas;
    }
 
    /**
@@ -120,16 +99,15 @@ export function createUvRenderer(options) {
     * @param {object} ghostyle - A valid Ghostyle.
     * @param {CanvasRenderingContext2D} ctx - Context of the frame canvas.
     * @param {Array<{x:number,y:number}>} landmarks - MediaPipe landmarks, normalised to the frame.
-    * @param {{invert: (boolean|undefined)}} [settings] - `invert` inverts the colours.
     */
-   function render(ghostyle, ctx, landmarks, settings = {}) {
+   function render(ghostyle, ctx, landmarks) {
       if (!ghostyle || !Array.isArray(ghostyle.shapes)) return;
       if (!uvData) { ensureLoaded(); return; }
       if (!landmarks || !ctx) return;
 
       const openings = faceOpenings(landmarks);
       if (!openings) return;
-      const tex = { canvas: texture(ghostyle, settings) };
+      const tex = { canvas: texture(ghostyle) };
       const texSize = TEXTURE_SIZE;
       const w = ctx.canvas.width;
       const h = ctx.canvas.height;

@@ -12,14 +12,16 @@
  * from a link.
  */
 import { backendOrigin } from '../backend-url.js';
-import { ID_PATTERN, LIMITS, parseGhostyle } from '../ghostyle-format.mjs';
+import { GENERATOR_NAME_PATTERN, ID_PATTERN, LIMITS, parseGhostyle } from '../ghostyle-format.mjs';
 
 export const API_PATH = '/api/ghostyles';
+/** Path where the Showroom sends a Ghostyle for a review. */
+export const SUBMIT_PATH = '/api/ghostyle-submissions';
 export const PAGE_LIMIT = 12;
 export const REQUEST_TIMEOUT_MS = 8000;
 
 const LOCAL_HOSTS = ['localhost', '127.0.0.1', '[::1]'];
-const TEXT_LIMITS = { author: LIMITS.authorLength, created: 10, description: LIMITS.descriptionLength };
+const TEXT_LIMITS = { author: LIMITS.authorLength, created: 10 };
 
 /**
  * Finds the API origin. The default is the site's backend. A site operator can
@@ -94,10 +96,12 @@ export function validateEntry(raw, { base, origins }) {
    const url = allowedGhostyleUrl(raw.url, base, origins);
    if (!url) return null;
    const entry = { id: raw.id, url, source: 'api' };
-   for (const field of ['author', 'created', 'description']) {
+   for (const field of ['author', 'created']) {
       const value = text(raw[field], TEXT_LIMITS[field]);
       if (value) entry[field] = value;
    }
+   const generator = readGenerator(raw.generator);
+   if (generator) entry.generator = generator;
    if (raw.measured && typeof raw.measured === 'object') {
       const measured = {};
       for (const field of ['escape_rate', 'threshold']) {
@@ -108,6 +112,17 @@ export function validateEntry(raw, { base, origins }) {
       if (Object.keys(measured).length) entry.measured = measured;
    }
    return entry;
+}
+
+/** Keeps the tool, parent and method of a list entry, when they have the form of the file format. */
+function readGenerator(raw) {
+   if (!raw || typeof raw !== 'object') return null;
+   const generator = {};
+   for (const field of ['tool', 'method']) {
+      if (typeof raw[field] === 'string' && GENERATOR_NAME_PATTERN.test(raw[field])) generator[field] = raw[field];
+   }
+   if (typeof raw.parent === 'string' && ID_PATTERN.test(raw.parent)) generator.parent = raw.parent;
+   return generator.tool ? generator : null;
 }
 
 /** Fetches JSON with a time limit and turns HTTP errors into exceptions. */
@@ -187,6 +202,34 @@ export function createGhostyleApi({
          if (!ID_PATTERN.test(id ?? '')) return null;
          const raw = await getJson(listUrl + '/' + encodeURIComponent(id), request, timeoutMs);
          return validateEntry(raw, { base: listUrl, origins });
+      },
+      /**
+       * Sends a Ghostyle made in the Showroom for a review. The body is the
+       * Ghostyle file and nothing else: no picture, no face data, no cookie.
+       * @param {object} ghostyle A checked Ghostyle.
+       * @returns {Promise<{submissionId: string}>} The receipt.
+       */
+      async submit(ghostyle) {
+         const controller = new AbortController();
+         const timer = setTimeout(() => controller.abort(), timeoutMs);
+         try {
+            const response = await request(new URL(SUBMIT_PATH, origin).href, {
+               method: 'POST',
+               headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+               body: JSON.stringify(ghostyle),
+               credentials: 'omit',
+               signal: controller.signal,
+            });
+            const answer = await response.json().catch(() => ({}));
+            if (!response.ok || !answer.ok || typeof answer.submissionId !== 'string') {
+               const error = new Error(answer.message || 'Ghostyle API returned HTTP ' + response.status);
+               error.code = answer.error || 'http_' + response.status;
+               throw error;
+            }
+            return { submissionId: answer.submissionId };
+         } finally {
+            clearTimeout(timer);
+         }
       },
    };
 }

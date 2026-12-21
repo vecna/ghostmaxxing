@@ -2639,6 +2639,21 @@ export const messages = {
       it: "Volto non rilevato",
       pt: "Rosto não detectado",
    },
+   gx_state_busy: {
+      en: "Testing start images…",
+      it: "Prova sulle immagini…",
+      pt: "Testando as imagens…",
+   },
+   gx_paint_label: {
+      en: "Paint",
+      it: "Pittura",
+      pt: "Pintura",
+   },
+   gx_paint_title: {
+      en: "Part of the face with paint",
+      it: "Parte del viso con la pittura",
+      pt: "Parte do rosto com pintura",
+   },
    gx_mode_makeup: {
       en: "Makeup mode: reading your real face",
       it: "Modalità trucco: lettura del tuo volto reale",
@@ -2649,20 +2664,55 @@ export const messages = {
       it: "Webcam",
       pt: "Câmera",
    },
-   gx_stamp_save: {
-      en: "Save",
-      it: "Salva",
-      pt: "Salvar",
+   gx_stamp_mine: {
+      en: "Make it yours",
+      it: "Rendilo tuo",
+      pt: "Torne-o seu",
    },
    gx_stamp_next: {
       en: "Next",
       it: "Avanti",
       pt: "Próximo",
    },
+   gx_directions_label: {
+      en: "Directions tested with this Ghostyle",
+      it: "Direzioni provate con questo Ghostyle",
+      pt: "Direções testadas com este Ghostyle",
+   },
+   gx_direction_up: {
+      en: "Up",
+      it: "Su",
+      pt: "Para cima",
+   },
+   gx_direction_left: {
+      en: "Left",
+      it: "Sinistra",
+      pt: "Esquerda",
+   },
+   gx_direction_centre: {
+      en: "Centre",
+      it: "Centro",
+      pt: "Centro",
+   },
+   gx_direction_right: {
+      en: "Right",
+      it: "Destra",
+      pt: "Direita",
+   },
+   gx_direction_down: {
+      en: "Down",
+      it: "Giù",
+      pt: "Para baixo",
+   },
+   gx_invite_purpose: {
+      en: "Try virtual makeup, see what fits your face, and customize it.",
+      it: "Prova il trucco virtuale, scopri cosa funziona sul tuo viso e personalizzalo.",
+      pt: "Experimente maquiagem virtual, veja o que funciona no seu rosto e personalize.",
+   },
    gx_invite_title: {
-      en: "Look at the point and keep your face centred.",
-      it: "Guarda il punto e tieni il volto al centro.",
-      pt: "Olhe para o ponto e mantenha o rosto centralizado.",
+      en: "Start without makeup. Look at the point and keep your face centred.",
+      it: "Inizia senza trucco. Guarda il punto e tieni il viso al centro.",
+      pt: "Comece sem maquiagem. Olhe para o ponto e mantenha o rosto no centro.",
    },
    gx_invite_local: {
       en: "No data is sent, it only runs locally.",
@@ -2724,10 +2774,15 @@ export const messages = {
       it: "Troppa luce. Riduci la luce diretta.",
       pt: "Muito claro. Reduza a luz direta.",
    },
+   gx_hint_turn: {
+      en: "Good result. Turn your head slowly to test other directions.",
+      it: "Buon risultato. Gira la testa lentamente per provare altre direzioni.",
+      pt: "Bom resultado. Vire a cabeça devagar para testar outras direções.",
+   },
    gx_coach_title: {
-      en: "Swipe to choose",
-      it: "Scorri per scegliere",
-      pt: "Deslize para escolher",
+      en: "Swipe the picture",
+      it: "Scorri l’immagine",
+      pt: "Deslize a imagem",
    },
    gx_coach_right: {
       en: "Right",
@@ -2735,9 +2790,9 @@ export const messages = {
       pt: "Direita",
    },
    gx_coach_right_text: {
-      en: "saves this Ghostyle.",
-      it: "salva questo Ghostyle.",
-      pt: "salva este Ghostyle.",
+      en: "opens “Make it yours”: the Showroom adapts the Ghostyle to your face.",
+      it: "apre “Rendilo tuo”: lo Showroom adatta il Ghostyle al tuo viso.",
+      pt: "abre “Torne-o seu”: o Showroom adapta o Ghostyle ao seu rosto.",
    },
    gx_coach_left: {
       en: "Left",
@@ -2745,94 +2800,274 @@ export const messages = {
       pt: "Esquerda",
    },
    gx_coach_left_text: {
-      en: "shows the next one.",
-      it: "mostra il prossimo.",
-      pt: "mostra o próximo.",
+      en: "shows the next Ghostyle.",
+      it: "mostra il Ghostyle successivo.",
+      pt: "mostra o próximo Ghostyle.",
    },
    gx_coach_close: {
       en: "Got it",
       it: "Ho capito",
       pt: "Entendi",
    },
+   gx_previous: {
+      en: "Previous",
+      it: "Precedente",
+      pt: "Anterior",
+   },
    gx_next: {
       en: "Next",
       it: "Avanti",
       pt: "Próximo",
    },
-   gx_save: {
-      en: "Save",
-      it: "Salva",
-      pt: "Salvar",
+   gx_find: {
+      en: "Find a Ghostyle by id",
+      it: "Cerca un Ghostyle per id",
+      pt: "Procurar um Ghostyle pelo id",
+   },
+   gx_find_title: {
+      en: "Find a Ghostyle",
+      it: "Cerca un Ghostyle",
+      pt: "Procurar um Ghostyle",
+   },
+   gx_find_label: {
+      en: "Ghostyle id",
+      it: "Id del Ghostyle",
+      pt: "Id do Ghostyle",
+   },
+   gx_find_open: {
+      en: "Open",
+      it: "Apri",
+      pt: "Abrir",
+   },
+   gx_find_invalid: {
+      en: "An id has 3 to 64 lower case letters, digits and hyphens.",
+      it: "Un id ha da 3 a 64 lettere minuscole, cifre e trattini.",
+      pt: "Um id tem de 3 a 64 letras minúsculas, algarismos e hífens.",
+   },
+   gx_find_missing: {
+      en: "No Ghostyle has this id.",
+      it: "Nessun Ghostyle ha questo id.",
+      pt: "Nenhum Ghostyle tem este id.",
+   },
+   gx_info_open: {
+      en: "Information about this Ghostyle",
+      it: "Informazioni su questo Ghostyle",
+      pt: "Informações sobre este Ghostyle",
    },
    gx_dock_label: {
       en: "Ghostyle actions",
       it: "Azioni sul Ghostyle",
       pt: "Ações do Ghostyle",
    },
-   gx_dock_saved: {
-      en: "Saved",
-      it: "Salvati",
-      pt: "Salvos",
+   gx_dock_ranking: {
+      en: "Ranking",
+      it: "Classifica",
+      pt: "Classificação",
+   },
+   gx_dock_mine: {
+      en: "Make it yours",
+      it: "Rendilo tuo",
+      pt: "Torne-o seu",
    },
    gx_dock_makeup: {
       en: "Makeup",
       it: "Trucco",
       pt: "Maquiagem",
    },
-   gx_dock_info: {
-      en: "Info",
-      it: "Info",
-      pt: "Info",
-   },
-   gx_dock_invert: {
-      en: "Invert",
-      it: "Inverti",
-      pt: "Inverter",
-   },
-   gx_invert_on: {
-      en: "Colours inverted. The reading is taken with the inverted colours.",
-      it: "Colori invertiti. La lettura usa i colori invertiti.",
-      pt: "Cores invertidas. A leitura usa as cores invertidas.",
-   },
-   gx_invert_off: {
-      en: "The Ghostyle has its own colours.",
-      it: "Il Ghostyle ha i suoi colori.",
-      pt: "O Ghostyle tem as suas próprias cores.",
-   },
    gx_dock_copy: {
       en: "Copy",
       it: "Copia",
       pt: "Copiar",
    },
-   gx_saved_title: {
-      en: "Saved Ghostyles",
-      it: "Ghostyle salvati",
-      pt: "Ghostyles salvos",
+   gx_dock_publish: {
+      en: "Publish",
+      it: "Pubblica",
+      pt: "Publicar",
    },
-   gx_saved_empty: {
-      en: "Nothing saved yet. Swipe right to save a Ghostyle.",
-      it: "Ancora niente. Scorri a destra per salvare un Ghostyle.",
-      pt: "Nada salvo ainda. Deslize para a direita para salvar um Ghostyle.",
+   gx_ranking_title: {
+      en: "Your ranking",
+      it: "La tua classifica",
+      pt: "Sua classificação",
    },
-   gx_saved_note: {
-      en: "The list is kept in this browser only.",
-      it: "L’elenco resta solo in questo browser.",
-      pt: "A lista fica apenas neste navegador.",
+   gx_ranking_intro: {
+      en: "Measured on your start images: the best result first, then the least paint.",
+      it: "Misurata sulle tue immagini iniziali: prima il risultato migliore, poi la pittura minore.",
+      pt: "Medida nas suas imagens iniciais: primeiro o melhor resultado, depois a menor pintura.",
    },
-   gx_saved_remove: {
-      en: "Remove",
-      it: "Rimuovi",
-      pt: "Remover",
+   gx_ranking_all: {
+      en: "Measure all ({count}), about {time}",
+      it: "Misura tutti ({count}), circa {time}",
+      pt: "Medir todos ({count}), cerca de {time}",
    },
-   gx_saved_remove_named: {
-      en: "Remove {name}",
-      it: "Rimuovi {name}",
-      pt: "Remover {name}",
+   gx_ranking_done: {
+      en: "All Ghostyles are measured",
+      it: "Tutti i Ghostyle sono misurati",
+      pt: "Todos os Ghostyles foram medidos",
    },
-   gx_saved_notice: {
-      en: "Saved: {name}",
-      it: "Salvato: {name}",
-      pt: "Salvo: {name}",
+   gx_ranking_stop: {
+      en: "Stop",
+      it: "Ferma",
+      pt: "Parar",
+   },
+   gx_ranking_empty: {
+      en: "No result yet. Each Ghostyle is measured on your start images after a few seconds on the screen.",
+      it: "Ancora nessun risultato. Ogni Ghostyle viene misurato sulle tue immagini iniziali dopo qualche secondo sullo schermo.",
+      pt: "Ainda não há resultados. Cada Ghostyle é medido nas suas imagens iniciais depois de alguns segundos na tela.",
+   },
+   gx_ranking_no_baseline: {
+      en: "There is no ranking without the start reading. Reload the page and hold still at the start.",
+      it: "Senza la lettura iniziale non c’è classifica. Ricarica la pagina e resta fermo all’inizio.",
+      pt: "Sem a leitura inicial não há classificação. Recarregue a página e fique parado no início.",
+   },
+   gx_ranking_note: {
+      en: "The results are about your face. They stay in this page and are lost when you close it.",
+      it: "I risultati riguardano il tuo viso. Restano in questa pagina e si perdono quando la chiudi.",
+      pt: "Os resultados são sobre o seu rosto. Ficam nesta página e se perdem quando você a fecha.",
+   },
+   gx_ranking_images: {
+      en: "Not matched in {escaped} of {total} start images",
+      it: "Non riconosciuto in {escaped} immagini iniziali su {total}",
+      pt: "Não reconhecido em {escaped} de {total} imagens iniciais",
+   },
+   gx_ranking_live: {
+      en: "Camera only: {count} directions",
+      it: "Solo camera: {count} direzioni",
+      pt: "Só câmera: {count} direções",
+   },
+   gx_ranking_paint: {
+      en: "{share}% paint",
+      it: "{share}% pittura",
+      pt: "{share}% pintura",
+   },
+   gx_mine_title: {
+      en: "Make it yours",
+      it: "Rendilo tuo",
+      pt: "Torne-o seu",
+   },
+   gx_mine_intro: {
+      en: "The Showroom changes this Ghostyle and tests each change on your start images. You can put the phone down while it works.",
+      it: "Lo Showroom modifica questo Ghostyle e prova ogni modifica sulle tue immagini iniziali. Puoi appoggiare il telefono mentre lavora.",
+      pt: "O Showroom muda este Ghostyle e testa cada mudança nas suas imagens iniciais. Você pode largar o telefone enquanto ele trabalha.",
+   },
+   gx_mine_method: {
+      en: "Search",
+      it: "Ricerca",
+      pt: "Busca",
+   },
+   gx_mine_less: {
+      en: "Less paint",
+      it: "Meno pittura",
+      pt: "Menos pintura",
+   },
+   gx_mine_less_text: {
+      en: "Removes paint and keeps the result.",
+      it: "Toglie pittura e mantiene il risultato.",
+      pt: "Tira pintura e mantém o resultado.",
+   },
+   gx_mine_colours: {
+      en: "Colours",
+      it: "Colori",
+      pt: "Cores",
+   },
+   gx_mine_colours_text: {
+      en: "Tries other colours on the same shapes.",
+      it: "Prova altri colori sulle stesse forme.",
+      pt: "Testa outras cores nas mesmas formas.",
+   },
+   gx_mine_tests: {
+      en: "Tests",
+      it: "Prove",
+      pt: "Testes",
+   },
+   gx_mine_estimate: {
+      en: "{tests} tests × {images} images: about {time}",
+      it: "{tests} prove × {images} immagini: circa {time}",
+      pt: "{tests} testes × {images} imagens: cerca de {time}",
+   },
+   gx_mine_start: {
+      en: "Start",
+      it: "Avvia",
+      pt: "Iniciar",
+   },
+   gx_mine_stop: {
+      en: "Stop",
+      it: "Ferma",
+      pt: "Parar",
+   },
+   gx_mine_progress: {
+      en: "Test {tested} of {tests} · {kept} kept",
+      it: "Prova {tested} di {tests} · {kept} tenute",
+      pt: "Teste {tested} de {tests} · {kept} mantidos",
+   },
+   gx_mine_no_images: {
+      en: "The search needs the start images. Reload the page, start without makeup and hold still.",
+      it: "La ricerca ha bisogno delle immagini iniziali. Ricarica la pagina, inizia senza trucco e resta fermo.",
+      pt: "A busca precisa das imagens iniciais. Recarregue a página, comece sem maquiagem e fique parado.",
+   },
+   gx_mine_no_effect: {
+      en: "This Ghostyle does not hide your face on your start images. Try Colours first.",
+      it: "Questo Ghostyle non nasconde il tuo viso nelle immagini iniziali. Prova prima Colori.",
+      pt: "Este Ghostyle não esconde o seu rosto nas imagens iniciais. Tente primeiro Cores.",
+   },
+   gx_mine_none: {
+      en: "No better version found in {tests} tests.",
+      it: "Nessuna versione migliore trovata in {tests} prove.",
+      pt: "Nenhuma versão melhor encontrada em {tests} testes.",
+   },
+   gx_mine_error: {
+      en: "The search stopped because of an error.",
+      it: "La ricerca si è fermata per un errore.",
+      pt: "A busca parou por causa de um erro.",
+   },
+   gx_mine_better_less: {
+      en: "Less paint: {before}% → {after}% of the face, with the same result or better on your start images.",
+      it: "Meno pittura: {before}% → {after}% del viso, con lo stesso risultato o migliore sulle tue immagini iniziali.",
+      pt: "Menos pintura: {before}% → {after}% do rosto, com o mesmo resultado ou melhor nas suas imagens iniciais.",
+   },
+   gx_mine_better_colours: {
+      en: "Better colours: not matched in {after} of {images} start images (before: {before}).",
+      it: "Colori migliori: non riconosciuto in {after} immagini iniziali su {images} (prima: {before}).",
+      pt: "Cores melhores: não reconhecido em {after} de {images} imagens iniciais (antes: {before}).",
+   },
+   gx_mine_keep: {
+      en: "Keep it",
+      it: "Tienilo",
+      pt: "Manter",
+   },
+   gx_mine_discard: {
+      en: "Discard",
+      it: "Scarta",
+      pt: "Descartar",
+   },
+   gx_mine_kept: {
+      en: "New Ghostyle: {name}. Publish it to share it.",
+      it: "Nuovo Ghostyle: {name}. Pubblicalo per condividerlo.",
+      pt: "Novo Ghostyle: {name}. Publique-o para compartilhar.",
+   },
+   gx_publish_sending: {
+      en: "Sending…",
+      it: "Invio…",
+      pt: "Enviando…",
+   },
+   gx_publish_sent: {
+      en: "Sent for a review: the shapes, the colours and the results only, no picture.",
+      it: "Inviato per una revisione: solo forme, colori e risultati, nessuna immagine.",
+      pt: "Enviado para revisão: só as formas, as cores e os resultados, nenhuma imagem.",
+   },
+   gx_publish_error: {
+      en: "The Ghostyle could not be sent. Try again later.",
+      it: "Non è stato possibile inviare il Ghostyle. Riprova più tardi.",
+      pt: "Não foi possível enviar o Ghostyle. Tente mais tarde.",
+   },
+   gx_publish_in_use: {
+      en: "A published Ghostyle has this id already.",
+      it: "Un Ghostyle pubblicato ha già questo id.",
+      pt: "Um Ghostyle publicado já tem este id.",
+   },
+   gx_publish_only_new: {
+      en: "Publish is for a Ghostyle that you made with “Make it yours”.",
+      it: "Pubblica serve per un Ghostyle che hai creato con “Rendilo tuo”.",
+      pt: "Publicar é para um Ghostyle que você fez com “Torne-o seu”.",
    },
    gx_guide: {
       en: "Use Ghostyle Showroom ↗",
@@ -2843,6 +3078,21 @@ export const messages = {
       en: "What a Ghostyle is",
       it: "Che cos’è un Ghostyle",
       pt: "O que é um Ghostyle",
+   },
+   gx_info_tool: {
+      en: "Made with",
+      it: "Creato con",
+      pt: "Feito com",
+   },
+   gx_info_parent: {
+      en: "Made from",
+      it: "Derivato da",
+      pt: "Feito a partir de",
+   },
+   gx_info_method: {
+      en: "Change",
+      it: "Modifica",
+      pt: "Mudança",
    },
    gx_info_author: {
       en: "Author",
@@ -2869,25 +3119,40 @@ export const messages = {
       it: "Caricato dall’elenco dei Ghostyle",
       pt: "Carregado da lista de Ghostyles",
    },
+   gx_info_source_session: {
+      en: "Made in this session, not published",
+      it: "Creato in questa sessione, non pubblicato",
+      pt: "Feito nesta sessão, não publicado",
+   },
    gx_info_measured: {
-      en: "Fuzzer result",
-      it: "Risultato del fuzzer",
-      pt: "Resultado do fuzzer",
+      en: "Measured result",
+      it: "Risultato misurato",
+      pt: "Resultado medido",
    },
    gx_info_measured_value: {
       en: "Escaped in {rate}% of test poses at threshold {threshold}",
       it: "Sfuggito nel {rate}% delle pose di test con soglia {threshold}",
       pt: "Escapou em {rate}% das poses de teste com limiar {threshold}",
    },
-   gx_share_title: {
-      en: "Copy this text",
-      it: "Copia questo testo",
-      pt: "Copie este texto",
+   gx_info_measured_showroom: {
+      en: "Not matched in {rate}% of the start images of one person, threshold {threshold}",
+      it: "Non riconosciuto nel {rate}% delle immagini iniziali di una persona, soglia {threshold}",
+      pt: "Não reconhecido em {rate}% das imagens iniciais de uma pessoa, limiar {threshold}",
    },
-   gx_share_text: {
-      en: "Ghostyle “{name}” on Ghostmaxxing. Try it on your face:",
-      it: "Ghostyle “{name}” su Ghostmaxxing. Provalo sul tuo volto:",
-      pt: "Ghostyle “{name}” no Ghostmaxxing. Experimente no seu rosto:",
+   gx_info_download: {
+      en: "Download .json",
+      it: "Scarica .json",
+      pt: "Baixar .json",
+   },
+   gx_time_seconds: {
+      en: "{n} s",
+      it: "{n} s",
+      pt: "{n} s",
+   },
+   gx_time_minutes: {
+      en: "{n} min",
+      it: "{n} min",
+      pt: "{n} min",
    },
    gx_copied: {
       en: "Image in clipboard",

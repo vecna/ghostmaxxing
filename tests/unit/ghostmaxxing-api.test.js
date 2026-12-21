@@ -67,7 +67,8 @@ describe('validateEntry', () => {
          url: '/api/ghostyles/six-lines-1058/ghostyle.json',
          author: '  Ghostyle Fuzzer  ',
          created: '2026-11-20',
-         description: 'x'.repeat(1200),
+         description: 'Not a field any more',
+         generator: { tool: 'ghostyle-showroom', parent: 'fuzz-1058', method: 'less-paint', tests: 40 },
          sha256: 'AB'.repeat(32),
          measured: { escape_rate: 0.92, threshold: 0.6, tool: 'ghostyle-fuzz 1.3.0', extra: 'dropped' },
          onclick: 'ignored',
@@ -78,13 +79,16 @@ describe('validateEntry', () => {
          source: 'api',
          author: 'Ghostyle Fuzzer',
          created: '2026-11-20',
-         description: 'x'.repeat(1000),
+         generator: { tool: 'ghostyle-showroom', parent: 'fuzz-1058', method: 'less-paint' },
          measured: { escape_rate: 0.92, threshold: 0.6, tool: 'ghostyle-fuzz 1.3.0' },
       });
    });
 
    it('drops malformed optional fields', () => {
-      const entry = validateEntry({ id: 'a1b', url: 'a1b.json', author: 5, created: '', measured: { escape_rate: 'high' } }, CONTEXT);
+      const entry = validateEntry({
+         id: 'a1b', url: 'a1b.json', author: 5, created: '', measured: { escape_rate: 'high' },
+         generator: { tool: 'Bad Tool', parent: 'Bad Parent' },
+      }, CONTEXT);
       expect(entry).toEqual({ id: 'a1b', url: 'https://ghostmaxxing.vecna.eu/api/a1b.json', source: 'api' });
    });
 
@@ -163,7 +167,7 @@ describe('createGhostyleApi', () => {
 });
 
 describe('fetchRemoteGhostyle', () => {
-   const ghostyle = { format: GHOSTYLE_FORMAT, id: 'aaa', mesh: GHOSTYLE_MESH, description: 'A', shapes: [{ points: [2, 8, 10], fill: 'red' }] };
+   const ghostyle = { format: GHOSTYLE_FORMAT, id: 'aaa', mesh: GHOSTYLE_MESH, generator: { tool: 'test' }, shapes: [{ points: [2, 8, 10], fill: 'red' }] };
    const text = JSON.stringify(ghostyle);
    const entry = { id: 'aaa', url: 'https://ghostmaxxing.vecna.eu/g/aaa.json' };
 

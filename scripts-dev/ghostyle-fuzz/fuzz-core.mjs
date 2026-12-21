@@ -18,7 +18,7 @@ import { FACE_LANDMARK_COUNT, LEFT_EYE, RIGHT_EYE, faceOpenings, paintableTriang
 import { GHOSTYLE_FORMAT, GHOSTYLE_MESH, nearestPoint, stringifyGhostyle } from '../../lab-js/ghostyle-format.mjs';
 
 export { faceOpenings, stringifyGhostyle };
-export const CORE_VERSION = '1.3.0';
+export const CORE_VERSION = '1.4.0';
 export const BAND_GEOMETRY_VERSION = 2;
 
 /** face-api identity threshold: dlib's LFW default, as in realtime.js and the video loader. */
@@ -1080,7 +1080,6 @@ export function buildGhostyle({ recipe, recipeId, seed, strokes, palette, date, 
       format: GHOSTYLE_FORMAT,
       id: ghostyleId(recipe, seed),
       mesh: GHOSTYLE_MESH,
-      description: `Ghostyle Fuzzer trial: ${recipe.count} ${recipe.shape} stroke(s) of ${recipe.lengthCm} x ${recipe.widthCm} cm, opacity ${recipe.opacity}, recipe ${recipe.name}, seed ${seed}.`,
       author: 'Ghostyle Fuzzer',
       created: date,
       generator: {

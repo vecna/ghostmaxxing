@@ -17,7 +17,7 @@
   &quot;format&quot;: &quot;ghostyle/1&quot;,
   &quot;id&quot;: &quot;example-cheeks-and-line&quot;,
   &quot;mesh&quot;: &quot;mediapipe-face-468&quot;,
-  &quot;description&quot;: &quot;Two cheek patches and a line under one eye.&quot;,
+  &quot;generator&quot;: {&quot;tool&quot;: &quot;ghostyle-editor&quot;, &quot;method&quot;: &quot;brush&quot;},
   &quot;shapes&quot;: [
     {&quot;points&quot;:[123,101,206,187],&quot;fill&quot;:&quot;#c0306a&quot;,&quot;globalAlpha&quot;:0.8},
     {&quot;points&quot;:[330,352,411,426],&quot;fill&quot;:{&quot;createLinearGradient&quot;:[330,352],&quot;addColorStop&quot;:[[0,&quot;#c0306a&quot;],[1,&quot;transparent&quot;]]}},
@@ -35,15 +35,26 @@
               <tr><td><code>format</code></td><td>Yes</td><td>Always <code>"ghostyle/1"</code>.</td></tr>
               <tr><td><code>id</code></td><td>Yes</td><td>The name of the Ghostyle: 3 to 64 lower case letters, digits and hyphens. It starts and ends with a letter or a digit. The id is unique, and the file name is the id with <code>.json</code>.</td></tr>
               <tr><td><code>mesh</code></td><td>Yes</td><td>Always <code>"mediapipe-face-468"</code>: the mesh that the point numbers refer to.</td></tr>
-              <tr><td><code>description</code></td><td>Yes</td><td>One short text about the pattern. At most 1000 characters.</td></tr>
+              <tr><td><code>generator</code></td><td>Yes</td><td>Where the Ghostyle comes from. See <a href="#generator">Generator</a>.</td></tr>
               <tr><td><code>author</code></td><td>No</td><td>The person or the tool that made the Ghostyle.</td></tr>
               <tr><td><code>created</code></td><td>No</td><td>The date, as <code>YYYY-MM-DD</code>.</td></tr>
-              <tr><td><code>generator</code></td><td>No</td><td>The tool that made the file and its settings. The Ghostyle Fuzzer writes its recipe, its seed and the command that makes the file again.</td></tr>
               <tr><td><code>measured</code></td><td>No</td><td>The result of a tool that measured the Ghostyle. The Ghostyle Showroom shows <code>escape_rate</code> and <code>threshold</code>. Only a tool writes this field: see <a href="#review">Review</a>.</td></tr>
               <tr><td><code>shapes</code></td><td>Yes</td><td>The list of shapes, from 1 to 500. See <a href="#shapes">Shapes</a>.</td></tr>
             </tbody>
           </table>
           <p>A file with another field is refused. The check finds typing errors in this way.</p>
+          <p>A Ghostyle has no name and no description. People read the site in many languages, thus the id and the shapes identify a Ghostyle, and <code>generator</code> tells where it comes from.</p>
+
+          <h3 id="generator">Generator</h3>
+          <table>
+            <thead><tr><th>Field</th><th>Required</th><th>Content</th></tr></thead>
+            <tbody>
+              <tr><td><code>tool</code></td><td>Yes</td><td>The tool that made the file, for example <code>ghostyle-editor</code>, <code>ghostyle-transfer</code>, <code>ghostyle-fuzz</code> or <code>ghostyle-showroom</code>. A person who writes the file by hand can write <code>hand</code>. 1 to 40 lower case letters, digits and hyphens.</td></tr>
+              <tr><td><code>parent</code></td><td>No</td><td>The id of the Ghostyle that this Ghostyle comes from.</td></tr>
+              <tr><td><code>method</code></td><td>No</td><td>How the tool made it, for example <code>brush</code>, <code>less-paint</code> or <code>colours</code>. Same characters as <code>tool</code>.</td></tr>
+            </tbody>
+          </table>
+          <p>A tool can add other fields with its settings. The Ghostyle Fuzzer writes its recipe, its seed and the command that makes the file again. The Ghostyle Showroom writes the number of tests, the number of start images and the seed of its search.</p>
 
           <h2 id="points">Points</h2>
           <p>A point is a number from 0 to 467: the number of a point of the MediaPipe face mesh. The Ghostyle Editor shows the mesh when you select <strong>3D</strong>.</p>
@@ -143,7 +154,7 @@ npm run validate:ghostyles</code></pre>
           <p>A Ghostyle is acceptable if:</p>
           <ul>
             <li>it passes the check;</li>
-            <li>its description says what the pattern is, in plain words;</li>
+            <li>its <code>generator</code> tells where it comes from;</li>
             <li>it is visible and stays on the face when the head turns;</li>
             <li>it is different from the Ghostyles in the list.</li>
           </ul>

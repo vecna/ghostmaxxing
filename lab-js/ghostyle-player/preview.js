@@ -40,15 +40,14 @@ export function createPreview(layers, { atlas } = {}) {
        * @param {HTMLVideoElement} video Camera.
        * @param {?object} ghostyle Ghostyle to paint.
        * @param {?object[]} mesh MediaPipe landmarks of the frame.
-       * @param {{invert: (boolean|undefined)}} [settings] Colour settings.
        */
-      render(video, ghostyle, mesh, settings = {}) {
+      render(video, ghostyle, mesh) {
          const canvas = layers.uv;
          if (canvas.width !== video.videoWidth) canvas.width = video.videoWidth;
          if (canvas.height !== video.videoHeight) canvas.height = video.videoHeight;
          const ctx = canvas.getContext('2d');
          ctx.clearRect(0, 0, canvas.width, canvas.height);
-         if (ghostyle && mesh) uv.render(ghostyle, ctx, mesh, settings);
+         if (ghostyle && mesh) uv.render(ghostyle, ctx, mesh);
       },
 
       /** Renders the optional geometry annotations over the current camera image. */

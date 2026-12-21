@@ -295,7 +295,7 @@ export function createServer(options = {}) {
 
    server.registerTool('catalogue_list_ghostyles', {
       title: 'List published Ghostyles',
-      description: 'Lists the Ghostyles that the Ghostmaxxing project published, from the public server. Returns their identifier, description and other data, with a cursor for the next page.',
+      description: 'Lists the Ghostyles that the Ghostmaxxing project published, from the public server. Returns their identifier, the tool that made them (and the Ghostyle they come from, if any), their scores, and a cursor for the next page.',
       inputSchema: z.object({
          limit: z.number().int().min(1).max(50).optional().describe('How many entries. Default 20.'),
          cursor: z.string().optional().describe('The next_cursor of the page before.'),

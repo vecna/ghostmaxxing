@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
-import { stringifyGhostyle } from '../../lab-js/ghostyle-format.mjs';
+import { stringifyGhostyle, validateGhostyle } from '../../lab-js/ghostyle-format.mjs';
 import { captureClipboardImages } from './helpers/workshop.js';
 
 const API = 'http://localhost:4040';
@@ -13,15 +13,45 @@ const FACE = { offset: 0.1, scale: 0.8 };
 const FACE_OVAL = [10, 338, 297, 332, 284, 251, 389, 356, 454, 323, 361, 288, 397, 365, 379, 378, 400, 377, 152, 148, 176, 149, 150, 136, 172, 58, 132, 93, 234, 127, 162, 21, 54, 103, 67, 109];
 const CHEEK = [0, 1].map(axis => [123, 101, 206, 187].reduce((sum, i) => sum + atlas.uv[i][axis], 0) / 4);
 
+/** A Ghostyle file with the given shapes. */
+function ghostyleFile(id, shapes, generator = { tool: 'ghostyle-fuzz' }) {
+   return stringifyGhostyle({ format: 'ghostyle/1', id, mesh: 'mediapipe-face-468', generator, shapes });
+}
+
 /** The file that the test API serves for an id: the face oval in red. */
 function remoteFile(id) {
-   return stringifyGhostyle({
-      format: 'ghostyle/1',
-      id,
-      mesh: 'mediapipe-face-468',
-      description: 'Served by the test API.',
-      shapes: [{ points: FACE_OVAL, fill: '#ff0000' }],
-   });
+   return ghostyleFile(id, [{ points: FACE_OVAL, fill: '#ff0000' }]);
+}
+
+// Two Ghostyles for the search: a red patch on the cheek with a blue band on
+// the forehead, and the blue band alone. The test model sees red on the cheek.
+const BAND = { points: [109, 10, 338, 337, 151, 108], fill: '#0044ff' };
+const PATCH = { points: [123, 101, 206, 187], fill: '#ff0000' };
+const LOCAL = {
+   'cheek-and-brow': ghostyleFile('cheek-and-brow', [PATCH, BAND]),
+   'brow-only': ghostyleFile('brow-only', [BAND]),
+};
+
+/** Replaces the list of the site with the two Ghostyles for the search. */
+async function mockCatalog(page) {
+   await page.route('/ghostyles.json', route => route.fulfill({
+      json: Object.keys(LOCAL).map(id => ({ id, url: `ghostyles/${id}.json` })),
+   }));
+   for (const [id, body] of Object.entries(LOCAL)) {
+      await page.route(`/ghostyles/${id}.json`, route => route.fulfill({ contentType: 'application/json', body }));
+   }
+}
+
+/** The test model: red on the cheek gives a distance of 0.75, anything else 0.3. */
+async function redCheekModel(page) {
+   await page.evaluate(({ u, v, face }) => {
+      window.gxCompositeFn = canvas => {
+         const x = Math.round(canvas.width * (face.offset + face.scale * u));
+         const y = Math.round(canvas.height * (face.offset + face.scale * (1 - v)));
+         const [r, g, b] = canvas.getContext('2d').getImageData(x, y, 1, 1).data;
+         return r > 200 && g < 80 && b < 80 ? 0.75 : 0.3;
+      };
+   }, { u: CHEEK[0], v: CHEEK[1], face: FACE });
 }
 
 /** A list entry of the test API. */
@@ -49,7 +79,7 @@ async function mockModels(page) {
          const net = { loadFromUri: async () => {} };
          function observe(frame) {
             const composite = frame instanceof HTMLCanvasElement;
-            const value = composite ? window.gxComposite : window.gxRaw;
+            const value = !composite ? window.gxRaw : window.gxCompositeFn ? window.gxCompositeFn(frame) : window.gxComposite;
             if (value === null) return null;
             const width = frame.videoWidth || frame.width;
             const height = frame.videoHeight || frame.height;
@@ -174,7 +204,8 @@ test.describe('Ghostmaxxing tool', () => {
       await page.goto('/ghostyle-showroom.html');
 
       await expect(page.locator('#gx-invite')).toBeVisible();
-      await expect(page.locator('.gx-invite__title')).toHaveText('Look at the point and keep your face centred.');
+      await expect(page.locator('.gx-invite__purpose')).toHaveText('Try virtual makeup, see what fits your face, and customize it.');
+      await expect(page.locator('.gx-invite__title')).toHaveText('Start without makeup. Look at the point and keep your face centred.');
       await expect(page.locator('.gx-invite__local')).toHaveText('No data is sent, it only runs locally.');
       await expect(page.locator('#gx-reading')).toHaveAttribute('data-status', 'empty');
       await expect(page.locator('#gx-next')).toBeDisabled();
@@ -184,6 +215,8 @@ test.describe('Ghostmaxxing tool', () => {
       await expect.poll(async () => (await state(page)).phase, { timeout: 20000 }).toBe('deck');
       const ready = await state(page);
       expect(ready.hasBaseline).toBe(true);
+      // The frames of the reference reading are the start images.
+      expect(ready.startImages).toBe(5);
       expect(ready.deckSize).toBe(bundled.length);
       await expect(page.locator('#gx-invite')).toBeHidden();
       await expect(page.locator('#gx-count')).toHaveText('1 / ' + bundled.length);
@@ -193,64 +226,58 @@ test.describe('Ghostmaxxing tool', () => {
       await expect(page.locator('#gx-name')).toHaveText(bundled[0]);
    });
 
-   test('explains swiping once, saves to the right and skips to the left', async ({ page }) => {
+   test('explains the gestures once: left is the next Ghostyle, right opens Make it yours', async ({ page }) => {
       await mockApi(page, [{ items: ['remote-a', 'remote-b', 'remote-c', 'remote-d'].map(id => remote(id)), next_cursor: null }]);
       await startDeck(page);
 
       await expect(page.locator('#gx-coach')).toBeVisible();
-      await expect(page.locator('#gx-coach')).toContainText('Right saves this Ghostyle.');
-      await expect(page.locator('#gx-coach')).toContainText('Left shows the next one.');
+      await expect(page.locator('#gx-coach')).toContainText('Left shows the next Ghostyle.');
+      await expect(page.locator('#gx-coach')).toContainText('Right opens “Make it yours”: the Showroom adapts the Ghostyle to your face.');
       await page.locator('#gx-coach-close').click();
       await expect(page.locator('#gx-coach')).toBeHidden();
       await expect.poll(async () => (await state(page)).deckSize).toBe(bundled.length + 4);
 
-      const first = (await state(page)).ghostyle;
-      await drag(page, 0.45);
-      await expect.poll(async () => (await state(page)).index).toBe(1);
-      expect((await state(page)).saved).toEqual([first]);
-      await expect(page.locator('#gx-saved-count')).toHaveText('1');
-
       await drag(page, -0.45);
-      await expect.poll(async () => (await state(page)).index).toBe(2);
-      expect((await state(page)).saved).toEqual([first]);
+      await expect.poll(async () => (await state(page)).index).toBe(1);
+      await drag(page, 0.45);
+      await expect(page.locator('#gx-panel-mine')).toBeVisible();
+      await expect(page.locator('#gx-open-mine')).toHaveAttribute('aria-expanded', 'true');
+      expect((await state(page)).index).toBe(1);
+      await page.keyboard.press('Escape');
+      await expect(page.locator('#gx-panel-mine')).toBeHidden();
 
       // A short, slow drag is not a swipe.
-      await drag(page, 0.1, 500);
+      await drag(page, -0.1, 500);
       await page.waitForTimeout(400);
-      expect((await state(page)).index).toBe(2);
+      expect((await state(page)).index).toBe(1);
 
-      // Keyboard and buttons do the same.
-      const third = (await state(page)).ghostyle;
+      // Keys and buttons: right and Next go forward, left and the arrow go back.
       await page.keyboard.press('ArrowRight');
-      await expect.poll(async () => (await state(page)).index).toBe(3);
-      expect((await state(page)).saved).toEqual([first, third]);
+      await expect.poll(async () => (await state(page)).index).toBe(2);
+      await page.keyboard.press('ArrowLeft');
+      await expect.poll(async () => (await state(page)).index).toBe(1);
+      await page.locator('#gx-previous').click();
+      await expect.poll(async () => (await state(page)).index).toBe(0);
+      await page.locator('#gx-previous').click();
+      await expect.poll(async () => (await state(page)).index).toBe(bundled.length + 3);
       await page.locator('#gx-next').click();
-      await expect.poll(async () => (await state(page)).index).toBe(4);
-      await page.locator('#gx-save').click();
-      await expect.poll(async () => (await state(page)).saved.length).toBe(3);
+      await expect.poll(async () => (await state(page)).index).toBe(0);
+      await page.locator('#gx-next').click();
+      await expect.poll(async () => (await state(page)).index).toBe(1);
+      const last = (await state(page)).ghostyle;
 
-      // Saved sheet: open one, remove one.
-      await page.locator('#gx-open-saved').click();
-      await expect(page.locator('#gx-saved-list li')).toHaveCount(3);
-      await page.locator('#gx-saved-list li').nth(1).getByRole('button', { name: /^Remove/ }).click();
-      await expect(page.locator('#gx-saved-list li')).toHaveCount(2);
-      await page.locator('#gx-saved-list .gx-saved-open').first().click();
-      await expect(page.locator('#gx-sheet-saved')).toBeHidden();
-      await expect.poll(async () => (await state(page)).ghostyle).toBe(first);
-      await expect(page.locator('#gx')).toHaveAttribute('data-current-saved', '');
-
-      // Second visit: the list is kept and the explanation is not shown again.
+      // Second visit: the Showroom opens at the last Ghostyle, without the explanation.
       await startDeck(page);
       await expect(page.locator('#gx-coach')).toBeHidden();
-      expect((await state(page)).saved).toHaveLength(2);
+      await expect.poll(async () => (await state(page)).ghostyle).toBe(last);
    });
 
-   test('appends Ghostyles from the API, rejects foreign URLs and wrong files, and inverts the colours', async ({ page }) => {
+   test('appends Ghostyles from the API, rejects foreign URLs and wrong files, and finds a Ghostyle by id', async ({ page }) => {
       await page.addInitScript(() => localStorage.setItem('ghostmaxxing-swipe-coach-seen', 'true'));
       const api = await mockApi(page, [
          {
             items: [
-               remote('remote-red', { author: 'api-test', description: 'From the list.', measured: { escape_rate: 0.42, threshold: 0.6, tool: 'ghostyle-fuzz' } }),
+               remote('remote-red', { author: 'api-test', measured: { escape_rate: 0.42, threshold: 0.6, tool: 'ghostyle-fuzz' } }),
                { id: 'foreign', url: 'https://evil.example/x.json' },
                remote('Not_An_Id'),
                remote('bad-file'),
@@ -265,7 +292,7 @@ test.describe('Ghostmaxxing tool', () => {
       await expect.poll(async () => (await state(page)).deckSize).toBeGreaterThanOrEqual(bundled.length + 2);
       await expect(page.locator('#gx-notice')).not.toContainText('could not be loaded');
       for (let index = 0; index < bundled.length; index += 1) {
-         await page.keyboard.press('ArrowLeft');
+         await page.keyboard.press('ArrowRight');
          await expect.poll(async () => (await state(page)).index).toBe(index + 1);
       }
       await expect.poll(async () => (await state(page)).ghostyle).toBe('remote-red');
@@ -274,35 +301,135 @@ test.describe('Ghostmaxxing tool', () => {
       expect(api.calls()).toBe(2);
       await expect.poll(() => cheek(page)).toEqual([255, 0, 0, 255]);
 
-      // Info comes from the file, then from the list entry.
-      await page.locator('#gx-open-info').click();
+      // Info comes from the file, then from the list entry. The id opens it.
+      await page.locator('#gx-name-button').click();
       await expect(page.locator('[data-i18n="gx_guide"]')).toHaveAttribute('href', '/docs/guides/ghostyle-showroom.html');
       await expect(page.locator('#gx-info-title')).toHaveText('remote-red');
-      await expect(page.locator('#gx-info-description')).toHaveText('Served by the test API.');
+      await expect(page.locator('#gx-info-facts')).toContainText('Made withghostyle-fuzz');
       await expect(page.locator('#gx-info-facts')).toContainText('api-test');
       await expect(page.locator('#gx-info-facts')).toContainText('Loaded from the Ghostyle list');
       await expect(page.locator('#gx-info-facts')).toContainText('Escaped in 42% of test poses at threshold 0.60');
+      const downloading = page.waitForEvent('download');
+      await page.locator('#gx-download').click();
+      const file = await downloading;
+      expect(file.suggestedFilename()).toBe('remote-red.json');
+      expect(readFileSync(await file.path(), 'utf8')).toBe(remoteFile('remote-red'));
       await page.keyboard.press('Escape');
       await expect(page.locator('#gx-sheet-info')).toBeHidden();
 
-      // Invert gives the opposite colour of each painted pixel.
-      await page.locator('#gx-invert').click();
-      await expect(page.locator('#gx-invert')).toHaveAttribute('aria-pressed', 'true');
-      await expect(page.locator('#gx-notice')).toHaveText('Colours inverted. The reading is taken with the inverted colours.');
-      await expect.poll(() => cheek(page)).toEqual([0, 255, 255, 255]);
-      expect((await state(page)).invert).toBe(true);
-      await page.locator('#gx-invert').click();
-      await expect(page.locator('#gx-notice')).toHaveText('The Ghostyle has its own colours.');
-      await expect.poll(() => cheek(page)).toEqual([255, 0, 0, 255]);
-      expect((await state(page)).invert).toBe(false);
-
       // A file with another id is skipped with a message.
-      await page.keyboard.press('ArrowLeft');
+      await page.keyboard.press('ArrowRight');
       await expect(page.locator('#gx-notice')).toHaveText('“bad-file” could not be loaded.');
       await expect.poll(async () => (await state(page)).ghostyle).toBe('remote-two');
+
+      // Find by id: a Ghostyle of the deck, a wrong id, an id that nobody has.
+      await page.locator('#gx-find').click();
+      const field = page.getByLabel('Ghostyle id');
+      await field.fill('Not An Id');
+      await page.getByRole('button', { name: 'Open' }).click();
+      await expect(page.locator('#gx-find-status')).toHaveText('An id has 3 to 64 lower case letters, digits and hyphens.');
+      await field.fill('nobody-has-this');
+      await page.getByRole('button', { name: 'Open' }).click();
+      await expect(page.locator('#gx-find-status')).toHaveText('No Ghostyle has this id.');
+      await field.fill('remote-red');
+      await page.getByRole('button', { name: 'Open' }).click();
+      await expect(page.locator('#gx-sheet-find')).toBeHidden();
+      await expect.poll(async () => (await state(page)).ghostyle).toBe('remote-red');
    });
 
-   test('shows the reading against 0.60 in the Lab colours and measures the real face in makeup mode', async ({ page }) => {
+   test('ranks the Ghostyles on the start images, makes a Ghostyle with less paint and publishes it', async ({ page }) => {
+      await page.addInitScript(() => localStorage.setItem('ghostmaxxing-swipe-coach-seen', 'true'));
+      await mockCatalog(page);
+      await mockApi(page);
+      const sent = [];
+      await page.route(API + '/api/ghostyle-submissions', async route => {
+         if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: { ...CORS, 'access-control-allow-headers': 'Content-Type' } });
+         sent.push({ body: route.request().postData(), headers: route.request().headers() });
+         return route.fulfill({ status: 202, headers: CORS, json: { ok: true, submissionId: 'a'.repeat(24), status: 'pending' } });
+      });
+      await page.goto('/ghostyle-showroom.html');
+      await redCheekModel(page);
+      await page.locator('#gx-start').click();
+      await expect.poll(async () => (await state(page)).phase, { timeout: 20000 }).toBe('deck');
+      await expect.poll(async () => (await state(page)).ghostyle).toBe('cheek-and-brow');
+
+      // The meter: red on the cheek gives 0.75, green, and a share of paint.
+      await expect(page.locator('#gx-reading')).toHaveAttribute('data-status', 'far');
+      await expect(page.locator('#gx-reading-value')).toHaveText('0.75');
+      await expect(page.locator('#gx-paint')).toHaveText(/^\d+%$/);
+
+      // After a short time on the screen, the Ghostyle is measured on the start images.
+      await expect.poll(async () => (await state(page)).ranking).toEqual(['cheek-and-brow']);
+      await page.locator('#gx-open-ranking').click();
+      await expect(page.locator('#gx-ranking-all')).toHaveText(/^Measure all \(1\), about \d+ s$/);
+      await page.locator('#gx-ranking-all').click();
+      await expect.poll(async () => (await state(page)).ranking).toEqual(['cheek-and-brow', 'brow-only']);
+      const rows = page.locator('#gx-ranking-list li');
+      await expect(rows.nth(0)).toContainText('Not matched in 5 of 5 start images');
+      await expect(rows.nth(0).locator('.gx-rank__swatch')).toHaveAttribute('data-status', 'far');
+      await expect(rows.nth(1)).toContainText('Not matched in 0 of 5 start images');
+      await expect(page.locator('#gx-ranking-all')).toBeDisabled();
+      await expect(page.locator('#gx-ranking-all')).toHaveText('All Ghostyles are measured');
+      // The ranking closes and the Showroom stays on the same Ghostyle.
+      await page.keyboard.press('Escape');
+      expect((await state(page)).ghostyle).toBe('cheek-and-brow');
+
+      // Make it yours: less paint keeps the red patch and removes or reduces the band.
+      await drag(page, 0.45);
+      await expect(page.locator('#gx-panel-mine')).toBeVisible();
+      await page.locator('#gx-tests').fill('10');
+      await expect(page.locator('#gx-estimate')).toHaveText(/^10 tests × 5 images: about \d+ s$/);
+      await page.locator('#gx-mine-start').click();
+      await expect(page.locator('#gx-mine-summary')).toHaveText(/^Less paint: \d+% → \d+% of the face/, { timeout: 30000 });
+      const summary = await page.locator('#gx-mine-summary').textContent();
+      const [before, after] = summary.match(/\d+/g).map(Number);
+      expect(after).toBeLessThan(before);
+      await page.locator('#gx-mine-keep').click();
+      await expect(page.locator('#gx-panel-mine')).toBeHidden();
+      await expect.poll(async () => (await state(page)).ghostyle).toMatch(/^showroom-[a-z0-9]{8}$/);
+      const made = (await state(page)).ghostyle;
+      expect((await state(page)).deckSize).toBe(3);
+      await expect(page.locator('#gx-count')).toHaveText('2 / 3');
+      await expect(page.locator('#gx-notice')).toHaveText(`New Ghostyle: ${made}. Publish it to share it.`);
+      expect((await state(page)).ranking[0]).toBe(made);
+
+      // Publish sends the Ghostyle file and nothing else.
+      await expect(page.locator('#gx-publish')).toBeEnabled();
+      await page.locator('#gx-publish').click();
+      await expect(page.locator('#gx-notice')).toHaveText('Sent for a review: the shapes, the colours and the results only, no picture.');
+      await expect(page.locator('#gx-publish')).toBeDisabled();
+      expect(sent).toHaveLength(1);
+      expect(sent[0].headers['content-type']).toBe('application/json');
+      expect(sent[0].headers.cookie).toBeUndefined();
+      const ghostyle = JSON.parse(sent[0].body);
+      expect(validateGhostyle(ghostyle)).toEqual({ ok: true, errors: [] });
+      expect(Object.keys(ghostyle).sort()).toEqual(['created', 'format', 'generator', 'measured', 'mesh', 'shapes', 'id'].sort());
+      expect(ghostyle).toMatchObject({
+         id: made,
+         generator: { tool: 'ghostyle-showroom', parent: 'cheek-and-brow', method: 'less-paint', images: 5 },
+         measured: { tool: 'ghostyle-showroom', escape_rate: 1, threshold: 0.6, images: 5 },
+      });
+      expect(ghostyle.shapes.some(shape => shape.fill === '#ff0000')).toBe(true);
+      await page.locator('#gx-name-button').click();
+      await expect(page.locator('#gx-info-facts')).toContainText('Made fromcheek-and-brow');
+      await expect(page.locator('#gx-info-facts')).toContainText('Not matched in 100% of the start images of one person, threshold 0.60');
+      await page.keyboard.press('Escape');
+
+      // On the band alone the model never sees red: less paint has nothing to keep, colours find nothing better.
+      await page.locator('#gx-next').click();
+      await expect.poll(async () => (await state(page)).ghostyle).toBe('brow-only');
+      await expect(page.locator('#gx-publish')).toBeDisabled();
+      await page.locator('#gx-open-mine').click();
+      await page.locator('#gx-tests').fill('10');
+      await page.locator('#gx-mine-start').click();
+      await expect(page.locator('#gx-mine-unavailable')).toHaveText('This Ghostyle does not hide your face on your start images. Try Colours first.');
+      await page.getByRole('radio', { name: /Colours/ }).check();
+      await page.locator('#gx-mine-start').click();
+      await expect(page.locator('#gx-mine-unavailable')).toHaveText('No better version found in 10 tests.', { timeout: 30000 });
+      expect((await state(page)).deckSize).toBe(3);
+   });
+
+   test('shows the reading against 0.60 in the colours of the results, on the meter and on the border, and measures the real face in makeup mode', async ({ page }) => {
       await page.addInitScript(() => localStorage.setItem('ghostmaxxing-swipe-coach-seen', 'true'));
       await mockApi(page);
       await startDeck(page);
@@ -313,7 +440,13 @@ test.describe('Ghostmaxxing tool', () => {
       await expect(page.locator('#gx-reading-state')).toHaveText('Recognised');
       await expect(page.locator('#gx-threshold')).toHaveText('0.60');
       const red = await page.evaluate(() => getComputedStyle(document.body).getPropertyValue('--workshop-red').trim());
-      expect(await reading.evaluate(element => getComputedStyle(element).getPropertyValue('--observation').trim())).toBe(red);
+      expect(await reading.evaluate(element => getComputedStyle(element).getPropertyValue('--status').trim())).toBe(red);
+      const border = () => page.locator('.gx-stage').evaluate(element => getComputedStyle(element, '::after').borderTopColor);
+      expect(await border()).toBe('rgb(255, 139, 130)');
+      expect(await page.locator('.gx-meter__dot').evaluate(element => element.style.left || getComputedStyle(element).left)).not.toBe('');
+      await expect.poll(async () => Number(await reading.evaluate(element => element.style.getPropertyValue('--reading')))).toBeCloseTo(0.3, 5);
+      await expect(page.locator('#gx-directions')).toBeVisible();
+      await expect(page.locator('#gx-directions [data-direction="centre"]')).toHaveAttribute('data-status', 'matched');
 
       await page.evaluate(() => { window.gxComposite = 0.62; });
       await expect(reading).toHaveAttribute('data-status', 'near');
@@ -321,6 +454,8 @@ test.describe('Ghostmaxxing tool', () => {
       await page.evaluate(() => { window.gxComposite = 0.9; });
       await expect(reading).toHaveAttribute('data-status', 'far');
       await expect(page.locator('#gx-reading-value')).toHaveText('0.90');
+      await expect.poll(border).toBe('rgb(134, 226, 178)');
+      await expect(page.locator('#gx-notice')).toHaveText('Good result. Turn your head slowly to test other directions.');
       await page.evaluate(() => { window.gxComposite = null; });
       await expect(reading).toHaveAttribute('data-status', 'absent');
       await expect(page.locator('#gx-reading-state')).toHaveText('Not detected with this Ghostyle');
@@ -356,7 +491,7 @@ test.describe('Ghostmaxxing tool', () => {
 
       // A link from the colour version keeps working: the colour is ignored.
       await startDeck(page, `/ghostyle-showroom.html?ghostyle=${bundled[1]}&colour=ff0000`);
-      expect(await state(page)).toMatchObject({ ghostyle: bundled[1], invert: false });
+      expect(await state(page)).toMatchObject({ ghostyle: bundled[1] });
       await expect(page.locator('#gx-name')).toHaveText(bundled[1]);
 
       // A Ghostyle that is not bundled is fetched by id.
@@ -446,6 +581,11 @@ test.describe('Ghostmaxxing tool', () => {
       expect((await state(page)).hasBaseline).toBe(false);
       await expect(page.locator('#gx-reading')).toHaveAttribute('data-status', 'empty');
       await expect(page.locator('#gx-reading-state')).toHaveText('No baseline yet');
+      await page.locator('#gx-open-ranking').click();
+      await expect(page.locator('#gx-ranking-empty')).toHaveText('There is no ranking without the start reading. Reload the page and hold still at the start.');
+      await page.locator('#gx-open-mine').click();
+      await expect(page.locator('#gx-mine-unavailable')).toHaveText('The search needs the start images. Reload the page, start without makeup and hold still.');
+      await expect(page.locator('#gx-mine-start')).toBeDisabled();
    });
 });
 

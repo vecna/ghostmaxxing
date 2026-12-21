@@ -8,9 +8,10 @@ const EXIT_MS = 220;
  * follows the pointer, and a finished drag is judged by swipeDecision.
  * @param {HTMLElement} card Element that moves.
  * @param {object} handlers Callbacks.
- * @param {Function} handlers.decide Called with 'save' or 'next' after the card has left.
+ * @param {Function} handlers.decide Called with 'next' after the card has left to the left, or with
+ *   'mine' after the card has come back from the right.
  * @param {Function} [handlers.enabled] Returns false while swiping is not allowed.
- * @returns {{fling: Function}} `fling(decision)` plays the same exit for buttons and keys.
+ * @returns {{fling: Function}} `fling(decision)` plays the same movement for buttons and keys.
  */
 export function bindSwipe(card, { decide, enabled = () => true }) {
    let drag = null;
@@ -23,17 +24,26 @@ export function bindSwipe(card, { decide, enabled = () => true }) {
       const pull = Math.max(-1, Math.min(1, dx / (width * 0.28)));
       card.style.setProperty('--gx-pull', pull.toFixed(3));
       if (!dx) delete card.dataset.pull;
-      else card.dataset.pull = dx > 0 ? 'save' : 'next';
+      else card.dataset.pull = dx > 0 ? 'mine' : 'next';
    }
 
-   /** Slides the card out, reports the decision and brings the card back. */
+   /**
+    * Plays the movement of a decision and reports it. `next` slides the card
+    * out to the left and `previous` to the right, like the pages of a book;
+    * `mine` brings the card back to its place.
+    */
    function fling(decision) {
       if (busy || !enabled()) return;
+      if (decision === 'mine') {
+         place(0);
+         decide(decision);
+         return;
+      }
       busy = true;
       const width = card.clientWidth || 1;
       const reduced = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
       card.dataset.leaving = '';
-      place((decision === 'save' ? 1 : -1) * (reduced ? width * 0.28 : width * 1.15));
+      place((decision === 'previous' ? 1 : -1) * (reduced ? width * 0.28 : width * 1.15));
       setTimeout(() => {
          delete card.dataset.leaving;
          card.dataset.entering = '';

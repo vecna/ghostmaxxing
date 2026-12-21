@@ -10,7 +10,7 @@ import {
 } from '../../lab-js/ghostyle-format.mjs';
 
 const ATLAS = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../data/face_canonical_uv.json'), 'utf8'));
-const TRIANGLE = { format: GHOSTYLE_FORMAT, id: 'demo', mesh: GHOSTYLE_MESH, description: 'Demo', shapes: [{ points: [2, 8, 10], fill: 'red' }] };
+const TRIANGLE = { format: GHOSTYLE_FORMAT, id: 'demo', mesh: GHOSTYLE_MESH, generator: { tool: 'test' }, shapes: [{ points: [2, 8, 10], fill: 'red' }] };
 
 /** Answers like fetch with a text body. */
 function answer(text, ok = true) {

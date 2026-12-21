@@ -1,7 +1,8 @@
 /** @module ghostmaxxing/deck */
 
-export const SAVED_KEY = 'ghostmaxxing-saved-ghostyles';
 export const COACH_KEY = 'ghostmaxxing-swipe-coach-seen';
+/** The id of the last Ghostyle on the screen, to open the Showroom there again. */
+export const LAST_KEY = 'ghostmaxxing-showroom-last';
 
 /** Share of the card width a drag must cover to count as a swipe. */
 export const SWIPE_DISTANCE_RATIO = 0.28;
@@ -15,7 +16,9 @@ export const SWIPE_FLICK_MIN = 24;
  * @typedef {object} DeckEntry
  * @property {string} id Stable identifier, also shown as the name and used in the share link.
  * @property {string} url Absolute URL of the Ghostyle JSON file.
- * @property {'default'|'api'} source Bundled with the site, or received from the API.
+ * @property {'default'|'api'|'session'} source Bundled with the site, received from the API, or made
+ *   in this session by the automatic search.
+ * @property {object} [ghostyle] The checked Ghostyle, once it is loaded.
  */
 
 /**
@@ -25,7 +28,8 @@ export const SWIPE_FLICK_MIN = 24;
  * @param {number} drag.dy Vertical travel in pixels.
  * @param {number} drag.width Card width in pixels.
  * @param {number} [drag.durationMs] Gesture duration, for flicks.
- * @returns {'save'|'next'|null} Right saves, left moves on, anything else is ignored.
+ * @returns {'mine'|'next'|null} Left moves on to the next Ghostyle, like a page of a book; right
+ *   opens "Make it yours"; anything else is ignored.
  */
 export function swipeDecision({ dx, dy, width, durationMs = Infinity }) {
    if (!Number.isFinite(dx) || !Number.isFinite(dy) || !(width > 0)) return null;
@@ -35,7 +39,7 @@ export function swipeDecision({ dx, dy, width, durationMs = Infinity }) {
    const far = travel >= width * SWIPE_DISTANCE_RATIO;
    const flick = speed >= SWIPE_FLICK_SPEED && travel >= SWIPE_FLICK_MIN;
    if (!far && !flick) return null;
-   return dx > 0 ? 'save' : 'next';
+   return dx > 0 ? 'mine' : 'next';
 }
 
 /**
@@ -82,6 +86,28 @@ export function createDeck(initial = []) {
          return { entry: entries[index], wrapped };
       },
       /**
+       * Moves to the entry before the current one and wraps to the last before the first.
+       * @returns {?DeckEntry} New current entry.
+       */
+      previous() {
+         if (!entries.length) return null;
+         index = index > 0 ? index - 1 : entries.length - 1;
+         return entries[index];
+      },
+      /**
+       * Puts an entry just after the current one and makes it current.
+       * @param {DeckEntry} entry New entry. Its id must not be in the deck.
+       * @returns {boolean} Whether it was added.
+       */
+      insertNext(entry) {
+         if (!entry?.id || byId.has(entry.id)) return false;
+         byId.set(entry.id, entry);
+         const position = entries.length ? index + 1 : 0;
+         entries.splice(position, 0, entry);
+         index = position;
+         return true;
+      },
+      /**
        * Makes a named entry current.
        * @param {string} id Entry identifier.
        * @returns {?DeckEntry} The entry, or null when it is not in the deck.
@@ -125,52 +151,4 @@ export function writeStored(storage, key, value) {
    } catch {
       return false;
    }
-}
-
-/** Tells if a URL points to a JSON file. */
-function isJsonUrl(value) {
-   try {
-      return new URL(value, 'https://localhost/').pathname.endsWith('.json');
-   } catch {
-      return false;
-   }
-}
-
-/**
- * Keeps the Ghostyles saved with a right swipe. Only id, url and source are
- * stored, in this browser. An entry that does not point to a `.json` file is
- * dropped: it comes from the format before the JSON files.
- * @param {Storage} storage localStorage or a test double.
- * @returns {object} Saved-list operations.
- */
-export function createSavedStore(storage) {
-   const stored = readStored(storage, SAVED_KEY, []);
-   let saved = (Array.isArray(stored) ? stored : [])
-      .filter(item => item && typeof item.id === 'string' && typeof item.url === 'string'
-         && isJsonUrl(item.url))
-      .map(item => ({
-         id: item.id,
-         url: item.url,
-         source: item.source === 'api' ? 'api' : 'default',
-      }));
-
-   return {
-      list: () => saved.slice(),
-      has: id => saved.some(item => item.id === id),
-      /** Saves an entry once and returns whether the list changed. */
-      add(entry) {
-         if (!entry?.id || saved.some(item => item.id === entry.id)) return false;
-         saved = [...saved, { id: entry.id, url: entry.url, source: entry.source }];
-         writeStored(storage, SAVED_KEY, saved);
-         return true;
-      },
-      /** Removes an entry and returns whether the list changed. */
-      remove(id) {
-         const kept = saved.filter(item => item.id !== id);
-         if (kept.length === saved.length) return false;
-         saved = kept;
-         writeStored(storage, SAVED_KEY, saved);
-         return true;
-      },
-   };
 }

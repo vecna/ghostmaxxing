@@ -1,7 +1,7 @@
       <section class="content-page__header-area gm-prose" aria-labelledby="showroom-title">
         <span class="content-page__kicker"><a href="/docs/#tools">Primary tools</a></span>
         <h1 id="showroom-title">Use Ghostyle Showroom</h1>
-        <p class="content-page__lead">A Ghostyle is a digital makeup pattern. <strong>Test several patterns on your own face.</strong> The same pattern can give different results on different faces.</p>
+        <p class="content-page__lead">A Ghostyle is a digital makeup pattern. <strong>Try virtual makeup, see what fits your face, and customize it.</strong> The same pattern can give different results on different faces.</p>
         <div class="content-page__actions">
           <a class="docs-link docs-link--primary" href="/ghostyle-showroom.html">Open Ghostyle Showroom →</a>
         </div>
@@ -13,29 +13,68 @@
             <h2>How to use the Showroom</h2>
             <ol>
               <li>Start without makeup. Select <strong>Start camera</strong> and allow camera access.</li>
-              <li>Look at the point and keep your face centred. Hold still while the Showroom takes a reference reading.</li>
-              <li>Check the reading above the camera image. Turn your head slowly to see how the result changes.</li>
-              <li>Swipe left or select <strong>Next</strong> to skip a pattern. Swipe right or select <strong>Save</strong> to keep it and see the next one.</li>
+              <li>Look at the point and keep your face centred. Hold still while the Showroom takes a reference reading. It keeps five images of your face from this step: the <strong>start images</strong>.</li>
+              <li>Read the meter above the camera image. Turn your head slowly to see how the result changes.</li>
+              <li>Swipe left or select <strong>Next</strong> to see the next Ghostyle. Select <strong>Previous</strong> to go back.</li>
+              <li>Swipe right or select <strong>Make it yours</strong> to adapt the Ghostyle to your face.</li>
             </ol>
-            <p>If the Showroom cannot take a reference reading, you can select <strong>Continue without a reading</strong>. You can still try patterns, but you will see no distance.</p>
+            <p>On a computer, the right arrow key shows the next Ghostyle and the left arrow key shows the previous one.</p>
+            <p>If the Showroom cannot take a reference reading, you can select <strong>Continue without a reading</strong>. You can still try Ghostyles, but you will see no distance, no ranking and no search.</p>
+            <p>The start images and the results stay in the page. The Showroom does not send them, and it deletes them when you close the page. The browser keeps only the id of the last Ghostyle that you saw, so the Showroom opens at that Ghostyle the next time.</p>
           </section>
 
           <section id="reading">
             <h2>Read the result</h2>
-            <p>By default, the model compares your face with the digital pattern to your face without makeup. A lower distance means a closer match.</p>
+            <p>The model compares your face with the digital pattern to your face without makeup. A lower distance means a closer match. The meter shows the distance as a dot on a bar. The mark on the bar is the <a href="/docs/glossary/#match-threshold">match threshold</a> of 0.60.</p>
+            <p>The meter and the border of the camera image have the <a href="/docs/understand/#colours">colours of the results</a>:</p>
             <ul>
-              <li>At 0.60 or below, the model matches the two faces.</li>
-              <li>Above 0.60, the model does not match them. A reading up to 0.65 is still close to the <a href="/docs/glossary/#match-threshold">match threshold</a>.</li>
-              <li>“Not detected with this Ghostyle” means the detector found no face in the image with the pattern. There is no distance to measure.</li>
+              <li>Red: 0.60 or below. The model matches the two faces.</li>
+              <li>Yellow: above 0.60 and not above 0.65. The face is near the threshold.</li>
+              <li>Green: above 0.65. The model does not match the faces.</li>
+              <li>Grey stripes: “Not detected with this Ghostyle”. The detector found no face in the image with the pattern. There is no distance to measure.</li>
             </ul>
+            <p><strong>Paint</strong> is the part of your face that the Ghostyle covers, in percent. The Showroom counts the area inside the outline of the face. It does not count the eyes and the mouth. Less paint is easier to apply.</p>
+            <p>Below the meter, five marks show the directions that you tested with this Ghostyle: centre, left, right, up and down. Each mark has the colour of the worst result in that direction. When a result is green or has grey stripes, the Showroom asks you to turn your head and test the other directions. The direction is an approximate value from the position of the nose in the face.</p>
             <p>Repeat the test in different light. Read the <a href="/docs/understand/#limits">limits of a test</a>.</p>
           </section>
 
-          <section id="saved">
-            <h2>Invert the colours and save patterns</h2>
-            <p>Select <strong>Invert</strong> to invert the colours of each pattern: light colours become dark and dark colours become light. A pattern can be easier to see on your skin with the opposite colours. The Showroom measures the result with the inverted colours. Select <strong>Invert</strong> again to restore the original colours.</p>
-            <p><strong>Save</strong> keeps a list of patterns in this browser. It saves only their IDs. It does not save your image or readings. Open <strong>Saved</strong> and select a name to try it again, or select <strong>Remove</strong>.</p>
-            <p>Use <strong>Copy</strong> to keep an image of your face with the pattern.</p>
+          <section id="ranking">
+            <h2>Compare the Ghostyles</h2>
+            <p>When a Ghostyle stays on the screen for a short time, the Showroom measures it on your start images. You can put the phone down. Select <strong>Ranking</strong> to see the Ghostyles that it measured:</p>
+            <ol>
+              <li>first, the Ghostyles with the best result on their worst start image;</li>
+              <li>then, the Ghostyles that the model does not match on more start images;</li>
+              <li>then, for the same result, the Ghostyles with less paint.</li>
+            </ol>
+            <p>Select <strong>Measure all</strong> to measure the other Ghostyles of the list. The button shows the number of Ghostyles to measure and the time that it needs on this device. Select a Ghostyle in the ranking to try it on the camera.</p>
+            <p>The ranking applies to your face only. It is lost when you close the page.</p>
+          </section>
+
+          <section id="make-it-yours">
+            <h2>Make it yours</h2>
+            <p><strong>Make it yours</strong> changes the Ghostyle and tests each change on your start images. It does not use the camera, so you can put the phone down while it works. Select one search:</p>
+            <ul>
+              <li><strong>Less paint</strong> removes a shape, makes a shape smaller or makes a line thinner. It keeps a change only if the result on each start image is not worse and the paint is less. Use it on a Ghostyle that already gives a good result.</li>
+              <li><strong>Colours</strong> changes the colour of a shape, of a line or of a part of a gradient. It keeps a change if the start images give a better result, or the same result with a larger distance.</li>
+            </ul>
+            <p>Set the number of tests with the slider. The Showroom shows the time that the tests need on this device. Select <strong>Start</strong>. You see the best version on the camera while the search runs. Select <strong>Stop</strong> to stop it.</p>
+            <p>At the end, select <strong>Keep it</strong> to add the new Ghostyle after the current one, or <strong>Discard</strong>. A new Ghostyle has a new id that starts with <code>showroom-</code>. It records the id of the Ghostyle that it comes from, the search and the number of tests.</p>
+          </section>
+
+          <section id="publish">
+            <h2>Keep and publish a Ghostyle</h2>
+            <p>A Ghostyle that you made stays in the page only. To keep it, select its id and then <strong>Download .json</strong>.</p>
+            <p>Select <strong>Publish</strong> to send a Ghostyle that you made to the Ghostmaxxing server. The Showroom sends the Ghostyle file only: the shapes, the colours, where the Ghostyle comes from and its result on your start images. It does not send an image, a descriptor of your face or your name. An administrator examines the Ghostyle before it is added to the list.</p>
+          </section>
+
+          <section id="tools">
+            <h2>Find, examine and copy</h2>
+            <ul>
+              <li>Select 🔍 and type the id of a Ghostyle to open it.</li>
+              <li>Select the id of the Ghostyle to see the tool that made it, the Ghostyle that it comes from and its measured result.</li>
+              <li>To share a Ghostyle, send its id or the link <code>https://ghostmaxxing.vecna.eu/ghostyle-showroom.html?ghostyle=</code> followed by the id.</li>
+              <li>Select <strong>Copy</strong> to put an image of your face with the Ghostyle in the clipboard. The image shows the id of the Ghostyle.</li>
+            </ul>
           </section>
 
           <section id="makeup">
@@ -53,7 +92,10 @@
           <nav>
             <a href="#procedure">How to use the Showroom</a>
             <a href="#reading">Read the result</a>
-            <a href="#saved">Invert the colours and save patterns</a>
+            <a href="#ranking">Compare the Ghostyles</a>
+            <a href="#make-it-yours">Make it yours</a>
+            <a href="#publish">Keep and publish a Ghostyle</a>
+            <a href="#tools">Find, examine and copy</a>
             <a href="#makeup">Test real makeup</a>
           </nav>
         </aside>

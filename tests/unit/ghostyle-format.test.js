@@ -23,7 +23,7 @@ const ATLAS = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/face_canonical_uv
 
 /** A valid Ghostyle with the given shapes. */
 function ghostyle(shapes = [{ points: [2, 8, 10], fill: '#c0306a' }], extra = {}) {
-   return { format: GHOSTYLE_FORMAT, id: 'test-ghostyle', mesh: GHOSTYLE_MESH, description: 'A test.', ...extra, shapes };
+   return { format: GHOSTYLE_FORMAT, id: 'test-ghostyle', mesh: GHOSTYLE_MESH, generator: { tool: 'test' }, ...extra, shapes };
 }
 
 /** Errors of a Ghostyle with one shape. */
@@ -75,23 +75,35 @@ describe('Ghostyle format: check', () => {
 
    it('reports each problem of the top fields with its name', () => {
       const { ok, errors } = validateGhostyle({
-         format: 'ghostyle/0', id: 'Bad Id', mesh: 'other', description: '', author: '', created: '2026-13-40',
-         generator: [], measured: 'high', name: 'x', shapes: [],
+         format: 'ghostyle/0', id: 'Bad Id', mesh: 'other', description: 'A name is not a field', author: '', created: '2026-13-40',
+         generator: [], measured: 'high', shapes: [],
       });
       expect(ok).toBe(false);
       expect(errors).toEqual([
-         'unknown key "name"',
+         'unknown key "description"',
          'format: must be "ghostyle/1"',
          expect.stringMatching(/^id: /),
          'mesh: must be "mediapipe-face-468"',
-         expect.stringMatching(/^description: /),
          expect.stringMatching(/^author: /),
          'created: must be a date as YYYY-MM-DD',
-         'generator: must be an object',
+         'generator: must be an object with the "tool" that made the Ghostyle',
          'measured: must be an object',
          'shapes: must be a list of 1 to 500 shapes',
       ]);
       expect(validateGhostyle([]).errors).toEqual(['The Ghostyle must be a JSON object']);
+   });
+
+   it('requires the tool that made the Ghostyle, and checks its parent and method', () => {
+      const errors = generator => validateGhostyle(ghostyle(undefined, { generator })).errors;
+      expect(errors({ tool: 'ghostyle-showroom', parent: 'fuzz-six-thin-lines-1058', method: 'less-paint', tests: 40 })).toEqual([]);
+      expect(validateGhostyle({ ...ghostyle(), generator: undefined }).errors)
+         .toEqual(['generator: must be an object with the "tool" that made the Ghostyle']);
+      expect(errors({})).toEqual(['generator.tool: must have 1 to 40 lower case letters, digits or hyphens']);
+      expect(errors({ tool: 'Ghostyle Fuzzer' })).toEqual(['generator.tool: must have 1 to 40 lower case letters, digits or hyphens']);
+      expect(errors({ tool: 'x', parent: 'Not An Id', method: 'x'.repeat(41) })).toEqual([
+         'generator.parent: must be the id of a Ghostyle',
+         'generator.method: must have 1 to 40 lower case letters, digits or hyphens',
+      ]);
    });
 
    it('accepts ids of 3 to 64 lower case letters, digits and hyphens', () => {
@@ -173,7 +185,7 @@ describe('Ghostyle format: check', () => {
       expect(validateGhostyle(ghostyle(many)).errors).toEqual(['shapes: must be a list of 1 to 500 shapes']);
       const long = Array.from({ length: LIMITS.points + 1 }, (_, i) => i % MESH_POINT_COUNT);
       expect(validateGhostyle(ghostyle([{ points: long, stroke: 'red' }])).errors).toEqual(['shapes: 20001 points, the limit is 20000']);
-      const big = JSON.stringify(ghostyle(undefined, { description: 'x'.repeat(LIMITS.bytes) }));
+      const big = JSON.stringify(ghostyle(undefined, { generator: { tool: 'test', note: 'x'.repeat(LIMITS.bytes) } }));
       expect(() => parseGhostyle(big)).toThrow(/bytes, the limit is 262144/);
    });
 

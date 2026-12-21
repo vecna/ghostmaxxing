@@ -21,7 +21,7 @@ function faceFill(id, fill) {
       format: 'ghostyle/1',
       id,
       mesh: 'mediapipe-face-468',
-      description: 'The face oval in one colour, for the browser tests.',
+      generator: { tool: 'ghostyle-editor' },
       shapes: [{ points: FACE_OVAL, fill }],
    });
 }
@@ -241,7 +241,7 @@ test('paints with the brush on mobile, bakes the strokes to JSON on desktop and 
       format: 'ghostyle/1',
       id: await selector.inputValue(),
       mesh: 'mediapipe-face-468',
-      generator: { tool: 'ghostyle-editor' },
+      generator: { tool: 'ghostyle-editor', method: 'brush' },
    });
    expect(baked.shapes).toHaveLength(1);
    expect(baked.shapes[0]).toMatchObject({ stroke: '#00e5ff', globalAlpha: 0.85, lineCap: 'round' });

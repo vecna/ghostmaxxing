@@ -165,7 +165,6 @@ export function buildTransferGhostyle(polygons, uv, {
       format: GHOSTYLE_FORMAT,
       id,
       mesh: GHOSTYLE_MESH,
-      description: 'Flat colour polygons extracted from two photos by Ghostyle Transfer.',
       created,
       generator: { tool: 'ghostyle-transfer' },
       shapes: polygons.map(({ color, rings }) => ({

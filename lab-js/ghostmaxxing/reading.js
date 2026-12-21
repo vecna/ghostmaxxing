@@ -59,13 +59,14 @@ export function statusForDistance(distance, hasBaseline) {
 /**
  * Draws the camera frame and the Ghostyle layers in camera coordinates, so the
  * recognition model sees the face with the overlay on it.
- * @param {HTMLVideoElement} video Live camera.
+ * @param {HTMLVideoElement|HTMLCanvasElement} video Live camera, or a start image.
  * @param {HTMLCanvasElement[]} layers Overlay canvases, back to front.
  * @param {HTMLCanvasElement} canvas Target canvas.
  * @returns {HTMLCanvasElement} The target canvas.
  */
 export function compositeFrame(video, layers, canvas) {
-   const { videoWidth: width, videoHeight: height } = video;
+   const width = video.videoWidth || video.width;
+   const height = video.videoHeight || video.height;
    if (canvas.width !== width) canvas.width = width;
    if (canvas.height !== height) canvas.height = height;
    const context = canvas.getContext('2d');

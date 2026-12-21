@@ -9,7 +9,7 @@ const ATLAS = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../data/fac
 /** Landmarks at the UV position of each vertex: the texture maps onto the frame by a scale only. */
 const LANDMARKS = ATLAS.uv.map(([u, v]) => ({ x: u, y: v }));
 const GHOSTYLE = {
-  format: GHOSTYLE_FORMAT, id: 'two-shapes', mesh: GHOSTYLE_MESH, description: 'Test',
+  format: GHOSTYLE_FORMAT, id: 'two-shapes', mesh: GHOSTYLE_MESH, generator: { tool: 'test' },
   shapes: [{ points: [2, 8, 10], fill: '#c0306a' }, { points: [1, 4], stroke: 'blue' }],
 };
 
@@ -188,7 +188,7 @@ describe('ghostyle3d-uv-renderer', () => {
       });
     });
 
-    it('paints the texture one time for each Ghostyle and colour mode, at the fixed size', () => {
+    it('paints the texture one time for each Ghostyle, at the fixed size', () => {
       const renderer = createUvRenderer({ atlas: ATLAS });
       const frame = frameContext();
       renderer.render(GHOSTYLE, frame, LANDMARKS);
@@ -201,25 +201,6 @@ describe('ghostyle3d-uv-renderer', () => {
 
       renderer.render({ ...GHOSTYLE }, frame, LANDMARKS);
       expect(textures).toHaveLength(2);
-    });
-
-    it('inverts the colours of the painted pixels and keeps their opacity', () => {
-      const renderer = createUvRenderer({ atlas: ATLAS });
-      const normal = renderer.texture(GHOSTYLE);
-      const ctx = { ...makeCanvasContext(), arc: vi.fn(), setLineDash: vi.fn() };
-      const pixels = new Uint8ClampedArray([10, 20, 30, 255, 0, 0, 0, 0, 200, 100, 0, 128]);
-      ctx.getImageData = vi.fn(() => ({ data: pixels }));
-      document.createElement = vi.fn(() => {
-        const canvas = makeCanvas(ctx);
-        ctx.canvas = canvas;
-        return canvas;
-      });
-      const inverted = renderer.texture(GHOSTYLE, { invert: true });
-      expect(inverted).not.toBe(normal);
-      expect(ctx.getImageData).toHaveBeenCalledWith(0, 0, TEXTURE_SIZE, TEXTURE_SIZE);
-      expect(Array.from(ctx.putImageData.mock.calls[0][0].data)).toEqual([245, 235, 225, 255, 0, 0, 0, 0, 55, 155, 255, 128]);
-      expect(renderer.texture(GHOSTYLE, { invert: true })).toBe(inverted);
-      expect(renderer.texture(GHOSTYLE)).toBe(normal);
     });
 
     it('maps each paintable triangle onto the frame and keeps the eyes and the mouth clear', () => {

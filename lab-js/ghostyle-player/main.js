@@ -315,9 +315,8 @@ export function initGhostylePlayer(logger = console) {
          format: GHOSTYLE_FORMAT,
          id: randomGhostyleId('brush'),
          mesh: GHOSTYLE_MESH,
-         description: base ? `Brush drawing over ${base.id}, from the Ghostyle Editor.` : 'Brush drawing from the Ghostyle Editor.',
          created: new Date().toISOString().slice(0, 10),
-         generator: { tool: 'ghostyle-editor', ...(base && { base: base.id }) },
+         generator: { tool: 'ghostyle-editor', method: 'brush', ...(base && { parent: base.id }) },
          shapes: [...(base?.shapes ?? []), ...strokes],
       };
       const check = validateGhostyle(ghostyle);

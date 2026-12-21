@@ -53,7 +53,7 @@ These things do not come through a pull request:
 
 Rules for a Ghostyle:
 
-- Write a `description` that says what the pattern is.
+- Write a `generator` with the `tool` that made the file. If the Ghostyle comes from another Ghostyle, write its id in `parent`. A Ghostyle has no name and no description: the id identifies it.
 - Write a `measured` field only if a tool measured this file. Do not copy a result from another file.
 
 ## Change text
