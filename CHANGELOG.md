@@ -21,7 +21,9 @@
 - New page `face-recognition-problems.html`, "Problems of face recognition",
   in the Research menu. It has the sources that were on About: police in
   Europe, camera glasses and lobbying. About describes the project only.
-- Homepage: the first screen states the principle with no actor and no link.
+- Homepage: the heading is the principle, "No one should be recognised
+  automatically in public", with no actor and no link. The text below it says
+  that a pattern that works on a face is a guide for real makeup.
   The opening comparison gives the painted part of the face (55% and 41%) and
   the aim of the least invasive makeup. The story has no context card and
   opens on its second card again. Its final card has four links that the page
