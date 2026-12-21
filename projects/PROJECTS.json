@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "last_updated": "2026-09-12",
+  "last_updated": "2026-12-21",
   "language": "en",
   "categories": [
     {
@@ -823,6 +823,146 @@
         {
           "label": "Co-founder Delfi Sol Martinez Pandiani",
           "url": "https://delfisolpandiani.com/about/"
+        }
+      ]
+    },
+    {
+      "slug": "sledui-follow",
+      "name": "Sledui (Follow)",
+      "url": "https://facial_recognition.tilda.ws/",
+      "category": "face-dazzling",
+      "status": "unknown",
+      "access": "collective-practice",
+      "year": 2020,
+      "target": [
+        "public-space-surveillance",
+        "face-recognition"
+      ],
+      "description": "Moscow students and artists, with the artist Katrin Nenasheva as curator, painted their faces at public actions against the face recognition cameras of the city. The project asks for asymmetric shapes and for dark paint on the eyes, nose and lips, and says that nobody knows which patterns the cameras fail to read. Police detained the participants at the action of 9 February 2020.",
+      "image": {
+        "src": "/images/projects/sledui-follow.webp",
+        "alt": "Participants of Sledui with asymmetric face paint.",
+        "source_url": "https://facial_recognition.tilda.ws/",
+        "credit": "Sledui / AntiUniversitet",
+        "rights_status": "No credit on the source page. Obtain permission before publication."
+      },
+      "links": [
+        {
+          "label": "Read the report in The Moscow Times",
+          "url": "https://www.themoscowtimes.com/2020/02/07/moscow-activists-protest-widespread-facial-recognition-with-face-paint-a69205"
+        },
+        {
+          "label": "Read the report on the detentions (RFE/RL)",
+          "url": "https://www.rferl.org/a/russian-anti-surveillance-activists-detained-at-moscow-protest/30425015.html"
+        }
+      ]
+    },
+    {
+      "slug": "bakunov-makeup-algorithm",
+      "name": "Makeup algorithm by Grigory Bakunov",
+      "url": "https://novayagazeta.ru/articles/2017/07/18/73156-sotrudnik-yandeksa-pridumal-makiyazh-obmanyvayuschiy-algoritmy-raspoznavaniya-lits-i-svernul-proekt",
+      "category": "face-mismatching",
+      "status": "archived",
+      "access": "prototype",
+      "year": 2017,
+      "target": [
+        "face-recognition",
+        "face-detection"
+      ],
+      "description": "Grigory Bakunov, then at Yandex, and a small team made a side project that designed makeup for one face. A genetic algorithm searched for a look with the least resemblance to the original photo, and a makeup artist applied it to a model. Bakunov closed the project in 2017 and did not publish the algorithm, because other people could use it for harm.",
+      "image": {
+        "src": "/images/projects/bakunov-makeup-algorithm.webp",
+        "alt": "A model with lines of makeup that the algorithm designed.",
+        "source_url": "https://novayagazeta.ru/articles/2017/07/18/73156-sotrudnik-yandeksa-pridumal-makiyazh-obmanyvayuschiy-algoritmy-raspoznavaniya-lits-i-svernul-proekt",
+        "credit": "Grigory Bakunov, published by Novaya Gazeta",
+        "rights_status": "Copyright Grigory Bakunov. Obtain permission before publication."
+      },
+      "links": [
+        {
+          "label": "Read the report in English (Russia Beyond)",
+          "url": "https://www.rbth.com/science_and_tech/2017/07/22/hiding-from-artificial-intelligence-in-the-age-of-total-surveillance_808692"
+        }
+      ]
+    },
+    {
+      "slug": "mother-protect-me",
+      "name": "Mother_Protect_Me",
+      "url": "https://joselynmcdonald.com/makeup/",
+      "category": "face-dazzling",
+      "status": "unknown",
+      "access": "free-method",
+      "year": 2019,
+      "target": [
+        "face-recognition"
+      ],
+      "description": "Joselyn McDonald’s video tutorial and photo series put flowers and makeup over the eyes, the nose, the mouth and the shadows of the face. The project is intended to undermine face recognition with the practices of feminine makeup and hairstyling. The artist found the positions by repeated trials, and the pages about the project give no benchmark.",
+      "image": {
+        "src": "/images/projects/mother-protect-me.webp",
+        "alt": "A face with flowers and makeup over the eyes and the cheeks.",
+        "source_url": "https://digital-power.siggraph.org/piece/mother_protect_me/",
+        "credit": "Joselyn McDonald",
+        "rights_status": "Copyright Joselyn McDonald. Obtain permission before publication."
+      },
+      "links": [
+        {
+          "label": "Watch the tutorial",
+          "url": "https://www.youtube.com/watch?v=6uvqhcwn2XY"
+        },
+        {
+          "label": "Read the artist statement (ACM SIGGRAPH)",
+          "url": "https://digital-power.siggraph.org/piece/mother_protect_me/"
+        }
+      ]
+    },
+    {
+      "slug": "pussy-riot-makeup-tutorial",
+      "name": "Pussy Riot makeup tutorial",
+      "url": "https://www.dazeddigital.com/beauty/article/50726/1/learn-how-to-create-an-anti-surveillance-make-up-look-with-pussy-riot",
+      "category": "face-dazzling",
+      "status": "archived",
+      "access": "free-method",
+      "year": 2020,
+      "target": [
+        "face-recognition"
+      ],
+      "description": "Pussy Riot published a video tutorial in October 2020, directed by Nadya Tolokonnikova. It shows contrasting colours and bold lines across the face, the mouth and the nose, and paint over the nose bridge and near the eyes. The makeup is intended to break the symmetry and to hide the light and the shadow that face recognition reads.",
+      "image": {
+        "src": "/images/projects/pussy-riot-makeup-tutorial.webp",
+        "alt": "A person with bold lines of contrasting makeup across the face.",
+        "source_url": "https://www.dazeddigital.com/beauty/article/50726/1/learn-how-to-create-an-anti-surveillance-make-up-look-with-pussy-riot",
+        "credit": "Santi Imkorpo Pagnotta / Pussy Riot, published by Dazed",
+        "rights_status": "Copyright of the photographer. Obtain permission before publication."
+      },
+      "links": []
+    },
+    {
+      "slug": "juggalo-makeup",
+      "name": "Juggalo makeup",
+      "url": "https://twitter.com/tahkion/status/1013304616958607360",
+      "category": "face-dazzling",
+      "status": "archived",
+      "access": "free-method",
+      "year": 2018,
+      "target": [
+        "face-landmarks",
+        "face-recognition"
+      ],
+      "description": "In July 2018 the researcher @tahkion reported that the black and white face paint of the Juggalos, the fans of Insane Clown Posse, made face recognition software put the jaw in the wrong position. The black paint below the mouth changes the line that the software reads as the jawline. The report is about systems that read contrast in visible light, and the makeup was made for a music subculture, not against cameras.",
+      "image": {
+        "src": "/images/projects/juggalo-makeup.webp",
+        "alt": "A person with black and white Juggalo face paint.",
+        "source_url": "https://www.flickr.com/photos/sully-m/37464357701",
+        "credit": "SullyDC (Flickr), published by Fast Company",
+        "rights_status": "Check the licence on Flickr and the consent of the person in the photo before publication."
+      },
+      "links": [
+        {
+          "label": "Read the report in Fast Company",
+          "url": "https://www.fastcompany.com/90373952/to-thwart-face-recognition-maybe-just-wear-juggalo-makeup"
+        },
+        {
+          "label": "See how the landmarks move",
+          "url": "https://twitter.com/tahkion/status/1013568373622362113"
         }
       ]
     }

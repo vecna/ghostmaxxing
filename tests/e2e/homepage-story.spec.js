@@ -39,7 +39,7 @@ test.describe('Ghostmaxxing homepage story', () => {
     for (const link of await page.locator('.editorial-links a, .home-actions a').all()) {
       await expect(link).toHaveCSS('text-decoration-line', 'underline');
     }
-    await expect(page.locator('.home-faq details')).toHaveCount(4);
+    await expect(page.locator('.home-faq details')).toHaveCount(5);
     await expect(page.locator('#story-card-9 a[href="/research-false-positives.html"]')).toHaveCount(1);
     await expect(page.locator('.story__meter--lost .story__meter-reading')).toHaveCount(0);
   });
@@ -88,8 +88,8 @@ test.describe('Ghostmaxxing homepage story', () => {
     const faq = page.locator('.home-faq');
     await expect(faq.locator('h2')).toHaveText('FAQ');
     const icons = await faq.locator('summary img').evaluateAll((images) => images.map((image) => image.getAttribute('src')));
-    expect(icons).toHaveLength(4);
-    expect(new Set(icons).size).toBe(4);
+    expect(icons).toHaveLength(5);
+    expect(new Set(icons).size).toBe(5);
     await expect.poll(() => faq.locator('summary img').evaluateAll(
       (images) => images.every((image) => image.complete && image.naturalWidth > 0),
     )).toBe(true);
@@ -97,6 +97,23 @@ test.describe('Ghostmaxxing homepage story', () => {
     await first.locator('summary').click();
     await expect(first.locator('p')).toBeVisible();
     await expect(first.getByRole('link', { name: 'Ghostyle Showroom' })).toHaveAttribute('href', '/ghostyle-showroom.html');
+  });
+
+  test('states the long-term aim in the FAQ and on About', async ({ page }) => {
+    await page.goto('/index.html');
+    // The answer says the risk of today before the aim: the aim is not a
+    // protection that exists now.
+    const question = page.locator('.home-faq details').filter({ hasText: 'make me stand out' });
+    await expect(question).toHaveCount(1);
+    await question.locator('summary').click();
+    await expect(question.locator('p')).toContainText('Today it can.');
+    await expect(question.locator('p')).toContainText('makeup no longer marks one person as a suspect');
+
+    await page.goto('/about.html');
+    const aims = page.locator('#why #aims');
+    await expect(aims).toContainText('two aims');
+    await expect(aims).toContainText('least invasive makeup');
+    await expect(aims).toContainText('makeup no longer marks one person as a suspect');
   });
 
   test('offers the workshop row with or without a photograph', async ({ page }) => {
