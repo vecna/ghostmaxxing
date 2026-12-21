@@ -4,7 +4,7 @@ import { test, expect } from '@playwright/test';
 // the table of contents of the content pages.
 //
 // The things worth protecting here are the ones that would silently stop
-// working: the principle must come before the tools, the carousel must open
+// working: the principle must be the heading, before the tools, the carousel must open
 // on the second card (the first test of a pattern), the page must never
 // scroll sideways underneath it, and a card must not be reachable only by
 // JavaScript.
@@ -49,9 +49,16 @@ test.describe('Ghostmaxxing homepage story', () => {
 
     // The first screen: the principle, with no actor, no region and no link.
     const intro = page.locator('.home-intro');
-    const principle = intro.locator('p').first();
-    await expect(principle).toHaveText('People should be able to be in a public place without being identified.');
+    // It is the heading of the page. The metadata keep the title with "tools".
+    const principle = intro.locator('h1');
+    await expect(principle).toHaveText('No one should be recognised automatically in public');
     await expect(principle.locator('a')).toHaveCount(0);
+    await expect(page).toHaveTitle('Ghostmaxxing — Tools to challenge face recognition');
+    // Below it: what a Ghostyle is, and that the digital pattern prepares
+    // real makeup. The words "face recognition" stay in the first screen.
+    const text = intro.locator('div').first().locator('p');
+    await expect(text.first()).toContainText('collect them, test them and play with them');
+    await expect(text.last()).toHaveText('A pattern that works on your face is a guide for real makeup against face recognition.');
     await expect(page.locator('main a[href^="/about.html"]')).toHaveCount(0);
 
     // Each claim about the hostile public space has a source on the page
