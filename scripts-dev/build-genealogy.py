@@ -602,6 +602,7 @@ HEADER = """    <!-- NAVIGATION: intentionally duplicated in pages and generator
   <summary class="gm-site-nav__trigger" aria-controls="gmResearchMenu">Research <span aria-hidden="true">▾</span></summary>
   <div class="gm-site-menu" id="gmResearchMenu"><div><ul>
   <li><a href="/docs/understand/">Understand the results</a></li>
+  <li><a href="/face-recognition-problems.html">Problems of face recognition</a></li>
   <li><a href="/research-false-positives.html">False positives</a></li>
   <li><a href="/research.html">Public experiments</a></li>
   <li><a href="/genealogy.html" aria-current="page">History of face recognition</a></li>
@@ -645,6 +646,7 @@ FOOTER = """  <!-- FOOTER: intentionally duplicated; update the generator copies
 </ul></section>
 <section><h2>Research</h2><ul>
   <li><a href="/docs/understand/">Understand the results</a></li>
+  <li><a href="/face-recognition-problems.html">Problems of face recognition</a></li>
   <li><a href="/research-false-positives.html">False positives</a></li>
   <li><a href="/research.html">Public experiments</a></li>
   <li><a href="/genealogy.html" aria-current="page">History of face recognition</a></li>

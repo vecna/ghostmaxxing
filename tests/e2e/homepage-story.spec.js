@@ -1,12 +1,13 @@
 import { test, expect } from '@playwright/test';
 
-// Homepage story, shared About layout and camera example in the styleguide.
+// Homepage story, shared About layout, camera example in the styleguide and
+// the table of contents of the content pages.
 //
 // The things worth protecting here are the ones that would silently stop
-// working: the reason for the project must come before the tools, the
-// carousel must open on the context card (the documented fact), the page must
-// never scroll sideways underneath it, and a card must not be reachable only
-// by JavaScript.
+// working: the principle must come before the tools, the carousel must open
+// on the second card (the first test of a pattern), the page must never
+// scroll sideways underneath it, and a card must not be reachable only by
+// JavaScript.
 
 test.describe('Ghostmaxxing homepage story', () => {
   test('offers the three primary tools, reporting and four questions', async ({ page }) => {
@@ -36,29 +37,59 @@ test.describe('Ghostmaxxing homepage story', () => {
     await expect(page.locator('.story__meter--lost .story__meter-reading')).toHaveCount(0);
   });
 
-  test('states the reason with sources before the tools', async ({ page }) => {
+  test('states the principle first and keeps the sources on their own page', async ({ page }) => {
     await page.goto('/index.html');
 
-    // The first screen: the position and a link to the European evidence.
+    // The first screen: the principle, with no actor, no region and no link.
     const intro = page.locator('.home-intro');
-    await expect(intro).toContainText('attend a protest without being identified');
-    await expect(intro.locator('a[href="/about.html#abuses"]')).toHaveCSS('text-decoration-line', 'underline');
+    const principle = intro.locator('p').first();
+    await expect(principle).toHaveText('People should be able to be in a public place without being identified.');
+    await expect(principle.locator('a')).toHaveCount(0);
+    await expect(page.locator('main a[href^="/about.html"]')).toHaveCount(0);
 
-    // The context card is a documented fact with its source, not a reading.
-    const context = page.locator('#story-card-context');
-    await expect(context.locator('.story__state')).toHaveText('Documented in Hungary');
-    await expect(context.locator('a[href^="https://edri.org/"]')).toHaveCount(1);
-    await expect(context.locator('.story__meter')).toHaveCount(0);
-
-    // Each claim about the hostile public space has a source on About.
-    for (const anchor of ['abuses', 'camera-glasses', 'lobbying']) {
-      await expect(page.locator(`.home-case a[href="/about.html#${anchor}"]`)).toHaveCount(1);
+    // Each claim about the hostile public space has a source on the page
+    // about the problems of face recognition.
+    const anchors = ['police', 'camera-glasses', 'lobbying'];
+    for (const anchor of anchors) {
+      await expect(page.locator(`.home-case a[href="/face-recognition-problems.html#${anchor}"]`)).toHaveCount(1);
     }
-    await page.goto('/about.html');
-    for (const anchor of ['abuses', 'camera-glasses', 'lobbying']) {
+    await page.locator('.home-case a[href="/face-recognition-problems.html#police"]').click();
+    await expect(page).toHaveURL(/face-recognition-problems\.html#police$/);
+    for (const anchor of anchors) {
       await expect(page.locator(`#${anchor}`)).toBeVisible();
     }
-    await expect(page.locator('#abuses .editorial-links a')).toHaveCount(9);
+    await expect(page.locator('#police li a')).toHaveCount(5);
+    await expect(page.locator('#camera-glasses li a')).toHaveCount(3);
+    await expect(page.locator('#lobbying li a')).toHaveCount(1);
+    await expect(page.locator('main strong')).toHaveCount(1);
+  });
+
+  test('gives the painted part of the face and the aim of less makeup', async ({ page }) => {
+    await page.goto('/index.html');
+    const strip = page.locator('.home-comparison');
+    await expect(strip.locator('figcaption span')).toHaveText(['55% of the face painted', '41% of the face painted']);
+    // The cards with the same pictures give the same numbers.
+    await expect(page.locator('#story-card-5 .story__text')).toContainText('covers 55% of this face');
+    await expect(page.locator('#story-card-6 .story__text')).toContainText('covers 41% of the face');
+    const note = page.locator('.home-comparison-note');
+    await expect(note).toContainText('shared collection of patterns');
+    await expect(note).toContainText('least invasive makeup that works for each person');
+  });
+
+  test('names the FAQ and gives each question its own icon', async ({ page }) => {
+    await page.goto('/index.html');
+    const faq = page.locator('.home-faq');
+    await expect(faq.locator('h2')).toHaveText('FAQ');
+    const icons = await faq.locator('summary img').evaluateAll((images) => images.map((image) => image.getAttribute('src')));
+    expect(icons).toHaveLength(4);
+    expect(new Set(icons).size).toBe(4);
+    await expect.poll(() => faq.locator('summary img').evaluateAll(
+      (images) => images.every((image) => image.complete && image.naturalWidth > 0),
+    )).toBe(true);
+    const first = faq.locator('details').first();
+    await first.locator('summary').click();
+    await expect(first.locator('p')).toContainText('there is no single pattern to patch');
+    await expect(first.locator('p')).not.toContainText('Yes.');
   });
 
   test('offers the workshop row with or without a photograph', async ({ page }) => {
@@ -82,7 +113,9 @@ test.describe('Ghostmaxxing homepage story', () => {
     await page.setViewportSize({ width: 320, height: 640 });
     await page.goto('/index.html');
     const strip = page.locator('.home-comparison');
-    await expect(strip.locator('figcaption')).toHaveText(['No makeup', 'Still recognised', 'No face found']);
+    await expect(strip.locator('figcaption')).toHaveText([
+      'No makeup', 'Still recognised 55% of the face painted', 'No face found 41% of the face painted',
+    ]);
     await expect.poll(() => strip.locator('img').evaluateAll(images =>
       images.every(image => image.naturalWidth > 0 && image.getBoundingClientRect().right <= innerWidth)
     )).toBe(true);
@@ -94,27 +127,27 @@ test.describe('Ghostmaxxing homepage story', () => {
     await expect(page.locator('.home-report svg')).toBeVisible();
   });
 
-  test('opens on the context card and keeps every card in the document', async ({ page }) => {
+  test('opens on the second card and keeps every card in the document', async ({ page }) => {
     await page.goto('/index.html');
 
     const cards = page.locator('.story__card');
-    await expect(cards).toHaveCount(11);
+    await expect(cards).toHaveCount(10);
+    await expect(page.locator('#story-card-context')).toHaveCount(0);
 
-    // The context card gives the reason for the test to a reader who never
-    // swipes. The opening comparison above the carousel already shows the
-    // results, so landing on the reason is a behaviour, not a detail.
+    // Card 2 is the one that carries the proposition for a reader who never
+    // swipes, so landing on it is a behaviour, not a detail.
     const current = page.locator('.story__dot.is-current');
     await expect(current).toHaveCount(1);
-    await expect(page.locator('.story__dot')).toHaveCount(11);
+    await expect(page.locator('.story__dot')).toHaveCount(10);
     const index = await page.locator('.story__dot').evaluateAll(
       (dots) => dots.findIndex((dot) => dot.classList.contains('is-current')),
     );
-    expect(index).toBe(0);
-    await expect(page.locator('#story-card-context')).toHaveAttribute('aria-current', 'true');
+    expect(index).toBe(1);
+    await expect(page.locator('#story-card-2')).toHaveAttribute('aria-current', 'true');
     await expect(page.locator('.story__card[aria-current="true"]')).toHaveCount(1);
 
-    // Check the physical scroll position as well as the controls: the context
-    // card must be the nearest to the centre, with story-card-1 after it.
+    // Check the physical scroll position as well as the controls: story-card-2
+    // must actually occupy the centre, with story-card-1 behind it.
     await expect.poll(() => page.locator('#storyTrack').evaluate((track) => {
       const midpoint = track.getBoundingClientRect().left + track.clientWidth / 2;
       return Array.from(track.querySelectorAll('.story__card')).reduce((nearest, card) => {
@@ -122,8 +155,7 @@ test.describe('Ghostmaxxing homepage story', () => {
         const gap = Math.abs(box.left + box.width / 2 - midpoint);
         return gap < nearest.gap ? { id: card.id, gap } : nearest;
       }, { id: '', gap: Infinity }).id;
-    })).toBe('story-card-context');
-    await expect(page.locator('#storyTrack')).toHaveJSProperty('scrollLeft', 0);
+    })).toBe('story-card-2');
 
     // Every caption is real text, not baked into the image.
     await expect(page.locator('#story-card-2 .story__text'))
@@ -136,7 +168,7 @@ test.describe('Ghostmaxxing homepage story', () => {
     const dots = page.locator('.story__dot');
 
     await page.locator('.story__arrow[data-story-step="1"]').click();
-    await expect(dots.nth(1)).toHaveClass(/is-current/);
+    await expect(dots.nth(2)).toHaveClass(/is-current/);
 
     await dots.nth(5).click();
     await expect(dots.nth(5)).toHaveClass(/is-current/);
@@ -228,29 +260,30 @@ test.describe('Ghostmaxxing homepage story', () => {
     }
   });
 
-  test('reopens on the context card after a reload from another card', async ({ page }) => {
+  test('reopens on story-card-2 after a reload from another card', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/index.html');
 
-    await page.locator('.story__dot').nth(7).click();
+    await page.locator('.story__dot').nth(6).click();
     await expect(page.locator('#story-card-7')).toHaveAttribute('aria-current', 'true');
 
     await page.reload();
-    await expect(page.locator('#story-card-context')).toHaveAttribute('aria-current', 'true');
+    await expect(page.locator('#story-card-2')).toHaveAttribute('aria-current', 'true');
     await expect(page.locator('.story__card[aria-current="true"]')).toHaveCount(1);
   });
 
-  test('offers working English outreach links on the final card', async ({ page }) => {
+  test('offers working links on the final card that the page has nowhere else', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     const destinations = [
-      '/ghostyle-showroom.html', '/docs/understand/', '/lab.html',
-      'https://sindacato.nina.watch/en/blog/ghostati-workshop-october-2026/',
-      'https://sindacato.nina.watch/en/ghostati/report/',
+      '/ghostyle-player.html', '/docs/develop/ghostyle-authoring.html',
+      '/docs/understand/', '/gallery.html',
     ];
-    // Test actual navigation without depending on an external service.
-    await page.route('https://sindacato.nina.watch/**', (route) => route.fulfill({
-      contentType: 'text/html', body: '<h1>External destination</h1>',
-    }));
+    await page.goto('/index.html');
+    // The header, the tool rows, the workshop row and the report section
+    // already have the other links. The final card does not repeat them.
+    for (const destination of destinations) {
+      await expect(page.locator(`main a[href="${destination}"]`)).toHaveCount(1);
+    }
 
     for (const destination of destinations) {
       await page.goto('/index.html');
@@ -259,7 +292,7 @@ test.describe('Ghostmaxxing homepage story', () => {
       await expect(finalCard).toHaveAttribute('aria-current', 'true');
       await expect(finalCard.locator('.story__image')).toHaveCount(0);
       await expect(finalCard.locator('a')).toHaveCount(destinations.length);
-      await expect(finalCard).toContainText('Try a Ghostyle');
+      await expect(finalCard).toContainText('Adapt a pattern in Ghostyle Editor');
       await finalCard.locator(`a[href="${destination}"]`).click();
       await expect(page).toHaveURL(destination);
     }
@@ -268,10 +301,7 @@ test.describe('Ghostmaxxing homepage story', () => {
   test('does not intercept an outreach link in a side preview', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/index.html');
-    const destination = 'https://sindacato.nina.watch/en/blog/ghostati-workshop-october-2026/';
-    await page.route(destination, (route) => route.fulfill({
-      contentType: 'text/html', body: '<h1>Reporting guidance</h1>',
-    }));
+    const destination = '/gallery.html';
     await page.locator('.story__dot').nth(-2).click();
     // A partial preview can expose a link before the card is current.
     // Dispatch directly so this checks event delegation without auto-scrolling
@@ -307,22 +337,18 @@ test.describe('Ghostmaxxing homepage story', () => {
       const box = await track.boundingBox();
       expect(box).not.toBeNull();
 
-      // The carousel opens on the context card. The next card remains
-      // visible as a slice at the right edge of the track.
-      await expect(dots.nth(0)).toHaveClass(/is-current/);
-      await page.mouse.click(box.x + box.width - 4, box.y + 30);
+      // The carousel opens on card 2. Its neighbouring cards remain visible
+      // as narrow slices at the left and right edges of the track.
       await expect(dots.nth(1)).toHaveClass(/is-current/);
+      await page.mouse.click(box.x + 4, box.y + 30);
+      await expect(dots.nth(0)).toHaveClass(/is-current/);
       await expect(page.locator('#story-card-1 .story__state')).toHaveText('Save a reference image');
 
-      // From the second card on, both neighbours are visible.
       await page.mouse.click(box.x + box.width - 4, box.y + 30);
-      await expect(dots.nth(2)).toHaveClass(/is-current/);
-
-      await page.mouse.click(box.x + 4, box.y + 30);
       await expect(dots.nth(1)).toHaveClass(/is-current/);
 
-      await page.mouse.click(box.x + 4, box.y + 30);
-      await expect(dots.nth(0)).toHaveClass(/is-current/);
+      await page.mouse.click(box.x + box.width - 4, box.y + 30);
+      await expect(dots.nth(2)).toHaveClass(/is-current/);
     }
   });
 
@@ -345,30 +371,29 @@ test.describe('Ghostmaxxing homepage story', () => {
     };
 
     await expect(track).toHaveAttribute('tabindex', '0');
-    // The first card rests at the start of the track, not at its centre.
-    await expect(page.locator('#story-card-context')).toHaveAttribute('aria-current', 'true');
+    await expectCurrentCard(1);
     await expect(page.locator('body')).toBeFocused();
     await page.keyboard.press('ArrowRight');
-    await expectCurrentCard(1);
-    await page.keyboard.press('ArrowRight');
     await expectCurrentCard(2);
+    await page.keyboard.press('ArrowRight');
+    await expectCurrentCard(3);
 
     await page.keyboard.press('ArrowLeft');
-    await expectCurrentCard(1);
+    await expectCurrentCard(2);
 
     await track.focus();
     await page.keyboard.press('ArrowRight');
-    await expectCurrentCard(2);
+    await expectCurrentCard(3);
 
     // Keyboard navigation must keep working when a control owns the focus.
     const next = page.locator('.story__arrow[data-story-step="1"]');
     await next.focus();
     await page.keyboard.press('ArrowRight');
-    await expectCurrentCard(3);
+    await expectCurrentCard(4);
 
     await dots.nth(5).focus();
     await page.keyboard.press('ArrowLeft');
-    await expectCurrentCard(2);
+    await expectCurrentCard(3);
   });
 
   test('never scrolls the page sideways, at any width', async ({ page }) => {
@@ -384,8 +409,8 @@ test.describe('Ghostmaxxing homepage story', () => {
     const context = await browser.newContext({ javaScriptEnabled: false });
     const page = await context.newPage();
     await page.goto('/index.html');
-    await expect(page.locator('.story__card')).toHaveCount(11);
-    await expect(page.locator('.story__outro a')).toHaveCount(5);
+    await expect(page.locator('.story__card')).toHaveCount(10);
+    await expect(page.locator('.story__outro a')).toHaveCount(4);
     // The controls are built by story.js and stay hidden without it, rather
     // than sitting there doing nothing.
     await expect(page.locator('#storyControls')).toBeHidden();
@@ -395,7 +420,7 @@ test.describe('Ghostmaxxing homepage story', () => {
 });
 
 test.describe('About and the visual styleguide', () => {
-  test('keeps six sections and shares the homepage typography without loading camera facts', async ({ page }) => {
+  test('keeps five sections about the project and shares the homepage typography without loading camera facts', async ({ page }) => {
     const requests = [];
     page.on('request', request => requests.push(new URL(request.url()).pathname));
     const textStyle = locator => locator.evaluate(element => {
@@ -406,20 +431,21 @@ test.describe('About and the visual styleguide', () => {
     await expect(page.locator('#camStage')).toHaveCount(0);
     const heading = await textStyle(page.locator('h1'));
     const body = await textStyle(page.locator('.home-intro p').first());
-    // The link in the first screen is the earliest way to the evidence.
-    await page.locator('.home-intro a[href="/about.html#abuses"]').click();
-    await expect(page).toHaveURL(/about\.html#abuses$/);
-    await expect(page.locator('#abuses')).toBeInViewport();
-    await expect(page.locator('main section')).toHaveCount(6);
+    await page.goto('/about.html');
+    // About describes the project. The sources about face recognition are on
+    // their own page, and About links to it one time.
+    await expect(page.locator('main section')).toHaveCount(5);
+    await expect(page.locator('#abuses, #camera-glasses, #lobbying')).toHaveCount(0);
+    await expect(page.locator('main a[href="/face-recognition-problems.html"]')).toHaveCount(1);
     await expect(page.locator('#camStage, template[id^="camtpl-"]')).toHaveCount(0);
     expect(requests).not.toContain('/data/camera-facts.json');
     expect(requests).not.toContain('/pages-js/camera-stage.js');
     expect(await textStyle(page.locator('h1'))).toEqual(heading);
     expect(await textStyle(page.locator('main p').first())).toEqual(body);
-    for (const selector of ['main strong', 'main figcaption', '#abuses a']) {
+    for (const selector of ['main strong', 'main figcaption', '#who a']) {
       await expect(page.locator(selector).first()).toHaveCSS('color', body.color);
     }
-    await expect(page.locator('#abuses a').first()).toHaveCSS('text-decoration-line', 'underline');
+    await expect(page.locator('#who a').first()).toHaveCSS('text-decoration-line', 'underline');
     for (const width of [320, 390, 768, 1280]) {
       await page.setViewportSize({ width, height: 800 });
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
@@ -452,4 +478,31 @@ test.describe('About and the visual styleguide', () => {
     await expect(stage).toHaveAttribute('data-cleared', '0');
     await expect(stage.locator('.cam-spot').first()).toBeVisible();
   });
+});
+
+test.describe('Table of contents on the content pages', () => {
+  for (const path of ['/data-protection.html', '/face-recognition-problems.html']) {
+    test(`${path} has its contents in the right column`, async ({ page }) => {
+      await page.setViewportSize({ width: 1280, height: 900 });
+      await page.goto(path);
+      const aside = page.locator('.content-page__aside');
+      await expect(aside.locator('h2')).toHaveText('On this page');
+      const targets = await aside.locator('nav a').evaluateAll((links) => links.map((link) => link.getAttribute('href')));
+      expect(targets.length).toBeGreaterThanOrEqual(4);
+      // Each entry goes to a section of this page, in the order of the page.
+      const sections = await page.locator('.content-page__body section[id]').evaluateAll(
+        (elements) => elements.map((element) => `#${element.id}`),
+      );
+      expect(targets).toEqual(sections);
+      const article = await page.locator('.content-page__body').boundingBox();
+      const box = await aside.boundingBox();
+      expect(box.x).toBeGreaterThanOrEqual(article.x + article.width);
+      await aside.locator('nav a').last().click();
+      await expect(page.locator(targets[targets.length - 1])).toBeInViewport();
+      for (const width of [320, 768, 1280]) {
+        await page.setViewportSize({ width, height: 800 });
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+      }
+    });
+  }
 });

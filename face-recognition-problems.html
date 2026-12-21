@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Problems of face recognition — Ghostmaxxing</title>
+    <meta name="description"
+      content="Sources that document how police, people with camera glasses and the security industry use face recognition, and when a model matches the wrong person." />
+    <link rel="canonical" href="https://ghostmaxxing.vecna.eu/face-recognition-problems.html" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#14100c" />
+    <link rel="icon" type="image/svg+xml" href="/images/logo/mark-favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/images/logo/favicon-32.png" />
+    <link rel="apple-touch-icon" href="/images/logo/favicon-180.png" />
+
+    <meta property="og:title" content="Problems of face recognition — Ghostmaxxing" />
+    <meta property="og:description"
+      content="Sources that document how police, people with camera glasses and the security industry use face recognition, and when a model matches the wrong person." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://ghostmaxxing.vecna.eu/face-recognition-problems.html" />
+    <meta property="og:image" content="https://ghostmaxxing.vecna.eu/images/social/ghostmaxxing-generic.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Ghostmaxxing: test face-recognition camouflage in your browser." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebPage",
+      "@id": "https://ghostmaxxing.vecna.eu/face-recognition-problems.html#webpage",
+      "url": "https://ghostmaxxing.vecna.eu/face-recognition-problems.html",
+      "name": "Problems of face recognition — Ghostmaxxing",
+      "description": "Sources that document how police, people with camera glasses and the security industry use face recognition, and when a model matches the wrong person."
+    }
+    </script>
+
+    <link rel="stylesheet" href="/styles/styles.css" />
+    <link rel="stylesheet" href="/styles/pages.css" />
+    <link rel="stylesheet" href="/styles/content-pages.css" />
+  </head>
+
+  <body>
+
+    <!-- Static navigation; keep generator copies in sync. -->
+    <!-- NAVIGATION: intentionally duplicated in pages and generators. See /docs/maintain/#navigation (docs-src/en/maintain.body.html). -->
+<header class="gm-site-header">
+  <a class="gm-site-wordmark" href="/" aria-label="Ghostmaxxing homepage">
+    <img class="gm-site-wordmark__mark" src="/images/logo/mark-color.svg" width="40" height="40" alt="" aria-hidden="true">
+    <span class="gm-site-wordmark__text"><span class="gm-site-wordmark__title">Ghostmaxxing</span><span class="gm-site-wordmark__sub">Makeup that confuses face recognition</span></span>
+  </a>
+  <button class="gm-site-nav-toggle" type="button" aria-expanded="false" aria-controls="gmPrimaryNav" hidden>Menu</button>
+  <nav class="gm-site-nav" id="gmPrimaryNav" aria-label="Primary">
+<details class="gm-site-nav__group">
+  <summary class="gm-site-nav__trigger" aria-controls="gmToolsMenu">Tools <span aria-hidden="true">▾</span></summary>
+  <div class="gm-site-menu" id="gmToolsMenu"><div><p class="gm-site-menu__kicker">Start here</p><ul>
+  <li><a href="/ghostyle-showroom.html">Ghostyle Showroom</a></li>
+  <li><a href="/lab.html">Makeup Lab</a></li>
+  <li><a href="/docs/guides/localfuzzer.html">Ghostyle Fuzzer</a></li>
+</ul></div><div><p class="gm-site-menu__kicker">Advanced tools</p><ul>
+  <li><a href="/realtime.html">Makeup Inspector</a></li>
+  <li><a href="/ghostyle-player.html">Ghostyle Editor</a></li>
+  <li><a href="/ghostyle-transfer.html">Ghostyle Transfer</a></li>
+  <li><a href="/loader.html">Video Analyser</a></li>
+</ul></div></div>
+</details>
+<details class="gm-site-nav__group">
+  <summary class="gm-site-nav__trigger" aria-controls="gmResearchMenu">Research <span aria-hidden="true">▾</span></summary>
+  <div class="gm-site-menu" id="gmResearchMenu"><div><ul>
+  <li><a href="/docs/understand/">Understand the results</a></li>
+  <li><a href="/face-recognition-problems.html">Problems of face recognition</a></li>
+  <li><a href="/research-false-positives.html">False positives</a></li>
+  <li><a href="/research.html">Public experiments</a></li>
+  <li><a href="/genealogy.html">History of face recognition</a></li>
+  <li><a href="/references/">Research references</a></li>
+  <li><a href="/projects/">Related projects</a></li>
+</ul></div></div>
+</details>
+<details class="gm-site-nav__group">
+  <summary class="gm-site-nav__trigger" aria-controls="gmAboutMenu">About <span aria-hidden="true">▾</span></summary>
+  <div class="gm-site-menu" id="gmAboutMenu"><div><ul>
+  <li><a href="/about.html">About Ghostmaxxing</a></li>
+  <li><a href="/docs/">Documentation</a></li>
+  <li><a href="/data-protection.html">Data protection</a></li>
+  <li><a href="/gallery.html">Gallery</a></li>
+  <li><a href="/fediverse.html">Follow project updates</a></li>
+  <li><a href="https://github.com/vecna/ghostmaxxing">Source code ↗</a></li>
+</ul></div><div><p class="gm-site-menu__kicker">Workshops and reports</p><ul>
+  <li><a href="https://sindacato.nina.watch/en/initiatives/ghostati/">Run a workshop ↗</a></li>
+  <li><a href="https://sindacato.nina.watch/en/ghostati/report/" target="_blank" rel="noopener noreferrer">Confidential reporting at NINA ↗</a></li>
+</ul></div></div>
+</details>
+  </nav>
+  <a class="gm-site-cta" href="/ghostyle-showroom.html">Try a Ghostyle</a>
+</header>
+
+    <main class="editorial-homepage content-page">
+      <div class="editorial-homepage__shell">
+        <div class="content-page__layout">
+          <article class="content-page__body gm-prose">
+
+            <span class="content-page__kicker">sources</span>
+            <h1>Problems of face recognition</h1>
+            <p class="content-page__lead">
+              <strong>People should be able to be in a public place without
+              being identified.</strong>
+            </p>
+            <p>
+              Face recognition can identify a person in an image without the
+              knowledge of that person. Even a correct match can expose where
+              a person was.
+            </p>
+            <p>
+              This page lists sources that document who uses face recognition
+              and how. Most of the sources are about Europe.
+            </p>
+
+            <section id="police">
+              <h2>Face recognition by police in Europe</h2>
+              <p>Since February 2025, the EU AI Act bans real-time face recognition by police in public places. A country can permit exceptions with a national law. Face recognition on recorded images is not banned.</p>
+              <p>These sources document how police forces use it.</p>
+              <ul>
+                <li><a href="https://edri.org/our-work/hungarys-new-biometric-surveillance-laws-violate-the-ai-act/">Hungary: face recognition for each petty offence, also at a banned Pride march (EDRi, HCLU)</a></li>
+                <li><a href="https://disclose.ngo/fr/article/la-reconnaissance-faciale-deployee-a-grande-echelle-sur-les-telephones-des-forces-de-lordre">France: face recognition on police phones during street identity checks (Disclose, in French)</a></li>
+                <li><a href="https://freiheitsrechte.org/en/themen/freiheit-im-digitalen-zeitalter/biometrische-videoueberwachung">Germany: live face recognition in the station district of Frankfurt (GFF)</a></li>
+                <li><a href="https://edri.org/our-work/czech-police-forced-to-turn-off-facial-recognition-cameras-at-the-prague-airport-thanks-to-the-ai-act/">Czech Republic: seven years of live face recognition at Prague airport with no legal basis (EDRi, IuRe)</a></li>
+                <li><a href="https://www.diritto.it/riconoscimento-facciale-cosa-cambia-d-lgs-160-2026/">Italy: the 2026 law that permits real-time face recognition by police (Diritto.it, in Italian)</a></li>
+              </ul>
+              <p><a href="https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-5">The EU rules on biometric identification (AI Act, Article 5)&nbsp;↗</a></p>
+            </section>
+
+            <section id="camera-glasses">
+              <h2>Camera glasses in public places</h2>
+              <p>People use glasses with a built-in camera to film other people in secret.</p>
+              <ul>
+                <li><a href="https://thenextweb.com/news/paris-prosecutors-smart-glasses-criminal-probe">France: prosecutors in Paris investigate men who film women in the street with camera glasses (The Next Web)</a></li>
+                <li><a href="https://netzpolitik.org/2026/meta-ueberwachungsbrille-datenschutzbehoerde-warnt-vor-erheblichen-risiken/">Germany: the recording light alone does not inform the people in the image (netzpolitik.org, in German)</a></li>
+                <li><a href="https://www.edpb.europa.eu/news/edpb-publishes-statement-on-the-data-protection-challenges-of-smart-glasses_en">EU: data protection authorities say that the glasses must make recording obvious (EDPB)</a></li>
+              </ul>
+            </section>
+
+            <section id="lobbying">
+              <h2>Lobbying by the security industry</h2>
+              <ul>
+                <li><a href="https://www.corporateeurope.org/en/lobbying-fortress-europe">EU: companies present face recognition products at meetings with the border agency Frontex (Corporate Europe Observatory)</a></li>
+              </ul>
+            </section>
+
+            <section id="false-positives">
+              <h2>False positives</h2>
+              <p><a href="/research-false-positives.html">Research on false positives</a> examines when a model matches a face to the wrong person.</p>
+            </section>
+
+            <section id="report">
+              <h2>Report a system</h2>
+              <p>
+                NINA’s Universal Union handles confidential reports about
+                face recognition systems.
+                <a href="https://sindacato.nina.watch/en/ghostati/report/" target="_blank" rel="noopener noreferrer">Read NINA’s reporting guidance&nbsp;↗</a>
+              </p>
+            </section>
+
+          </article>
+
+          <aside class="content-page__aside" aria-labelledby="pageContentsTitle">
+            <h2 id="pageContentsTitle">On this page</h2>
+            <nav aria-labelledby="pageContentsTitle">
+              <a href="#police">Police in Europe</a>
+              <a href="#camera-glasses">Camera glasses</a>
+              <a href="#lobbying">Lobbying</a>
+              <a href="#false-positives">False positives</a>
+              <a href="#report">Report a system</a>
+            </nav>
+          </aside>
+        </div>
+      </div>
+    </main>
+
+    <!-- Static footer; keep generator copies in sync. -->
+    <!-- FOOTER: intentionally duplicated; update the generator copies too. -->
+<footer class="gm-site-footer">
+  <div class="gm-site-footer__pyre" data-mode="cropped"><img src="/images/motifs/pyre.svg" alt="" aria-hidden="true"></div>
+  <img class="gm-site-footer__edge" src="/images/motifs/soil-edge.svg" alt="" aria-hidden="true">
+  <div class="gm-site-footer__inner">
+    <a class="gm-site-footer__brand" href="/"><img src="/images/logo/mark-ondark.svg" width="32" height="32" alt="" aria-hidden="true">Ghostmaxxing</a>
+    <nav class="gm-site-footer__columns" aria-label="Footer">
+<section><h2>Tools</h2><ul>
+  <li><a href="/ghostyle-showroom.html">Ghostyle Showroom</a></li>
+  <li><a href="/lab.html">Makeup Lab</a></li>
+  <li><a href="/docs/guides/localfuzzer.html">Ghostyle Fuzzer</a></li>
+  <li><a href="/realtime.html">Makeup Inspector</a></li>
+  <li><a href="/ghostyle-player.html">Ghostyle Editor</a></li>
+  <li><a href="/ghostyle-transfer.html">Ghostyle Transfer</a></li>
+  <li><a href="/loader.html">Video Analyser</a></li>
+</ul></section>
+<section><h2>Research</h2><ul>
+  <li><a href="/docs/understand/">Understand the results</a></li>
+  <li><a href="/face-recognition-problems.html">Problems of face recognition</a></li>
+  <li><a href="/research-false-positives.html">False positives</a></li>
+  <li><a href="/research.html">Public experiments</a></li>
+  <li><a href="/genealogy.html">History of face recognition</a></li>
+  <li><a href="/references/">Research references</a></li>
+  <li><a href="/projects/">Related projects</a></li>
+</ul></section>
+<section><h2>About</h2><ul>
+  <li><a href="/about.html">About Ghostmaxxing</a></li>
+  <li><a href="/docs/">Documentation</a></li>
+  <li><a href="/data-protection.html">Data protection</a></li>
+  <li><a href="/gallery.html">Gallery</a></li>
+  <li><a href="/fediverse.html">Follow project updates</a></li>
+  <li><a href="https://github.com/vecna/ghostmaxxing">Source code ↗</a></li>
+  <li><a href="/docs/jsdoc/">API reference</a></li>
+  <li><a href="https://github.com/vecna/gstmxx-backend">Backend source ↗</a></li>
+</ul></section>
+<section><h2>Workshops and reports</h2><ul>
+  <li><a href="https://sindacato.nina.watch/en/initiatives/ghostati/">Run a workshop ↗</a></li>
+  <li><a href="https://sindacato.nina.watch/en/ghostati/report/" target="_blank" rel="noopener noreferrer">Confidential reporting at NINA ↗</a></li>
+  <li><a href="https://sindacato.nina.watch/it/blog/">Union blog · Italiano ↗</a></li>
+  <li><a href="https://sindacato.nina.watch/en/blog/">Union blog · English ↗</a></li>
+</ul></section>
+  </nav>
+    <p class="gm-site-footer__responsibility">Ghostmaxxing develops the software. Ghòstati!, part of <a href="https://sindacato.nina.watch/en/">NINA’s Universal Union ↗</a>, organises workshops and handles confidential reporting.</p>
+  </div>
+</footer>
+
+    <script src="/pages-js/nav.js" defer></script>
+  </body>
+
+</html>

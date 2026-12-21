@@ -55,6 +55,25 @@ Publish measurements before quoting estimates on the homepage.
 
 **Questions to answer:** does a Ghostyle make false positives or missed persons? Are two persons with the same Ghostyle matched with each other?
 
+## Least makeup
+
+**Statement on the homepage (first screen):** the aim is the least invasive makeup that works for each person.
+
+**Status:** not measured. The homepage shows two patterns on one synthetic face: paint on 55% of the face with a match, and paint on 41% of the face with no face found. The two patterns also have different colours, thus this pair does not separate the effect of the area from the effect of the colours.
+
+**Experiment:**
+
+1. Start from a pattern that stops detection or gives a non-match on one face.
+2. Remove one shape, or make one shape smaller. Keep the colours, the pose, the light and the camera.
+3. Measure again. Record the painted part of the face, face found or not, and the distance.
+4. Repeat until the model matches the face again. The step before it is the least makeup for this face and this model.
+
+The Ghostyle Fuzzer gives `coverage`, the part of the face oval that has paint on it. Use it as the painted part.
+
+**Report:** for each face, the painted part of the first pattern and of the least pattern, with the result of each step.
+
+**Questions to answer:** how much paint can a person remove before the result changes? Which is the better measure of "invasive": the painted area, or the contrast between the paint and the skin?
+
 ## Other approach
 
 Ran list available fuzz recipes

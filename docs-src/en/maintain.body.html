@@ -229,7 +229,7 @@
             <h2>Header and footer copies</h2>
             <p>The documentation and genealogy generators link Try a Ghostyle to <code>/ghostyle-showroom.html</code>. Shared links also use this path. Each page has its own copy of the header and the footer. No script makes them. When you change a menu, change all these files in the same commit:</p>
             <ul>
-              <li>Pages: <code>index.html</code>, <code>about.html</code>, <code>fediverse.html</code>, <code>gallery.html</code>, <code>data-protection.html</code>.</li>
+              <li>Pages: <code>index.html</code>, <code>about.html</code>, <code>fediverse.html</code>, <code>gallery.html</code>, <code>data-protection.html</code>, <code>face-recognition-problems.html</code>.</li>
               <li>Templates: <code>projects/templates/projects.template.html</code>, <code>references/templates/references.template.html</code>.</li>
               <li>Generators: <code>HEADER</code> and <code>FOOTER</code> in <code>scripts-dev/build-genealogy.py</code>; <code>siteHeader()</code> and <code>siteFooter()</code> in <code>scripts-dev/build-functional-docs.cjs</code>.</li>
               <li>Copied when the page is built: <code>research-false-positives.html</code> takes the header and the footer of <code>data-protection.html</code>. Run <code>node scripts-dev/false-positives.cjs page</code> after a change.</li>

@@ -15,7 +15,7 @@
     var cards = Array.prototype.slice.call(track.querySelectorAll('.story__card'));
     if (cards.length < 2) return;
 
-    var START_INDEX = 0; // story-card-context, the documented fact
+    var START_INDEX = 1; // story-card-2
     var current = -1;
     var dots = [];
     var scrollTimer = null;

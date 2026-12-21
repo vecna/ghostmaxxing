@@ -117,6 +117,7 @@
   <summary class="gm-site-nav__trigger" aria-controls="gmResearchMenu">Research <span aria-hidden="true">▾</span></summary>
   <div class="gm-site-menu" id="gmResearchMenu"><div><ul>
   <li><a href="/docs/understand/">Understand the results</a></li>
+  <li><a href="/face-recognition-problems.html">Problems of face recognition</a></li>
   <li><a href="/research-false-positives.html">False positives</a></li>
   <li><a href="/research.html">Public experiments</a></li>
   <li><a href="/genealogy.html">History of face recognition</a></li>
@@ -185,12 +186,24 @@
          story__meter--near   reading just above it, yellow dot
          story__meter--lost      no face found: striped bar, no dot, no number
 
-       THE CONTEXT CARD. The first card (story-card-context) is not a
-       measurement. It gives one fact that another organisation documented,
-       with the source in the caption, and it says that the test starts on
-       the next card. Keep that separation: do not put a reading on it and do
-       not put a documented fact on a measurement card. The carousel opens on
-       this card (pages-js/story.js). The numbered cards keep their ids.
+       THE PAINT SHARE. The opening comparison and cards 5 and 6 give the part
+       of the face with paint. It is a measurement too: the painted area
+       divided by the area of the face oval. The face oval is the hull of the
+       MediaPipe FaceLandmarker oval points on the clean picture, the same
+       hull that the Ghostyle Fuzzer uses for its coverage. The painted area
+       is the paint polygons, traced by hand on the 1024 x 1305 picture, with
+       the eyes removed. Paint above the oval, such as the forehead strips,
+       counts in the painted area.
+
+         balotelli  Ghostyle 1   55% (47% inside the oval)
+         balotelli  Ghostyle 2   41%
+
+       The tracing is correct to about 3 points. Measure again when a picture
+       changes. Do not write a share for a picture that was not measured.
+
+       The carousel opens on card 2 (pages-js/story.js), with card 1 visible
+       at its left. The story has no card before card 1: the sources about
+       face recognition are on /face-recognition-problems.html.
 
        The opening comparison repeats the images and results on cards 4 to 6.
        Keep both sets in sync.
@@ -199,10 +212,11 @@
       <section class="home-intro editorial-wrap home-row">
         <div>
           <h1>Tools to challenge face recognition</h1>
-          <p>People should be able to attend a protest without being identified. <a href="/about.html#abuses">Police in Europe already use face recognition in public places</a>.</p>
+          <p>People should be able to be in a public place without being identified.</p>
           <p><strong>A Ghostyle is a digital makeup pattern.</strong> Use your camera to try different shapes and colours. Check if the model still recognises you.</p>
           <a class="gm-site-cta" href="/ghostyle-showroom.html">Open the Showroom <span aria-hidden="true">→</span></a>
         </div>
+        <figure class="home-comparison-block">
         <div class="home-comparison" role="group" aria-label="Two makeup tests on the same face">
           <figure>
             <img src="/images/home/story/balotelli.jpg" width="558" height="711" alt="The face before makeup">
@@ -210,35 +224,24 @@
           </figure>
           <figure>
             <img src="/images/home/story/balotelli-ghostyle1.jpg" width="1024" height="1305" alt="Dark green and yellow makeup with a pink strip above one eye">
-            <figcaption>Still recognised</figcaption>
+            <figcaption>Still recognised <span>55% of the face painted</span></figcaption>
           </figure>
           <figure>
             <img src="/images/home/story/balotelli-ghostyle2.jpg" width="1024" height="1305" alt="White, yellow and light green makeup without the forehead strips">
-            <figcaption>No face found</figcaption>
+            <figcaption>No face found <span>41% of the face painted</span></figcaption>
           </figure>
         </div>
+        <figcaption class="home-comparison-note">Ghostmaxxing has a shared collection of patterns, and each person can adapt a pattern to one face. The aim is the least invasive makeup that works for each person: less paint than in these two tests.</figcaption>
+        </figure>
       </section>
 
     <section class="story" aria-labelledby="storyTitle">
       <div class="story__head">
         <h2 class="story__title" id="storyTitle">How to find a pattern for your face</h2>
-        <p class="story__lede">The same makeup can stop recognition on one face and fail on another. Use Ghostmaxxing to test which shapes and colours work for you.</p>
+        <p class="story__lede">The same pattern can stop recognition on one face and fail on another. These cards show one test on three faces. Each time, the pattern changes until the result changes.</p>
       </div>
       <div class="story__viewport">
         <ol class="story__track" id="storyTrack">
-          <!-- Context card: a documented fact, not a measurement. -->
-          <li class="story__card story__card--cream-bg" id="story-card-context">
-            <figure class="story__figure">
-              <img class="story__image" src="/images/icons/webp/cam-street.webp"
-                alt="A surveillance camera on a street pole."
-                width="600" height="600" decoding="async" />
-              <figcaption class="story__caption">
-                <p class="story__state">Documented in Hungary</p>
-                <p class="story__text">Since April 2025, a law permits face recognition for each petty offence. Police can use it to identify people at a banned Pride march. <a href="https://edri.org/our-work/hungarys-new-biometric-surveillance-laws-violate-the-ai-act/">EDRi and HCLU explain the law&nbsp;↗</a>. The next cards show a test that you can repeat.</p>
-              </figcaption>
-            </figure>
-          </li>
-
           <li class="story__card" id="story-card-1">
             <figure class="story__figure">
               <img class="story__image" src="/images/home/story/naomi-landmarks.jpg"
@@ -299,7 +302,7 @@
                 width="1024" height="1305" loading="lazy" decoding="async" />
               <figcaption class="story__caption">
                 <p class="story__state">The first pattern fails</p>
-                <p class="story__text">The model recognises the second person. The distance is 0.33. A lower distance means a closer match. The model accepts a match at 0.60 or below.</p>
+                <p class="story__text">The pattern covers 55% of this face, and the model recognises the second person. The distance is 0.33. A lower distance means a closer match. The model accepts a match at 0.60 or below.</p>
                 <p class="story__meter story__meter--matched" style="--reading: 0.33">
                   <span class="story__meter-bar" aria-hidden="true"></span>
                   <span class="story__meter-reading">distance <b>0.33</b></span>
@@ -317,7 +320,7 @@
                 width="1024" height="1305" loading="lazy" decoding="async" />
               <figcaption class="story__caption">
                 <p class="story__state">Adjust the shapes and colours</p>
-                <p class="story__text">Remove the strips on the forehead. Use lighter colours around the eye and on the cheek. The model can no longer find this face.</p>
+                <p class="story__text">Remove the strips on the forehead. Use lighter colours around the eye and on the cheek. The pattern now covers 41% of the face, and the model can no longer find it.</p>
                 <p class="story__meter story__meter--lost">
                   <span class="story__meter-bar" aria-hidden="true"></span>
                   <span class="story__meter-threshold">no distance</span>
@@ -374,19 +377,21 @@
               </figcaption>
             </figure>
           </li>
-          <!-- Final outreach card: add or edit .story__outro-links list items
-               here. Keep English destinations and name the receiving service. -->
+          <!-- Final card: add or edit .story__outro-links list items here.
+               Give only links that the rest of the homepage does not have.
+               The header, the tool rows, the workshop row and the report
+               section already link to the Showroom, Makeup Lab, the workshops
+               and NINA. -->
           <li class="story__card story__card--cream-bg" id="story-card-10">
             <article class="story__outro" aria-labelledby="storyNextTitle">
               <p class="story__state">Repeat the test</p>
               <h3 id="storyNextTitle">Compare patterns on your face</h3>
               <p class="story__outro-intro">Use the same light and head position for each test. If the model finds your face, check whether it matches the reference image.</p>
               <ul class="story__outro-links">
-                <li><a href="/ghostyle-showroom.html">Try a Ghostyle</a></li>
+                <li><a href="/ghostyle-player.html">Adapt a pattern in Ghostyle Editor</a></li>
+                <li><a href="/docs/develop/ghostyle-authoring.html">Write a Ghostyle and share it</a></li>
                 <li><a href="/docs/understand/">Read the results</a></li>
-                <li><a href="/lab.html">Test real makeup</a></li>
-                <li><a href="https://sindacato.nina.watch/en/blog/ghostati-workshop-october-2026/">Run a workshop ↗</a></li>
-                <li><a href="https://sindacato.nina.watch/en/ghostati/report/" rel="noopener noreferrer">Report a face recognition system to NINA ↗</a></li>
+                <li><a href="/gallery.html">See the clips that people published</a></li>
               </ul>
             </article>
           </li>
@@ -420,10 +425,10 @@
       <section class="editorial-wrap home-case">
         <div>
           <h2>Public space is becoming hostile</h2>
-          <p>The security industry <a href="/about.html#lobbying">lobbies for more surveillance</a>. Big Tech sells glasses with built-in cameras, and people use them to film other people in secret. People can film you at a protest and use face recognition to identify you.</p>
+          <p>The security industry <a href="/face-recognition-problems.html#lobbying">lobbies for more surveillance</a>. Big Tech sells glasses with built-in cameras, and people use them to film other people in secret. People can film you at a protest and use face recognition to identify you.</p>
           <ul class="editorial-links">
-            <li><a href="/about.html#abuses">See how police in Europe use face recognition</a></li>
-            <li><a href="/about.html#camera-glasses">See how people use camera glasses to film in secret</a></li>
+            <li><a href="/face-recognition-problems.html#police">See how police in Europe use face recognition</a></li>
+            <li><a href="/face-recognition-problems.html#camera-glasses">See how people use camera glasses to film in secret</a></li>
             <li><a href="/research-false-positives.html">Read the research on false positives in face recognition</a></li>
           </ul>
         </div>
@@ -504,21 +509,21 @@
       </section>
       <section class="home-faq">
         <div class="editorial-wrap">
-          <h2>Questions about face recognition</h2>
+          <h2>FAQ</h2>
           <details>
             <summary><img src="/images/icons/webp/cam-dome.webp" alt="">Can developers update their systems to recognise makeup?</summary>
-            <p>Yes. A model update can change a result. Use the <a href="https://github.com/vecna/ghostmaxxing">source code</a> to adapt the tools and repeat the tests.</p>
+            <p>A model update can change the result of one pattern. It does not remove the weakness. Each person adapts a pattern to one face, thus there is no single pattern to patch. The project expects that people who share patterns can change them faster than a vendor can pay for and distribute an update. Use the <a href="https://github.com/vecna/ghostmaxxing">source code</a> to adapt the tools and repeat the tests.</p>
           </details>
           <details>
             <summary><img src="/images/icons/webp/cam-glasses.webp" alt="">Do you know which systems are in use?</summary>
             <p>A browser test cannot tell you which model a camera operator uses. Confidential reports help document where systems operate and who runs them.</p>
           </details>
           <details>
-            <summary>Does a higher distance mean a system cannot identify me?</summary>
+            <summary><img src="/images/icons/webp/cam-cube.webp" alt="">Does a higher distance mean a system cannot identify me?</summary>
             <p>No. The reading compares two faces with one model. <a href="/docs/understand/#limits">Read the limits of this test</a>.</p>
           </details>
           <details>
-            <summary>Do I have to share my face?</summary>
+            <summary><img src="/images/icons/webp/cam-pill.webp" alt="">Do I have to share my face?</summary>
             <p>No. A person who uses the tools sends no image to the server. To publish a clip and to help the research are separate choices. <a href="/data-protection.html">Read about data protection</a>.</p>
           </details>
         </div>
@@ -544,6 +549,7 @@
 </ul></section>
 <section><h2>Research</h2><ul>
   <li><a href="/docs/understand/">Understand the results</a></li>
+  <li><a href="/face-recognition-problems.html">Problems of face recognition</a></li>
   <li><a href="/research-false-positives.html">False positives</a></li>
   <li><a href="/research.html">Public experiments</a></li>
   <li><a href="/genealogy.html">History of face recognition</a></li>

@@ -18,6 +18,16 @@
   the strokes to JSON. Ghostyle Transfer and the Ghostyle Fuzzer write JSON.
 - `scripts-dev/validate-ghostyle.mjs` replaces `validate-plugin.js`.
 - The MCP server in `agent/` is version 0.2.0.
+- New page `face-recognition-problems.html`, "Problems of face recognition",
+  in the Research menu. It has the sources that were on About: police in
+  Europe, camera glasses and lobbying. About describes the project only.
+- Homepage: the first screen states the principle with no actor and no link.
+  The opening comparison gives the painted part of the face (55% and 41%) and
+  the aim of the least invasive makeup. The story has no context card and
+  opens on its second card again. Its final card has four links that the page
+  has nowhere else. The questions have the heading "FAQ", an icon each, and a
+  new answer about model updates.
+- `data-protection.html` has a table of contents in the right column.
 
 ## 1.3.0 (20 December 2026)
 

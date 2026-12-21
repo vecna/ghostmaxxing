@@ -20,8 +20,7 @@ body {
 }
 
 /* ---- The story carousel -------------------------------------------------
-   A context card, nine illustrated cards and a final outreach card on a
-   native scroller.
+   Nine illustrated cards and a final card of links on a native scroller.
    The interactive camera example lives in visual-styleguide.html.
 
    Two rules shape everything below.
@@ -30,8 +29,8 @@ body {
    the Ghostyle as a portable object rather than a photograph of a face, and
    that is the turn in the story. On a cream bed it would lose its edge and
    stop being special. Photographs also sit better on a dark
-   ground than on the orange. The context card and the outreach card are
-   cream for the same reason: they are not photographs of a measurement.
+   ground than on the orange. The final card of links is cream for the
+   same reason: it is not a photograph of a measurement.
 
    Vertical scroll belongs to the page. This carousel only ever moves
    sideways, so it cannot trap a reader the way a pinned scroll sequence does.
@@ -575,6 +574,10 @@ body {
     font: 600 clamp(.78rem, 1.15vw, .95rem)/1.25 var(--mono);
 }
 .home-comparison figure:last-child { background: var(--gm-yellow); }
+/* The part of the face with paint, below the result of the test. */
+.home-comparison figcaption span { font-weight: 400; }
+.home-comparison-block { margin: 0; min-width: 0; }
+.home-comparison-note { margin: .75rem 0 0; font-size: var(--t-small); line-height: 1.45; }
 .home-case { grid-template-columns: 1fr 28%; }
 .home-case img, .home-letter { width: 100%; height: auto; }
 .home-report {
