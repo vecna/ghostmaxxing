@@ -47,7 +47,7 @@ describe('Ghostmaxxing research extension: the package', () => {
       const { version, files } = build.check();
       expect(version).toBe(manifest.version);
       expect(files).toContain('vendor/mediapipe/wasm/vision_wasm_internal.wasm');
-      expect(files.filter((name) => /\.(md|txt)$/.test(name))).toEqual(['THIRD-PARTY.md', 'licenses/Apache-2.0.txt']);
+      expect(files.filter((name) => /\.(md|txt)$/.test(name))).toEqual(['THIRD-PARTY.md', 'licenses/AGPL-3.0.txt']);
       const notes = fs.readFileSync(path.join(EXT, 'THIRD-PARTY.md'), 'utf8');
       for (const library of JSON.parse(fs.readFileSync(path.join(EXT, 'third-party.json'), 'utf8')).libraries) {
          expect(notes).toContain(library.release);

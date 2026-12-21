@@ -1,6 +1,6 @@
 # Ghostmaxxing
 <!-- coverage-badge:start -->
-[![Unit Test Coverage](https://img.shields.io/badge/coverage-52.29%25-yellow)](coverage/)
+[![Unit Test Coverage](https://img.shields.io/badge/coverage-62.43%25-yellow)](coverage/)
 <!-- coverage-badge:end -->
 
 [![CI](https://github.com/vecna/ghostmaxxing/actions/workflows/ci.yml/badge.svg)](https://github.com/vecna/ghostmaxxing/actions/workflows/ci.yml)
@@ -99,4 +99,4 @@ The list of changes is in [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 
-AGPL-3.0-or-later. A Ghostyle is a file that a person can copy alone: keep the license in its header.
+Ghostmaxxing code and the Ghostyles supplied with it are licensed under [AGPL-3.0-or-later](extension/licenses/AGPL-3.0.txt). Third-party libraries retain their own licenses.

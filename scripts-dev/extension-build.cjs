@@ -32,7 +32,7 @@ const OWN_FILES = [
    'manifest.json', 'popup.html', 'popup.css', 'popup.js', 'config.js',
    'lib/frames.js', 'lib/detector.js',
    'icons/icon-16.png', 'icons/icon-32.png', 'icons/icon-48.png', 'icons/icon-96.png', 'icons/icon-128.png', 'icons/mark.svg',
-   'THIRD-PARTY.md', 'licenses/Apache-2.0.txt',
+   'THIRD-PARTY.md', 'licenses/AGPL-3.0.txt',
 ];
 const OWN_CODE = ['popup.js', 'config.js', 'lib/frames.js', 'lib/detector.js'];
 
