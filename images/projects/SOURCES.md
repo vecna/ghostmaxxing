@@ -1,6 +1,6 @@
 # Project image sources
 
-All 19 images are normalized to 1440 × 960 WebP for the Ghostmaxxing project table. They remain third-party documentary material: review permission or the applicable quotation basis before publication.
+The listed images are normalized to 1440 × 960 WebP for the Ghostmaxxing project table. They remain third-party documentary material: review permission or the applicable quotation basis before publication.
 
 | File | Selected source |
 | --- | --- |
@@ -23,3 +23,8 @@ All 19 images are normalized to 1440 × 960 WebP for the Ghostmaxxing project ta
 | `surveillance-exclusion.webp` | [Jip van Leeuwenstein, Surveillance Exclusion](https://www.jipvanleeuwenstein.nl/images/masker-1.jpg) |
 | `wearable-face-projector.webp` | [Jing-cai Liu, Wearable Face Projector](https://jingcailiu.com/wp-content/uploads/2020/06/Wearable-face-projector-21may2020-scaled-e1592083294514.jpg) |
 | `qfin-adversarial-drag.webp` | [QFIN official banner](https://www.qfinformatics.com/assets/images/qfin-glitch-banner.gif); the network does not publish a dedicated workshop photograph on the linked page. |
+| `sledui-follow.webp` | [Sledui project photograph](https://static.tildacdn.com/tild6435-3763-4064-b138-376434626431/118308862_2662965363.jpg) |
+| `bakunov-makeup-algorithm.webp` | [Grigory Bakunov photograph in Novaya Gazeta](https://novayagazeta.ru/static/records/9d29df360a1144b58d78429a16310073.webp) |
+| `mother-protect-me.webp` | [Joselyn McDonald, Mother_Protect_Me](https://joselynmcdonald.com/makeup/) |
+| `pussy-riot-makeup-tutorial.webp` | [Santi Imkorpo Pagnotta / Pussy Riot, Dazed](https://www.dazeddigital.com/beauty/article/50726/1/learn-how-to-create-an-anti-surveillance-make-up-look-with-pussy-riot) |
+| `juggalo-makeup.webp` | [Sully-M, Juggalo March](https://www.flickr.com/photos/sully-m/37464357701) |
