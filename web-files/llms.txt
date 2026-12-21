@@ -35,13 +35,13 @@ Licence: AGPL-3.0-or-later. Main author: Claudio Agosti (https://me.vecna.eu). S
 
 - [Makeup Inspector](https://ghostmaxxing.vecna.eu/realtime.html): Measure the change after each makeup step.
 - [Video Analyser](https://ghostmaxxing.vecna.eu/loader.html): Compare moments of a recorded makeup video.
-- [Ghostyle Editor](https://ghostmaxxing.vecna.eu/ghostyle-player.html): Try a Ghostyle on your face, draw one or edit its code.
+- [Ghostyle Editor](https://ghostmaxxing.vecna.eu/ghostyle-player.html): Try a Ghostyle on your face, draw one or edit its JSON file.
 - [Ghostyle Transfer](https://ghostmaxxing.vecna.eu/ghostyle-transfer.html): Make a Ghostyle from two photos of the same face.
 
 ## For developers
 
 - [Develop](https://ghostmaxxing.vecna.eu/docs/develop/): Where to start to change the code.
-- [Write a Ghostyle](https://ghostmaxxing.vecna.eu/docs/develop/ghostyle-authoring.html): A Ghostyle is one JavaScript file that exports `onDraw` (2D), `paintUV` (texture on the face mesh) or the two, with a `==Ghostyle==` header.
+- [Write a Ghostyle](https://ghostmaxxing.vecna.eu/docs/develop/ghostyle-authoring.html): A Ghostyle is one JSON file: shapes on the points of the MediaPipe face mesh, with colours and gradients. It contains data and no code.
 - [Upload, consent and receipts](https://ghostmaxxing.vecna.eu/docs/develop/upload-and-receipts.html): The contract between the browser and the server for a clip.
 - [Maintain](https://ghostmaxxing.vecna.eu/docs/maintain/): Each script, its options and the files that it changes.
 - [API reference](https://ghostmaxxing.vecna.eu/docs/jsdoc/): Modules and functions, generated with JSDoc.

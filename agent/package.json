@@ -1,6 +1,6 @@
 {
   "name": "ghostmaxxing-mcp",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "MCP server for Ghostmaxxing: an AI agent runs the Ghostyle Fuzzer and reads the Ghostyle catalogue.",
   "mcpName": "io.github.vecna/ghostmaxxing",
   "type": "module",

@@ -1,9 +1,7 @@
 # ghostyles
 
-This folder contains Ghostmaxxing's example and experimental Ghostyle plugins. Each JavaScript module is loaded by the lab's plugin manager and demonstrates a visual effect through the public `window.gstmxx` plugin API.
+This folder contains the Ghostyles that the site includes. Each Ghostyle is one JSON file in the format `ghostyle/1`: shapes on the points of the MediaPipe face mesh, with Canvas 2D fills, strokes and gradients. The tools read the data and run no code from it. The format is defined in `lab-js/ghostyle-format.mjs` and documented in `/docs/develop/ghostyle-authoring.html`.
 
-`00-template.js` is the canonical authoring example. Other files are individual 2D, UV, or combined effects; their `==Ghostyle==` metadata and exported callbacks are the plugin contract. Validate all plugins with `npm run validate:ghostyles` or one file with `npm run validate-plugin -- ghostyles/<file>.js`.
+The file name is the id of the Ghostyle with `.json`. Each file has an entry in `../ghostyles.json`. Check the folder and the list with `npm run validate:ghostyles`, or some files with `npm run validate:ghostyle -- ghostyles/<id>.json`.
 
-Plugins run in the browser against face-api geometry and, where they export `paintUV`, the experimental MediaPipe UV renderer. They are optional effects rather than independent application entry points. Do not treat an `Escaped` result as proof of protection, anonymity, or transfer to an external recognition system.
-
-Ghostyles with `*fuzz*` in their name are produced by the `npm run localfuzzer` service, and shared in the package as example.
+The `fuzz-*` files were made by the Ghostyle Fuzzer (`npm run localfuzzer`) and converted from the JavaScript format. They have no `measured` field, because their earlier measurement painted over the eyes and the mouth, and the renderer now keeps those areas clear. Do not treat an `Escaped` result as proof of protection, anonymity, or transfer to an external recognition system.

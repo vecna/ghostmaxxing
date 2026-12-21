@@ -1,78 +1,50 @@
-/** @module ghostyle-player/editor */
-import { tokenizer } from '../vendor/acorn-8.18.0.mjs';
+/**
+ * @module ghostyle-player/editor
+ * @description
+ * Text helpers of the Ghostyle Editor: colours for the JSON text, a
+ * formatter and the download of a Ghostyle file.
+ */
+import { stringifyGhostyle, validateGhostyle } from '../ghostyle-format.mjs';
 
-const OPEN = new Set(['{', '[', '(', '${']);
-const CLOSE = new Set(['}', ']', ')']);
-const CONTEXTUAL = new Set(['as', 'async', 'await', 'from', 'of']);
+const TOKEN = /("(?:[^"\\\n]|\\.)*")(\s*:)?|(-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)|\b(true|false|null)\b/g;
 
 /**
- * Reads JavaScript tokens and comments without requiring a complete program.
+ * Finds the parts of a JSON text that the editor shows in colour. The text
+ * does not need to be complete or valid.
  * @param {string} source Current editor draft.
- * @returns {{tokens:object[], complete:boolean}} Tokens in source order.
+ * @returns {Array.<{start: number, end: number, style: string}>} Tokens in text order.
+ *   `keyword` is an object key or a literal, `string` a text value, `number` a number.
  */
-export function readJavaScript(source) {
+export function readJson(source) {
    const tokens = [];
-   const lexer = tokenizer(source, {
-      ecmaVersion: 'latest',
-      sourceType: 'module',
-      locations: true,
-      onComment: (_block, _text, start, end, from, to) => {
-         tokens.push({ start, end, loc: { start: from, end: to }, style: 'comment' });
-      },
-   });
-
-   try {
-      for (const token of lexer) {
-         const label = token.type.label;
-         let style;
-         if (token.type.keyword || (label === 'name' && CONTEXTUAL.has(token.value))) style = 'keyword';
-         else if (['string', 'regexp', 'template', '`', 'invalidTemplate'].includes(label)) style = 'string';
-         else if (label === 'num') style = 'number';
-         tokens.push({ ...token, label, style });
+   for (const match of source.matchAll(TOKEN)) {
+      const [whole, text, colon, number, literal] = match;
+      if (text !== undefined) {
+         tokens.push({ start: match.index, end: match.index + text.length, style: colon ? 'keyword' : 'string' });
+      } else if (number !== undefined) {
+         tokens.push({ start: match.index, end: match.index + whole.length, style: 'number' });
+      } else if (literal !== undefined) {
+         tokens.push({ start: match.index, end: match.index + whole.length, style: 'keyword' });
       }
-      return { tokens, complete: true };
-   } catch {
-      return { tokens, complete: false };
    }
+   return tokens;
 }
 
 /**
- * Reindents lines by delimiter nesting, preserving line endings and the
- * contents of multiline strings, templates and comments.
- * @param {string} source JavaScript draft.
- * @returns {string} Draft with normalized indentation.
+ * Formats a JSON draft. A valid Ghostyle gets one shape on each line; other
+ * valid JSON gets an indentation of two spaces. Text that is not JSON does
+ * not change.
+ * @param {string} source JSON draft.
+ * @returns {string} Formatted draft.
  */
-export function indentJavaScript(source) {
-   const { tokens, complete } = readJavaScript(source);
-   if (!complete) return source;
-
-   const lines = source.split(/(\r\n|[\n\r\u2028\u2029])/);
-   const protectedLines = new Set();
-   const byLine = new Map();
-   for (const token of tokens) {
-      const { start, end } = token.loc;
-      for (let line = start.line + 1; line <= end.line; line++) protectedLines.add(line);
-      if (!token.label) continue;
-      if (!byLine.has(start.line)) byLine.set(start.line, []);
-      byLine.get(start.line).push(token.label);
+export function formatJson(source) {
+   let value;
+   try {
+      value = JSON.parse(source);
+   } catch {
+      return source;
    }
-
-   let depth = 0;
-   for (let index = 0; index < lines.length; index += 2) {
-      const line = index / 2 + 1;
-      const labels = byLine.get(line) ?? [];
-      let leading = 0;
-      while (CLOSE.has(labels[leading])) leading++;
-      if (!protectedLines.has(line)) {
-         const content = lines[index].replace(/^[\t ]+/, '');
-         lines[index] = content ? '   '.repeat(Math.max(0, depth - leading)) + content : '';
-      }
-      for (const label of labels) {
-         if (OPEN.has(label)) depth++;
-         if (CLOSE.has(label)) depth = Math.max(0, depth - 1);
-      }
-   }
-   return lines.join('');
+   return validateGhostyle(value).ok ? stringifyGhostyle(value) : JSON.stringify(value, null, 2) + '\n';
 }
 
 /**
@@ -92,8 +64,7 @@ export function createSourceHighlight(input, code) {
       const source = input.value;
       const content = document.createDocumentFragment();
       let past = 0;
-      for (const token of readJavaScript(source).tokens) {
-         if (!token.style) continue;
+      for (const token of readJson(source)) {
          content.append(source.slice(past, token.start));
          const span = document.createElement('span');
          span.className = 'source-' + token.style;
@@ -113,16 +84,16 @@ export function createSourceHighlight(input, code) {
 }
 
 /**
- * Downloads the editor text as a local JavaScript file.
- * @param {string} source Current draft, including unapplied changes.
- * @param {string} id Active Ghostyle catalog ID.
+ * Downloads a Ghostyle file.
+ * @param {string} text Current draft, including changes that are not applied.
+ * @param {string} id Ghostyle id. The file name is the id with `.json`.
  * @returns {void}
  */
-export function downloadGhostyle(source, id) {
-   const url = URL.createObjectURL(new Blob([source], { type: 'text/javascript' }));
+export function downloadGhostyle(text, id) {
+   const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
    const link = document.createElement('a');
    link.href = url;
-   link.download = id.replace(/[^a-z0-9_-]/gi, '_') + '.js';
+   link.download = id.replace(/[^a-z0-9_-]/gi, '_') + '.json';
    document.body.append(link);
    link.click();
    link.remove();

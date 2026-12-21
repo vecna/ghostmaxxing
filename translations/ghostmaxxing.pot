@@ -5,7 +5,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Ghostmaxxing 1.3.0\n"
-"POT-Creation-Date: 2026-12-20\n"
+"POT-Creation-Date: 2026-12-21\n"
 "Language-Team: NotYetExisting <translators at vecna dot eu>\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 
@@ -64,9 +64,9 @@ msgid "Sensitivity"
 msgstr ""
 
 #. key: transfer_download
-#. it: Scarica Ghostyle .js
+#. it: Scarica Ghostyle .json
 #: lab-js/i18n.js
-msgid "Download Ghostyle .js"
+msgid "Download Ghostyle .json"
 msgstr ""
 
 #. key: transfer_start
@@ -190,9 +190,9 @@ msgid "Lab face descriptor unavailable."
 msgstr ""
 
 #. key: player_desktop_code
-#. it: Editor del codice previsto solo per desktop.
+#. it: L'editor JSON è previsto solo per desktop.
 #: lab-js/i18n.js
-msgid "Code editor is available on desktop only."
+msgid "The JSON editor is available on desktop only."
 msgstr ""
 
 #. key: player_snapshot_ghostyle
@@ -244,39 +244,33 @@ msgid "No Ghostyle"
 msgstr ""
 
 #. key: player_show_code
-#. it: Mostra codice
+#. it: Mostra JSON
 #: lab-js/i18n.js
-msgid "Show code"
+msgid "Show JSON"
 msgstr ""
 
 #. key: player_hide_code
-#. it: Nascondi codice
+#. it: Nascondi JSON
 #: lab-js/i18n.js
-msgid "Hide code"
+msgid "Hide JSON"
 msgstr ""
 
 #. key: player_indent
-#. it: Indenta
+#. it: Formatta
 #: lab-js/i18n.js
-msgid "Auto-indent"
+msgid "Format"
 msgstr ""
 
 #. key: player_download
-#. it: Scarica .js
+#. it: Scarica .json
 #: lab-js/i18n.js
-msgid "Download .js"
-msgstr ""
-
-#. key: player_parameters
-#. it: Impostazioni Ghostyle
-#: lab-js/i18n.js
-msgid "Ghostyle settings"
+msgid "Download .json"
 msgstr ""
 
 #. key: player_editor_label
-#. it: Codice del Ghostyle
+#. it: JSON del Ghostyle
 #: lab-js/i18n.js
-msgid "Ghostyle code"
+msgid "Ghostyle JSON"
 msgstr ""
 
 #. key: player_apply
@@ -292,9 +286,9 @@ msgid "Reload to apply your changes."
 msgstr ""
 
 #. key: player_applied
-#. it: Codice applicato
+#. it: Ghostyle applicato
 #: lab-js/i18n.js
-msgid "Code applied"
+msgid "Ghostyle applied"
 msgstr ""
 
 #. key: player_brush
@@ -334,15 +328,9 @@ msgid "Clear"
 msgstr ""
 
 #. key: player_bake
-#. it: Crea codice
+#. it: Crea JSON
 #: lab-js/i18n.js
-msgid "Bake to code"
-msgstr ""
-
-#. key: player_sketch
-#. it: Disegno a pennello
-#: lab-js/i18n.js
-msgid "Brush sketch"
+msgid "Bake to JSON"
 msgstr ""
 
 #. key: player_clips
@@ -2228,86 +2216,6 @@ msgstr ""
 msgid "Error while copying. Maybe the browser permission is missing?"
 msgstr ""
 
-#. Glossary: plugin header.
-#. key: plugin_missing_name_log
-#. it: Plugin {id} senza @name nell'header, uso fallback {fallback}
-#: lab-js/ghostyles-manager.js:101
-msgid "Plugin {id} has no @name in the header, using fallback {fallback}"
-msgstr ""
-
-#. key: plugin_missing_version_log
-#. it: Plugin {id} senza @version
-#: lab-js/ghostyles-manager.js:108
-msgid "Plugin {id} has no @version"
-msgstr ""
-
-#. Glossary: onDraw, paintUV.
-#. key: plugin_not_renderable_log
-#. it: Plugin {id} non esporta ne onDraw ne paintUV, ignorato
-#: lab-js/ghostyles-manager.js:112
-msgid "Plugin {id} exports neither onDraw nor paintUV, ignored"
-msgstr ""
-
-#. key: plugin_invalid_release_date_log
-#. it: Plugin {id} ha @release_date non valida ({releaseDate}), ignorata
-#: lab-js/ghostyles-manager.js:117
-msgid "Plugin {id} has invalid @release_date ({releaseDate}), ignored"
-msgstr ""
-
-#. Glossary: ghostyle.
-#. key: ghostyle_loaded_log
-#. it: Caricato con successo ghostyle {name} da {url}
-#: lab-js/ghostyles-manager.js:143
-msgid "Successfully loaded ghostyle {name} from {url}"
-msgstr ""
-
-#. key: plugin_runtime_error_log
-#. it: Plugin {id} ha lanciato: {message} ({hook})
-#: lab-js/ghostyles-manager.js:164
-#: lab-js/plugins3d-loader.js:58
-msgid "Plugin {id} threw: {message} ({hook})"
-msgstr ""
-
-#. key: ghostyle_already_active_log
-#. it: Effetto {name} già attivo. Disattivazione in corso...
-#: lab-js/ghostyles-manager.js:348
-msgid "Effect {name} already active. Deactivating..."
-msgstr ""
-
-#. key: ghostyle_switched_log
-#. it: Effetto {previous} disattivato, abiliato {name}. Sarà applicato al volto nella webcam.
-#: lab-js/ghostyles-manager.js:367
-msgid "Effect {previous} deactivated, {name} enabled. It will be applied to the face in the webcam."
-msgstr ""
-
-#. key: ghostyle_activated_log
-#. it: Effetto {name} attivato. Sarà applicato al volto nella webcam.
-#: lab-js/ghostyles-manager.js:369
-msgid "Effect {name} activated. It will be applied to the face in the webcam."
-msgstr ""
-
-#. key: updated_meta_label
-#. it: aggiornato {time}
-#: lab-js/ghostyles-manager.js:258
-msgid "updated {time}"
-msgstr ""
-
-#. Glossary: pin, slot.
-#. key: pin_to_slot_title
-#. it: Fissa nello slot {slot}
-#: lab-js/ghostyles-manager.js:279
-#: lab-js/ghostyles-manager.js:286
-msgid "Pin to Slot {slot}"
-msgstr ""
-
-#. Glossary: pin, slot.
-#. key: pin_ghostyle_to_slot_label
-#. it: Fissa {name} nello slot {slot}
-#: lab-js/ghostyles-manager.js:280
-#: lab-js/ghostyles-manager.js:287
-msgid "Pin {name} to Slot {slot}"
-msgstr ""
-
 #. key: params_heading
 #. it: Parametri - {name}
 #: lab-js/plugins3d-loader.js:373
@@ -2395,9 +2303,9 @@ msgid "Error loading UV map: {message}"
 msgstr ""
 
 #. key: console_uv_paint_error
-#. it: [uv-renderer] paintUV errore:
-#: lab-js/ghostyle3d-uv-renderer.js:368
-msgid "[uv-renderer] paintUV error:"
+#. it: [uv-renderer] errore nel dipingere il Ghostyle:
+#: lab-js/ghostyle3d-uv-renderer.js:110
+msgid "[uv-renderer] Ghostyle paint error:"
 msgstr ""
 
 #. key: console_detection_error
@@ -3041,10 +2949,22 @@ msgstr ""
 msgid "Info"
 msgstr ""
 
-#. key: gx_dock_colours
-#. it: Colori
+#. key: gx_dock_invert
+#. it: Inverti
 #: lab-js/i18n.js
-msgid "Colours"
+msgid "Invert"
+msgstr ""
+
+#. key: gx_invert_on
+#. it: Colori invertiti. La lettura usa i colori invertiti.
+#: lab-js/i18n.js
+msgid "Colours inverted. The reading is taken with the inverted colours."
+msgstr ""
+
+#. key: gx_invert_off
+#. it: Il Ghostyle ha i suoi colori.
+#: lab-js/i18n.js
+msgid "The Ghostyle has its own colours."
 msgstr ""
 
 #. key: gx_dock_copy
@@ -3107,22 +3027,10 @@ msgstr ""
 msgid "Author"
 msgstr ""
 
-#. key: gx_info_version
-#. it: Versione
+#. key: gx_info_created
+#. it: Creato
 #: lab-js/i18n.js
-msgid "Version"
-msgstr ""
-
-#. key: gx_info_released
-#. it: Pubblicato
-#: lab-js/i18n.js
-msgid "Released"
-msgstr ""
-
-#. key: gx_info_licence
-#. it: Licenza
-#: lab-js/i18n.js
-msgid "Licence"
+msgid "Created"
 msgstr ""
 
 #. key: gx_info_source
@@ -3153,42 +3061,6 @@ msgstr ""
 #. it: Sfuggito nel {rate}% delle pose di test con soglia {threshold}
 #: lab-js/i18n.js
 msgid "Escaped in {rate}% of test poses at threshold {threshold}"
-msgstr ""
-
-#. key: gx_colours_title
-#. it: Colori
-#: lab-js/i18n.js
-msgid "Colours"
-msgstr ""
-
-#. key: gx_colours_hue
-#. it: Tonalità
-#: lab-js/i18n.js
-msgid "Hue"
-msgstr ""
-
-#. key: gx_colours_default_state
-#. it: In uso i colori del Ghostyle.
-#: lab-js/i18n.js
-msgid "Using the Ghostyle's own colours."
-msgstr ""
-
-#. key: gx_colours_custom_state
-#. it: In uso il tuo colore su ogni Ghostyle.
-#: lab-js/i18n.js
-msgid "Using your colour on every Ghostyle."
-msgstr ""
-
-#. key: gx_colours_reset
-#. it: Colori del Ghostyle
-#: lab-js/i18n.js
-msgid "Ghostyle default"
-msgstr ""
-
-#. key: gx_colours_note
-#. it: Il tuo colore sostituisce quelli del Ghostyle. Le zone chiare e scure restano distinte. La lettura usa il tuo colore.
-#: lab-js/i18n.js
-msgid "Your colour replaces the Ghostyle's colours. Light and dark areas stay distinct. The reading is taken with your colour."
 msgstr ""
 
 #. key: gx_share_title

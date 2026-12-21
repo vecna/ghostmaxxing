@@ -11,7 +11,8 @@
  *                seconds with Realtime's quality gate and collector. It stays
  *                in memory and is never stored or sent;
  *   3. deck      the bundled Ghostyles (ghostyles.json) are shown first, then
- *                the ones from the list API (api.js).
+ *                the ones from the list API (api.js). A Ghostyle is JSON
+ *                data, painted on the MediaPipe face mesh.
  *
  * The reading at the top is the distance between that baseline and the face AS
  * THE RECOGNITION MODEL SEES IT: the camera frame with the Ghostyle drawn on it,
@@ -20,15 +21,13 @@
  * reading is taken from the camera frame alone.
  */
 import { initI18n, t } from '../i18n.js';
-import * as drawing from '../utils.js';
 import { DETECTOR_OPTIONS } from '../config.js';
 import { createFaceDetector, loadFaceMesh, openCamera } from '../workshop/media.js';
 import { copySnapshot } from '../workshop/snapshot.js';
-import { compileSource, ghostyleDefaults, loadCatalog, loadSource } from '../ghostyle-player/catalog.js';
+import { loadCatalog, loadGhostyle } from '../ghostyle-player/catalog.js';
 import { createPreview } from '../ghostyle-player/preview.js';
 import { createBaselineCollector, createQualityGate } from '../realtime/realtime-capture.js';
-import { allowedModuleUrl, createGhostyleApi, fetchRemoteSource, parseGhostyleHeader } from './api.js';
-import { buildColourRamp, faceRegion, hexToRgb, hueFromPoint, recolourLayer, rgbToHsl, wheelColour } from './colour.js';
+import { allowedGhostyleUrl, createGhostyleApi, fetchRemoteGhostyle } from './api.js';
 import { COACH_KEY, createDeck, createSavedStore, readStored, writeStored } from './deck.js';
 import {
    blendReference, createGuideFade, estimateOcclusion, sampleFace, samplePoints, unstablePoints, SAMPLE_WIDTH,
@@ -38,8 +37,6 @@ import { readShareLink } from './share.js';
 import { bindSwipe } from './swipe.js';
 
 const CATALOG = new URL('../../ghostyles.json', import.meta.url);
-/** The authoring template is in the catalog for the Player. It is not a look to try on. */
-const HIDDEN_DEFAULTS = ['00-template'];
 
 const BASELINE_TARGET_SAMPLES = 5;
 const BASELINE_MIN_MS = 2000;
@@ -95,8 +92,8 @@ export function initGhostmaxxing(logger = console) {
    const root = byId('gx');
    const video = byId('video');
    const card = byId('gx-card');
-   const layers = { uv: byId('ghostyle-3d'), effect: byId('ghostyle-2d') };
-   const overlayLayers = [layers.uv, layers.effect];
+   const layers = { uv: byId('ghostyle-3d') };
+   const overlayLayers = [layers.uv];
    const noticeBox = byId('gx-notice');
    const hint = byId('gx-invite-hint');
    const startButton = byId('gx-start');
@@ -109,11 +106,10 @@ export function initGhostmaxxing(logger = console) {
    const saveButton = byId('gx-save');
    const makeupButton = byId('gx-makeup');
    const copyButton = byId('gx-copy');
+   const invertButton = byId('gx-invert');
    const coach = byId('gx-coach');
-   const wheel = byId('gx-wheel');
    const dockButtons = [...document.querySelectorAll('.gx-dock button')];
    const sheets = [...document.querySelectorAll('.gx-sheet')];
-   const events = new EventTarget();
 
    const deck = createDeck();
    const saved = createSavedStore(localStorage);
@@ -128,7 +124,7 @@ export function initGhostmaxxing(logger = console) {
       timeoutMs: BASELINE_TIMEOUT_MS,
       maxSpread: BASELINE_MAX_SPREAD,
    });
-   const preview = createPreview(layers, () => faceMesh?.topology);
+   const preview = createPreview(layers);
    const measureCanvas = document.createElement('canvas');
    const sampleCanvas = document.createElement('canvas');
 
@@ -143,8 +139,7 @@ export function initGhostmaxxing(logger = console) {
    let detection = null;
    let meshPoints = null;
    let makeup = false;
-   let colour = link.colour;
-   let ramp = colour ? buildColourRamp(hexToRgb(colour)) : null;
+   let invert = false;
    let generation = 0;
    let selection = 0;
    let timer;
@@ -158,15 +153,6 @@ export function initGhostmaxxing(logger = console) {
    let apiNoticeShown = false;
    let occlusion = { reference: null, fraction: 0, at: 0, indices: null };
 
-   window.gstmxx = {
-      ...drawing,
-      log: (message, source) => logger.info(source ? '[' + source + '] ' + message : message),
-      events,
-      getActiveEffect: () => active?.id ?? null,
-      getLastResult: () => detection,
-      get lastLandmarks3d() { return meshPoints; },
-      get FaceLandmarker() { return faceMesh?.topology; },
-   };
    /** Read-only state for diagnostics and browser tests. */
    window.gstmxxTool = {
       getState: () => ({
@@ -177,7 +163,7 @@ export function initGhostmaxxing(logger = console) {
          index: deck.index,
          saved: saved.list().map(item => item.id),
          makeup,
-         colour,
+         invert,
          status: lastStatus,
          distance: lastDistance,
          occlusion: occlusion.fraction,
@@ -331,9 +317,7 @@ export function initGhostmaxxing(logger = console) {
       for (const button of [...dockButtons, nextButton, saveButton]) button.disabled = false;
       try {
          const catalog = await loadCatalog(CATALOG);
-         deck.add(catalog
-            .filter(entry => !HIDDEN_DEFAULTS.includes(entry.id))
-            .map(entry => ({ ...entry, source: 'default' })));
+         deck.add(catalog.map(entry => ({ ...entry, source: 'default' })));
       } catch (error) {
          logger.warn('Could not load the bundled Ghostyles', error);
          notice(t('gx_catalog_error'), true);
@@ -383,16 +367,14 @@ export function initGhostmaxxing(logger = console) {
       }
    }
 
-   /** Imports the module of a deck entry. Entries from the API go through the checks in api.js. */
-   async function loadModule(entry) {
-      if (entry.module) return entry.module;
-      if (entry.source === 'api') {
-         entry.sourceText = await fetchRemoteSource(entry, { origins: api.origins });
-         entry.module = await compileSource(entry.sourceText);
-      } else {
-         entry.module = await import(entry.url);
-      }
-      return entry.module;
+   /** Reads and checks the Ghostyle of a deck entry. Entries from the API go through the checks in api.js. */
+   async function loadEntry(entry) {
+      if (entry.ghostyle) return entry.ghostyle;
+      const loaded = entry.source === 'api'
+         ? await fetchRemoteGhostyle(entry, { origins: api.origins })
+         : await loadGhostyle(entry.url, entry.id);
+      entry.ghostyle = loaded.ghostyle;
+      return entry.ghostyle;
    }
 
    /** Makes an entry the active Ghostyle. An entry that cannot load is skipped. */
@@ -404,20 +386,10 @@ export function initGhostmaxxing(logger = console) {
          return;
       }
       try {
-         const module = await loadModule(entry);
-         const values = ghostyleDefaults(module);
+         const ghostyle = await loadEntry(entry);
          if (token !== selection) return;
-         if (module !== active?.module) await module.onInit?.();
-         if (token !== selection) return;
-         const previous = active;
-         if (previous && previous.module !== module) {
-            try { previous.module.onClear?.(layers.effect.getContext('2d')); } catch (error) { logger.warn(error); }
-         }
-         active = { id: entry.id, module, values };
+         active = { id: entry.id, ghostyle };
          root.dataset.activeGhostyle = entry.id;
-         events.dispatchEvent(new CustomEvent('effectChanged', {
-            detail: { activeEffect: entry.id, previous: previous?.id ?? null },
-         }));
          smoother.reset();
          if (baseline) showReading('waiting');
          showPosition();
@@ -426,7 +398,7 @@ export function initGhostmaxxing(logger = console) {
       } catch (error) {
          logger.warn('Ghostyle could not be loaded: ' + entry.id, error);
          if (token !== selection) return;
-         notice(t('gx_load_error', { name: entry.name }));
+         notice(t('gx_load_error', { name: entry.id }));
          if (skipped < deck.size - 1) void showEntry(deck.next().entry, skipped + 1);
       }
    }
@@ -434,7 +406,7 @@ export function initGhostmaxxing(logger = console) {
    /** Writes the name and position of the current Ghostyle. */
    function showPosition() {
       const entry = deck.current();
-      byId('gx-name').textContent = entry?.name ?? '';
+      byId('gx-name').textContent = entry?.id ?? '';
       byId('gx-count').textContent = deck.size ? (deck.index + 1) + ' / ' + deck.size : '';
       root.toggleAttribute('data-current-saved', Boolean(entry && saved.has(entry.id)));
    }
@@ -445,7 +417,7 @@ export function initGhostmaxxing(logger = console) {
       if (!entry) return;
       dismissCoach();
       if (decision === 'save' && saved.add(entry)) {
-         notice(t('gx_saved_notice', { name: entry.name }));
+         notice(t('gx_saved_notice', { name: entry.id }));
          renderSaved();
       }
       if (!deck.remaining && !api.exhausted && !apiFailed) await fetchMore();
@@ -458,20 +430,16 @@ export function initGhostmaxxing(logger = console) {
       void showEntry(following);
    }
 
-   /** Draws the active Ghostyle on its two layers and applies the colour override. */
+   /** Draws the active Ghostyle, with inverted colours when Invert is on. */
    function renderOverlay() {
       if (!video.videoWidth) return;
       try {
-         preview.render(video, active?.faulted ? null : active, detection, meshPoints);
-         if (ramp && active && !active.faulted) {
-            const region = faceRegion(meshPoints, video.videoWidth, video.videoHeight, 0.35);
-            for (const layer of overlayLayers) recolourLayer(layer, ramp, region);
-         }
+         preview.render(video, active?.faulted ? null : active?.ghostyle, meshPoints, { invert });
       } catch (error) {
          logger.warn('Ghostyle draw failed', error);
          if (active) active.faulted = true;
          notice(t('gx_draw_error'));
-         preview.render(video, null, null, null);
+         preview.render(video, null, null);
       }
    }
 
@@ -538,9 +506,8 @@ export function initGhostmaxxing(logger = console) {
             faceMesh = null;
             notice(t('lab_mesh_error'));
          }
-         // 2D landmarks are needed by onDraw Ghostyles, and to know whether a
-         // face is in the frame when the mesh is unavailable.
-         if (active?.module.onDraw || !faceMesh) {
+         // Without the mesh, the 2D landmarks tell whether a face is in the frame.
+         if (!faceMesh) {
             try {
                detection = await detectLandmarks(video);
             } catch (error) {
@@ -561,7 +528,7 @@ export function initGhostmaxxing(logger = console) {
       if (run === generation) timer = setTimeout(() => void deckTick(run), TICK_MS);
    }
 
-   // --- 3. Dock: saved, makeup, info, colours, copy ---------------------------
+   // --- 3. Dock: saved, makeup, info, invert, copy ----------------------------
 
    /** Opens one sheet above the dock, or closes all of them. */
    function openSheet(id) {
@@ -587,12 +554,12 @@ export function initGhostmaxxing(logger = console) {
          const open = document.createElement('button');
          open.type = 'button';
          open.className = 'gx-saved-open';
-         open.textContent = item.name;
+         open.textContent = item.id;
          open.addEventListener('click', () => openSaved(item));
          const remove = document.createElement('button');
          remove.type = 'button';
          remove.textContent = t('gx_saved_remove');
-         remove.setAttribute('aria-label', t('gx_saved_remove_named', { name: item.name }));
+         remove.setAttribute('aria-label', t('gx_saved_remove_named', { name: item.id }));
          remove.addEventListener('click', () => {
             saved.remove(item.id);
             renderSaved();
@@ -606,44 +573,40 @@ export function initGhostmaxxing(logger = console) {
    /** Shows a saved Ghostyle. One that is not in the deck yet is checked again before it is added. */
    function openSaved(item) {
       if (!deck.has(item.id)) {
-         const url = allowedModuleUrl(item.url, location.href, api.origins);
+         const url = allowedGhostyleUrl(item.url, location.href, api.origins);
          if (!url) {
-            notice(t('gx_load_error', { name: item.name }));
+            notice(t('gx_load_error', { name: item.id }));
             return;
          }
-         deck.add([{ id: item.id, name: item.name, url, source: item.source }]);
+         deck.add([{ id: item.id, url, source: item.source }]);
       }
       openSheet(null);
       void showEntry(deck.goTo(item.id));
    }
 
-   /** Fills the info sheet from the list entry or from the header of the module source. */
+   /** Fills the info sheet from the Ghostyle file and its list entry. */
    async function renderInfo() {
       const entry = deck.current();
       if (!entry) return;
-      byId('gx-info-title').textContent = entry.name;
-      if (!entry.header) {
-         try {
-            entry.header = parseGhostyleHeader(entry.sourceText ?? await loadSource(entry.url));
-         } catch (error) {
-            logger.info('Ghostyle header unavailable', error);
-            entry.header = {};
-         }
+      byId('gx-info-title').textContent = entry.id;
+      let ghostyle = null;
+      try {
+         ghostyle = await loadEntry(entry);
+      } catch (error) {
+         logger.info('Ghostyle details unavailable', error);
       }
       if (entry !== deck.current()) return;
-      const header = entry.header;
-      byId('gx-info-description').textContent = entry.description ?? header.description ?? '';
+      byId('gx-info-description').textContent = ghostyle?.description ?? entry.description ?? '';
       const facts = [
-         ['gx_info_author', entry.author ?? header.author],
-         ['gx_info_version', entry.version ?? header.version],
-         ['gx_info_released', entry.release_date ?? header.release_date],
-         ['gx_info_licence', entry.licence ?? header.license ?? header.licence],
+         ['gx_info_author', ghostyle?.author ?? entry.author],
+         ['gx_info_created', ghostyle?.created ?? entry.created],
          ['gx_info_source', t(entry.source === 'api' ? 'gx_info_source_api' : 'gx_info_source_default')],
       ];
-      if (Number.isFinite(entry.measured?.escape_rate)) {
+      const measured = entry.measured ?? ghostyle?.measured;
+      if (Number.isFinite(measured?.escape_rate)) {
          facts.push(['gx_info_measured', t('gx_info_measured_value', {
-            rate: Math.round(entry.measured.escape_rate * 100),
-            threshold: (entry.measured.threshold ?? MATCH_THRESHOLD).toFixed(2),
+            rate: Math.round(measured.escape_rate * 100),
+            threshold: (measured.threshold ?? MATCH_THRESHOLD).toFixed(2),
          })]);
       }
       byId('gx-info-facts').replaceChildren(...facts.filter(([, value]) => value).flatMap(([label, value]) => {
@@ -655,31 +618,15 @@ export function initGhostmaxxing(logger = console) {
       }));
    }
 
-   /** Sets or clears the colour override and redraws. */
-   function setColour(next) {
-      colour = next;
-      ramp = colour ? buildColourRamp(hexToRgb(colour)) : null;
-      const knob = byId('gx-wheel-knob');
-      const state = byId('gx-colours-state');
-      knob.hidden = !colour;
-      byId('gx-colours-reset').disabled = !colour;
-      byId('gx-wheel-centre').style.background = colour ?? '';
-      root.toggleAttribute('data-colour-override', Boolean(colour));
-      state.dataset.i18n = colour ? 'gx_colours_custom_state' : 'gx_colours_default_state';
-      state.textContent = t(state.dataset.i18n);
-      if (colour) {
-         const hue = Math.round(rgbToHsl(hexToRgb(colour))[0]) % 360;
-         wheel.setAttribute('aria-valuenow', String(hue));
-         knob.style.setProperty('--gx-hue', hue + 'deg');
-      }
+   /** Inverts the colours of every Ghostyle, or gives them back their own colours. */
+   function setInvert(enabled) {
+      invert = enabled;
+      invertButton.setAttribute('aria-pressed', String(enabled));
+      root.toggleAttribute('data-invert', enabled);
       smoother.reset();
+      if (baseline) showReading('waiting');
+      notice(t(enabled ? 'gx_invert_on' : 'gx_invert_off'));
       renderOverlay();
-   }
-
-   /** Reads the hue under a pointer on the wheel. */
-   function pickHue(event) {
-      const box = wheel.getBoundingClientRect();
-      setColour(wheelColour(hueFromPoint(event.clientX, event.clientY, box.left + box.width / 2, box.top + box.height / 2)));
    }
 
    /** Switches between trying Ghostyles on screen and using one as a guide for real makeup. */
@@ -706,7 +653,7 @@ export function initGhostmaxxing(logger = console) {
       }
       try {
          const opacities = overlayLayers.map(layer => Number(getComputedStyle(layer).opacity));
-         const outcome = await copySnapshot(video, overlayLayers, t('player_snapshot_ghostyle', { name: entry.name }), opacities);
+         const outcome = await copySnapshot(video, overlayLayers, t('player_snapshot_ghostyle', { name: entry.id }), opacities);
          if (outcome !== 'cancelled') notice(t(outcome === 'copied' ? 'gx_copied' : 'lab_snapshot_' + outcome));
       } catch (error) {
          logger.warn('Could not deliver Ghostmaxxing snapshot', error);
@@ -747,22 +694,7 @@ export function initGhostmaxxing(logger = console) {
    }
    makeupButton.addEventListener('click', () => setMakeup(!makeup));
    copyButton.addEventListener('click', () => void copy());
-   byId('gx-colours-reset').addEventListener('click', () => setColour(null));
-   wheel.addEventListener('pointerdown', event => {
-      wheel.setPointerCapture(event.pointerId);
-      pickHue(event);
-   });
-   wheel.addEventListener('pointermove', event => {
-      if (wheel.hasPointerCapture(event.pointerId)) pickHue(event);
-   });
-   wheel.addEventListener('keydown', event => {
-      const step = { ArrowRight: 5, ArrowUp: 5, ArrowLeft: -5, ArrowDown: -5 }[event.key];
-      if (!step) return;
-      event.preventDefault();
-      event.stopPropagation();
-      const hue = colour ? rgbToHsl(hexToRgb(colour))[0] : 0;
-      setColour(wheelColour(Math.round(hue + step + 360) % 360));
-   });
+   invertButton.addEventListener('click', () => setInvert(!invert));
    document.addEventListener('keydown', event => {
       if (event.key === 'Escape') {
          if (!coach.hidden) dismissCoach();
@@ -797,7 +729,6 @@ export function initGhostmaxxing(logger = console) {
    });
 
    byId('gx-threshold').textContent = MATCH_THRESHOLD.toFixed(2);
-   if (colour) setColour(colour);
    showReading('empty');
 }
 

@@ -671,7 +671,7 @@ function renderDetail(job) {
                   if ($('feedbackSelection')) $('feedbackSelection').textContent = `${state.shareSelected.size} optional trial result(s) selected.`;
                } }), ' include these trial scores in Public Research'),
                h('div', { class: 'links' },
-                  h('a', { href: fileUrl(job, `${job.atlasDirName}/${m.files.ghostyle}`, true) }, 'Ghostyle .js'),
+                  h('a', { href: fileUrl(job, `${job.atlasDirName}/${m.files.ghostyle}`, true) }, 'Ghostyle .json'),
                   h('a', { href: fileUrl(job, `${job.atlasDirName}/${m.files.sheet}`), target: '_blank', rel: 'noopener' }, 'all poses'),
                   h('a', { href: fileUrl(job, `${job.atlasDirName}/${m.files.csv}`, true) }, 'CSV')))))));
       }

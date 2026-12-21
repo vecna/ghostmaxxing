@@ -137,7 +137,7 @@
       "widthPx": 1440,
       "heightPx": 1000,
       "aspectRatio": 1.44,
-      "fileSizeBytes": 279063,
+      "fileSizeBytes": 311809,
       "capture": {
         "kind": "viewport"
       },
@@ -146,7 +146,7 @@
         "heightCssPx": 1000,
         "deviceScaleFactor": 1
       },
-      "purpose": "The selected Ghostyle beside its editable source.",
+      "purpose": "The selected Ghostyle beside its JSON file.",
       "stateSource": "live interface with committed fixtures"
     },
     {
@@ -329,7 +329,7 @@
       "widthPx": 1440,
       "heightPx": 1000,
       "aspectRatio": 1.44,
-      "fileSizeBytes": 276116,
+      "fileSizeBytes": 313623,
       "capture": {
         "kind": "viewport"
       },
@@ -338,7 +338,7 @@
         "heightCssPx": 1000,
         "deviceScaleFactor": 1
       },
-      "purpose": "The selected Ghostyle beside its editable source.",
+      "purpose": "The selected Ghostyle beside its JSON file.",
       "stateSource": "live interface with committed fixtures"
     },
     {
@@ -521,7 +521,7 @@
       "widthPx": 1440,
       "heightPx": 1000,
       "aspectRatio": 1.44,
-      "fileSizeBytes": 276504,
+      "fileSizeBytes": 313602,
       "capture": {
         "kind": "viewport"
       },
@@ -530,7 +530,7 @@
         "heightCssPx": 1000,
         "deviceScaleFactor": 1
       },
-      "purpose": "The selected Ghostyle beside its editable source.",
+      "purpose": "The selected Ghostyle beside its JSON file.",
       "stateSource": "live interface with committed fixtures"
     },
     {

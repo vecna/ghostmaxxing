@@ -292,9 +292,12 @@ async function capturePlayer(context, run) {
    const page = await preparePage(context, run.baseUrl, route, run.locale);
    try {
       await page.locator('#ghostyle-source:enabled').waitFor({ state: 'attached', timeout: 30000 });
-      await page.waitForFunction(() => Boolean(window.gstmxx?.getLastResult()), {}, { timeout: 60000 });
+      await page.waitForFunction(() => Boolean(window.gstmxxTool?.getLastResult()), {}, { timeout: 60000 });
+      // The Ghostyle is painted on the 3D mesh: wait for it.
+      await page.waitForFunction(() => Boolean(window.gstmxxTool?.getState().hasMesh), {}, { timeout: 60000 });
+      await runCameraBriefly(page, 600);
       if (run.viewport === 'desktop') {
-         await run.capture(page, 'player-01-source', { page: route, purpose: 'The selected Ghostyle beside its editable source.' });
+         await run.capture(page, 'player-01-source', { page: route, purpose: 'The selected Ghostyle beside its JSON file.' });
       } else {
          await run.capture(page, 'player-01-preview', { page: route, purpose: 'The selected Ghostyle in the mobile camera preview.' });
       }

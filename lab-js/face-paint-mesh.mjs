@@ -1,3 +1,10 @@
+/**
+ * @module face-paint-mesh
+ * @description The eye and mouth openings of the MediaPipe face mesh. The
+ * Ghostyle renderer and the Ghostyle Fuzzer use them to keep those areas clear:
+ * `paintableTriangles` removes the triangles that close an opening, and
+ * `faceOpenings` gives the contours of the openings in the current frame.
+ */
 // Ordered MediaPipe contours at the boundary between paintable tissue and
 // the exposed eyes and mouth. The mouth loop follows the inner lip edges.
 export const LEFT_EYE = [263, 249, 390, 373, 374, 380, 381, 382, 362, 398, 384, 385, 386, 387, 388, 466];

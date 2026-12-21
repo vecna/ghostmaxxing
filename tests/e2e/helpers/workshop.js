@@ -58,6 +58,8 @@ export async function captureClipboardImages(page) {
                videoHeight,
                framePixel: [...context.getImageData(0, 0, 1, 1).data],
                footerPixel: [...context.getImageData(0, videoHeight, 1, 1).data],
+               // A test can name one more point of the frame to read, as [x, y].
+               samplePixel: window.copySamplePoint ? [...context.getImageData(...window.copySamplePoint, 1, 1).data] : null,
             });
          },
       }});

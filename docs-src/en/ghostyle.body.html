@@ -11,13 +11,13 @@
         <article class="docs-article gm-prose">
           <section id="definition">
             <h2>What a Ghostyle contains</h2>
-            <p>Each Ghostyle uses one JavaScript file. It contains the following information.</p>
+            <p>Each Ghostyle is one JSON file. It contains the following information.</p>
             <ul>
               <li>the shapes and the colours of the pattern;</li>
-              <li>the position of each shape on the face: near an eye, on a cheek, across the nose;</li>
-              <li>a header with the name, the author, the version and the licence.</li>
+              <li>the position of each shape on the face, as points of the face mesh: near an eye, on a cheek, across the nose;</li>
+              <li>an id, a description and, if there is one, the result of a measurement.</li>
             </ul>
-            <p>The pattern stays on the face when you move. A Ghostyle can draw in two ways: on the <a href="/docs/glossary/#landmarks">landmarks</a> of the face, or on a <a href="/docs/glossary/#uv-map">UV map</a> that follows the 3D shape of the face.</p>
+            <p>The pattern stays on the face when you move. The tools paint it on a <a href="/docs/glossary/#uv-map">UV map</a> that follows the 3D shape of the face. The eyes and the mouth stay clear.</p>
             <figure class="docs-figure docs-figure--narrow">
               <div class="docs-figure__frame"><img src="/images/home/story/ghostyle-1.svg" width="800" height="1000" alt="The shapes of one Ghostyle on the outline of a face" /></div>
               <figcaption>The pattern of one Ghostyle, without a face below it.</figcaption>
@@ -32,7 +32,7 @@
           <section id="use">
             <h2>What you can do with a Ghostyle</h2>
             <ul>
-              <li>Try patterns and change their colours in <a href="/docs/guides/ghostyle-showroom.html">Ghostyle Showroom</a>.</li>
+              <li>Try patterns and invert their colours in <a href="/docs/guides/ghostyle-showroom.html">Ghostyle Showroom</a>.</li>
               <li>Compare many patterns on a video of your face with <a href="/docs/guides/localfuzzer.html">Ghostyle Fuzzer</a>.</li>
               <li>Draw a pattern in <a href="/docs/guides/ghostyle-player.html">Ghostyle Editor</a> or create one from two photos in <a href="/docs/guides/ghostyle-transfer.html">Ghostyle Transfer</a>.</li>
             </ul>

@@ -4,10 +4,9 @@
   ],
   "source": {
     "include": [
-      "lab-js",
-      "ghostyles"
+      "lab-js"
     ],
-    "includePattern": ".+\\.js(doc|x)?$",
+    "includePattern": ".+\\.m?js(doc|x)?$",
     "excludePattern": "(^|\\/|\\\\)_",
     "exclude": [
       "lab-js/vendor/**"

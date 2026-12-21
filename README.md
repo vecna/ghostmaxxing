@@ -27,9 +27,9 @@ The tools are static files: HTML, CSS and JavaScript modules. They have no build
 
 ## A Ghostyle
 
-A Ghostyle is a makeup pattern in a JavaScript file. The tools draw it on a face in the camera image. The file exports `onDraw` (2D, face-api landmarks), `paintUV` (texture on the MediaPipe mesh), or the two.
+A Ghostyle is a makeup pattern in a JSON file: shapes on the points of the MediaPipe face mesh, with colours and gradients. The tools paint it on a face in the camera image. The file contains data and no code.
 
-To write one, copy [`ghostyles/00-template.js`](ghostyles/00-template.js), add an `{ "id", "url", "name" }` entry to [`ghostyles.json`](ghostyles.json), and read [Write a Ghostyle](https://ghostmaxxing.vecna.eu/docs/develop/ghostyle-authoring.html) and [CONTRIBUTING.md](CONTRIBUTING.md).
+To write one, read [Write a Ghostyle](https://ghostmaxxing.vecna.eu/docs/develop/ghostyle-authoring.html), save the file as `ghostyles/<id>.json`, add an `{ "id", "url" }` entry to [`ghostyles.json`](ghostyles.json), and read [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Primary tools
 
@@ -55,7 +55,7 @@ npm run docs:functional    # build the documentation pages into docs/
 npm run docs               # build the API reference into docs/jsdoc/
 npm run docs:all           # the two builds above
 npm run htmls              # build all generated pages
-npm run validate:ghostyle -- ghostyles/your-ghostyle.js
+npm run validate:ghostyles   # check ghostyles/ and ghostyles.json
 ```
 
 [Maintain](https://ghostmaxxing.vecna.eu/docs/maintain/) lists each script, its options and the files that it changes. The source of that page is `docs-src/en/maintain.body.html`.

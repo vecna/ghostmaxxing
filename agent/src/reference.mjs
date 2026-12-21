@@ -9,7 +9,7 @@
 /** Short instructions that an MCP client can give to the model at the start. */
 export const INSTRUCTIONS = [
    'Ghostmaxxing tests makeup patterns against a face-recognition model.',
-   'A Ghostyle is a makeup pattern in one JavaScript file. The tools draw it on a face in a video.',
+   'A Ghostyle is a makeup pattern in one JSON file: shapes on the points of the face mesh. The tools draw it on a face in a video.',
    'The fuzzer_* tools use the Ghostyle Fuzzer on the computer of the user. A job takes from minutes to hours: start it, then check it with fuzzer_get_job. Do not wait in a loop without telling the user.',
    'The catalogue_* and research_* tools read public data from the Ghostmaxxing server.',
    'Use a video only if the person in it agreed to the test.',
@@ -68,11 +68,11 @@ export const TOPICS = {
       'Makeup Lab: save a clean face, then compare real makeup with it on the live camera. https://ghostmaxxing.vecna.eu/lab.html',
       'Makeup Inspector: measure the change after each makeup step. https://ghostmaxxing.vecna.eu/realtime.html',
       'Video Analyser: compare moments of a recorded makeup video. https://ghostmaxxing.vecna.eu/loader.html',
-      'Ghostyle Player: try a Ghostyle on your face with the camera, draw one or edit its code. https://ghostmaxxing.vecna.eu/ghostyle-player.html',
+      'Ghostyle Editor: try a Ghostyle on your face with the camera, draw one or edit its JSON. https://ghostmaxxing.vecna.eu/ghostyle-player.html',
       'Ghostyle Transfer: make a Ghostyle from two photos of the same face. https://ghostmaxxing.vecna.eu/ghostyle-transfer.html',
       'Ghostyle Fuzzer: find new Ghostyles for one face, on the computer of the user, with Docker. The fuzzer_* tools use it.',
       '',
-      'To see a saved Ghostyle on the live camera: open the Ghostyle Player on a desktop browser, select "Show code", replace the text with the text of the .js file, select "Reload".',
+      'To see a saved Ghostyle on the live camera: open the Ghostyle Editor on a desktop browser, select "Show JSON", replace the text with the text of the .json file, select "Reload".',
       'What a Ghostyle is: https://ghostmaxxing.vecna.eu/docs/understand/ghostyle.html',
    ].join('\n'),
 };
@@ -90,7 +90,7 @@ export function findGhostylePrompt(videoPath) {
       '5. When the job is done, call reference with the topic "numbers". Then show me the three best Ghostyles with their escape percent, lost percent, worst case distance and coverage percent.',
       '6. Call fuzzer_get_ghostyle for the best one and show me the image.',
       '7. Propose one new job that can give a better result, for example with other face zones or fewer colours, and say why. Start it only if I agree. Use from_job to use the same video again.',
-      '8. When I select a Ghostyle, call fuzzer_save_ghostyle and tell me where the file is and how to open it in the Ghostyle Player.',
+      '8. When I select a Ghostyle, call fuzzer_save_ghostyle and tell me where the file is and how to open it in the Ghostyle Editor.',
       '9. End with the limits of the result. Call reference with the topic "limits" for the text.',
    ].join('\n');
 }

@@ -167,8 +167,6 @@
   width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8;
   stroke-linecap: round; stroke-linejoin: round;
 }
-.gx[data-colour-override] #gx-open-colours svg { color: var(--workshop-yellow); }
-.gx[data-colour-override] #gx-open-colours[aria-expanded="true"] svg { color: inherit; }
 
 /* --- Sheets -------------------------------------------------------------- */
 .gx-sheet {
@@ -189,24 +187,6 @@
 .gx-facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 3px 12px; margin: 8px 0 0; }
 .gx-facts dt { color: var(--workshop-muted); }
 .gx-facts dd { margin: 0; overflow-wrap: anywhere; }
-.gx-colours { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 8px; }
-.gx-colours__text { flex: 1 1 12rem; }
-.gx-wheel {
-  position: relative; flex: none; width: 150px; height: 150px; border-radius: 50%;
-  background: conic-gradient(from 0deg, hsl(0 90% 50%), hsl(60 90% 50%), hsl(120 90% 50%), hsl(180 90% 50%), hsl(240 90% 50%), hsl(300 90% 50%), hsl(360 90% 50%));
-  cursor: crosshair; touch-action: none;
-}
-.gx-wheel__centre {
-  position: absolute; inset: 24%; border-radius: 50%;
-  background: var(--workshop-panel); border: 2px solid var(--workshop-ink); pointer-events: none;
-}
-.gx-wheel__knob {
-  position: absolute; inset: 0; pointer-events: none; transform: rotate(var(--gx-hue, 0deg));
-}
-.gx-wheel__knob::after {
-  content: ""; position: absolute; top: 2px; left: calc(50% - 8px); width: 12px; height: 12px;
-  border: 2px solid var(--workshop-ink); border-radius: 50%; background: var(--workshop-cream);
-}
 /* Landscape and desktop: show the whole camera picture. */
 @media (min-aspect-ratio: 1/1) {
   .gx-picture video, .gx-picture canvas { object-fit: contain; }

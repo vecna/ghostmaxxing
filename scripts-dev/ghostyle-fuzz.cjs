@@ -49,7 +49,7 @@ const { pathToFileURL } = require('node:url');
 const { chromium } = require('@playwright/test');
 const { buildReportHtml } = require('./ghostyle-fuzz/report.cjs');
 
-const VERSION = '1.2.0';
+const VERSION = '1.3.0';
 const TOOL = `ghostyle-fuzz ${VERSION}`;
 const ROOT = path.resolve(__dirname, '..');
 const HARNESS_PATH = '/scripts-dev/ghostyle-fuzz/harness.html';
@@ -769,14 +769,26 @@ async function trial(options) {
       for (const line of top) {
          const folder = path.join(dir, 'runs', `${recipeId}-${line.seed}`);
          fs.mkdirSync(folder, { recursive: true });
-         const extraComment = [
-            `scores       : escapeRate ${line.scores.escapeRate} (lostRate ${line.scores.lostRate} + descriptorEscape ${line.scores.descriptorEscape}), worstCase ${line.scores.allLost ? 'all lost' : line.scores.worstCase}, medianMargin ${line.scores.medianMargin}, lost ${line.scores.lost}/${line.scores.imprints}, coverage ${line.coverage}${front.has(line) ? ', Pareto front' : ''}`,
-            `measured     : ${TOOL}, run ${runId}, face-api ${harness.info.backend}, threshold ${core.MATCH_THRESHOLD}; this lab only, not a claim of protection`,
-         ].join('\n');
-         const made = await harness.call('materialise', { seed: line.seed, extraComment, rows: line.rows });
+         const measured = {
+            tool: TOOL,
+            run: runId,
+            backend: `face-api ${harness.info.backend}`,
+            threshold: core.MATCH_THRESHOLD,
+            escape_rate: line.scores.escapeRate,
+            lost_rate: line.scores.lostRate,
+            descriptor_escape: line.scores.descriptorEscape,
+            worst_case: line.scores.allLost ? null : line.scores.worstCase,
+            median_margin: line.scores.medianMargin,
+            lost: line.scores.lost,
+            imprints: line.scores.imprints,
+            coverage: line.coverage,
+            pareto: front.has(line),
+            note: 'This lab only, not a claim of protection.',
+         };
+         const made = await harness.call('materialise', { seed: line.seed, measured, rows: line.rows });
          fs.writeFileSync(path.join(folder, 'anchor-overlay.jpg'), Buffer.from(made.jpeg.split(',')[1], 'base64'));
          fs.writeFileSync(path.join(folder, 'poses-overlay.jpg'), Buffer.from(made.sheet.split(',')[1], 'base64'));
-         fs.writeFileSync(path.join(folder, `ghostyle-fuzz-${line.seed}.js`), made.source);
+         fs.writeFileSync(path.join(folder, `${made.ghostyle.id}.json`), core.stringifyGhostyle(made.ghostyle));
          fs.writeFileSync(path.join(folder, 'evasion-profile.csv'), profileCsv(line.rows));
          fs.writeFileSync(path.join(folder, 'trial.json'), `${JSON.stringify({ ...line, recipe, atlas: displayPath(options.atlas) }, null, 1)}\n`);
       }
@@ -864,6 +876,15 @@ function printRecipeSummary(rows) {
    out('descr|detected = the same over detected imprints only; face covered = share of the face oval under the strokes (means over complete sweeps).');
 }
 
+/** Name of the Ghostyle file in a trial folder, or null. */
+function ghostyleFile(folder) {
+   try {
+      return fs.readdirSync(folder).find((name) => /^fuzz-[a-z0-9-]+\.json$/.test(name)) ?? null;
+   } catch {
+      return null;
+   }
+}
+
 function report(options) {
    const atlasData = readAtlas(options.atlas);
    const anchor = atlasData.imprints.find((i) => i.id === atlasData.anchorId);
@@ -876,7 +897,7 @@ function report(options) {
       const folder = path.join(dir, 'runs', `${line.recipeId}-${line.seed}`);
       const files = fs.existsSync(path.join(folder, 'anchor-overlay.jpg')) ? {
          image: rel(path.join(folder, 'anchor-overlay.jpg')),
-         ghostyle: rel(path.join(folder, `ghostyle-fuzz-${line.seed}.js`)),
+         ghostyle: ghostyleFile(folder) && rel(path.join(folder, ghostyleFile(folder))),
          csv: rel(path.join(folder, 'evasion-profile.csv')),
          sheet: rel(path.join(folder, 'poses-overlay.jpg')),
       } : null;
@@ -947,7 +968,7 @@ function report(options) {
                recipeId: t.recipeId, geometryVersion: t.geometryVersion, seed: t.seed, pruned: t.pruned, scores: t.scores, coverage: t.coverage,
                palette: t.palette.colours.map((c) => c.hex),
                folder: atlasRel(folder),
-               files: { image: atlasRel(path.join(folder, 'anchor-overlay.jpg')), ghostyle: atlasRel(path.join(folder, `ghostyle-fuzz-${t.seed}.js`)), csv: atlasRel(path.join(folder, 'evasion-profile.csv')), sheet: atlasRel(path.join(folder, 'poses-overlay.jpg')) },
+               files: { image: atlasRel(path.join(folder, 'anchor-overlay.jpg')), ghostyle: ghostyleFile(folder) && atlasRel(path.join(folder, ghostyleFile(folder))), csv: atlasRel(path.join(folder, 'evasion-profile.csv')), sheet: atlasRel(path.join(folder, 'poses-overlay.jpg')) },
             };
          }).sort((a, b) => (b.scores.escapeRate - a.scores.escapeRate) || (core.worstCaseValue(b.scores) - core.worstCaseValue(a.scores))),
       };

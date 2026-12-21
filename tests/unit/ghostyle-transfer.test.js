@@ -1,5 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
-import { buildTransferSource, extractPolygons } from '../../lab-js/ghostyle-transfer/polygons.js';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { buildTransferGhostyle, extractPolygons } from '../../lab-js/ghostyle-transfer/polygons.js';
+import { resolvePoint, validateGhostyle } from '../../lab-js/ghostyle-format.mjs';
 import { compareFaces, medianBin } from '../../lab-js/ghostyle-transfer/uv-diff.js';
 
 const skin = [159, 119, 95];
@@ -108,21 +111,21 @@ describe('canonical face transfer', () => {
       expect(medianBin([2, 0, 2], 4)).toBe(0);
    });
 
-   it('exports standalone paintUV code with scaled vertices and even-odd fill', async () => {
-      const polygon = { color: '#102030', rings: [[[0.1, 0.2], [0.9, 0.2], [0.4, 0.7]]] };
-      const source = buildTransferSource([polygon]);
-      const url = 'data:text/javascript;base64,' + Buffer.from(source).toString('base64');
-      const module = await import(/* @vite-ignore */ url);
-      const ctx = {
-         canvas: { width: 100, height: 200 }, beginPath: vi.fn(), moveTo: vi.fn(), lineTo: vi.fn(),
-         closePath: vi.fn(), fill: vi.fn(), save: vi.fn(), restore: vi.fn(),
+   it('writes a valid Ghostyle: one even-odd shape for each polygon, with its holes', () => {
+      const uv = JSON.parse(readFileSync(resolve(__dirname, '../../data/face_canonical_uv.json'), 'utf8')).uv;
+      const polygon = {
+         color: '#102030',
+         rings: [[[0.3, 0.3], [0.6, 0.3], [0.6, 0.6], [0.3, 0.6]], [[0.4, 0.4], [0.5, 0.4], [0.5, 0.5]]],
       };
-      module.paintUV(ctx);
-      expect(source).toContain('==Ghostyle==');
-      expect(ctx.moveTo).toHaveBeenCalledWith(10, 40);
-      expect(ctx.lineTo).toHaveBeenLastCalledWith(40, 140);
-      expect(ctx.fillStyle).toBe(polygon.color);
-      expect(ctx.fill).toHaveBeenCalledWith('evenodd');
-      expect(ctx.restore).toHaveBeenCalledOnce();
+      const ghostyle = buildTransferGhostyle([polygon], uv, { id: 'transfer-test', created: '2026-12-21' });
+      expect(validateGhostyle(ghostyle)).toEqual({ ok: true, errors: [] });
+      expect(ghostyle).toMatchObject({ id: 'transfer-test', created: '2026-12-21', generator: { tool: 'ghostyle-transfer' } });
+      expect(ghostyle.shapes).toEqual([{ paths: expect.any(Array), fill: '#102030', fillRule: 'evenodd' }]);
+      ghostyle.shapes[0].paths.forEach((path, i) => path.forEach((point, j) => {
+         const [u, v] = resolvePoint(point, uv);
+         expect(Math.abs(u - polygon.rings[i][j][0])).toBeLessThanOrEqual(0.00005 + 1e-12);
+         expect(Math.abs(v - polygon.rings[i][j][1])).toBeLessThanOrEqual(0.00005 + 1e-12);
+      }));
+      expect(buildTransferGhostyle([polygon], uv).id).toMatch(/^transfer-[a-z0-9]{8}$/);
    });
 });

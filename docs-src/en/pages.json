@@ -118,7 +118,7 @@
     "source": "develop-ghostyle-authoring.body.html",
     "output": "docs/develop/ghostyle-authoring.html",
     "title": "Write a Ghostyle — Ghostmaxxing",
-    "description": "The file format of a Ghostyle: header, drawing functions, parameters, manifest entry and review rules.",
+    "description": "The file format of a Ghostyle: points, shapes, colours, list entry, checks and review rules.",
     "section": "develop"
   },
   {

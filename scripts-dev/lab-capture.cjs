@@ -22,7 +22,7 @@
  *
  * Usage:
  *   node scripts-dev/lab-capture.cjs render  --baseline face.jpg --layers landmarks --output face-landmarks.jpg
- *   node scripts-dev/lab-capture.cjs render  --baseline face.jpg --ghostyle cv-dazzle-1 --output face-dazzle.jpg
+ *   node scripts-dev/lab-capture.cjs render  --baseline face.jpg --ghostyle fuzz-six-thin-lines-1058 --output face-lines.jpg
  *   node scripts-dev/lab-capture.cjs measure --baseline face.jpg --dazzled face-dazzle.jpg --output-visual-log test.jpg
  *   node scripts-dev/lab-capture.cjs shots   --baseline clean.jpg --dazzled painted.jpg
  *
@@ -517,7 +517,7 @@ async function openLab(y4mFile, options, baseUrl, { viewport, seed = {} } = {}) 
    const detected = await waitFor(
       page,
       () => document.getElementById('player')
-         ? Boolean(window.gstmxx?.getLastResult())
+         ? Boolean(window.gstmxxTool?.getLastResult())
          : Boolean(document.getElementById('saveBtn')?.matches(':enabled')),
       60000,
    );
@@ -540,8 +540,8 @@ async function printDebug(session, options) {
       const video = document.getElementById('video');
       return {
          video: video ? { width: video.videoWidth, height: video.videoHeight, paused: video.paused, hasStream: Boolean(video.srcObject) } : null,
-         gstmxx: typeof window.gstmxx,
-         activeEffect: window.gstmxx && window.gstmxx.getActiveEffect ? window.gstmxx.getActiveEffect() : null,
+         gstmxxTool: typeof window.gstmxxTool,
+         activeEffect: window.gstmxxTool && window.gstmxxTool.getActiveEffect ? window.gstmxxTool.getActiveEffect() : null,
          dbFaces: document.getElementById('dbCountBadge')?.textContent ?? null,
          bodyClass: document.body.className,
          view: (document.querySelector('.viewer') || {}).dataset ? document.querySelector('.viewer').dataset.view : null,
@@ -627,7 +627,7 @@ const readout = (page) => withTimeout(page.evaluate(() => {
       const element = document.getElementById(id);
       return element ? String(element.textContent || '').trim() : null;
    };
-   const api = window.gstmxx || {};
+   const api = window.gstmxxTool || {};
    const rawDistance = document.getElementById('gm-num')?.dataset.distance;
    return {
       num: text('gm-num'),
@@ -799,11 +799,11 @@ async function applyLayers(page, options) {
    return options.layers.join(', ');
 }
 
-/** Selects a catalog entry and waits until its callbacks are active. */
+/** Selects a list entry and waits until the Editor shows it. */
 async function activateGhostyle(page, id) {
    await page.locator('#ghostyle-select').selectOption(id || '');
    const active = await waitFor(page, expected => {
-      return (window.gstmxx?.getActiveEffect() ?? '') === expected;
+      return (document.getElementById('player')?.dataset.activeGhostyle ?? '') === expected;
    }, 15000, id || '');
    if (!active) throw new Error(`Ghostyle "${id}" did not activate`);
 }
@@ -847,7 +847,7 @@ async function faceBoxOnce(page) {
       const x0 = rect.left + (rect.width - width) / 2;
       const y0 = rect.top + (rect.height - height) / 2;
       const viewer = { x: x0, y: y0, width, height };
-      const raw = window.gstmxx?.getLastResult()?.detection?.box;
+      const raw = window.gstmxxTool?.getLastResult()?.detection?.box;
       if (!raw) return { viewer, face: null };
       const mirrored = getComputedStyle(video).transform.startsWith('matrix(-1');
       const x = mirrored ? video.videoWidth - raw.x - raw.width : raw.x;
@@ -945,7 +945,7 @@ async function render(options, baseUrl, workDir) {
       await activateGhostyle(page, options.ghostyle);
       await hideLabChrome(page);
       if (options.layers.includes('mesh')) {
-         await waitFor(page, () => Boolean(window.gstmxx?.lastLandmarks3d?.length), 20000);
+         await waitFor(page, () => Boolean(window.gstmxxTool?.lastLandmarks3d?.length), 20000);
       }
       await page.waitForTimeout(500);
 

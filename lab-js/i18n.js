@@ -70,9 +70,9 @@ export const messages = {
       pt: "Sensibilidade",
    },
    transfer_download: {
-      en: "Download Ghostyle .js",
-      it: "Scarica Ghostyle .js",
-      pt: "Baixar Ghostyle .js",
+      en: "Download Ghostyle .json",
+      it: "Scarica Ghostyle .json",
+      pt: "Baixar Ghostyle .json",
    },
    transfer_start: {
       en: "Choose a clean photo and a painted photo.",
@@ -175,9 +175,9 @@ export const messages = {
       pt: "Descritor facial do Lab indisponível.",
    },
    player_desktop_code: {
-      en: "Code editor is available on desktop only.",
-      it: "Editor del codice previsto solo per desktop.",
-      pt: "Editor de código disponível apenas no computador.",
+      en: "The JSON editor is available on desktop only.",
+      it: "L'editor JSON è previsto solo per desktop.",
+      pt: "O editor JSON está disponível apenas no computador.",
    },
    player_snapshot_ghostyle: {
       en: "Ghostyle {name}",
@@ -220,34 +220,29 @@ export const messages = {
       pt: "Sem Ghostyle",
    },
    player_show_code: {
-      en: "Show code",
-      it: "Mostra codice",
-      pt: "Mostrar código",
+      en: "Show JSON",
+      it: "Mostra JSON",
+      pt: "Mostrar JSON",
    },
    player_hide_code: {
-      en: "Hide code",
-      it: "Nascondi codice",
-      pt: "Ocultar código",
+      en: "Hide JSON",
+      it: "Nascondi JSON",
+      pt: "Ocultar JSON",
    },
    player_indent: {
-      en: "Auto-indent",
-      it: "Indenta",
-      pt: "Indentar",
+      en: "Format",
+      it: "Formatta",
+      pt: "Formatar",
    },
    player_download: {
-      en: "Download .js",
-      it: "Scarica .js",
-      pt: "Baixar .js",
-   },
-   player_parameters: {
-      en: "Ghostyle settings",
-      it: "Impostazioni Ghostyle",
-      pt: "Configurações do Ghostyle",
+      en: "Download .json",
+      it: "Scarica .json",
+      pt: "Baixar .json",
    },
    player_editor_label: {
-      en: "Ghostyle code",
-      it: "Codice del Ghostyle",
-      pt: "Código do Ghostyle",
+      en: "Ghostyle JSON",
+      it: "JSON del Ghostyle",
+      pt: "JSON do Ghostyle",
    },
    player_apply: {
       en: "Reload",
@@ -260,9 +255,9 @@ export const messages = {
       pt: "Recarregue para aplicar as alterações.",
    },
    player_applied: {
-      en: "Code applied",
-      it: "Codice applicato",
-      pt: "Código aplicado",
+      en: "Ghostyle applied",
+      it: "Ghostyle applicato",
+      pt: "Ghostyle aplicado",
    },
    player_brush: {
       en: "Brush",
@@ -295,14 +290,9 @@ export const messages = {
       pt: "Limpar",
    },
    player_bake: {
-      en: "Bake to code",
-      it: "Crea codice",
-      pt: "Converter em código",
-   },
-   player_sketch: {
-      en: "Brush sketch",
-      it: "Disegno a pennello",
-      pt: "Esboço do pincel",
+      en: "Bake to JSON",
+      it: "Crea JSON",
+      pt: "Converter em JSON",
    },
    player_clips: {
       en: "Clips",
@@ -2097,83 +2087,6 @@ export const messages = {
       en: 'Error while copying. Maybe the browser permission is missing?',
       pt: 'Erro ao copiar. Talvez falte a permissão no navegador?',
    },
-   plugin_missing_name_log: {
-      context: 'lab-js/ghostyles-manager.js:101',
-      it: 'Plugin {id} senza @name nell\'header, uso fallback {fallback}',
-      en: 'Plugin {id} has no @name in the header, using fallback {fallback}',
-      pt: 'Plugin {id} sem @name no cabeçalho, usando fallback {fallback}',
-      notes: 'Glossary: plugin header.',
-   },
-   plugin_missing_version_log: {
-      context: 'lab-js/ghostyles-manager.js:108',
-      it: 'Plugin {id} senza @version',
-      en: 'Plugin {id} has no @version',
-      pt: 'Plugin {id} sem @version',
-   },
-   plugin_not_renderable_log: {
-      context: 'lab-js/ghostyles-manager.js:112',
-      it: 'Plugin {id} non esporta ne onDraw ne paintUV, ignorato',
-      en: 'Plugin {id} exports neither onDraw nor paintUV, ignored',
-      pt: 'Plugin {id} não exporta onDraw nem paintUV, ignorado',
-      notes: 'Glossary: onDraw, paintUV.',
-   },
-   plugin_invalid_release_date_log: {
-      context: 'lab-js/ghostyles-manager.js:117',
-      it: 'Plugin {id} ha @release_date non valida ({releaseDate}), ignorata',
-      en: 'Plugin {id} has invalid @release_date ({releaseDate}), ignored',
-      pt: 'Plugin {id} tem @release_date inválida ({releaseDate}), ignorada',
-   },
-   ghostyle_loaded_log: {
-      context: 'lab-js/ghostyles-manager.js:143',
-      it: 'Caricato con successo ghostyle {name} da {url}',
-      en: 'Successfully loaded ghostyle {name} from {url}',
-      pt: 'Ghostyle {name} carregado com sucesso de {url}',
-      notes: 'Glossary: ghostyle.',
-   },
-   plugin_runtime_error_log: {
-      context: 'lab-js/ghostyles-manager.js:164; lab-js/plugins3d-loader.js:58',
-      it: 'Plugin {id} ha lanciato: {message} ({hook})',
-      en: 'Plugin {id} threw: {message} ({hook})',
-      pt: 'Plugin {id} lançou erro: {message} ({hook})',
-   },
-   ghostyle_already_active_log: {
-      context: 'lab-js/ghostyles-manager.js:348',
-      it: 'Effetto {name} già attivo. Disattivazione in corso...',
-      en: 'Effect {name} already active. Deactivating...',
-      pt: 'Efeito {name} já ativo. Desativando...',
-   },
-   ghostyle_switched_log: {
-      context: 'lab-js/ghostyles-manager.js:367',
-      it: 'Effetto {previous} disattivato, abiliato {name}. Sarà applicato al volto nella webcam.',
-      en: 'Effect {previous} deactivated, {name} enabled. It will be applied to the face in the webcam.',
-      pt: 'Efeito {previous} desativado, {name} ativado. Será aplicado ao rosto na webcam.',
-   },
-   ghostyle_activated_log: {
-      context: 'lab-js/ghostyles-manager.js:369',
-      it: 'Effetto {name} attivato. Sarà applicato al volto nella webcam.',
-      en: 'Effect {name} activated. It will be applied to the face in the webcam.',
-      pt: 'Efeito {name} ativado. Será aplicado ao rosto na webcam.',
-   },
-   updated_meta_label: {
-      context: 'lab-js/ghostyles-manager.js:258',
-      it: 'aggiornato {time}',
-      en: 'updated {time}',
-      pt: 'atualizado {time}',
-   },
-   pin_to_slot_title: {
-      context: 'lab-js/ghostyles-manager.js:279; lab-js/ghostyles-manager.js:286',
-      it: 'Fissa nello slot {slot}',
-      en: 'Pin to Slot {slot}',
-      pt: 'Fixar no slot {slot}',
-      notes: 'Glossary: pin, slot.',
-   },
-   pin_ghostyle_to_slot_label: {
-      context: 'lab-js/ghostyles-manager.js:280; lab-js/ghostyles-manager.js:287',
-      it: 'Fissa {name} nello slot {slot}',
-      en: 'Pin {name} to Slot {slot}',
-      pt: 'Fixar {name} no slot {slot}',
-      notes: 'Glossary: pin, slot.',
-   },
    params_heading: {
       context: 'lab-js/plugins3d-loader.js:373',
       it: 'Parametri - {name}',
@@ -2261,10 +2174,10 @@ export const messages = {
       notes: 'Glossary: UV map.',
    },
    console_uv_paint_error: {
-      context: 'lab-js/ghostyle3d-uv-renderer.js:368',
-      it: '[uv-renderer] paintUV errore:',
-      en: '[uv-renderer] paintUV error:',
-      pt: '[uv-renderer] erro paintUV:',
+      context: 'lab-js/ghostyle3d-uv-renderer.js:110',
+      it: '[uv-renderer] errore nel dipingere il Ghostyle:',
+      en: '[uv-renderer] Ghostyle paint error:',
+      pt: '[uv-renderer] erro ao pintar o Ghostyle:',
    },
    console_detection_error: {
       context: 'lab-js/engine.js:46',
@@ -2865,10 +2778,20 @@ export const messages = {
       it: "Info",
       pt: "Info",
    },
-   gx_dock_colours: {
-      en: "Colours",
-      it: "Colori",
-      pt: "Cores",
+   gx_dock_invert: {
+      en: "Invert",
+      it: "Inverti",
+      pt: "Inverter",
+   },
+   gx_invert_on: {
+      en: "Colours inverted. The reading is taken with the inverted colours.",
+      it: "Colori invertiti. La lettura usa i colori invertiti.",
+      pt: "Cores invertidas. A leitura usa as cores invertidas.",
+   },
+   gx_invert_off: {
+      en: "The Ghostyle has its own colours.",
+      it: "Il Ghostyle ha i suoi colori.",
+      pt: "O Ghostyle tem as suas próprias cores.",
    },
    gx_dock_copy: {
       en: "Copy",
@@ -2920,20 +2843,10 @@ export const messages = {
       it: "Autore",
       pt: "Autor",
    },
-   gx_info_version: {
-      en: "Version",
-      it: "Versione",
-      pt: "Versão",
-   },
-   gx_info_released: {
-      en: "Released",
-      it: "Pubblicato",
-      pt: "Publicado",
-   },
-   gx_info_licence: {
-      en: "Licence",
-      it: "Licenza",
-      pt: "Licença",
+   gx_info_created: {
+      en: "Created",
+      it: "Creato",
+      pt: "Criado",
    },
    gx_info_source: {
       en: "Source",
@@ -2959,36 +2872,6 @@ export const messages = {
       en: "Escaped in {rate}% of test poses at threshold {threshold}",
       it: "Sfuggito nel {rate}% delle pose di test con soglia {threshold}",
       pt: "Escapou em {rate}% das poses de teste com limiar {threshold}",
-   },
-   gx_colours_title: {
-      en: "Colours",
-      it: "Colori",
-      pt: "Cores",
-   },
-   gx_colours_hue: {
-      en: "Hue",
-      it: "Tonalità",
-      pt: "Matiz",
-   },
-   gx_colours_default_state: {
-      en: "Using the Ghostyle's own colours.",
-      it: "In uso i colori del Ghostyle.",
-      pt: "Usando as cores do próprio Ghostyle.",
-   },
-   gx_colours_custom_state: {
-      en: "Using your colour on every Ghostyle.",
-      it: "In uso il tuo colore su ogni Ghostyle.",
-      pt: "Usando a sua cor em todos os Ghostyles.",
-   },
-   gx_colours_reset: {
-      en: "Ghostyle default",
-      it: "Colori del Ghostyle",
-      pt: "Cores do Ghostyle",
-   },
-   gx_colours_note: {
-      en: "Your colour replaces the Ghostyle's colours. Light and dark areas stay distinct. The reading is taken with your colour.",
-      it: "Il tuo colore sostituisce quelli del Ghostyle. Le zone chiare e scure restano distinte. La lettura usa il tuo colore.",
-      pt: "A sua cor substitui as cores do Ghostyle. Áreas claras e escuras continuam distintas. A leitura usa a sua cor.",
    },
    gx_share_title: {
       en: "Copy this text",

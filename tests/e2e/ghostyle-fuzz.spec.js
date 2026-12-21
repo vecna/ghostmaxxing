@@ -1,10 +1,10 @@
 import { expect, test } from '@playwright/test';
 
-test('exported bands follow the lips and leave the moving eyes clear', async ({ page }) => {
+test('exported JSON bands follow the lips and leave the moving eyes clear', async ({ page }) => {
    await page.goto('/data/face_canonical_uv.json');
    const result = await page.evaluate(async () => {
       const core = await import('/scripts-dev/ghostyle-fuzz/fuzz-core.mjs');
-      const { compileSource } = await import('/lab-js/ghostyle-player/catalog.js');
+      const { parseGhostyle } = await import('/lab-js/ghostyle-format.mjs');
       const { createUvRenderer } = await import('/lab-js/ghostyle3d-uv-renderer.js');
       const atlas = await fetch('/data/face_canonical_uv.json').then(response => response.json());
       const size = 400;
@@ -17,8 +17,9 @@ test('exported bands follow the lips and leave the moving eyes clear', async ({ 
       // Horizontal strokes centred on the inner upper lip and right lower eyelid.
       const draws = [13.5 / 468, 0, 0, 145.5 / 468, 0, 0];
       const { strokes, coverage } = core.drawStrokes(() => draws.shift(), anchor, recipe, palette.colours);
-      const source = core.buildGhostyleSource({ recipe, recipeId: core.trialRecipeId(recipe), seed: 1, strokes, palette, date: '2026-11-23' });
-      const ghostyle = await compileSource(source);
+      const built = core.buildGhostyle({ recipe, recipeId: core.trialRecipeId(recipe), seed: 1, strokes, palette, date: '2026-11-23', uv: atlas.uv });
+      // The file that the fuzzer writes must pass the check of the tools.
+      const ghostyle = parseGhostyle(core.stringifyGhostyle(built));
       const renderer = createUvRenderer({ atlas });
       const canvas = document.createElement('canvas');
       canvas.width = canvas.height = size;
@@ -49,7 +50,7 @@ test('exported bands follow the lips and leave the moving eyes clear', async ({ 
       render(blink);
       const blinkEyelid = alpha(136, 159);
 
-      return { closedLips, openLips, insideMouth, eye, movedIris, eyelid, blinkEyelid, coverage, fragments: strokes.map(s => s.uvPolygons.length) };
+      return { closedLips, openLips, insideMouth, eye, movedIris, eyelid, blinkEyelid, coverage, fragments: ghostyle.shapes.map(shape => shape.paths.length) };
    });
 
    expect(result.fragments.every(count => count > 1)).toBe(true);

@@ -149,10 +149,10 @@ const NAMESPACES = {
       "styles/**/*.css",
       "pages-js/**/*.js",
       "lab-js/**/*.js",
-      "lab-js/*.d.ts",
+      "lab-js/**/*.mjs",
       "lab-js/FOLDER-DESCRIPTION.md",
       "lab-js/vendor/FOLDER-DESCRIPTION.md",
-      "ghostyles/*.js",
+      "ghostyles/*.json",
       "ghostyles.json",
       "data/FOLDER-DESCRIPTION.md",
       "data/camera-facts.json",
@@ -189,7 +189,6 @@ const NAMESPACES = {
       "lab.html",
       "loader.html",
       "ghostyle-transfer.html",
-      "lab-js/Ghostmaxxing.d.ts",
       "ghostyles.json",
       "manifest.webmanifest",
       "package.json"
@@ -201,14 +200,14 @@ const NAMESPACES = {
     outputPrefix: "C2P-lab",
     include: [
       "lab-js/*.js",
-      "lab-js/*.d.ts",
+      "lab-js/*.mjs",
       "lab-js/FOLDER-DESCRIPTION.md",
       "lab-js/vendor/FOLDER-DESCRIPTION.md",
       "lab.html",
       "loader.html",
       "realtime.html",
       "ghostyle-transfer.html",
-      "ghostyles/*.js",
+      "ghostyles/*.json",
       "ghostyles.json",
       "data/FOLDER-DESCRIPTION.md",
       "package.json"
@@ -228,7 +227,6 @@ const NAMESPACES = {
       "lab.html",
       "loader.html",
       "ghostyle-transfer.html",
-      "lab-js/Ghostmaxxing.d.ts",
       "ghostyles.json",
       "package.json"
     ]
@@ -239,7 +237,7 @@ const NAMESPACES = {
     outputPrefix: "C2P-lab-test",
     include: [
       "lab-js/**/*.js",
-      "lab-js/*.d.ts",
+      "lab-js/**/*.mjs",
       "tests/**/*.js",
       "tests/**/*.cjs",
       "tests/**/*.mjs",

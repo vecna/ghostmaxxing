@@ -2,7 +2,7 @@
 
 This folder contains Vitest unit tests for the browser modules in `lab-js/`.
 
-The tests cover camera setup, local storage, DOM helpers, rendering utilities, engine behavior, MediaPipe loop logic, Ghostyle loading, upload consent, export helpers, and TypeScript declaration expectations.
+The tests cover camera setup, local storage, DOM helpers, rendering utilities, engine behavior, MediaPipe loop logic, Ghostyle loading, upload consent and export helpers.
 
 Unit tests normally use one test file per production file. A small number of older, unusually large modules keep a second test file because their scenarios require incompatible hoisted module mocks; each such file carries a comment explaining that isolation boundary. Mocks stay beside the test that owns them: sharing `vi.mock()` declarations through a global include would make every test load the same dependency graph, hide its actual collaborators, and prevent those isolated mock configurations. Reusable data or DOM builders may still be shared when they do not alter module loading.
 
@@ -17,3 +17,5 @@ These files are excluded from code2prompt because they are test implementation d
 `extension-frames.test.js` tests the pure rules of the research browser extension (`extension/lib/frames.js`): the same constants, cut and head angles as the Ghostyle Fuzzer, which faces of a capture are new, the slots of the popup, and the manifest with `source: "film"`. `extension-build.test.js` tests the package (`scripts-dev/extension-build.cjs`): the permissions of the manifest, the official MediaPipe files, the colours against `styles/tokens.css`, and a zip that is the same each time.
 
 `workshop-media.test.js` tests `lab-js/workshop/media.js` with test doubles: the load of the face models, the start and the stop of the camera, the GPU to CPU fallback of the 3D face mesh, the clip recording, the order of the overlay layers, and the delivery of a file by clipboard, share or download. `realtime-gallery.test.js` has its own in-memory IndexedDB, because the project adds no test dependency. It reads each exported ZIP and checks the names, the bytes, the checksums and the dates.
+
+`ghostyle-format.test.js` tests the JSON Ghostyle format of `lab-js/ghostyle-format.mjs`: the check with its messages, the points with offsets, the nearest point, the text layout, and the calls that painting a Ghostyle makes on a recording 2D context. `ghostyle3d-uv-renderer.test.js` paints Ghostyles with the real UV atlas and checks that the eyes and the mouth stay clear and that inverting changes the colours.

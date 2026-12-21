@@ -1,7 +1,7 @@
       <section class="content-page__header-area gm-prose" aria-labelledby="player-guide-title">
         <span class="content-page__kicker"><a href="/docs/#advanced">Advanced tools</a></span>
         <h1 id="player-guide-title">Use the Ghostyle Editor</h1>
-        <p class="content-page__lead">Draw a Ghostyle, a digital makeup pattern, or edit its code. Preview the changes on your face.</p>
+        <p class="content-page__lead">Draw a Ghostyle, a digital makeup pattern, or edit its JSON file. Preview the changes on your face.</p>
         <div class="content-page__actions">
           <a class="docs-link docs-link--primary" href="/ghostyle-player.html">Open Ghostyle Editor →</a>
         </div>
@@ -11,26 +11,25 @@
           <h2>How to use the editor</h2>
           <ol>
             <li>Allow access to the camera.</li>
-            <li>Select a Ghostyle by its name. The editor draws it on your face.</li>
-            <li>Change the settings below the camera, for example colours and opacity. The image changes immediately.</li>
-            <li>To see the landmarks, select <strong>2D</strong> or <strong>3D</strong>.</li>
+            <li>Select a Ghostyle by its id. The editor draws it on your face.</li>
+            <li>To see the landmarks, select <strong>2D</strong> or <strong>3D</strong>. A Ghostyle uses the points of the <strong>3D</strong> mesh.</li>
           </ol>
           <p><strong>The editor previews the pattern without measuring a distance.</strong> To compare existing patterns on your face, use <a href="/docs/guides/ghostyle-showroom.html">Ghostyle Showroom</a>.</p>
         </section>
         <section id="source">
-          <h2>Edit the code</h2>
-          <p>The code editor is available on a desktop browser.</p>
+          <h2>Edit the JSON file</h2>
+          <p>The JSON editor is available on a desktop browser. The format of the file is in <a href="/docs/develop/ghostyle-authoring.html">Write a Ghostyle</a>.</p>
           <ol>
-            <li>Select <strong>Show code</strong>. The editor opens next to the camera.</li>
-            <li>Edit the JavaScript.</li>
-            <li>Select <strong>Reload</strong> to apply the change.</li>
-            <li>Select <strong>Download .js</strong> to save the file.</li>
+            <li>Select <strong>Show JSON</strong>. The editor opens next to the camera.</li>
+            <li>Edit the text.</li>
+            <li>Select <strong>Reload</strong>. The editor checks the file and applies it. If the file has a problem, the editor shows the first problems and keeps the previous Ghostyle on the camera.</li>
+            <li>Select <strong>Download .json</strong> to save the file.</li>
           </ol>
-          <p><strong>Auto-indent</strong> aligns the code. Your changes stay open while you select other Ghostyles in the same tab.</p>
+          <p><strong>Format</strong> puts one shape on each line. Your changes stay open while you select other Ghostyles in the same tab.</p>
           <p>To load a Ghostyle file from <a href="/docs/guides/ghostyle-transfer.html">Ghostyle Transfer</a> or from the Ghostyle Fuzzer, replace the text in the editor with the text of the file. Then select <strong>Reload</strong>.</p>
           <figure class="docs-figure">
-            <div class="docs-figure__frame"><img src="/docs/assets/screenshots/en/desktop/player-01-source.png" width="1440" height="1000" alt="Ghostyle Editor with the camera image next to the JavaScript editor" /></div>
-            <figcaption>The code panel on a desktop.</figcaption>
+            <div class="docs-figure__frame"><img src="/docs/assets/screenshots/en/desktop/player-01-source.png" width="1440" height="1000" alt="Ghostyle Editor with the camera image next to the JSON editor" /></div>
+            <figcaption>The JSON panel on a desktop.</figcaption>
           </figure>
         </section>
         <section id="brush">
@@ -38,9 +37,9 @@
           <ol>
             <li>Select <strong>Brush</strong>.</li>
             <li>Select the colour, the size and the opacity.</li>
-            <li>Draw on the camera image. The lines stay on the face when you move.</li>
+            <li>Draw on the face in the camera image. A click makes a dot. The brush paints only on the face, and not in the eyes and the mouth.</li>
           </ol>
-          <p><strong>Undo</strong> removes the last line. <strong>Clear</strong> removes all lines. On a desktop, <strong>Bake to code</strong> makes a Ghostyle from the lines and opens it in the editor.</p>
+          <p>Each point of a line is attached to the nearest point of the face mesh, so the lines stay on the face when you move. <strong>Undo</strong> removes the last line. <strong>Clear</strong> removes all lines. On a desktop, <strong>Bake to JSON</strong> makes a new Ghostyle with the shapes of the Ghostyle on the camera and your lines. It opens the new Ghostyle in the editor.</p>
         </section>
         <section id="share">
           <h2>Copy, record and upload</h2>

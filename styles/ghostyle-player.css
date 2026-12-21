@@ -87,20 +87,6 @@
   padding: 5px max(8px, env(safe-area-inset-right)) calc(5px + env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
 }
 .player-dock { min-width: 0; border-top: 1px solid var(--workshop-line); }
-.player-parameters {
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 7px 12px;
-  justify-self: center; width: min(calc(100% - 16px), 56rem); max-height: 32dvh;
-  overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain;
-  margin-bottom: 6px; padding: 5px 10px;
-  border: 1px solid var(--gm-green-soft); border-radius: 6px;
-  background: var(--gm-green-night); color: var(--gm-cream); font-size: .81rem;
-}
-.player-parameter { display: inline-flex; max-width: 100%; align-items: center; gap: 5px; overflow-wrap: anywhere; }
-.player-parameter input[type="range"] { width: clamp(48px, 5.2vw, 75px); accent-color: var(--workshop-green); }
-.player-parameter input[type="checkbox"] { accent-color: var(--workshop-green); }
-.player-parameter input[type="color"] { width: 30px; height: 28px; padding: 1px; }
-.player-parameter select { max-width: min(10rem, 40vw); }
-.player-parameter-value { min-width: 3ch; color: var(--workshop-green); font: .78em var(--mono); }
 .player-brush, .player-actions, .player-actions div {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px;
 }
