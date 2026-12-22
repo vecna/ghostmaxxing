@@ -2,6 +2,23 @@
 
 ## Unreleased
 
+- New Ghostyles have ids that a person can read: `showroom-quiet-falcon-42`,
+  not `showroom-k3x9q2ab`. The origin stays. The list of words and its rules
+  are in `lab-js/ghostyle-id.mjs`. The format `ghostyle/1`, the existing ids,
+  the share links and `generator.parent` do not change.
+- Publish: if the id is in use, the Showroom changes its number, also in the
+  Ghostyles made from this one, and sends the Ghostyle again, five times at
+  most (`lab-js/ghostmaxxing/publish.js`). The backend also refuses the ids of
+  the review queue and of the site: update the two repositories together.
+- Ghostyle Fuzzer: the id has the forced colour, `no-overlap` and the face
+  zones of the recipe, such as `fuzz-three-bands-white-1`. Before, different
+  recipes of one job gave the same id: the 275 trials of the Standard preset
+  had 150 ids. The recipe ids and their hashes do not change.
+- Ghostyle Fuzzer: the first seed of the presets, of the page and of
+  `run-samples.sh` is 1, not 1000. To compare with an old job, set the seed
+  to 1000.
+- MCP server: `fuzzer_save_ghostyle` writes `<id>.json` in a folder for each
+  recipe and seed. The file name was not the id.
 - New prototype: Ghostyle Projector (`ghostyle-projector.html`,
   `lab-js/ghostyle-projector/`). A projector shows the points of the face
   mesh on a face, and a webcam on the projector finds the face. The page

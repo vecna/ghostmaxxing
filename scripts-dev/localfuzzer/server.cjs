@@ -726,7 +726,7 @@ function ghostylesReadme(job) {
       'Contents',
       `  ${job.atlasDirName}/report.html    open in a browser: every trial, sortable, with the evasion profile`,
       `  ${job.atlasDirName}/runs/<recipe-id>-<seed>/`,
-      '      fuzz-<recipe>-<seed>.json the Ghostyle (JSON); its "measured" field has the scores, "generator" the command that reproduces it',
+      '      fuzz-<recipe>-<options>-<seed>.json the Ghostyle (JSON); its "measured" field has the scores, "generator" the command that reproduces it',
       '      anchor-overlay.jpg        the frontal frame with the overlay',
       '      poses-overlay.jpg         every head pose with the overlay and its result',
       '      evasion-profile.csv       one row per pose: detection, distances, escaped',

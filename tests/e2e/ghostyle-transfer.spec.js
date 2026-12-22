@@ -99,7 +99,7 @@ test('extracts from two files, shows the four views and downloads the JSON Ghost
    for (const count of await countColours(flat, controlledFills)) expect(count).toBeGreaterThan(250);
 
    let ghostyle = await downloadGhostyle(page);
-   expect(ghostyle.id).toMatch(/^transfer-[a-z0-9]{8}$/);
+   expect(ghostyle.id).toMatch(/^transfer-[a-z]{3,8}-[a-z]{3,8}-\d{2}$/);
    expect(ghostyle.generator).toMatchObject({ tool: 'ghostyle-transfer' });
    expect(ghostyle.shapes.map(shape => shape.fill).sort()).toEqual(controlledFills);
    expect(ghostyle.shapes.every(shape => shape.fillRule === 'evenodd' && shape.paths.length >= 1)).toBe(true);

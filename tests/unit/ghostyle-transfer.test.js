@@ -265,7 +265,7 @@ describe('polygons and the Ghostyle', () => {
          expect(Math.abs(u - polygon.rings[i][j][0])).toBeLessThanOrEqual(0.00005 + 1e-12);
          expect(Math.abs(v - polygon.rings[i][j][1])).toBeLessThanOrEqual(0.00005 + 1e-12);
       }));
-      expect(buildTransferGhostyle([polygon], realAtlas.uv).id).toMatch(/^transfer-[a-z0-9]{8}$/);
+      expect(buildTransferGhostyle([polygon], realAtlas.uv).id).toMatch(/^transfer-[a-z]{3,8}-[a-z]{3,8}-\d{2}$/);
    });
 
    it('keeps a Ghostyle with very many areas inside the limits of the format', () => {

@@ -92,6 +92,18 @@ export function createResults() {
          entry.images = scoreResults(distances);
          if (Number.isFinite(coverage)) entry.coverage = coverage;
       },
+      /**
+       * Moves the results of a Ghostyle to its new id.
+       * @param {string} id Old id.
+       * @param {string} newId New id.
+       */
+      rename(id, newId) {
+         const entry = rows.get(id);
+         if (!entry) return;
+         rows.delete(id);
+         entry.id = newId;
+         rows.set(newId, entry);
+      },
       has: id => rows.has(id),
       hasImages: id => Boolean(rows.get(id)?.images),
       get: id => (rows.has(id) ? summary(rows.get(id)) : null),

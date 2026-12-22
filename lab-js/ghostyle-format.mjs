@@ -477,17 +477,3 @@ function paintShape(ctx, shape, uv, size) {
 export function paintGhostyle(ctx, ghostyle, uv, size = ctx.canvas.width) {
    for (const shape of ghostyle.shapes) paintShape(ctx, shape, uv, size);
 }
-
-/**
- * Makes an id that is unique with high probability, for a Ghostyle that a
- * tool creates.
- *
- * @param {string} prefix - Start of the id, such as `brush` or `transfer`.
- * @returns {string} The prefix, a hyphen and 8 random letters or digits.
- */
-export function randomGhostyleId(prefix) {
-   const bytes = new Uint8Array(8);
-   globalThis.crypto.getRandomValues(bytes);
-   const suffix = Array.from(bytes, byte => '0123456789abcdefghijklmnopqrstuvwxyz'[byte % 36]).join('');
-   return `${prefix}-${suffix}`;
-}

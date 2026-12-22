@@ -133,7 +133,9 @@ test('returns one Ghostyle with its image', async () => {
 test('saves a Ghostyle below the output folder only', async () => {
    const { data } = await call('fuzzer_save_ghostyle', { job_id: 'job-done' });
    assert.ok(data.ghostyle_file.startsWith(path.join(tmp, 'out')));
-   assert.match(data.ghostyle_file, /\.json$/);
+   // The file name is the id of the Ghostyle.
+   assert.equal(data.ghostyle_file, path.join(tmp, 'out', 'job-done', 'three-bands-aaaa-1000', 'fuzz-three-bands-1000.json'));
+   assert.equal(path.basename(data.ghostyle_file, '.json'), JSON.parse(fs.readFileSync(data.ghostyle_file, 'utf8')).id);
    assert.match(fs.readFileSync(data.ghostyle_file, 'utf8'), /"format":"ghostyle\/1"/);
    assert.ok(fs.existsSync(data.image_file));
 });

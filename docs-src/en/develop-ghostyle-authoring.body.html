@@ -45,6 +45,22 @@
           <p>A file with another field is refused. The check finds typing errors in this way.</p>
           <p>A Ghostyle has no name and no description. People read the site in many languages, thus the id and the shapes identify a Ghostyle, and <code>generator</code> tells where it comes from.</p>
 
+          <h3 id="ids">Ids</h3>
+          <p>The start of the id tells which tool made the Ghostyle.</p>
+          <table>
+            <thead><tr><th>Origin</th><th>Id</th><th>Example</th></tr></thead>
+            <tbody>
+              <tr><td>A person</td><td>Words that the person selects</td><td><code>little-mouse</code></td></tr>
+              <tr><td>Ghostyle Showroom</td><td><code>showroom-</code>, two words and a number</td><td><code>showroom-quiet-falcon-42</code></td></tr>
+              <tr><td>Ghostyle Editor</td><td><code>brush-</code>, two words and a number</td><td><code>brush-crisp-cabin-23</code></td></tr>
+              <tr><td>Ghostyle Transfer</td><td><code>transfer-</code>, two words and a number</td><td><code>transfer-early-koala-77</code></td></tr>
+              <tr><td>Ghostyle Fuzzer</td><td><code>fuzz-</code>, the recipe, its options and the seed</td><td><code>fuzz-three-bands-white-1</code></td></tr>
+            </tbody>
+          </table>
+          <p>The two words and the number are random. They do not describe the shapes, and they do not show from which Ghostyle this one comes: <code>generator.parent</code> does. The words are in <code>lab-js/ghostyle-id.mjs</code>. The ids of older Ghostyles, such as <code>showroom-k3x9q2ab</code>, stay valid.</p>
+          <p>The options of the Ghostyle Fuzzer are the forced colour, <code>no-overlap</code> and the face zones. Two recipes with the same name and options give the same id for the same seed. Give each recipe its own name. <code>generator.recipeId</code> has a hash that tells the recipes apart.</p>
+          <p>The file name is the id, thus two published Ghostyles cannot have the same id. The server refuses an id that is in use. The Ghostyle Showroom then changes the number and sends the Ghostyle again. The Ghostyle Editor and Ghostyle Transfer do not ask the server: if an id is in use, change it in the file.</p>
+
           <h3 id="generator">Generator</h3>
           <table>
             <thead><tr><th>Field</th><th>Required</th><th>Content</th></tr></thead>
@@ -138,7 +154,7 @@
             <li>Run <code>npm run validate:ghostyles</code>.</li>
             <li>Open the Ghostyle in the Ghostyle Editor and look at it on your face.</li>
           </ol>
-          <p>The tools show the id as the name of the Ghostyle. Choose an id that a person can read, such as <code>cheek-chevrons</code>.</p>
+          <p>The tools show the id as the name of the Ghostyle. Choose an id that a person can read, such as <code>cheek-chevrons</code>. See <a href="#ids">Ids</a>.</p>
 
           <h2 id="check">Check a file</h2>
 <pre class="docs-pre"><code>npm run validate:ghostyle -- path/to/file.json

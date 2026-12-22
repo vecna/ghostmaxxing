@@ -24,7 +24,7 @@ const ZONES = ['forehead', 'eyes', 'nose-cheeks', 'mouth-chin'];
 /** Same defaults as the CLI (ghostyle-fuzz.cjs parseArgs). */
 const ATLAS_DEFAULTS = { sampleFps: 15, bin: 10, maxImprints: 60, candidates: 3, anchorWindow: null, maxGap: 0.5 };
 const CELL_DEFAULTS = {
-   name: 'cell', recipe: 'three-bands.json', trials: 25, seed: 1000, top: 10,
+   name: 'cell', recipe: 'three-bands.json', trials: 25, seed: 1, top: 10,
    prune: true, pruneSubset: 12, pruneMargin: 0.15, color: null, noOverlap: false, zones: null, paired: true,
 };
 
@@ -39,9 +39,10 @@ const cell = (name, recipe, extra = {}) => ({ ...CELL_DEFAULTS, name, recipe, ..
 
 /**
  * The comparison cells used by the documented report method and run-samples.sh.
- * Every cell uses seed 1000 and paired seeds (or a forced colour), so seed N is
- * the same strokes in every three-bands cell, on every video, in every job:
- * `compare` can line jobs up design by design.
+ * Every cell starts at seed 1 and uses paired seeds (or a forced colour), so
+ * seed N is the same strokes in every three-bands cell, on every video, in
+ * every job: `compare` can line jobs up design by design. Before, the first
+ * seed was 1000: to compare with an old job, set the seed to 1000.
  */
 const STANDARD_CELLS = [
    cell('bands-palette', 'three-bands.json'),

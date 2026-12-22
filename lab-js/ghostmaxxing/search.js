@@ -19,7 +19,8 @@
  * `absent` (no face found). `far` and `absent` are equally good: in both
  * cases the model does not match the face.
  */
-import { GHOSTYLE_FORMAT, GHOSTYLE_MESH, nearestPoint, randomGhostyleId, resolvePoint, validateGhostyle } from '../ghostyle-format.mjs';
+import { GHOSTYLE_FORMAT, GHOSTYLE_MESH, nearestPoint, resolvePoint, validateGhostyle } from '../ghostyle-format.mjs';
+import { readableGhostyleId } from '../ghostyle-id.mjs';
 import { APP_VERSION } from '../version.mjs';
 import { MATCH_THRESHOLD, NEAR_MARGIN } from './reading.js';
 
@@ -267,7 +268,7 @@ export async function runSearch({ ghostyle, method, tests, seed, uv, evaluate, o
  * @param {string} [args.created] Date as YYYY-MM-DD. The default is today.
  * @returns {object} A Ghostyle.
  */
-export function deriveGhostyle(parent, search, { seed, images, id = randomGhostyleId('showroom'), created = new Date().toISOString().slice(0, 10) }) {
+export function deriveGhostyle(parent, search, { seed, images, id = readableGhostyleId('showroom'), created = new Date().toISOString().slice(0, 10) }) {
    const { score, coverage } = search.best;
    return {
       format: GHOSTYLE_FORMAT,

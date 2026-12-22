@@ -35,7 +35,7 @@ describe('localfuzzer core: presets and plans', () => {
    it('keeps the CLI defaults for omitted fields', () => {
       const { plan } = lf.normalisePlan({ cells: [{ recipe: 'three-bands.json' }] }, ctx);
       expect(plan.atlas).toEqual(lf.ATLAS_DEFAULTS);
-      expect(plan.cells[0]).toMatchObject({ trials: 25, seed: 1000, prune: true, pruneSubset: 12, pruneMargin: 0.15, paired: true });
+      expect(plan.cells[0]).toMatchObject({ trials: 25, seed: 1, prune: true, pruneSubset: 12, pruneMargin: 0.15, paired: true });
       expect(plan.preset).toBe('custom');
    });
 

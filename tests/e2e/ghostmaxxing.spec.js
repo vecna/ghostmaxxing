@@ -347,6 +347,8 @@ test.describe('Ghostmaxxing tool', () => {
       await page.route(API + '/api/ghostyle-submissions', async route => {
          if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: { ...CORS, 'access-control-allow-headers': 'Content-Type' } });
          sent.push({ body: route.request().postData(), headers: route.request().headers() });
+         // The first id is in use.
+         if (sent.length === 1) return route.fulfill({ status: 409, headers: CORS, json: { ok: false, error: 'id_in_use', message: 'Another Ghostyle has this id.' } });
          return route.fulfill({ status: 202, headers: CORS, json: { ok: true, submissionId: 'a'.repeat(24), status: 'pending' } });
       });
       await page.goto('/ghostyle-showroom.html');
@@ -388,22 +390,32 @@ test.describe('Ghostmaxxing tool', () => {
       expect(after).toBeLessThan(before);
       await page.locator('#gx-mine-keep').click();
       await expect(page.locator('#gx-panel-mine')).toBeHidden();
-      await expect.poll(async () => (await state(page)).ghostyle).toMatch(/^showroom-[a-z0-9]{8}$/);
-      const made = (await state(page)).ghostyle;
+      await expect.poll(async () => (await state(page)).ghostyle).toMatch(/^showroom-[a-z]{3,8}-[a-z]{3,8}-\d{2}$/);
+      const refused = (await state(page)).ghostyle;
       expect((await state(page)).deckSize).toBe(3);
       await expect(page.locator('#gx-count')).toHaveText('2 / 3');
-      await expect(page.locator('#gx-notice')).toHaveText(`New Ghostyle: ${made}. Publish it to share it.`);
-      expect((await state(page)).ranking[0]).toBe(made);
+      await expect(page.locator('#gx-notice')).toHaveText(`New Ghostyle: ${refused}. Publish it to share it.`);
+      expect((await state(page)).ranking[0]).toBe(refused);
 
-      // Publish sends the Ghostyle file and nothing else.
+      // Publish sends the Ghostyle file and nothing else. An id in use gets another number.
       await expect(page.locator('#gx-publish')).toBeEnabled();
       await page.locator('#gx-publish').click();
-      await expect(page.locator('#gx-notice')).toHaveText('Sent for a review: the shapes, the colours and the results only, no picture.');
+      await expect(page.locator('#gx-notice')).toHaveText(/^Sent for a review\. The id was in use: the new id is showroom-/);
+      const after409 = await state(page);
+      const made = after409.ghostyle;
+      expect(made).not.toBe(refused);
+      expect(made.replace(/\d+$/, '')).toBe(refused.replace(/\d+$/, ''));
+      expect(after409).toMatchObject({ deckSize: 3, published: [made] });
+      expect(after409.ranking[0]).toBe(made);
+      expect(after409.ranking).not.toContain(refused);
+      await expect(page.locator('#gx-name')).toHaveText(made);
+      await expect(page.locator('#gx-notice')).toContainText(made);
       await expect(page.locator('#gx-publish')).toBeDisabled();
-      expect(sent).toHaveLength(1);
-      expect(sent[0].headers['content-type']).toBe('application/json');
-      expect(sent[0].headers.cookie).toBeUndefined();
-      const ghostyle = JSON.parse(sent[0].body);
+      expect(sent).toHaveLength(2);
+      expect(JSON.parse(sent[0].body).id).toBe(refused);
+      expect(sent[1].headers['content-type']).toBe('application/json');
+      expect(sent[1].headers.cookie).toBeUndefined();
+      const ghostyle = JSON.parse(sent[1].body);
       expect(validateGhostyle(ghostyle)).toEqual({ ok: true, errors: [] });
       expect(Object.keys(ghostyle).sort()).toEqual(['created', 'format', 'generator', 'measured', 'mesh', 'shapes', 'id'].sort());
       expect(ghostyle).toMatchObject({

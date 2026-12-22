@@ -1553,9 +1553,14 @@ export const messages = {
       pt: "Não foi possível enviar o Ghostyle. Tente mais tarde.",
    },
    gx_publish_in_use: {
-      en: "A published Ghostyle has this id already.",
-      it: "Un Ghostyle pubblicato ha già questo id.",
-      pt: "Um Ghostyle publicado já tem este id.",
+      en: "Another Ghostyle has this id. Select Publish again.",
+      it: "Un altro Ghostyle ha questo id. Seleziona di nuovo Pubblica.",
+      pt: "Outro Ghostyle tem este id. Selecione Publicar de novo.",
+   },
+   gx_publish_renamed: {
+      en: "Sent for a review. The id was in use: the new id is {name}.",
+      it: "Inviato per una revisione. L’id era già in uso: il nuovo id è {name}.",
+      pt: "Enviado para revisão. O id já estava em uso: o novo id é {name}.",
    },
    gx_publish_only_new: {
       en: "Publish is for a Ghostyle that you made with “Make it yours”.",

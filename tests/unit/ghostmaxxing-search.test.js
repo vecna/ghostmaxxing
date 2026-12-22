@@ -133,7 +133,7 @@ describe('search', () => {
 
    it('writes the result as a new Ghostyle that names its parent and its measurement', async () => {
       const search = await runSearch({ ghostyle: GHOSTYLE, method: 'less-paint', tests: 10, seed: 2, uv: UV, evaluate: lessPaintBench });
-      const made = deriveGhostyle(GHOSTYLE, search, { seed: 2, images: 2, id: 'showroom-abc12345', created: '2026-12-21' });
+      const made = deriveGhostyle(GHOSTYLE, search, { seed: 2, images: 2, id: 'showroom-quiet-falcon-42', created: '2026-12-21' });
       expect(validateGhostyle(made)).toEqual({ ok: true, errors: [] });
       expect(made.generator).toEqual({
          tool: 'ghostyle-showroom', version: APP_VERSION, parent: 'fuzz-test-1', method: 'less-paint',
@@ -141,7 +141,7 @@ describe('search', () => {
       });
       expect(made.measured).toMatchObject({ tool: 'ghostyle-showroom', escape_rate: 1, threshold: 0.6, images: 2 });
       expect(made.measured.paint_share).toBeLessThan(search.original.coverage);
-      expect(deriveGhostyle(GHOSTYLE, search, { seed: 2, images: 2 }).id).toMatch(/^showroom-[a-z0-9]{8}$/);
+      expect(deriveGhostyle(GHOSTYLE, search, { seed: 2, images: 2 }).id).toMatch(/^showroom-[a-z]{3,8}-[a-z]{3,8}-\d{2}$/);
    });
 
    it('estimates the time from the number of tests and images', () => {
@@ -174,5 +174,16 @@ describe('ranking of the session', () => {
       expect(results.hasImages('live-only')).toBe(false);
       results.clear();
       expect(results.ranking()).toEqual([]);
+   });
+
+   it('keeps the results of a Ghostyle when its id changes', () => {
+      const results = createResults();
+      results.setImages('old', [0.7, 0.68], 0.2);
+      results.rename('old', 'new');
+      results.rename('missing', 'other');
+      expect(results.has('old')).toBe(false);
+      expect(results.has('other')).toBe(false);
+      expect(results.get('new')).toMatchObject({ id: 'new', coverage: 0.2 });
+      expect(results.ranking().map(row => row.id)).toEqual(['new']);
    });
 });

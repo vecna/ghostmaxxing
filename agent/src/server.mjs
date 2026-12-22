@@ -41,7 +41,7 @@ const cellSchema = z.object({
    recipe: z.string().optional().describe('File name of a bundled recipe, for example "three-bands.json". fuzzer_status lists them.'),
    custom_recipe: z.record(z.string(), z.any()).optional().describe('A recipe object in the same format as the bundled recipes. Use it in place of "recipe".'),
    trials: z.number().int().min(1).max(500).describe('How many random Ghostyles to make and measure.'),
-   seed: z.number().int().min(0).optional().describe('First seed. Default 1000. The same seed, recipe and video give the same Ghostyle.'),
+   seed: z.number().int().min(0).optional().describe('First seed. Default 1. The same seed, recipe and video give the same Ghostyle.'),
    top: z.number().int().min(1).max(50).optional().describe('How many of the best Ghostyles to save as files. Default 10.'),
    color: z.string().optional().describe('Use one colour for all shapes, for example "white", "black" or "#ff0000". Default: the fuzzer selects colours that contrast with the skin.'),
    zones: z.array(z.enum(['forehead', 'eyes', 'nose-cheeks', 'mouth-chin'])).optional().describe('Put shapes in these face zones only.'),
@@ -254,10 +254,11 @@ export function createServer(options = {}) {
       const { item, rank } = pickGhostyle(job, args);
       const source = await fuzzer.jobFile(job, item.files.ghostyle, { maxBytes: 256 * 1024 });
       const image = await fuzzer.jobFile(job, item.files.image);
-      const stem = `ghostyle-fuzz-${item.seed}-${item.recipeId}`.replace(/[^\w-]/g, '_');
-      const [ghostylePath, imagePath] = fuzzer.saveFiles(job.id, [
-         { name: `${stem}.json`, buffer: source },
-         { name: `${stem}.jpg`, buffer: image },
+      // The file name is the id. Two recipes of a job can give the same id: each one has its folder.
+      const id = path.basename(item.files.ghostyle, '.json');
+      const [ghostylePath, imagePath] = fuzzer.saveFiles([job.id, `${item.recipeId}-${item.seed}`], [
+         { name: `${id}.json`, buffer: source },
+         { name: `${id}.jpg`, buffer: image },
       ]);
       return ok({
          rank,

@@ -12,7 +12,6 @@ import {
    nearestPoint,
    paintGhostyle,
    parseGhostyle,
-   randomGhostyleId,
    resolvePoint,
    stringifyGhostyle,
    validateGhostyle,
@@ -107,7 +106,7 @@ describe('Ghostyle format: check', () => {
    });
 
    it('accepts ids of 3 to 64 lower case letters, digits and hyphens', () => {
-      for (const id of ['abc', 'fuzz-six-thin-lines-1058', 'a'.repeat(64)]) expect(ID_PATTERN.test(id)).toBe(true);
+      for (const id of ['abc', 'fuzz-six-thin-lines-1058', 'showroom-k3x9q2ab', 'showroom-quiet-falcon-42', 'a'.repeat(64)]) expect(ID_PATTERN.test(id)).toBe(true);
       for (const id of ['ab', 'a'.repeat(65), '-abc', 'abc-', 'ABC', 'a_b', 'a.b']) expect(ID_PATTERN.test(id)).toBe(false);
    });
 
@@ -213,13 +212,6 @@ describe('Ghostyle format: check', () => {
       ]);
       expect(text.endsWith('}\n')).toBe(true);
       expect(parseGhostyle(text)).toEqual(value);
-   });
-
-   it('makes ids that agree with the format', () => {
-      const ids = new Set(Array.from({ length: 50 }, () => randomGhostyleId('brush')));
-      expect(ids.size).toBe(50);
-      for (const id of ids) expect(id).toMatch(/^brush-[a-z0-9]{8}$/);
-      expect([...ids].every(id => ID_PATTERN.test(id))).toBe(true);
    });
 });
 

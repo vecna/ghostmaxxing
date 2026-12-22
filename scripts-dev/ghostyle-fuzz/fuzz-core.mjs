@@ -1128,17 +1128,43 @@ export function trialRecipeId(recipe, geometryVersion = BAND_GEOMETRY_VERSION) {
 // Ghostyle file
 // ---------------------------------------------------------------------------
 
+/** Colours that an id writes as a word. Other colours are written as hex digits. */
+const COLOUR_WORDS = { '#ffffff': 'white', '#000000': 'black' };
+
 /**
- * Id of the Ghostyle of a trial: `fuzz-<recipe name>-<seed>`. The id is also
- * the file name, with `.json`.
+ * The options of a recipe that change its strokes but not its name: the colour
+ * of `--color`, `--no-overlap` and `--zones`. The Ghostyle Fuzzer uses one
+ * recipe with different options in the same job, with the same seeds. A part
+ * that the name has already is not repeated.
+ */
+function recipeVariant(recipe, name) {
+   const parts = [];
+   if (recipe.color) parts.push(COLOUR_WORDS[recipe.color] ?? recipe.color.slice(1));
+   if (recipe.overlap === false) parts.push('no-overlap');
+   if (recipe.zones) {
+      const missing = ZONES.filter((zone) => !recipe.zones.includes(zone));
+      parts.push(missing.length === 1 ? `no-${missing[0]}` : recipe.zones.join('-'));
+   }
+   return parts.filter((part) => !`-${name}-`.includes(`-${part}-`)).map((part) => `-${part}`).join('');
+}
+
+/**
+ * Id of the Ghostyle of a trial: `fuzz-<recipe name>-<options>-<seed>`, such
+ * as `fuzz-three-bands-1` or `fuzz-three-bands-white-1`. The id is also the
+ * file name, with `.json`. A long name is cut, the options and the seed are not.
  *
- * @param {object} recipe Trial recipe.
+ * Two recipes with the same name and options, but with other values, give the
+ * same id. Also two faces can: the palette depends on the skin. The
+ * `recipeId` of the generator has the hash that tells the recipes apart.
+ *
+ * @param {object} recipe Normalised trial recipe.
  * @param {number} seed Trial seed.
  * @returns {string} Ghostyle id.
  */
 export function ghostyleId(recipe, seed) {
    const name = String(recipe.name).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'trial';
-   return `fuzz-${name}-${seed}`.slice(0, 64).replace(/-+$/, '');
+   const end = `${recipeVariant(recipe, name)}-${seed}`;
+   return `fuzz-${name.slice(0, 64 - 'fuzz-'.length - end.length).replace(/-+$/, '')}${end}`;
 }
 
 /**

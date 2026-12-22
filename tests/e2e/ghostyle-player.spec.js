@@ -235,7 +235,7 @@ test('paints with the brush on mobile, bakes the strokes to JSON on desktop and 
    await page.setViewportSize({ width: 1280, height: 800 });
    await page.getByRole('button', { name: 'Bake to JSON' }).click();
    await expect(editor).toBeVisible();
-   await expect(selector).toHaveValue(/^brush-[a-z0-9]{8}$/);
+   await expect(selector).toHaveValue(/^brush-[a-z]{3,8}-[a-z]{3,8}-\d{2}$/);
    const baked = JSON.parse(await editor.inputValue());
    expect(baked).toMatchObject({
       format: 'ghostyle/1',

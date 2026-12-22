@@ -7,8 +7,9 @@
 import { initI18n, t } from '../i18n.js';
 import { initUploadConsentFlow } from '../upload-consent.js';
 import {
-   GHOSTYLE_FORMAT, GHOSTYLE_MESH, parseGhostyle, randomGhostyleId, stringifyGhostyle, validateGhostyle,
+   GHOSTYLE_FORMAT, GHOSTYLE_MESH, parseGhostyle, stringifyGhostyle, validateGhostyle,
 } from '../ghostyle-format.mjs';
+import { readableGhostyleId } from '../ghostyle-id.mjs';
 import { loadFaceMesh, openCamera, recordClip } from '../workshop/media.js';
 import { copySnapshot } from '../workshop/snapshot.js';
 import { createBrush } from './brush.js';
@@ -313,7 +314,7 @@ export function initGhostylePlayer(logger = console) {
       const base = active?.ghostyle ?? null;
       const ghostyle = {
          format: GHOSTYLE_FORMAT,
-         id: randomGhostyleId('brush'),
+         id: readableGhostyleId('brush', id => entries.has(id)),
          mesh: GHOSTYLE_MESH,
          created: new Date().toISOString().slice(0, 10),
          generator: { tool: 'ghostyle-editor', method: 'brush', ...(base && { parent: base.id }) },

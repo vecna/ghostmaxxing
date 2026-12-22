@@ -13,7 +13,7 @@
 # Environment knobs:
 #   ROOT=scratch/fuzz-v2   where the atlases go
 #   TRIALS=25              trials per cell per video (3 for a ten-minute smoke test)
-#   SEED=1000              first seed of every cell (keep it the same on every machine)
+#   SEED=1                 first seed of every cell (keep it the same on every machine)
 #   BIN=10                 pose bin size in degrees for every atlas (15 thins a big atlas)
 #   MAX_IMPRINTS=60        cap on imprints per atlas (fewer = cheaper trials, less pose coverage)
 #   GPU=--gpu              use the machine's GPU instead of swiftshader (check controlDrift in the run header)
@@ -27,7 +27,7 @@ set -uo pipefail
 
 ROOT=${ROOT:-scratch/fuzz-v2}
 TRIALS=${TRIALS:-25}
-SEED=${SEED:-1000}
+SEED=${SEED:-1}
 BIN=${BIN:-10}
 MAX_IMPRINTS=${MAX_IMPRINTS:-60}
 GPU=${GPU:-}

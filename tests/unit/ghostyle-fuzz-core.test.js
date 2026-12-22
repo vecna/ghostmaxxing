@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { resolvePoint, validateGhostyle } from '../../lab-js/ghostyle-format.mjs';
+import { ID_PATTERN, resolvePoint, validateGhostyle } from '../../lab-js/ghostyle-format.mjs';
+import localfuzzer from '../../scripts-dev/localfuzzer/jobs-core.cjs';
 import {
    ZONES,
    buildGhostyle,
@@ -32,6 +33,8 @@ import {
    xterm256Pool,
    zonesOfMesh,
 } from '../../scripts-dev/ghostyle-fuzz/fuzz-core.mjs';
+
+const { PRESETS } = localfuzzer;
 
 describe('ghostyle-fuzz core: randomness', () => {
    it('mulberry32 repeats for a seed and stays in [0, 1)', () => {
@@ -220,7 +223,42 @@ describe('ghostyle-fuzz core: recipe and Ghostyle source', () => {
       expect(ghostyleId({ name: 'six-thin-lines' }, 1058)).toBe('fuzz-six-thin-lines-1058');
       expect(ghostyleId({ name: 'My Recipe_2' }, 7)).toBe('fuzz-my-recipe-2-7');
       expect(ghostyleId({ name: '' }, 7)).toBe('fuzz-trial-7');
-      expect(ghostyleId({ name: 'x'.repeat(80) }, 7)).toHaveLength(64);
+      expect(ghostyleId({ name: 'six-thin-lines' }, 1)).toBe('fuzz-six-thin-lines-1');
+      expect(ghostyleId({ name: 'x'.repeat(80) }, 7)).toMatch(/^fuzz-x{57}-7$/);
+   });
+
+   it('writes the options that change the strokes of a recipe in the id', () => {
+      const id = (options, seed = 1) => ghostyleId(normaliseRecipe({ name: 'three-bands', ...options }), seed);
+      expect(id({ pairedSeeds: true })).toBe('fuzz-three-bands-1');
+      expect(id({ color: 'white' })).toBe('fuzz-three-bands-white-1');
+      expect(id({ color: '#000' })).toBe('fuzz-three-bands-black-1');
+      expect(id({ color: '#ff0000' })).toBe('fuzz-three-bands-ff0000-1');
+      expect(id({ overlap: false })).toBe('fuzz-three-bands-no-overlap-1');
+      expect(id({ overlap: false, zones: ['eyes'] })).toBe('fuzz-three-bands-no-overlap-eyes-1');
+      expect(id({ zones: ['forehead', 'nose-cheeks', 'mouth-chin'] })).toBe('fuzz-three-bands-no-eyes-1');
+      expect(id({ zones: ['eyes', 'nose-cheeks'] })).toBe('fuzz-three-bands-eyes-nose-cheeks-1');
+      // The name of a bundled recipe has the option already.
+      expect(id({ name: 'three-bands-white', color: 'white' })).toBe('fuzz-three-bands-white-1');
+      expect(id({ name: 'three-bands-no-overlap', overlap: false })).toBe('fuzz-three-bands-no-overlap-1');
+      // A long name is cut. The options and the seed stay.
+      const long = id({ name: 'x'.repeat(40), color: '#123456', overlap: false, zones: ['nose-cheeks', 'mouth-chin'] }, 4294967295);
+      expect(long).toMatch(/^fuzz-x+-123456-no-overlap-nose-cheeks-mouth-chin-4294967295$/);
+      expect(ID_PATTERN.test(long)).toBe(true);
+   });
+
+   it('gives each trial of a preset its own id', () => {
+      const recipe = (name) => JSON.parse(readFileSync(resolve('scripts-dev/ghostyle-fuzz/recipes', name), 'utf8'));
+      for (const { plan } of Object.values(PRESETS)) {
+         const ids = plan.cells.flatMap((cell) => {
+            const options = {
+               ...(cell.color && { color: cell.color }), ...(cell.noOverlap && { overlap: false }),
+               ...(cell.zones && { zones: cell.zones }), ...(cell.paired && { pairedSeeds: true }),
+            };
+            const full = normaliseRecipe({ ...options, ...recipe(cell.recipe) });
+            return Array.from({ length: cell.trials }, (_, k) => ghostyleId(full, cell.seed + k));
+         });
+         expect(new Set(ids).size).toBe(ids.length);
+      }
    });
 });
 

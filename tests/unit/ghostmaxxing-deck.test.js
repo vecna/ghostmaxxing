@@ -76,6 +76,18 @@ describe('createDeck', () => {
       expect(empty.current().id).toBe('x');
    });
 
+   it('gives an entry another id in the same position', () => {
+      const deck = createDeck([entry('a'), entry('b'), entry('c')]);
+      deck.goTo('b');
+      expect(deck.rename('b', 'new')).toBe(true);
+      expect(deck.list().map(item => item.id)).toEqual(['a', 'new', 'c']);
+      expect(deck.current().id).toBe('new');
+      expect(deck.has('b')).toBe(false);
+      expect(deck.get('new')).toBe(deck.current());
+      expect(deck.rename('new', 'a')).toBe(false);
+      expect(deck.rename('missing', 'd')).toBe(false);
+   });
+
    it('handles an empty deck', () => {
       const deck = createDeck();
       expect(deck.current()).toBeNull();

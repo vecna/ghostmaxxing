@@ -30,7 +30,8 @@
  */
 import { initI18n, t } from '../i18n.js';
 import { DETECTOR_OPTIONS } from '../config.js';
-import { stringifyGhostyle, validateGhostyle } from '../ghostyle-format.mjs';
+import { ID_PATTERN, stringifyGhostyle, validateGhostyle } from '../ghostyle-format.mjs';
+import { renumberGhostyleId } from '../ghostyle-id.mjs';
 import { createApproximateDetector, createFaceDetector, loadFaceMesh, openCamera } from '../workshop/media.js';
 import { detectInTwoPasses, updateFaceCheck } from '../face-check.mjs';
 import { copySnapshot } from '../workshop/snapshot.js';
@@ -46,6 +47,7 @@ import {
 } from './occlusion.js';
 import { directionOf, headPose, meanPose } from './pose.js';
 import { compositeFrame, createReadingSmoother, classifyReading, statusForDistance, MATCH_THRESHOLD } from './reading.js';
+import { publishGhostyle } from './publish.js';
 import { createResults } from './results.js';
 import { deriveGhostyle, estimateMs, runSearch } from './search.js';
 import { readShareLink } from './share.js';
@@ -220,6 +222,8 @@ export function initGhostmaxxing(logger = console) {
    let pendingSearch = null;
    const turnHintShown = new Set();
    const published = new Set();
+   /** True while a Ghostyle is sent. Its id can change. */
+   let publishing = false;
    let occlusion = { reference: null, fraction: 0, at: 0, indices: null };
 
    const bench = createBench({
@@ -555,7 +559,7 @@ export function initGhostmaxxing(logger = console) {
       byId('gx-name').textContent = entry?.id ?? '';
       byId('gx-count').textContent = deck.size ? (deck.index + 1) + ' / ' + deck.size : '';
       const own = entry?.source === 'session';
-      publishButton.disabled = !own || published.has(entry.id);
+      publishButton.disabled = !own || publishing || published.has(entry.id);
       publishButton.title = own ? '' : t('gx_publish_only_new');
    }
 
@@ -951,6 +955,7 @@ export function initGhostmaxxing(logger = console) {
       const { search, made } = pendingSearch;
       pendingSearch = null;
       searchPreview = null;
+      if (deck.has(made.id)) made.id = renumberGhostyleId(made.id, deck.has);
       const entry = { id: made.id, url: null, source: 'session', ghostyle: made, text: stringifyGhostyle(made) };
       deck.insertNext(entry);
       results.setImages(made.id, search.best.distances, search.best.coverage);
@@ -1027,20 +1032,56 @@ export function initGhostmaxxing(logger = console) {
       setTimeout(() => URL.revokeObjectURL(anchor.href), 1000);
    }
 
-   /** Sends a Ghostyle made in this session for a review. */
+   /**
+    * Gives a Ghostyle of this session another id: in its file, in the results
+    * and in the Ghostyles that were made from it.
+    * @param {object} entry Deck entry.
+    * @param {string} id New id.
+    * @returns {object} The Ghostyle with its new id.
+    */
+   function renameEntry(entry, id) {
+      const old = entry.id;
+      deck.rename(old, id);
+      results.rename(old, id);
+      entry.ghostyle.id = id;
+      entry.text = stringifyGhostyle(entry.ghostyle);
+      for (const child of deck.list()) {
+         if (child.source !== 'session' || child.ghostyle.generator.parent !== old) continue;
+         child.ghostyle.generator.parent = id;
+         child.text = stringifyGhostyle(child.ghostyle);
+      }
+      if (pendingSearch?.made.generator.parent === old) pendingSearch.made.generator.parent = id;
+      if (active?.id === old) {
+         active.id = id;
+         root.dataset.activeGhostyle = id;
+         writeStored(localStorage, LAST_KEY, id);
+      }
+      showPosition();
+      if (!byId('gx-sheet-info').hidden) renderInfo();
+      if (!byId('gx-sheet-ranking').hidden) renderRanking();
+      return entry.ghostyle;
+   }
+
+   /** Sends a Ghostyle made in this session for a review. If its id is in use, the Ghostyle gets another number. */
    async function publish() {
       const entry = deck.current();
-      if (entry?.source !== 'session' || published.has(entry.id)) return;
+      if (entry?.source !== 'session' || publishing || published.has(entry.id)) return;
+      publishing = true;
       publishButton.disabled = true;
       notice(t('gx_publish_sending'), true);
       try {
-         await api.submit(entry.ghostyle);
+         const sent = await publishGhostyle(entry.ghostyle, {
+            submit: api.submit,
+            rename: id => renameEntry(entry, id),
+            taken: deck.has,
+         });
          published.add(entry.id);
-         notice(t('gx_publish_sent'), true);
+         notice(t(sent.renamed ? 'gx_publish_renamed' : 'gx_publish_sent', { name: sent.id }), true);
       } catch (error) {
          logger.warn('The Ghostyle could not be sent', error);
          notice(t(error.code === 'id_in_use' ? 'gx_publish_in_use' : 'gx_publish_error'), true);
       }
+      publishing = false;
       showPosition();
    }
 
@@ -1082,7 +1123,7 @@ export function initGhostmaxxing(logger = console) {
       const input = byId('gx-find-id');
       const status = byId('gx-find-status');
       const id = input.value.trim().toLowerCase();
-      if (!/^[a-z0-9][a-z0-9-]{1,62}[a-z0-9]$/.test(id)) {
+      if (!ID_PATTERN.test(id)) {
          status.textContent = t('gx_find_invalid');
          return;
       }

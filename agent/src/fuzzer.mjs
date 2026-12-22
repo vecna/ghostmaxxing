@@ -108,8 +108,8 @@ export function createFuzzerClient(options = {}) {
       fileUrl: (job, relativePath) => `${baseUrl}/jobs/${job.id}/files/${job.atlasDirName}/${relativePath}`,
       reportUrl: (job) => `${baseUrl}/jobs/${job.id}/files/${job.atlasDirName}/report.html`,
       /** Writes files of one Ghostyle below the output folder. Returns the paths. */
-      saveFiles(jobId, files) {
-         const folder = path.join(outputDir, String(jobId).replace(/[^\w-]/g, '_'));
+      saveFiles(folders, files) {
+         const folder = path.join(outputDir, ...folders.map((name) => String(name).replace(/[^\w-]/g, '_')));
          mkdirSync(folder, { recursive: true });
          return files.map(({ name, buffer }) => {
             const target = path.join(folder, path.basename(name));

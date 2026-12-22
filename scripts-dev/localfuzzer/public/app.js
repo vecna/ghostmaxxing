@@ -248,7 +248,7 @@ function renderCell(c, i) {
 function setupSettings() {
    $('addCell').addEventListener('click', () => {
       const last = state.plan.cells[state.plan.cells.length - 1];
-      state.plan.cells.push({ ...JSON.parse(JSON.stringify(state.info.cellDefaults)), name: `cell-${state.plan.cells.length + 1}`, seed: last ? last.seed : 1000 });
+      state.plan.cells.push({ ...JSON.parse(JSON.stringify(state.info.cellDefaults)), name: `cell-${state.plan.cells.length + 1}`, seed: last ? last.seed : state.info.cellDefaults.seed });
       renderSettings(); markCustom();
    });
    $('gpu').addEventListener('change', (e) => { state.plan.gpu = e.target.checked; markCustom(); });

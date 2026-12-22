@@ -31,6 +31,7 @@ To use a tool, read the [guides](/docs/). To change the code, start with [Develo
 A Ghostyle is a JSON file with an entry in `ghostyles.json`. It lists shapes on the points of the MediaPipe face mesh. The tools run no code from a Ghostyle.
 
 - [`ghostyle-format`](module-ghostyle-format.html) checks a file, resolves the points and paints the shapes on the UV texture;
+- [`ghostyle-id`](module-ghostyle-id.html) makes the id of a new Ghostyle, from two words and a number;
 - [`ghostyle3d-uv-renderer`](module-ghostyle3d-uv-renderer.html) puts the texture on the face in each frame and keeps the eyes and the mouth clear;
 - [`face-paint-mesh`](module-face-paint-mesh.html) gives the eye and mouth openings.
 

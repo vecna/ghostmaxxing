@@ -108,6 +108,20 @@ export function createDeck(initial = []) {
          return true;
       },
       /**
+       * Gives an entry another id. Its position stays the same.
+       * @param {string} id Id of the entry.
+       * @param {string} newId New id. It must not be in the deck.
+       * @returns {boolean} Whether the id changed.
+       */
+      rename(id, newId) {
+         const entry = byId.get(id);
+         if (!entry || !newId || byId.has(newId)) return false;
+         byId.delete(id);
+         entry.id = newId;
+         byId.set(newId, entry);
+         return true;
+      },
+      /**
        * Makes a named entry current.
        * @param {string} id Entry identifier.
        * @returns {?DeckEntry} The entry, or null when it is not in the deck.

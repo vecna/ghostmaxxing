@@ -5,8 +5,9 @@
  * Node for the unit tests.
  */
 import {
-   GHOSTYLE_FORMAT, GHOSTYLE_MESH, LIMITS, nearestPoint, randomGhostyleId, stringifyGhostyle,
+   GHOSTYLE_FORMAT, GHOSTYLE_MESH, LIMITS, nearestPoint, stringifyGhostyle,
 } from '../ghostyle-format.mjs';
+import { readableGhostyleId } from '../ghostyle-id.mjs';
 import { PALETTE } from './palette.js';
 import { NO_PAINT } from './regions.js';
 
@@ -159,7 +160,7 @@ export function extractPolygons({ size, labels, colours }, { removed = [], toler
  * @returns {object} A Ghostyle. Check it with `validateGhostyle` before use.
  */
 export function buildTransferGhostyle(polygons, uv, {
-   id = randomGhostyleId('transfer'),
+   id = readableGhostyleId('transfer'),
    created = new Date().toISOString().slice(0, 10),
 } = {}) {
    return {

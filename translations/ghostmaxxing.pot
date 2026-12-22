@@ -1784,9 +1784,15 @@ msgid "The Ghostyle could not be sent. Try again later."
 msgstr ""
 
 #. key: gx_publish_in_use
-#. it: Un Ghostyle pubblicato ha già questo id.
+#. it: Un altro Ghostyle ha questo id. Seleziona di nuovo Pubblica.
 #: lab-js/i18n.js
-msgid "A published Ghostyle has this id already."
+msgid "Another Ghostyle has this id. Select Publish again."
+msgstr ""
+
+#. key: gx_publish_renamed
+#. it: Inviato per una revisione. L’id era già in uso: il nuovo id è {name}.
+#: lab-js/i18n.js
+msgid "Sent for a review. The id was in use: the new id is {name}."
 msgstr ""
 
 #. key: gx_publish_only_new
