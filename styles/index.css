@@ -260,7 +260,7 @@ body {
    verdict: pink is --accent-spent, the reading did not get past the line;
    yellow is --accent-live, it did. Both sit on dark green, where tokens.css
    allows the pink. A lost face has no reading, so no dot: the bar itself
-   turns to stripes, the tape from the beta notice, and the words carry it.
+   has the no-face stripes of no-face.css, and the words carry it.
 
    The numbers are in the text as well as in the custom property: the
    property is placement, the text is what gets read. */
@@ -327,13 +327,7 @@ body {
 
 /* No face, no reading. The bar is striped and the dot is gone. */
 .story__meter--lost .story__meter-bar {
-    background: repeating-linear-gradient(
-        -45deg,
-        var(--gm-cream) 0,
-        var(--gm-cream) 5px,
-        transparent 5px,
-        transparent 10px
-    );
+    background: var(--gm-no-face);
 }
 
 .story__meter--lost .story__meter-bar::before,

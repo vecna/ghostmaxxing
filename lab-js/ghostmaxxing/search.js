@@ -20,14 +20,13 @@
  * cases the model does not match the face.
  */
 import { GHOSTYLE_FORMAT, GHOSTYLE_MESH, nearestPoint, randomGhostyleId, resolvePoint, validateGhostyle } from '../ghostyle-format.mjs';
+import { APP_VERSION } from '../version.mjs';
 import { MATCH_THRESHOLD, NEAR_MARGIN } from './reading.js';
 
 /** The searches, as `generator.method` writes them. */
 export const METHODS = Object.freeze(['less-paint', 'colours']);
 /** Rank of each status: a higher rank is a better result for the person. */
 export const STATUS_RANK = Object.freeze({ matched: 0, near: 1, far: 2, absent: 2 });
-/** Version of the search, written in `generator.version`. */
-export const SEARCH_VERSION = '1.0.0';
 /** A filled shape is made smaller by this factor around its centre. */
 export const SHRINK = 0.85;
 /** A line is made thinner by this factor. */
@@ -277,7 +276,7 @@ export function deriveGhostyle(parent, search, { seed, images, id = randomGhosty
       created,
       generator: {
          tool: 'ghostyle-showroom',
-         version: SEARCH_VERSION,
+         version: APP_VERSION,
          parent: parent.id,
          method: search.method,
          tests: search.tested,

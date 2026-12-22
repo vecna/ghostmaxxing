@@ -42,6 +42,8 @@
  * History:
  *   0.1.0  2026-12-19  First version: probe, measure, analyse, page. The face
  *                      set of version 0.1 is synthetic.
+ *
+ * From 1.5.0 this script has the version of the package: read CHANGELOG.md.
  */
 
 const fs = require('node:fs');
@@ -50,7 +52,7 @@ const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { chromium } = require('@playwright/test');
 
-const VERSION = '0.3.0';
+const { version: VERSION } = require('../package.json');
 const TOOL = `false-positives ${VERSION}`;
 const ROOT = path.resolve(__dirname, '..');
 const HARNESS_PATH = '/scripts-dev/false-positives/harness.html';

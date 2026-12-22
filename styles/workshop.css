@@ -58,7 +58,7 @@
   container-type: inline-size;
 }
 .match-segment[data-status="absent"] {
-  background: repeating-linear-gradient(135deg, var(--gm-tool-faint) 0 2px, var(--gm-tool-panel-raised) 2px 5px);
+  background: var(--gm-no-face);
 }
 @container (max-width: 19px) { .match-segment span { visibility: hidden; } }
 .workshop-visually-hidden {

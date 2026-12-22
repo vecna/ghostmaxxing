@@ -129,7 +129,7 @@ Then the MCP settings of a user become:
 }
 ```
 
-For each new version: change `version` in `package.json` and in `server.json` (two places), then run `npm publish` again.
+The MCP server has the version of the Ghostmaxxing repository. For each new version: run `npm version patch` in the repository root (it changes `package.json`, `package-lock.json` and `server.json` here), then run `npm publish` again in `agent/`.
 
 ### Step 2: list it in the MCP Registry
 

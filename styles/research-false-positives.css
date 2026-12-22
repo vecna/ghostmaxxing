@@ -35,11 +35,14 @@
 }
 
 .fp-figure { display: block; width: 100%; height: auto; }
-.fp-t { font-family: inherit; font-size: 13px; fill: #0a2540; }
-.fp-small { font-size: 11.5px; fill: #35526e; }
+.fp-t { font-family: inherit; font-size: 13px; fill: var(--gm-text); }
+.fp-small { font-size: 11.5px; fill: var(--gm-muted); }
 .fp-legend { font-size: 12px; }
 .fp-tile { font-size: 20px; font-weight: 700; }
-.fp-on-dark { fill: #fff1cf; }
+.fp-on-dark { fill: var(--gm-cream); }
+.fp-on-mid { fill: var(--gm-ink); }
+/* A text on the no-face stripes needs a ground. */
+.fp-on-stripes { fill: var(--gm-ink); paint-order: stroke; stroke: var(--gm-cream); stroke-width: 7px; stroke-linejoin: round; font-weight: 700; }
 
 /* Faces. Each generated image carries the "AI Gen" label of the project. */
 .fp-faces { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }

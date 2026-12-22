@@ -22,9 +22,9 @@
  * that can be published: sums and rates only.
  */
 
+import { APP_VERSION } from '../../lab-js/version.mjs';
 import { MATCH_THRESHOLD, euclidean, mulberry32 } from '../ghostyle-fuzz/fuzz-core.mjs';
 
-export const STATS_VERSION = '0.2.0';
 export const THRESHOLDS = [0.6, 0.55, 0.5, 0.45, 0.4];
 export const GALLERY_SIZES = [100, 1000, 10000, 100000, 1000000];
 export const HISTOGRAM = { min: 0, max: 1.4, step: 0.02 };
@@ -494,7 +494,7 @@ export function analyse(dataset, measurements, meta = {}) {
    const allRows = data.identities.flatMap((identity) => identity.images.map((img) => get(identity.id, img.key)));
    return {
       tool: meta.tool || null,
-      statsVersion: STATS_VERSION,
+      statsVersion: APP_VERSION,
       date: measurements.date,
       measuredWith: measurements.tool,
       dataset: { version: data.version, synthetic: data.synthetic, ...(data.format === 2 ? { format: 2, exportedAt: data.exportedAt } : {}) },

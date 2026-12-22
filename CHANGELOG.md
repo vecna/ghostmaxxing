@@ -2,6 +2,26 @@
 
 ## Unreleased
 
+- One version for the full package. The site, the Ghostyle Fuzzer, the browser
+  extension, the MCP server, the scripts, the visual styleguide and the
+  false-positive research had versions of their own (0.1.0 to 3.0.0). Now each
+  one has the version of `package.json`. `npm version patch|minor|major`
+  changes all the files, writes the heading here, and makes the commit and the
+  tag (`scripts-dev/sync-version.cjs`). `npm run validate:version` checks it.
+- "No face found" has one style: yellow and black stripes at 45 degrees
+  (`--gm-no-face`, `styles/no-face.css`, `lab-js/no-face.mjs`). The homepage
+  had cream stripes, the tools had grey stripes or a grey area, the fuzzer had
+  green. The visual styleguide has the rules.
+- Browser extension: the dark look of the tools, not the orange page. An error
+  is red, not yellow. The status has the no-face stripes when the tab shows no
+  face.
+- Ghostyle Fuzzer: the web screen and the report use the tokens and the bar of
+  the tools. There is one dark theme; the light theme is removed. The bar shows
+  the job that runs. A moved identity is green and a lost face has the no-face
+  stripes. On paper, the report keeps a white ground. Fixed: the bars of the
+  results table were a thin line at the right.
+- False-positive research: the figures use the tokens. The three colours of
+  the Ghostyles do not change yet.
 - Ghostyle Transfer has a new method. It compares the two photos in OKLab on
   the UV map, with a search around each sample, and corrects the exposure,
   the white balance and the contrast of the painted photo. The paint has

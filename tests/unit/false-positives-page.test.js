@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import * as figures from '../../scripts-dev/false-positives/figures.mjs';
 import {
@@ -55,10 +56,10 @@ const build = (real) => {
 const section = (html, id) => { const start = html.indexOf(`<section id="${id}">`); return html.slice(start, html.indexOf('</section>', start)); };
 const pictures = (html) => [...html.matchAll(/<img [^>]*src="([^"]+)"/g)].map((m) => m[1]);
 
-describe('false-positives method page, version 0.2', () => {
+describe('false-positives method page', () => {
    it('tells a volunteer what happens to the pictures, also when there is no result with real persons', () => {
       const html = build(null);
-      expect(html).toContain('research · version 0.2');
+      expect(html).toContain(`research · version ${JSON.parse(readFileSync('package.json', 'utf8')).version}`);
       const take = section(html, 'take-part');
       expect(take).toContain('18 or older');
       expect(take).toContain('for this research and for nothing else');

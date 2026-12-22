@@ -17,7 +17,7 @@ Silicon.</li>
           </ul>
           <p>Release tags follow the Git tag: <code>v1.2.3</code> publishes <code>:1.2.3</code>, <code>:1.2</code>, and
           <code>:latest</code>. Branch builds publish their branch tag, such as <code>:main</code> or
-          <code>:fuzzer</code>. Do not move a release tag; publish a new patch version.</p>
+          <code>:fuzzer</code>. Do not move a release tag; publish a new patch version with <code>npm version patch</code>: it makes the tag.</p>
           <h2 id="what-the-image-contains">What the image contains</h2>
           <p>The base is <code>node:24-bookworm-slim</code>. The image adds:</p>
           <ul>

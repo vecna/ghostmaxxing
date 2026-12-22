@@ -42,7 +42,7 @@ Publish measurements before quoting estimates on the homepage.
 
 **Statement to test:** a face at a distance of about 0.5 from its saved face is, in a large gallery, nearer to a different person.
 
-**Status:** the method page is version 0.2. It has the results of the generated faces (face set version 0.1), the description of how a volunteer gives pictures of the face, and a section for the results of real persons that is empty until 10 persons or more took part. Version 0.1 was done with generated faces only. The method, the numbers and the limits are in `/research-false-positives.html`. The page is not in the menu and not in the sitemap. The face set and the results are in the backend repository: `gstmxx-backend`, `storage/research/false-positives/v0.1/`. The backend serves the pictures of the page at `/api/research/false-positives/v0.1/`. Do not put a number of version 0.1 on another public page: the generated faces are more alike than real faces.
+**Status:** the method page has the results of the generated faces (face set version 0.1), the description of how a volunteer gives pictures of the face, and a section for the results of real persons that is empty until 10 persons or more took part. Version 0.1 was done with generated faces only. The method, the numbers and the limits are in `/research-false-positives.html`. The page is not in the menu and not in the sitemap. The face set and the results are in the backend repository: `gstmxx-backend`, `storage/research/false-positives/v0.1/`. The backend serves the pictures of the page at `/api/research/false-positives/v0.1/`. Do not put a number of version 0.1 on another public page: the generated faces are more alike than real faces.
 
 **Experiment to do:**
 

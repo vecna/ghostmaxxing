@@ -38,6 +38,7 @@ Related-project generation lives beside its data in `projects/`, mirroring the e
 
 - `install-client-interface.cjs` — copies the runtime web app files into a sibling backend/client-interface target directory. It is a packaging/install script used to prepare a client interface bundle for a backend deployment or local integration target.
 
+- `sync-version.cjs` — gives each file of the repository the version of `package.json`. `npm version patch|minor|major` runs it (`version` in `package.json`), and it writes the heading of the release in `CHANGELOG.md`. `npm run validate:version` checks the files and refuses a script that has a version of its own. `tests/unit/version.test.js` runs the same check.
 - `static-server.cjs` — dependency-free static file server (node:http) for the repository. `npm start`, `npm run serve` and the Playwright e2e web server run it as a CLI; `lab-capture.cjs`, `video-loader.cjs` and `capture-doc-screenshots.cjs` start it on a free port through `startStaticServer()`. GET/HEAD only, `Cache-Control: no-store`, byte ranges for video seeking, no directory listings, binds to 127.0.0.1 unless `--host` says otherwise.
 
 - `test-upload-consent-post.cjs` — sends a multipart upload request that mirrors the app's consented clip upload flow. It is a local debugging aid for checking the backend upload endpoint, payload shape, and consent metadata without needing to trigger the browser UI.

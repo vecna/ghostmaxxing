@@ -36,6 +36,11 @@ echo "guards"
 [ "$(curl -s -o /dev/null -w '%{http_code}' -H 'Host: evil.example' "$B/api/info")" = 421 ] || fail "Host guard"
 [ "$(curl -s -o /dev/null -w '%{http_code}' -X DELETE "$B/api/jobs/x")" = 403 ] || fail "custom-header guard"
 
+echo "page"
+for f in / /style.css /styles/tokens.css /styles/tool-bar.css /styles/vendor/atkinson.css /images/logo/mark-small-ondark.svg; do
+   curl -fsS -o /dev/null "$B$f" || fail "the page needs $f"
+done
+
 echo "upload"
 UP=$(curl -fsS -X PUT "${H[@]}" --data-binary @"$VIDEO" "$B/api/upload?name=$(basename "$VIDEO")" | json "d['uploadId']")
 

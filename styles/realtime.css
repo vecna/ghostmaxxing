@@ -61,7 +61,6 @@
   --rt-event-measuring: var(--gm-tool-green);
   --rt-quality-outside: color-mix(in srgb, var(--gm-bg) 22%, transparent);
   --rt-quality-light: color-mix(in srgb, var(--gm-tool-yellow) 20%, transparent);
-  --rt-quality-no-face: color-mix(in srgb, var(--gm-tool-grey) 26%, transparent);
   --rt-guide: var(--gm-tool-text);
 
   --rt-surface: color-mix(in srgb, var(--gm-tool-ground) 52%, transparent);
@@ -327,7 +326,7 @@
 
 .quality-swatch--outside { background: var(--rt-quality-outside); }
 .quality-swatch--lighting { background: var(--rt-quality-light); }
-.quality-swatch--no-face { background: var(--rt-quality-no-face); }
+.quality-swatch--no-face { background: var(--gm-no-face-fine); }
 
 
 /* --- Graph: virtualised scroll ---------------------------------------------
@@ -478,7 +477,7 @@
 #status-swatch[data-quality="valid"] { background: var(--gm-tool-text); }
 #status-swatch[data-quality="outside-guide"] { background: var(--gm-bg); }
 #status-swatch[data-quality="lighting"] { background: var(--gm-tool-yellow); }
-#status-swatch[data-quality="no-face"] { background: var(--gm-tool-faint); }
+#status-swatch[data-quality="no-face"] { background: var(--gm-no-face-fine); }
 
 #status-pill.is-warn {
   color: var(--gm-tool-text);

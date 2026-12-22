@@ -25,6 +25,7 @@ on:
       - scripts-dev/ghostyle-fuzz.cjs
       - scripts-dev/ghostyle-fuzz/**
       - lab-js/**
+      - styles/**
       - data/**
       - package.json
       - package-lock.json

@@ -6,20 +6,24 @@
  *
  * The colours are fixed for each thing, on the cream surface of the page:
  * own distance, other distance, and one colour for each Ghostyle in the order
- * of results.ghostyles. The set passes the colour-vision checks for adjacent
- * pairs. Text uses the text colours of the site, not the colour of a series.
+ * of results.ghostyles. They are the tokens of styles/tokens.css; the three
+ * colours of the Ghostyles have no token yet. "No face found" has the no-face
+ * stripes. Text uses the text colours of the site, not the colour of a series.
  */
 
+import { noFaceSvgPattern } from '../../lab-js/no-face.mjs';
+
 export const COLOURS = {
-   surface: '#fff1cf',
-   text: '#0a2540',
-   muted: '#35526e',
-   grid: '#e6d5ac',
-   own: '#0f8a63',
-   other: '#c2480d',
+   surface: 'var(--gm-cream)',
+   text: 'var(--gm-text)',
+   muted: 'var(--gm-muted)',
+   grid: 'var(--gm-border)',
+   own: 'var(--gm-green-soft)',
+   other: 'var(--gm-bg-deep)',
    ghostyles: ['#6a4bc4', '#0e8fb0', '#b02a7a'],
-   noMatch: '#8c8672',
-   noFace: '#cfc3a0',
+   noMatch: 'var(--gm-tool-faint)',
+   /** In a figure. In the page, the token --gm-no-face-fine. */
+   noFace: 'url(#fp-no-face)',
 };
 
 const W = 720;
@@ -108,7 +112,7 @@ export function outcomeBars(rows, { label }) {
    const rowH = 38;
    const pw = W - m.l - m.r;
    const height = m.t + rows.length * rowH + 26;
-   let body = legend(parts, m.l, 14);
+   let body = `<defs>${noFaceSvgPattern('fp-no-face', 4)}</defs>${legend(parts, m.l, 14)}`;
    rows.forEach((row, r) => {
       const y0 = m.t + r * rowH;
       body += text(m.l - 12, y0 + 16, row.name, { anchor: 'end' });
@@ -118,7 +122,7 @@ export function outcomeBars(rows, { label }) {
          const w = share * pw;
          if (w > 0) {
             body += `<rect x="${n(cursor + 1)}" y="${y0}" width="${n(Math.max(0.5, w - 2))}" height="24" rx="2" fill="${part.colour}"><title>${escapeXml(`${row.name}: ${part.name} ${percent(share)}`)}</title></rect>`;
-            if (w > 52) body += text(cursor + w / 2, y0 + 16, percent(share), { anchor: 'middle', cls: `fp-t fp-small ${part.key === 'noFace' ? '' : 'fp-on-dark'}` });
+            if (w > 52) body += text(cursor + w / 2, y0 + 16, percent(share), { anchor: 'middle', cls: `fp-t fp-small ${{ correct: 'fp-on-dark', noFace: 'fp-on-stripes' }[part.key] || 'fp-on-mid'}` });
          }
          cursor += w;
       }

@@ -49,6 +49,8 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const FUZZ_CLI = path.join(ROOT, 'scripts-dev', 'ghostyle-fuzz.cjs');
 const RECIPES_DIR = path.join(ROOT, 'scripts-dev', 'ghostyle-fuzz', 'recipes');
 const PUBLIC_DIR = path.join(__dirname, 'public');
+/** The files of the site that the page uses, at the same paths as on the site. Fonts, tokens, bar and mark: nothing more. */
+const SHARED_FILES = /^\/(?:styles\/(?:tokens|tool-bar)\.css|styles\/vendor\/(?:[a-z-]+\.css|fonts\/[a-z0-9-]+\.woff2)|images\/logo\/mark-small-ondark\.svg)$/;
 const PORT = Number(process.env.LOCALFUZZER_PORT || 11111);
 const HOST = process.env.LOCALFUZZER_HOST || '127.0.0.1';
 const DATA = path.resolve(process.env.LOCALFUZZER_DATA || path.join(ROOT, 'scratch', 'localfuzzer'));
@@ -653,7 +655,7 @@ function cancelJob(job) {
 // HTTP
 // ---------------------------------------------------------------------------
 
-const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.svg': 'image/svg+xml', '.csv': 'text/csv; charset=utf-8', '.txt': 'text/plain; charset=utf-8', '.log': 'text/plain; charset=utf-8', '.ndjson': 'application/x-ndjson', '.mp4': 'video/mp4', '.ico': 'image/x-icon' };
+const MIME = { '.woff2': 'font/woff2', '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.svg': 'image/svg+xml', '.csv': 'text/csv; charset=utf-8', '.txt': 'text/plain; charset=utf-8', '.log': 'text/plain; charset=utf-8', '.ndjson': 'application/x-ndjson', '.mp4': 'video/mp4', '.ico': 'image/x-icon' };
 
 function send(res, status, body, headers = {}) {
    const isJson = typeof body !== 'string' && !Buffer.isBuffer(body);
@@ -975,6 +977,7 @@ function handle(req, res) {
       return;
    }
    if (p === '/' || p === '/index.html') { serveFile(res, path.join(PUBLIC_DIR, 'index.html')); return; }
+   if (SHARED_FILES.test(p)) { serveFile(res, path.join(ROOT, p)); return; }
    const file = inside(PUBLIC_DIR, p.slice(1));
    if (file) { serveFile(res, file); return; }
    fail(res, 404, 'not found');

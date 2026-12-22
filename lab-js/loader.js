@@ -8,6 +8,7 @@
  */
 
 import { applyI18n, initI18n, setupLocaleSelect, t } from './i18n.js';
+import { noFacePattern } from './no-face.mjs';
 import { createVideoAnalysisController } from './video-loader/controller.js';
 import {
    applyEditorialCommand,
@@ -404,11 +405,20 @@ function drawTimeline(session) {
       else context.lineTo(px, py);
    });
    context.stroke();
+   // No face: the no-face stripes, from the sample to the next one.
+   context.fillStyle = noFacePattern(context, 3);
+   timelineSamples.forEach((sample, index) => {
+      if (sample.facePresent) return;
+      const from = x(sample.mediaTime);
+      const to = index + 1 < timelineSamples.length ? x(timelineSamples[index + 1].mediaTime) : from + 4;
+      context.fillRect(from, lanes.presence.top + 1, Math.max(2, to - from), lanes.presence.height - 2);
+   });
    for (const sample of timelineSamples) {
-      context.fillStyle = sample.comparable ? '#86e2b2' : sample.facePresent ? '#f0c24a' : '#b7aa98';
+      if (!sample.facePresent) continue;
+      context.fillStyle = sample.comparable ? '#86e2b2' : '#f0c24a';
       const py = lanes.presence.top + (sample.comparable
          ? 7
-         : sample.facePresent ? lanes.presence.height / 2 : lanes.presence.height - 7);
+         : lanes.presence.height / 2);
       context.beginPath();
       context.arc(x(sample.mediaTime), py, 2.25, 0, Math.PI * 2);
       context.fill();

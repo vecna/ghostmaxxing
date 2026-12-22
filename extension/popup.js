@@ -75,9 +75,10 @@ function persist() {
 // The page
 // ---------------------------------------------------------------------------
 
-function say(text, isError = false) {
+function say(text, isError = false, isNoFace = false) {
    el.status.textContent = text;
    el.status.classList.toggle('is-error', isError);
+   el.status.classList.toggle('is-no-face', isNoFace);
 }
 
 const angle = (value) => `${value > 0 ? '+' : ''}${Math.round(value)}°`;
@@ -185,7 +186,7 @@ async function look() {
       }
       if (state.note) return;
       if (state.found.some(Boolean)) say('Select a face to keep it. Keep the faces of one actor only.');
-      else if (!faces.length) say('No face in this tab now. Play the film.');
+      else if (!faces.length) say('No face in this tab now. Play the film.', false, true);
       else if (sorted.small === faces.length) say('The face is too small. Make the video larger.');
       else if (sorted.crowded) say('Two faces are too near. Wait for a picture with one face.');
       else say('You have this head position. Wait for the actor to turn.');

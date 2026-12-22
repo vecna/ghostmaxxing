@@ -37,6 +37,8 @@
  *                      and materialises the top (Playwright's own SIGINT
  *                      handler used to close the browser first). Recipes
  *                      without the new keys keep their 1.0.0 hash and trials.
+ *
+ * From 1.5.0 this script has the version of the package: read CHANGELOG.md.
  */
 
 const crypto = require('node:crypto');
@@ -49,7 +51,7 @@ const { pathToFileURL } = require('node:url');
 const { chromium } = require('@playwright/test');
 const { buildReportHtml } = require('./ghostyle-fuzz/report.cjs');
 
-const VERSION = '1.4.0';
+const { version: VERSION } = require('../package.json');
 const TOOL = `ghostyle-fuzz ${VERSION}`;
 const ROOT = path.resolve(__dirname, '..');
 const HARNESS_PATH = '/scripts-dev/ghostyle-fuzz/harness.html';

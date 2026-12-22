@@ -22,6 +22,8 @@
  * dimension cap after ~45 minutes and hold ~30MB on the way there.
  */
 
+import { noFacePattern } from '../no-face.mjs';
+
 const GAP_BLOCK_PX = 30;
 const EVENT_BLOCK_PX = 24;
 const AXIS_STRIP_PX = 17;
@@ -242,10 +244,12 @@ export function createGraph(options) {
       eventMeasuring: token(canvasEl, '--rt-event-measuring', '#86e2b2'),
       outsideGuide: token(canvasEl, '--rt-quality-outside', 'rgba(242,106,27,0.22)'),
       lighting: token(canvasEl, '--rt-quality-light', 'rgba(240, 194, 74,0.20)'),
-      noFace: token(canvasEl, '--rt-quality-no-face', 'rgba(183,170,152,0.26)'),
+      noFace: noFacePattern(ctx, 4),
     };
 
     const scrollTop = scrollEl.scrollTop;
+    // The stripes move with the samples.
+    if (typeof DOMMatrix === 'function') colors.noFace?.setTransform?.(new DOMMatrix([1, 0, 0, 1, 0, -scrollTop]));
     const plotWidth = viewportW - PAD_LEFT - GUTTER_RIGHT;
 
     ctx.clearRect(0, 0, viewportW, viewportH);

@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
+import { APP_VERSION } from '../../lab-js/version.mjs';
 import { resolvePoint, validateGhostyle } from '../../lab-js/ghostyle-format.mjs';
 import {
    colourVariant, createRng, deriveGhostyle, estimateMs, isBetter, keepsEffect, lessPaintVariant,
@@ -135,7 +136,7 @@ describe('search', () => {
       const made = deriveGhostyle(GHOSTYLE, search, { seed: 2, images: 2, id: 'showroom-abc12345', created: '2026-12-21' });
       expect(validateGhostyle(made)).toEqual({ ok: true, errors: [] });
       expect(made.generator).toEqual({
-         tool: 'ghostyle-showroom', version: '1.0.0', parent: 'fuzz-test-1', method: 'less-paint',
+         tool: 'ghostyle-showroom', version: APP_VERSION, parent: 'fuzz-test-1', method: 'less-paint',
          tests: search.tested, kept: search.accepted, images: 2, seed: 2,
       });
       expect(made.measured).toMatchObject({ tool: 'ghostyle-showroom', escape_rate: 1, threshold: 0.6, images: 2 });

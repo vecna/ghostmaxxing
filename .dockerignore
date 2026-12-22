@@ -8,6 +8,8 @@
 !data/
 !lab-js/
 !scripts-dev/
+!styles/
+!images/logo/
 !tutorials/
 !translations/
 !docker/

@@ -26,6 +26,7 @@ The architecture is described in the header comment of `styles/styles.css`: ever
 - `chrome.css` — the shared site header/footer chrome, including the common navigation structure and framing for content pages.
   - Loaded by: `styles.css`
 
+- `no-face.css` — the no-face stripes, yellow and black at 45 degrees: the detector found no face. Classes `.gm-no-face`, `.gm-no-face--fine` and `.gm-no-face-frame`. The values are in `tokens.css`, section 6; a canvas and an SVG figure use `lab-js/no-face.mjs`. Do not use the stripes for a different meaning.
 - `tool-bar.css` — the bar at the top of the six tools: the mark, the reading or the name of the tool, its state, its controls. The bar has no link to a different tool.
   - Loaded by: `styles.css`
 

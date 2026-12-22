@@ -21,8 +21,8 @@ const path = require('node:path');
 const ROOT = path.resolve(__dirname, '..', '..');
 const CHROME_SOURCE = path.join(ROOT, 'data-protection.html');
 const SITE = 'https://ghostmaxxing.vecna.eu';
-/** Version of the method page. The synthetic face set has its own version. */
-const PAGE_VERSION = '0.2';
+/** The method page has the version of the package. The synthetic face set has its own version. */
+const { version: PAGE_VERSION } = require('../../package.json');
 /** Days before the backend deletes pictures that nobody accepted: PENDING_DAYS in gstmxx-backend, lib/face-sets.js. */
 const PENDING_DAYS = 30;
 const faceSet = require('../localfuzzer/face-set-core.cjs');
@@ -410,7 +410,7 @@ ${takePart}
                 <li style="--fp-key:${COLOURS.own}"><strong>Correct person</strong>: the nearest template is the template of the same identity.</li>
                 <li style="--fp-key:${COLOURS.other}"><strong>Wrong person</strong>: the nearest template is the template of a different identity. This is a false positive.</li>
                 <li style="--fp-key:${COLOURS.noMatch}"><strong>No match</strong>: all the templates are above the threshold.</li>
-                <li style="--fp-key:${COLOURS.noFace}"><strong>No face found</strong>: the detector finds no face, thus there is no descriptor.</li>
+                <li style="--fp-key:var(--gm-no-face-fine)"><strong>No face found</strong>: the detector finds no face, thus there is no descriptor.</li>
               </ul>
             </section>
 

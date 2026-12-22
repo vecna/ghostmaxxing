@@ -79,6 +79,10 @@ const GROUPS = [
     paths: [/^scripts-dev\/ghostyle-fuzz/, /^scripts-dev\/localfuzzer\//],
   },
   { id: 'extension', name: 'Browser extension', kind: 'tool', paths: [/^extension\//] },
+  {
+    id: 'false-positives', name: 'False-positive research', kind: 'pages',
+    entries: ['research-false-positives.html', 'scripts-dev/false-positives/figures.mjs', 'scripts-dev/false-positives/page.cjs', 'scripts-dev/false-positives/harness.html'],
+  },
   { id: 'site-pages', name: 'Site pages', kind: 'pages', entries: 'other-root-html' },
   { id: 'documentation', name: 'Documentation and script map', kind: 'pages', paths: [/^docs-src\//, /^codemap\//, /^styles\/docs\.css$/] },
   { id: 'images', name: 'Images and illustrations', kind: 'assets', paths: [/^images\//, /^illustrations\//, /^web-files\//] },

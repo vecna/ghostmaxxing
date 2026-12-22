@@ -186,17 +186,27 @@
   /* The height of the bar at the top of each tool (tool-bar.css). */
   --gm-tool-bar-height: 42px;
 
-  /* The four colours of a result (docs/understand/#colours). They work as a
+  /* The three colours of a result (docs/understand/#colours). They work as a
      traffic light for the person who tests a pattern:
        red     the distance is 0.60 or below: a match. The pattern failed
        yellow  above 0.60 and not above 0.65: near the match threshold. Attention
        green   above 0.65: no match. The pattern works in this test
-       grey    no face found: there is no distance
+     No face found is not a colour: it has the stripes of section 6.
      Red is not pink: pink is the primary action, red is a negative result.
      The tools also use them for other cues (focus ring, local operation).
      The pass on each tool gives those cues their own names. */
   --gm-tool-red: #ff8b82;
   --gm-tool-yellow: var(--gm-yellow);
   --gm-tool-green: #86e2b2;
+  /* Not known yet, or not measured. */
   --gm-tool-grey: #b7aa98;
+
+
+  /* --- 6. No face found ---------------------------------------------------
+     Yellow and black stripes at 45 degrees, on the site pages and in the
+     tools. The one meaning is: the detector found no face, thus there is no
+     distance. Do not use them for a warning or for decoration. The classes
+     are in no-face.css. The fine stripes are for a mark smaller than 16px. */
+  --gm-no-face: repeating-linear-gradient(-45deg, var(--gm-yellow) 0 4px, var(--gm-ink) 4px 8px);
+  --gm-no-face-fine: repeating-linear-gradient(-45deg, var(--gm-yellow) 0 2px, var(--gm-ink) 2px 4px);
 }

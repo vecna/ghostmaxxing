@@ -1,21 +1,36 @@
 /* Popup of the Ghostmaxxing research extension.
  *
- * The colours are the tokens of styles/tokens.css. The size is fixed and the
- * page never scrolls: a row of 4 faces that wait, and 2 rows of 4 pictures. */
+ * The look of the tools: dark green, one bar at the top, a line around each
+ * panel. The colours are the tokens of styles/tokens.css, with the same names
+ * and the same values: a unit test compares them. The bar has the measures of
+ * styles/tool-bar.css. The size is fixed and the page never scrolls: a row of
+ * 4 faces that wait, and 2 rows of 4 pictures. */
 
 :root {
-    --gm-bg: rgb(242, 106, 27);
-    --gm-ink: #0a0a08;
+    --gm-green-night: #061f1a;
+    --gm-green-deep: rgb(7, 46, 38);
+    --gm-green: #0b4a3c;
+    --gm-green-soft: #2f7a5c;
     --gm-cream: rgb(255, 241, 207);
+    --gm-ink: #0a0a08;
     --gm-pink: #ff5f8f;
     --gm-yellow: #f0c24a;
-    --gm-green: #0b4a3c;
-    --gm-green-deep: rgb(7, 46, 38);
+    --gm-tool-ground: var(--gm-green-night);
+    --gm-tool-panel: var(--gm-green-deep);
+    --gm-tool-panel-raised: var(--gm-green);
+    --gm-tool-line: var(--gm-green-soft);
+    --gm-tool-text: var(--gm-cream);
+    --gm-tool-muted: color-mix(in srgb, var(--gm-cream) 74%, var(--gm-green-night));
+    --gm-tool-red: #ff8b82;
+    --gm-tool-yellow: var(--gm-yellow);
+    --gm-tool-bar-height: 42px;
+    --gm-no-face: repeating-linear-gradient(-45deg, var(--gm-yellow) 0 4px, var(--gm-ink) 4px 8px);
     --tile: 82px;
     --gap: 8px;
     --serif: "Newsreader", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
     --sans: "Atkinson Hyperlegible", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
     --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    color-scheme: dark;
 }
 
 * { box-sizing: border-box; }
@@ -30,34 +45,54 @@ html, body {
 body {
     display: flex;
     flex-direction: column;
-    gap: 10px;
-    padding: 12px;
-    background: var(--gm-bg);
-    color: var(--gm-ink);
+    gap: 9px;
+    padding: 0 12px 10px;
+    background: var(--gm-tool-ground);
+    color: var(--gm-tool-text);
     font: 14px/1.35 var(--sans);
 }
 
-header { display: flex; align-items: center; gap: 10px; }
-header img { flex: none; }
-h1 { margin: 0; font: 700 21px/1.05 var(--serif); letter-spacing: -.02em; }
-header p { margin: 2px 0 0; font-size: 12px; }
+:focus-visible { outline: 2px solid var(--gm-tool-yellow); outline-offset: 1px; }
+
+.tool-bar {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 6px;
+    height: var(--gm-tool-bar-height);
+    margin: 0 -12px;
+    padding: 0 12px 0 10px;
+    border-bottom: 1px solid var(--gm-tool-line);
+}
+.tool-bar img { flex: none; }
+.tool-bar h1 { flex: 1; margin: 0; font: 700 17px/1 var(--serif); white-space: nowrap; }
 
 #status {
+    position: relative;
+    flex: none;
     height: 42px;
     margin: 0;
     padding: 0 10px;
     display: flex;
     align-items: center;
     overflow: hidden;
-    border: 2px solid var(--gm-ink);
-    background: var(--gm-green-deep);
-    color: var(--gm-cream);
+    border: 1px solid var(--gm-tool-line);
+    border-radius: 6px;
+    background: var(--gm-tool-panel);
     font-size: 12.5px;
     line-height: 1.25;
 }
-#status.is-error { background: var(--gm-ink); color: var(--gm-yellow); }
+#status.is-error { border-color: var(--gm-tool-red); color: var(--gm-tool-red); }
+#status.is-no-face { padding-left: 22px; }
+#status.is-no-face::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 12px;
+    background: var(--gm-no-face);
+}
 
-section { display: flex; flex-direction: column; gap: 4px; }
+section { display: flex; flex-direction: column; gap: 5px; }
 h2 {
     display: flex;
     justify-content: space-between;
@@ -65,7 +100,7 @@ h2 {
     margin: 0;
     font: 700 13px/1.2 var(--sans);
 }
-h2 span { font: 550 10.5px/1.2 var(--mono); letter-spacing: .02em; text-transform: uppercase; }
+h2 span { color: var(--gm-tool-muted); font: 400 11px/1.2 var(--mono); }
 
 .tiles {
     display: grid;
@@ -78,67 +113,71 @@ h2 span { font: 550 10.5px/1.2 var(--mono); letter-spacing: .02em; text-transfor
 }
 .tiles li {
     position: relative;
-    border: 2px dashed rgba(10, 10, 8, .55);
+    overflow: hidden;
+    border: 1px dashed var(--gm-tool-line);
+    border-radius: 6px;
 }
-.tiles li.is-filled { border: 0; }
+.tiles li.is-filled { border-style: solid; }
 .tiles button {
     display: block;
     width: 100%;
     height: 100%;
     padding: 0;
-    border: 2px solid var(--gm-ink);
-    background: var(--gm-cream);
+    border: 0;
+    background: var(--gm-tool-panel);
     cursor: pointer;
 }
-.tiles button:is(:hover, :focus-visible) { outline: 3px solid var(--gm-pink); outline-offset: -3px; }
+.tiles button:is(:hover, :focus-visible) { outline: 3px solid var(--gm-tool-yellow); outline-offset: -3px; }
 .tiles img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .tiles .tag {
     position: absolute;
-    left: 2px;
-    bottom: 2px;
+    left: 3px;
+    bottom: 3px;
     padding: 1px 4px;
-    background: var(--gm-cream);
-    font: 550 9.5px/1.3 var(--mono);
+    border-radius: 3px;
+    background: var(--gm-tool-ground);
+    color: var(--gm-tool-text);
+    font: 400 10px/1.3 var(--mono);
     pointer-events: none;
 }
-.tiles .tag--front { background: var(--gm-yellow); }
+.tiles .tag--front { background: var(--gm-cream); color: var(--gm-ink); }
 
 form {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 2px var(--gap);
+    gap: 3px var(--gap);
 }
 label { font-size: 12px; font-weight: 700; }
 input {
     min-width: 0;
     height: 30px;
     padding: 0 8px;
-    border: 2px solid var(--gm-ink);
-    border-radius: 0;
-    background: var(--gm-cream);
-    color: var(--gm-ink);
+    border: 1px solid var(--gm-tool-line);
+    border-radius: 6px;
+    background: var(--gm-tool-panel);
+    color: var(--gm-tool-text);
     font: inherit;
 }
-input:focus-visible { outline: 3px solid var(--gm-pink); outline-offset: -1px; }
 #send {
     grid-column: 1 / -1;
     height: 38px;
-    margin-top: 8px;
-    border: 2px solid var(--gm-ink);
+    margin-top: 7px;
+    border: 0;
     border-radius: 2rem;
     background: var(--gm-pink);
     color: var(--gm-ink);
     font: 700 15px/1 var(--sans);
     cursor: pointer;
 }
-#send:is(:hover, :focus-visible):not(:disabled) { background: var(--gm-cream); }
-#send:disabled { background: rgba(255, 241, 207, .4); cursor: default; }
+#send:hover:not(:disabled) { background: var(--gm-cream); }
+#send:disabled { background: var(--gm-tool-panel-raised); color: var(--gm-tool-muted); cursor: default; }
 
 footer {
     display: flex;
     justify-content: space-between;
     align-items: center;
     margin-top: auto;
+    color: var(--gm-tool-muted);
     font-size: 12px;
 }
 footer a, footer button {
@@ -146,7 +185,7 @@ footer a, footer button {
     border: 0;
     background: none;
     color: inherit;
-    font: 700 12px/1.3 var(--sans);
+    font: 400 12px/1.3 var(--sans);
     text-decoration: underline;
     text-underline-offset: .2em;
     cursor: pointer;

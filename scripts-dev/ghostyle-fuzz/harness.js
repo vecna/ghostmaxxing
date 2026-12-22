@@ -27,6 +27,7 @@ import {
    MODEL_URLS,
 } from '../../lab-js/config.js';
 import { FaceLandmarker, FilesetResolver } from '../../lab-js/vendor/tasks-vision@0.10.35.js';
+import { noFacePattern } from '../../lab-js/no-face.mjs';
 import { createUvRenderer } from '../../lab-js/ghostyle3d-uv-renderer.js';
 import * as core from './fuzz-core.mjs';
 
@@ -418,7 +419,7 @@ function contactSheet(rows) {
    sheet.width = cols * cellW;
    sheet.height = Math.ceil(imprints.length / cols) * cellH;
    const ctx = sheet.getContext('2d');
-   ctx.fillStyle = '#14161a';
+   ctx.fillStyle = '#061f1a'; // --gm-tool-ground
    ctx.fillRect(0, 0, sheet.width, sheet.height);
    imprints.forEach((imp, i) => {
       const frame = composite(i);
@@ -434,13 +435,16 @@ function contactSheet(rows) {
       const side = cellW - 10;
       ctx.drawImage(frame, cx - size / 2, cy - (size * 1.1) / 2, size, size * 1.1, x + 5, y + 5, side, side * 1.1);
       const row = byId.get(imp.id);
-      const verdict = !row ? '' : row.detection === 'lost' ? 'face lost' : `dAtlas ${row.dAtlas.toFixed(2)}${row.detection === 'weak' ? ' (weak)' : ''}`;
+      const verdict = !row ? '' : row.detection === 'lost' ? 'no face found' : `dAtlas ${row.dAtlas.toFixed(2)}${row.detection === 'weak' ? ' (weak)' : ''}`;
       const escaped = row && core.escapes(row);
       ctx.font = '12px ui-monospace, monospace';
-      ctx.fillStyle = '#c8d0e0';
+      ctx.fillStyle = '#fff1cf'; // --gm-tool-text
       ctx.fillText(`#${imp.id} ${imp.t.toFixed(1)}s yaw ${imp.yaw.toFixed(0)} pitch ${imp.pitch.toFixed(0)}`, x + 6, y + side * 1.1 + 20);
-      ctx.fillStyle = !row ? '#c8d0e0' : escaped ? '#4be3a0' : '#ff6b6b';
-      ctx.fillText(verdict, x + 6, y + side * 1.1 + 36);
+      const lost = row && row.detection === 'lost';
+      if (lost) { ctx.fillStyle = noFacePattern(ctx, 3); ctx.fillRect(x + 6, y + side * 1.1 + 26, 22, 12); }
+      // --gm-tool-green: the identity moved. --gm-tool-red: a match.
+      ctx.fillStyle = !row || lost ? '#fff1cf' : escaped ? '#86e2b2' : '#ff8b82';
+      ctx.fillText(verdict, x + (lost ? 34 : 6), y + side * 1.1 + 36);
    });
    return sheet.toDataURL('image/jpeg', 0.85);
 }

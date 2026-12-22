@@ -1,7 +1,7 @@
 /* Ghostyle Showroom: try Ghostyles on camera, swipe to the next one or to
    "Make it yours". Uses the Workshop palette. The meter has the shape of the
    homepage meter (a bar, the threshold tick and the reading dot) and the
-   colours of /docs/understand/#colours: red, yellow, green, grey stripes. */
+   colours of /docs/understand/#colours: red, yellow, green, and the no-face stripes. */
 @import url("./workshop.css");
 
 .gx {
@@ -28,7 +28,6 @@
 /* --- Top: the meter ------------------------------------------------------ */
 .gx {
   --status: var(--gm-tool-grey);
-  --stripes: repeating-linear-gradient(135deg, var(--gm-tool-grey) 0 4px, var(--gm-tool-panel-raised) 4px 9px);
 }
 .gx[data-status="matched"] { --status: var(--gm-tool-red); }
 .gx[data-status="near"] { --status: var(--gm-tool-yellow); }
@@ -59,7 +58,7 @@
 }
 .gx-meter:not([data-status="matched"], [data-status="near"], [data-status="far"]) .gx-meter__dot { display: none; }
 /* No face, no reading: the bar is striped. */
-.gx-meter[data-status="absent"] .gx-meter__bar { background: var(--stripes); }
+.gx-meter[data-status="absent"] .gx-meter__bar { background: var(--gm-no-face); }
 .gx-meter[data-status="absent"] .gx-meter__bar::before { content: none; }
 .gx-meter__reading { grid-area: reading; white-space: nowrap; }
 .gx-meter__reading b { color: var(--status); }
@@ -82,7 +81,7 @@
 }
 .gx[data-phase="deck"]:is([data-status="matched"], [data-status="near"], [data-status="far"]) .gx-stage::after { opacity: 1; }
 .gx[data-phase="deck"][data-status="absent"] .gx-stage::after {
-  opacity: 1; border-color: transparent; border-image: var(--stripes) 5;
+  opacity: 1; border-color: transparent; border-image: var(--gm-no-face) 5;
 }
 .gx-card {
   position: absolute; inset: 0; --gx-pull: 0;
@@ -192,7 +191,7 @@
 .gx-directions [data-status="matched"] { background: var(--gm-tool-red); }
 .gx-directions [data-status="near"] { background: var(--gm-tool-yellow); }
 .gx-directions [data-status="far"] { background: var(--gm-tool-green); }
-.gx-directions [data-status="absent"] { background: var(--stripes); }
+.gx-directions [data-status="absent"] { background: var(--gm-no-face-fine); }
 .gx-directions [data-current] { outline: 2px solid var(--gm-tool-text); outline-offset: 1px; }
 
 /* --- Choose row and dock ------------------------------------------------- */
@@ -253,7 +252,7 @@
 .gx-rank__swatch[data-status="matched"] { background: var(--gm-tool-red); }
 .gx-rank__swatch[data-status="near"] { background: var(--gm-tool-yellow); }
 .gx-rank__swatch[data-status="far"] { background: var(--gm-tool-green); }
-.gx-rank__swatch[data-status="absent"] { background: var(--stripes); }
+.gx-rank__swatch[data-status="absent"] { background: var(--gm-no-face-fine); }
 .gx-rank__id { font-weight: 550; overflow-wrap: anywhere; }
 .gx-rank__detail { grid-column: 3 / -1; color: var(--gm-tool-muted); font-size: .8rem; }
 .gx-rank__paint { font-family: var(--mono); white-space: nowrap; }

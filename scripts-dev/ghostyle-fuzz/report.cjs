@@ -12,12 +12,47 @@
  *   5. What matters   one trial feature against one score, with Pearson r
  *   6. Compare        dAtlas profiles of up to four ticked trials
  *
+ * The colours are the tokens of styles/tokens.css, the bar is
+ * styles/tool-bar.css and the no-face stripes are lab-js/no-face.mjs: their
+ * text is copied into the page when the report is made. Do not define a
+ * colour here. On paper the ground is white.
+ *
  * See /docs/guides/localfuzzer-report.html for what each view is for.
  */
+
+const fs = require('node:fs');
+const path = require('node:path');
+
+const ROOT = path.resolve(__dirname, '..', '..');
+const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8');
+
+/** The tokens that the report uses, in the order of the file: an alias needs the token that it names. */
+const TOKENS = ['--gm-bg', '--gm-bg-deep', '--gm-ink', '--gm-green-soft', '--gm-green', '--gm-green-deep', '--gm-green-night', '--gm-cream', '--gm-yellow',
+   '--serif', '--sans', '--mono',
+   '--gm-tool-ground', '--gm-tool-panel', '--gm-tool-panel-raised', '--gm-tool-line', '--gm-tool-hairline', '--gm-tool-hairline-soft', '--gm-tool-text', '--gm-tool-muted', '--gm-tool-faint',
+   '--gm-tool-bar-height', '--gm-tool-red', '--gm-tool-yellow', '--gm-tool-green', '--gm-tool-grey', '--gm-no-face', '--gm-no-face-fine'];
+
+function tokenCss() {
+   const source = read('styles/tokens.css');
+   return TOKENS.map((name) => {
+      const match = new RegExp(`^\\s*${name}:\\s*([^;]+);`, 'm').exec(source);
+      if (!match) throw new Error(`styles/tokens.css has no ${name}`);
+      return `  ${name}: ${match[1]};`;
+   }).join('\n');
+}
 
 function escapeJson(value) {
    return JSON.stringify(value).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
 }
+
+/** The bar of the tools. The comment at the top of the file is for a developer. */
+const toolBarCss = () => read('styles/tool-bar.css').replace(/\/\*[\s\S]*?\*\/\s*/g, '').trim();
+
+/** lab-js/no-face.mjs as text for a classic script: the functions without `export`. */
+const noFaceSource = () => read('lab-js/no-face.mjs').replace(/^export /gm, '').trim();
+
+/** The same module for this file, which is CommonJS. */
+const noFace = new Function(`${noFaceSource()}\nreturn { noFaceSvgPattern };`)();
 
 function buildReportHtml(data) {
    return `<!doctype html>
@@ -26,86 +61,100 @@ function buildReportHtml(data) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>ghostyle-fuzz report</title>
+<title>Ghostyle Fuzzer report</title>
 <style>
 :root {
-  --bg: #14161a; --panel: #1c1f26; --line: #2c313c; --text: #e8ecf4; --muted: #9aa3b2;
-  --accent: #ffd166; --escaped: #2a9d8f; --matched: #d1495b; --lost: #4be3a0; --mid: #f4f1de;
+${tokenCss()}
+  /* The marks of the charts. Paper has different values. */
+  --mark: var(--gm-tool-text); --mark-2: var(--gm-tool-grey); --mark-3: var(--gm-bg); --limit: var(--gm-tool-yellow);
+  color-scheme: dark;
 }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 system-ui, -apple-system, Segoe UI, sans-serif; }
-header, section { padding: 16px 20px; }
-header { border-bottom: 1px solid var(--line); }
-h1 { font-size: 20px; margin: 0 0 6px; }
-h2 { font-size: 16px; margin: 0 0 4px; }
-.sub { color: var(--muted); margin: 0 0 12px; max-width: 900px; }
-.facts { display: flex; flex-wrap: wrap; gap: 8px 22px; color: var(--muted); }
-.facts b { color: var(--text); font-weight: 550; }
-.chip { display: inline-block; width: 14px; height: 14px; border-radius: 3px; vertical-align: -2px; border: 1px solid #0006; }
+body { margin: 0; background: var(--gm-tool-ground); color: var(--gm-tool-text); font: 400 14px/1.45 var(--sans); }
+.intro, section { padding: 16px 20px; }
+.intro { padding-bottom: 4px; }
+h2 { font: 700 19px/1.2 var(--serif); margin: 0 0 6px; }
+.sub { color: var(--gm-tool-muted); margin: 0 0 12px; max-width: 900px; }
+.facts { display: flex; flex-wrap: wrap; gap: 8px 22px; color: var(--gm-tool-muted); }
+.facts b { color: var(--gm-tool-text); font-weight: 700; }
+.chip { display: inline-block; width: 14px; height: 14px; border-radius: 3px; vertical-align: -2px; border: 1px solid var(--gm-tool-hairline); }
 .grid2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
 @media (max-width: 1000px) { .grid2 { grid-template-columns: 1fr; } }
-.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px; min-width: 0; }
-.controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 10px; color: var(--muted); }
-select, button, input[type=number] { background: #11141a; color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; font: inherit; }
+.panel { background: var(--gm-tool-panel); border: 1px solid var(--gm-tool-line); border-radius: 8px; padding: 14px; min-width: 0; }
+.controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 10px; color: var(--gm-tool-muted); }
+select, button, input[type=number] { background: var(--gm-tool-ground); color: var(--gm-tool-text); border: 1px solid var(--gm-tool-line); border-radius: 6px; padding: 4px 8px; font: inherit; }
 button { cursor: pointer; }
 svg { display: block; max-width: 100%; height: auto; }
-svg text { fill: var(--muted); font: 11px ui-monospace, SFMono-Regular, Menlo, monospace; }
-.tablewrap { max-height: 460px; overflow: auto; border: 1px solid var(--line); border-radius: 8px; }
+svg text { fill: var(--gm-tool-muted); font: 400 11px var(--mono); }
+.tablewrap { max-height: 460px; overflow: auto; border: 1px solid var(--gm-tool-line); border-radius: 8px; }
 table { border-collapse: collapse; width: max-content; min-width: 100%; font-variant-numeric: tabular-nums; }
-th, td { padding: 5px 6px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; font-size: 13px; }
-th { position: sticky; top: 0; background: #232733; cursor: pointer; user-select: none; }
-th.sorted::after { content: " ▼"; color: var(--accent); }
+th, td { padding: 5px 6px; border-bottom: 1px solid var(--gm-tool-line); text-align: right; white-space: nowrap; font-size: 13px; }
+th { position: sticky; top: 0; background: var(--gm-tool-panel-raised); cursor: pointer; user-select: none; }
+th.sorted::after { content: " ▼"; color: var(--gm-tool-text); }
 td.l, th.l { text-align: left; }
-tr.sel td { background: #2b3242; }
-tr:hover td { background: #262b37; }
-.badge { font-size: 11px; padding: 1px 6px; border-radius: 9px; background: #3a3220; color: var(--accent); }
-.muted { color: var(--muted); }
-code, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+tr.sel td { background: var(--gm-tool-panel-raised); }
+tr:hover td { background: var(--gm-tool-hairline-soft); }
+.badge { font-size: 11px; padding: 1px 6px; border-radius: 9px; background: var(--gm-tool-text); color: var(--gm-tool-ground); }
+.muted { color: var(--gm-tool-muted); }
+code, .mono { font-family: var(--mono); font-size: 12px; }
 .detail { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 16px; }
 @media (max-width: 800px) { .detail { grid-template-columns: 1fr; } }
-.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; color: var(--muted); font-size: 12px; margin-top: 6px; }
-.legend span::before { content: ""; display: inline-block; width: 12px; height: 3px; margin-right: 5px; vertical-align: middle; background: var(--c); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; color: var(--gm-tool-muted); font-size: 12px; margin-top: 6px; }
+.legend span::before { content: ""; display: inline-block; width: 16px; height: 3px; margin-right: 5px; vertical-align: middle; background: var(--c); }
+.legend .area::before { width: 12px; height: 12px; }
 canvas { max-width: 100%; image-rendering: pixelated; }
-.empty { color: var(--muted); padding: 20px 0; }
-a { color: var(--accent); }
+.empty { color: var(--gm-tool-muted); padding: 20px 0; }
+a { color: var(--gm-tool-text); }
 .print-report { display: none; }
 .print-recipe { break-before: page; }
 .print-recipe:first-child { break-before: auto; }
 .print-recipe__title { margin: 0; padding: 18px 20px 8px; font-size: 22px; }
-.print-guide { margin-top: 12px; padding: 12px 14px; border-left: 4px solid var(--accent); border-radius: 6px; background: #292615; color: var(--text); }
-.print-guide h3 { margin: 0 0 5px; font-size: 13px; color: var(--accent); }
+.print-guide { margin-top: 12px; padding: 12px 14px; border-left: 4px solid var(--gm-tool-text); border-radius: 6px; background: var(--gm-tool-ground); color: var(--gm-tool-text); }
+.print-guide h3 { margin: 0 0 5px; font-size: 13px; color: var(--gm-tool-text); }
 .print-guide p { margin: 0; font-size: 12px; }
 @media print {
   @page { margin: 12mm; }
-  :root { --bg: #fff; --panel: #fff; --line: #b9bec8; --text: #111318; --muted: #454b55; --accent: #7b5700; }
-  body { background: #fff; color: #111318; font-size: 10pt; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  :root {
+    --gm-tool-ground: white; --gm-tool-panel: white; --gm-tool-panel-raised: var(--gm-cream); --gm-tool-line: var(--gm-green-soft);
+    --gm-tool-text: var(--gm-ink); --gm-tool-muted: color-mix(in srgb, var(--gm-ink) 72%, white); --gm-tool-faint: color-mix(in srgb, var(--gm-ink) 40%, white);
+    --gm-tool-hairline: color-mix(in srgb, var(--gm-ink) 16%, white);
+    --mark-2: color-mix(in srgb, var(--gm-ink) 45%, white); --mark-3: var(--gm-bg-deep); --limit: var(--gm-bg-deep);
+    color-scheme: light;
+  }
+  body { font-size: 10pt; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   .screen-report { display: none !important; }
   .print-report { display: block; }
   .print-recipe { break-before: page; }
   .print-recipe:first-child { break-before: auto; }
   .print-recipe section { padding: 8px 0; }
-  .print-recipe header { padding: 0 0 8px; }
-  .print-recipe .panel { break-inside: avoid; border-color: #888; }
+  .print-recipe .intro { padding: 0 0 8px; }
+  .print-recipe .panel { break-inside: avoid; }
   .print-recipe .grid2 { grid-template-columns: 1fr; }
   .print-recipe .recipe-controls { display: none !important; }
   .print-recipe .tablewrap { max-height: none; overflow: visible; }
-  .print-recipe th { position: static; background: #e7e9ed; }
+  .print-recipe th { position: static; }
   .print-recipe th:last-child, .print-recipe td:last-child { display: none; }
   .print-recipe svg { max-height: 185mm; }
   .print-recipe img.print-canvas { max-width: 100%; height: auto; image-rendering: pixelated; }
-  .print-guide { break-inside: avoid; background: #fff8dc; border: 1px solid #b8952f; border-left-width: 4px; color: #111318; }
-  .print-guide h3 { color: #6c4b00; }
-  a { color: #5b4300; text-decoration: underline; }
+  .print-guide { break-inside: avoid; background: var(--gm-cream); border: 1px solid var(--gm-green-soft); border-left-width: 4px; }
 }
+${toolBarCss()}
+.tool-bar__state > span::first-letter { text-transform: none; }
+@media print { .tool-bar__home { display: none; } }
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${noFace.noFaceSvgPattern('no-face', 4)}${noFace.noFaceSvgPattern('no-face-fine', 2)}</defs></svg>
 <div class="screen-report" id="screenReport">
-<header>
-  <h1>ghostyle-fuzz report</h1>
+<header class="tool-bar">
+  <a class="tool-bar__home" href="https://ghostmaxxing.vecna.eu/" aria-label="Ghostmaxxing website"><img src="data:image/svg+xml,${encodeURIComponent(read('images/logo/mark-small-ondark.svg'))}" width="22" height="22" alt=""></a>
+  <h1 class="tool-bar__name">Ghostyle Fuzzer report</h1>
+  <div class="tool-bar__state"><span id="reportState"></span></div>
+</header>
+<div class="intro">
   <p class="sub">Random Ghostyles swept over the pose atlas of one video. Every distance is face-api's, measured in this lab with its own models; "escaped" means escaped <i>this</i> detector on <i>this</i> face, not protection against other systems. <a href="https://ghostmaxxing.vecna.eu/docs/guides/localfuzzer-report.html">How to read this report</a>.</p>
   <div class="facts" id="facts"></div>
-</header>
+</div>
 
 <section>
   <div class="controls recipe-controls">
@@ -140,17 +189,17 @@ a { color: var(--accent); }
       </div>
       <div>
         <h2 style="font-size:14px">Evasion profile</h2>
-        <p class="sub">X: time in the video; a tick per imprint. Y: face-api distance. Strip under the axis: face presence (MediaPipe), gaps hatched.</p>
+        <p class="sub">X: time in the video; a tick per imprint. Y: face-api distance. Strip under the axis: face presence (MediaPipe), striped where no face was found.</p>
         <div id="profile"></div>
         <div class="legend">
-          <span style="--c:var(--accent)">dAtlas (nearest clean pose)</span>
-          <span style="--c:#8fb3ff">dPair (same frame, clean)</span>
-          <span style="--c:#5a6170">noise (clean drift between neighbouring poses)</span>
-          <span style="--c:var(--matched)">threshold</span>
-          <span style="--c:var(--lost)">▲ face lost</span>
+          <span style="--c:var(--mark)">dAtlas (nearest clean pose)</span>
+          <span style="--c:var(--mark-2)">dPair (same frame, clean)</span>
+          <span class="area" style="--c:var(--gm-tool-faint)">noise (clean drift between neighbouring poses)</span>
+          <span style="--c:repeating-linear-gradient(90deg, var(--limit) 0 5px, transparent 5px 8px)">threshold</span>
+          <span class="area" style="--c:var(--gm-no-face-fine)">no face found</span>
         </div>
         <h2 style="font-size:14px;margin-top:14px">Pose map</h2>
-        <p class="sub">One cell per pose bin (yaw × pitch). Colour: dAtlas, red below the threshold, cream at the threshold (recognised), teal above (escaped); × face lost; grey: pose seen but never recognised clean, so not measurable.</p>
+        <p class="sub">One cell per pose bin (yaw × pitch). Colour: dAtlas, red below the threshold, cream at the threshold (recognised), green above (escaped); yellow and black stripes: no face found; grey: pose seen but never recognised clean, so not measurable.</p>
         <div id="posemap"></div>
       </div>
     </div>
@@ -160,7 +209,7 @@ a { color: var(--accent); }
 <section>
   <div class="panel">
     <h2>4 · Fuzz matrix</h2>
-    <p class="sub">Rows: trials (best first). Columns: imprints. Colour: dAtlas, same scale as the pose map. Bright rows are good trials; dark columns are poses that defeat every trial. Click a row.</p>
+    <p class="sub">Rows: trials (best first). Columns: imprints. Colour: dAtlas, same scale as the pose map. Green or striped rows are good trials; red columns are poses that defeat every trial. Click a row.</p>
     <div class="controls">
       Rows by <select id="matrixRows"><option value="escapeRate">escapeRate</option><option value="worstCase">worstCase</option></select>
       Columns by <select id="matrixCols"><option value="yaw">yaw</option><option value="t">time</option></select>
@@ -192,20 +241,27 @@ a { color: var(--accent); }
 <script type="application/json" id="data">${escapeJson(data)}</script>
 <script>
 (() => {
+${noFaceSource()}
+
 const DATA = JSON.parse(document.getElementById('data').textContent);
 const A = DATA.atlas;
 const TH = DATA.threshold;
 const NS = 'http://www.w3.org/2000/svg';
-const COMPARE_COLOURS = ['#ffd166', '#8fb3ff', '#ff8fab', '#7ae582'];
+// Two colours, solid and dashed: red, yellow and green have a meaning.
+const COMPARE_LINES = [
+  { colour: 'var(--mark)', dash: 'none' }, { colour: 'var(--mark-3)', dash: 'none' },
+  { colour: 'var(--mark)', dash: '6 4' }, { colour: 'var(--mark-3)', dash: '6 4' },
+];
+const lineSwatch = (line) => (line.dash === 'none' ? line.colour : 'repeating-linear-gradient(90deg, ' + line.colour + ' 0 5px, transparent 5px 8px)');
 const state = { recipe: null, showPruned: false, sort: 'escapeRate', selected: null, compare: new Set() };
 
 const PRINT_GUIDANCE = {
-  scatter: ['1 · Two criteria', 'Each point is one trial. The two axes are the escape rate and the worst case. The escape rate is the part of the clean poses that escaped. The worst case is the smallest dAtlas of the trial. Higher and more to the right is stronger in this test. The gold line is the Pareto front: the trials that no other trial beats on the two numbers.'],
+  scatter: ['1 · Two criteria', 'Each point is one trial. The two axes are the escape rate and the worst case. The escape rate is the part of the clean poses that escaped. The worst case is the smallest dAtlas of the trial. Higher and more to the right is stronger in this test. The line is the Pareto front: the trials that no other trial beats on the two numbers.'],
   board: ['2 · Leaderboard', 'Escape is lost + descr. Lost: the detector found no face. Descr: the detector found a face and its distance from all the clean poses was above the threshold. Worst is the smallest dAtlas. Margin is the median distance above or below the threshold. Coverage is the part of the face oval that has paint on it.'],
   thumb: ['3 · Trial', 'This is the selected trial. Its seed gives the same Ghostyle again with the same atlas and recipe. The image, the colours, the coverage and the command describe the input. The scores are for this face, video, model and threshold only.'],
-  profile: ['Evasion profile', 'Each mark is one clean pose at its time in the video. dAtlas is the distance to the nearest clean pose. dPair is the distance to the same frame. A value above the threshold escapes. A triangle means that the detector found no face, thus there is no distance. The grey band is the normal change between clean poses.'],
-  posemap: ['Pose map', 'Each cell is one head angle: left-right by up-down. Red is below the threshold, cream is at the threshold (a match), and teal is above it. × means that the detector found no face. Grey means that face-api did not recognise the clean pose, thus the fuzzer cannot score it.'],
-  matrix: ['4 · Fuzz matrix', 'The rows are trials and the columns are clean imprints. The colours are those of the pose map. A teal row is a trial that works on many poses. A red column is a pose that defeats many Ghostyles. A grey or empty cell is not an escape.'],
+  profile: ['Evasion profile', 'Each mark is one clean pose at its time in the video. dAtlas is the distance to the nearest clean pose. dPair is the distance to the same frame. A value above the threshold escapes. Yellow and black stripes mean that the detector found no face, thus there is no distance. The grey band is the normal change between clean poses.'],
+  posemap: ['Pose map', 'Each cell is one head angle: left-right by up-down. Red is below the threshold, cream is at the threshold (a match), and green is above it. Yellow and black stripes mean that the detector found no face. Grey means that face-api did not recognise the clean pose, thus the fuzzer cannot score it.'],
+  matrix: ['4 · Fuzz matrix', 'The rows are trials and the columns are clean imprints. The colours are those of the pose map. A green or striped row is a trial that works on many poses. A red column is a pose that defeats many Ghostyles. A grey or empty cell is not an escape.'],
   features: ['5 · What matters', 'Each point is one complete trial. The view compares one property of the Ghostyle with one result. Pearson r is between −1 and +1. It shows that two values change together in this recipe. It does not show a cause. With few trials, r is not stable.'],
   compare: ['6 · Compare', 'The lines show a maximum of four trials on the timeline of the video. Compare where each dAtlas line goes above the threshold and where the face is lost. This view compares Ghostyles in one atlas. Do not compare the escape rates of atlases that have different poses or a different number of imprints.'],
 };
@@ -222,15 +278,23 @@ const el = (name, attrs = {}, parent) => {
   return node;
 };
 const svgText = (parent, x, y, text, anchor = 'start') => { const t = el('text', { x, y, 'text-anchor': anchor }, parent); t.textContent = text; return t; };
+// The colours of the distance scale, from the tokens. A canvas needs numbers.
+const rgbOf = (() => {
+  const probe = document.createElement('i');
+  document.body.appendChild(probe);
+  const read = (name) => { probe.style.color = 'var(' + name + ')'; return getComputedStyle(probe).color.match(/[\\d.]+/g).slice(0, 3).map(Number); };
+  const values = { below: read('--gm-tool-red'), at: read('--gm-cream'), above: read('--gm-tool-green'), none: read('--gm-green') };
+  probe.remove();
+  return values;
+})();
+const css = (rgb) => 'rgb(' + rgb.map(Math.round).join(',') + ')';
+const isLost = (row) => !row || row.detection === 'lost';
+/** Fill of a distance, or of a pose with no distance. The no-face stripes are for the caller. */
 function distColour(row) {
-  if (!row || row.detection === 'lost') return '#4be3a0';
   const d = row.dAtlas;
-  if (d === null || d === undefined) return '#3a3f4b';
+  if (d === null || d === undefined) return css(rgbOf.none);
   const k = Math.max(-1, Math.min(1, (d - TH) / 0.35));
-  const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
-  const mid = [244, 241, 222];
-  const c = k < 0 ? mix(mid, [209, 73, 91], -k) : mix(mid, [42, 157, 143], k);
-  return 'rgb(' + c.join(',') + ')';
+  return css(rgbOf.at.map((v, i) => v + ((k < 0 ? rgbOf.below : rgbOf.above)[i] - v) * Math.abs(k)));
 }
 
 // ---- trials --------------------------------------------------------------
@@ -281,6 +345,7 @@ function renderSummary() {
 
 // ---- header --------------------------------------------------------------
 function renderFacts() {
+  document.getElementById('reportState').textContent = A.source.file + ' · ' + DATA.trials.length + ' trials';
   const s = A.skinSwatch;
   const gaps = A.presence.gaps.length ? A.presence.gaps.map((g) => g.from.toFixed(1) + '–' + g.to.toFixed(1) + 's').join(', ') : 'none';
   const items = [
@@ -308,20 +373,20 @@ function renderScatter() {
   const yTop = yMax + 0.08; // band for "all lost"
   const x = (v) => L + v * (W - L - R);
   const y = (s) => { const v = s.allLost ? yTop - 0.03 : (s.worstCase ?? 0); return T + (1 - v / yTop) * (H - T - B); };
-  for (let i = 0; i <= 10; i += 2) { el('line', { x1: x(i / 10), x2: x(i / 10), y1: T, y2: H - B, stroke: '#2c313c' }, svg); svgText(svg, x(i / 10), H - B + 16, (i * 10) + '%', 'middle'); }
-  for (let v = 0; v <= yMax; v += 0.2) { const yy = T + (1 - v / yTop) * (H - T - B); el('line', { x1: L, x2: W - R, y1: yy, y2: yy, stroke: '#2c313c' }, svg); svgText(svg, L - 6, yy + 4, v.toFixed(1), 'end'); }
+  for (let i = 0; i <= 10; i += 2) { el('line', { x1: x(i / 10), x2: x(i / 10), y1: T, y2: H - B, stroke: 'var(--gm-tool-hairline)' }, svg); svgText(svg, x(i / 10), H - B + 16, (i * 10) + '%', 'middle'); }
+  for (let v = 0; v <= yMax; v += 0.2) { const yy = T + (1 - v / yTop) * (H - T - B); el('line', { x1: L, x2: W - R, y1: yy, y2: yy, stroke: 'var(--gm-tool-hairline)' }, svg); svgText(svg, L - 6, yy + 4, v.toFixed(1), 'end'); }
   const thy = T + (1 - TH / yTop) * (H - T - B);
-  el('line', { x1: L, x2: W - R, y1: thy, y2: thy, stroke: '#d1495b', 'stroke-dasharray': '5 4' }, svg);
+  el('line', { x1: L, x2: W - R, y1: thy, y2: thy, stroke: 'var(--limit)', 'stroke-dasharray': '5 4' }, svg);
   svgText(svg, W - R, thy - 4, 'threshold ' + TH, 'end');
   svgText(svg, L + 4, T + 10, 'all lost ↑');
   svgText(svg, (L + W) / 2, H - 6, 'escapeRate', 'middle');
   const yl = svgText(svg, 12, (T + H - B) / 2, 'worstCase (min dAtlas)', 'middle'); yl.setAttribute('transform', 'rotate(-90 12 ' + (T + H - B) / 2 + ')');
   const front = pareto(trials);
   const frontSorted = [...front].sort((a, b) => a.scores.escapeRate - b.scores.escapeRate);
-  if (frontSorted.length > 1) el('polyline', { points: frontSorted.map((t) => x(t.scores.escapeRate) + ',' + y(t.scores)).join(' '), fill: 'none', stroke: '#ffd166', 'stroke-opacity': 0.5 }, svg);
+  if (frontSorted.length > 1) el('polyline', { points: frontSorted.map((t) => x(t.scores.escapeRate) + ',' + y(t.scores)).join(' '), fill: 'none', stroke: 'var(--mark)', 'stroke-opacity': 0.5 }, svg);
   for (const t of trials) {
     const isFront = front.has(t);
-    const c = el('circle', { cx: x(t.scores.escapeRate), cy: y(t.scores), r: isFront ? 5.5 : 3.2, fill: isFront ? '#ffd166' : (t.pruned ? '#5a6170' : '#8fb3ff'), 'fill-opacity': isFront ? 1 : 0.55, stroke: state.selected === t ? '#fff' : 'none', 'stroke-width': 2, style: 'cursor:pointer' }, svg);
+    const c = el('circle', { cx: x(t.scores.escapeRate), cy: y(t.scores), r: isFront ? 5.5 : 3.2, fill: isFront ? 'var(--mark)' : (t.pruned ? 'var(--gm-tool-faint)' : 'var(--mark-2)'), 'fill-opacity': isFront ? 1 : 0.55, stroke: state.selected === t ? 'var(--mark-3)' : 'none', 'stroke-width': 2, style: 'cursor:pointer' }, svg);
     const title = el('title', {}, c); title.textContent = 'seed ' + t.seed + ' · escape ' + pct(t.scores.escapeRate) + ' · worst ' + worstLabel(t.scores);
     c.addEventListener('click', () => select(t));
   }
@@ -388,7 +453,7 @@ function renderDetail() {
     '<div class="mono muted">coverage ' + pct(t.coverage) + ' · painted regions: ' + (['eyes', 'brows', 'lips', 'nose'].filter((r) => t.strokes.some((s) => s.regions[r] > 0)).join(', ') || '—') + '</div>';
   document.getElementById('cli').textContent = 'node scripts-dev/ghostyle-fuzz.cjs trial --atlas ' + DATA.atlasArg + ' --recipe <' + t.recipe.name + '.json> --seed ' + t.seed + ' --trials 1';
   document.getElementById('files').innerHTML = t.files ? '<a href="' + t.files.ghostyle + '">Ghostyle .json</a> · <a href="' + t.files.csv + '">evasion-profile.csv</a> · <a href="' + t.files.sheet + '">every pose with the overlay</a>' : '';
-  renderProfile(document.getElementById('profile'), [{ trial: t, colour: null }]);
+  renderProfile(document.getElementById('profile'), [{ trial: t }]);
   renderPoseMap(t);
 }
 
@@ -408,38 +473,36 @@ function renderProfile(box, series) {
   const yMax = Math.max(1.0, ...all.map((r) => Math.max(r.dAtlas ?? 0, r.dPair ?? 0))) + 0.05;
   const plotBottom = H - B;
   const y = (v) => T + (1 - v / yMax) * (plotBottom - T);
-  for (let v = 0; v <= yMax; v += 0.2) { el('line', { x1: L, x2: W - R, y1: y(v), y2: y(v), stroke: '#2c313c' }, svg); svgText(svg, L - 6, y(v) + 4, v.toFixed(1), 'end'); }
+  for (let v = 0; v <= yMax; v += 0.2) { el('line', { x1: L, x2: W - R, y1: y(v), y2: y(v), stroke: 'var(--gm-tool-hairline)' }, svg); svgText(svg, L - 6, y(v) + 4, v.toFixed(1), 'end'); }
   const step = A.source.duration > 60 ? 10 : 5;
   for (let s = 0; s <= A.source.duration; s += step) svgText(svg, x(s), plotBottom + 34, s + 's', 'middle');
   // presence strip
   const stripY = plotBottom + 6;
-  el('rect', { x: L, y: stripY, width: W - L - R, height: 8, fill: '#3a8f6b', 'fill-opacity': 0.5 }, svg);
-  const defs = el('defs', {}, svg);
-  const pat = el('pattern', { id: 'hatch' + Math.random().toString(36).slice(2), width: 5, height: 5, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' }, defs);
-  el('rect', { width: 5, height: 5, fill: '#14161a' }, pat);
-  el('line', { x1: 0, y1: 0, x2: 0, y2: 5, stroke: '#d1495b', 'stroke-width': 3 }, pat);
-  for (const g of A.presence.gaps) el('rect', { x: x(g.from), y: stripY, width: Math.max(2, x(g.to) - x(g.from)), height: 8, fill: 'url(#' + pat.id + ')' }, svg);
+  el('rect', { x: L, y: stripY, width: W - L - R, height: 8, fill: 'var(--gm-green-soft)' }, svg);
+  for (const g of A.presence.gaps) el('rect', { x: x(g.from), y: stripY, width: Math.max(2, x(g.to) - x(g.from)), height: 8, fill: 'url(#no-face-fine)' }, svg);
   // imprint ticks
-  for (const imp of A.imprints) el('line', { x1: x(imp.t), x2: x(imp.t), y1: plotBottom, y2: plotBottom + 4, stroke: '#9aa3b2' }, svg);
+  for (const imp of A.imprints) el('line', { x1: x(imp.t), x2: x(imp.t), y1: plotBottom, y2: plotBottom + 4, stroke: 'var(--gm-tool-muted)' }, svg);
   // threshold
-  el('line', { x1: L, x2: W - R, y1: y(TH), y2: y(TH), stroke: '#d1495b', 'stroke-dasharray': '5 4' }, svg);
+  el('line', { x1: L, x2: W - R, y1: y(TH), y2: y(TH), stroke: 'var(--limit)', 'stroke-dasharray': '5 4' }, svg);
   svgText(svg, W - R, y(TH) - 4, 'threshold ' + TH, 'end');
   const byT = (rows) => rows.slice().sort((a, b) => a.t - b.t);
   if (series.length === 1) {
     // noise band
     const noise = byT(A.imprints).filter((i) => i.noise !== null);
-    if (noise.length > 1) el('polygon', { points: [x(noise[0].t) + ',' + y(0)].concat(noise.map((i) => x(i.t) + ',' + y(i.noise)), [x(noise[noise.length - 1].t) + ',' + y(0)]).join(' '), fill: '#5a6170', 'fill-opacity': 0.45 }, svg);
+    if (noise.length > 1) el('polygon', { points: [x(noise[0].t) + ',' + y(0)].concat(noise.map((i) => x(i.t) + ',' + y(i.noise)), [x(noise[noise.length - 1].t) + ',' + y(0)]).join(' '), fill: 'var(--gm-tool-faint)', 'fill-opacity': 0.45 }, svg);
   }
   series.forEach((s, si) => {
     const rows = byT(s.trial.rows);
-    const colour = s.colour || '#ffd166';
+    const { colour, dash } = s.line || COMPARE_LINES[0];
     const pts = (key) => rows.filter((r) => r[key] !== null).map((r) => x(r.t) + ',' + y(r[key])).join(' ');
-    if (series.length === 1) el('polyline', { points: pts('dPair'), fill: 'none', stroke: '#8fb3ff', 'stroke-width': 1.2, 'stroke-opacity': 0.8 }, svg);
-    el('polyline', { points: pts('dAtlas'), fill: 'none', stroke: colour, 'stroke-width': 1.8 }, svg);
+    if (series.length === 1) el('polyline', { points: pts('dPair'), fill: 'none', stroke: 'var(--mark-2)', 'stroke-width': 1.2, 'stroke-opacity': 0.8 }, svg);
+    el('polyline', { points: pts('dAtlas'), fill: 'none', stroke: colour, 'stroke-width': 1.8, 'stroke-dasharray': dash }, svg);
     for (const r of rows) {
       if (r.detection === 'lost') {
         const yy = T - 2;
-        el('path', { d: 'M' + (x(r.t) - 4) + ' ' + (yy + 7) + ' L' + x(r.t) + ' ' + (yy) + ' L' + (x(r.t) + 4) + ' ' + (yy + 7) + ' Z', fill: series.length === 1 ? '#4be3a0' : colour }, svg);
+        // One trial: the no-face stripes. More trials: a triangle in the colour of the trial.
+        if (series.length === 1) el('rect', { x: x(r.t) - 4, y: yy - 6, width: 8, height: 14, fill: 'url(#no-face-fine)' }, svg);
+        else el('path', { d: 'M' + (x(r.t) - 4) + ' ' + (yy + 7) + ' L' + x(r.t) + ' ' + (yy) + ' L' + (x(r.t) + 4) + ' ' + (yy + 7) + ' Z', fill: dash === 'none' ? colour : 'none', stroke: colour }, svg);
         continue;
       }
       const c = el('circle', { cx: x(r.t), cy: y(r.dAtlas), r: 2.6, fill: r.detection === 'weak' ? 'none' : colour, stroke: colour }, svg);
@@ -468,12 +531,11 @@ function renderPoseMap(t) {
   for (let by = y0; by <= y1; by += 1) svgText(svg, L - 6, cy(by) + cs / 2 + 4, ((by + 0.5) * bin) + '°', 'end');
   svgText(svg, (L + W) / 2, H - 4, 'yaw →', 'middle');
   const pl = svgText(svg, 10, T + (H - B - T) / 2, 'pitch ↑', 'middle'); pl.setAttribute('transform', 'rotate(-90 10 ' + (T + (H - B - T) / 2) + ')');
-  for (const k of unrec) { const [bx, by] = k.split(',').map(Number); el('rect', { x: cx(bx) + 1, y: cy(by) + 1, width: cs - 2, height: cs - 2, fill: '#3a3f4b' }, svg); }
+  for (const k of unrec) { const [bx, by] = k.split(',').map(Number); el('rect', { x: cx(bx) + 1, y: cy(by) + 1, width: cs - 2, height: cs - 2, fill: 'var(--gm-tool-faint)' }, svg); }
   for (const [k, { row, imp }] of cells) {
     const [bx, by] = k.split(',').map(Number);
-    const r = el('rect', { x: cx(bx) + 1, y: cy(by) + 1, width: cs - 2, height: cs - 2, fill: distColour(row), stroke: imp.id === A.anchorId ? '#fff' : 'none' }, svg);
-    const title = el('title', {}, r); title.textContent = 'imprint ' + imp.id + ' · yaw ' + imp.yaw + '° pitch ' + imp.pitch + '° · ' + (row.detection === 'lost' ? 'face lost' : 'dAtlas ' + row.dAtlas);
-    if (row.detection === 'lost') svgText(svg, cx(bx) + cs / 2, cy(by) + cs / 2 + 4, '×', 'middle').setAttribute('style', 'fill:#0b2b1f;font-size:16px');
+    const r = el('rect', { x: cx(bx) + 1, y: cy(by) + 1, width: cs - 2, height: cs - 2, fill: isLost(row) ? 'url(#no-face)' : distColour(row), stroke: imp.id === A.anchorId ? 'var(--mark)' : 'none', 'stroke-width': 2 }, svg);
+    const title = el('title', {}, r); title.textContent = 'imprint ' + imp.id + ' · yaw ' + imp.yaw + '° pitch ' + imp.pitch + '° · ' + (row.detection === 'lost' ? 'no face found' : 'dAtlas ' + row.dAtlas);
   }
   box.appendChild(scaleLegend());
 }
@@ -488,12 +550,12 @@ function scaleLegend() {
     const d = lo + (i / steps) * (hi - lo);
     el('rect', { x: x(d), y: 6, width: (W - L - R - 60) / steps + 0.5, height: 12, fill: distColour({ detection: 'ok', dAtlas: d }) }, svg);
   }
-  el('rect', { x: W - R - 44, y: 6, width: 14, height: 12, fill: distColour({ detection: 'lost' }) }, svg);
+  el('rect', { x: W - R - 44, y: 6, width: 14, height: 12, fill: 'url(#no-face-fine)' }, svg);
   svgText(svg, W - R - 26, 16, 'lost');
   svgText(svg, x(lo), 34, lo.toFixed(2) + ' recognised');
   svgText(svg, x(TH), 34, String(TH), 'middle');
   svgText(svg, x(hi), 34, 'escaped ' + hi.toFixed(2), 'end');
-  el('line', { x1: x(TH), x2: x(TH), y1: 3, y2: 21, stroke: '#14161a', 'stroke-width': 1.5 }, svg);
+  el('line', { x1: x(TH), x2: x(TH), y1: 3, y2: 21, stroke: 'var(--gm-ink)', 'stroke-width': 1.5 }, svg);
   return svg;
 }
 
@@ -514,9 +576,10 @@ function renderMatrix() {
   canvas.style.width = Math.min(canvas.width * 1, 1100) + 'px';
   canvas.style.cursor = 'pointer';
   const ctx = canvas.getContext('2d');
+  const stripes = noFacePattern(ctx, 2);
   shown.forEach((t, ri) => {
     const byId = new Map(t.rows.map((r) => [r.id, r]));
-    cols.forEach((imp, ci) => { ctx.fillStyle = byId.has(imp.id) ? distColour(byId.get(imp.id)) : '#22262f'; ctx.fillRect(ci * cw, ri * rh, cw - (cw > 5 ? 1 : 0), rh - (rh > 4 ? 1 : 0)); });
+    cols.forEach((imp, ci) => { const row = byId.get(imp.id); ctx.fillStyle = !row ? css(rgbOf.none) : isLost(row) ? stripes : distColour(row); ctx.fillRect(ci * cw, ri * rh, cw - (cw > 5 ? 1 : 0), rh - (rh > 4 ? 1 : 0)); });
   });
   canvas.addEventListener('click', (e) => { const rect = canvas.getBoundingClientRect(); const ri = Math.floor(((e.clientY - rect.top) / rect.height) * shown.length); if (shown[ri]) select(shown[ri]); });
   box.appendChild(canvas);
@@ -562,10 +625,10 @@ function renderFeatures() {
   const ymin = Math.min(0, ...pts.map((p) => p.y)), ymax = Math.max(...pts.map((p) => p.y));
   const sx = (v) => L + ((v - xmin) / ((xmax - xmin) || 1)) * (W - L - R);
   const sy = (v) => T + (1 - (v - ymin) / ((ymax - ymin) || 1)) * (H - T - B);
-  for (let i = 0; i <= 4; i++) { const v = ymin + (i / 4) * (ymax - ymin); el('line', { x1: L, x2: W - R, y1: sy(v), y2: sy(v), stroke: '#2c313c' }, svg); svgText(svg, L - 6, sy(v) + 4, v.toFixed(2), 'end'); }
+  for (let i = 0; i <= 4; i++) { const v = ymin + (i / 4) * (ymax - ymin); el('line', { x1: L, x2: W - R, y1: sy(v), y2: sy(v), stroke: 'var(--gm-tool-hairline)' }, svg); svgText(svg, L - 6, sy(v) + 4, v.toFixed(2), 'end'); }
   for (let i = 0; i <= 4; i++) { const v = xmin + (i / 4) * (xmax - xmin); svgText(svg, sx(v), H - B + 16, v.toFixed(2), 'middle'); }
   svgText(svg, (L + W) / 2, H - 6, FEATURES[fx][0], 'middle');
-  for (const p of pts) { const c = el('circle', { cx: sx(p.x), cy: sy(p.y), r: 3.2, fill: '#8fb3ff', 'fill-opacity': 0.6, style: 'cursor:pointer' }, svg); c.addEventListener('click', () => select(p.t)); }
+  for (const p of pts) { const c = el('circle', { cx: sx(p.x), cy: sy(p.y), r: 3.2, fill: 'var(--mark)', 'fill-opacity': 0.6, style: 'cursor:pointer' }, svg); c.addEventListener('click', () => select(p.t)); }
 }
 
 // ---- 6. compare ------------------------------------------------------------
@@ -573,9 +636,9 @@ function renderCompare() {
   const box = document.getElementById('compare');
   const list = [...state.compare];
   if (!list.length) { box.innerHTML = '<p class="empty">Tick up to four trials in the leaderboard.</p>'; return; }
-  renderProfile(box, list.map((t, i) => ({ trial: t, colour: COMPARE_COLOURS[i] })));
+  renderProfile(box, list.map((t, i) => ({ trial: t, line: COMPARE_LINES[i] })));
   const legend = document.createElement('div'); legend.className = 'legend';
-  legend.innerHTML = list.map((t, i) => '<span style="--c:' + COMPARE_COLOURS[i] + '">#' + t.seed + ' · ' + pct(t.scores.escapeRate) + ' · ' + worstLabel(t.scores) + '</span>').join('');
+  legend.innerHTML = list.map((t, i) => '<span style="--c:' + lineSwatch(COMPARE_LINES[i]) + '">#' + t.seed + ' · ' + pct(t.scores.escapeRate) + ' · ' + worstLabel(t.scores) + '</span>').join('');
   box.appendChild(legend);
 }
 
@@ -624,7 +687,7 @@ function buildPrintReport() {
     const copy = source.cloneNode(true);
     copy.removeAttribute('id');
     copy.className = 'print-recipe';
-    if (index > 0) copy.querySelector('header')?.remove();
+    if (index > 0) copy.querySelectorAll('.tool-bar, .intro').forEach((node) => node.remove());
 
     const title = document.createElement('h1');
     title.className = 'print-recipe__title';

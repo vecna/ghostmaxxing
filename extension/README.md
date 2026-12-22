@@ -62,7 +62,7 @@ npx playwright test tests/e2e/extension-popup.spec.js
 
 ## Release
 
-1. Change `version` in `manifest.json`.
+1. The extension has the version of the package. `npm version patch` in the repository root changes `manifest.json` too. Do not change it by hand.
 2. `npm run extension:zip` writes `build/extension/ghostmaxxing-research-<version>.zip`. The zip is the same for Firefox and Chrome, and the same each time for the same files.
 3. Upload the zip. `STORE.md` has the texts for the two stores and the notes for the reviewers.
 

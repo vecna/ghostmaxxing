@@ -5,19 +5,27 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Ghostyle Fuzzer — Ghostmaxxing</title>
+<link rel="stylesheet" href="/styles/vendor/newsreader.css">
+<link rel="stylesheet" href="/styles/vendor/atkinson.css">
+<link rel="stylesheet" href="/styles/vendor/jetbrains-mono.css">
+<link rel="stylesheet" href="/styles/tokens.css">
+<link rel="stylesheet" href="/styles/tool-bar.css">
 <link rel="stylesheet" href="style.css">
-<link rel="icon" href="data:,">
+<link rel="icon" href="/images/logo/mark-small-ondark.svg" type="image/svg+xml">
 </head>
 <body>
-<header class="top">
-  <div class="wrap">
-    <h1>Ghostmaxxing <span>Ghostyle Fuzzer</span></h1>
-    <p class="sub">Upload a video of one face turning its head. The fuzzer paints random Ghostyles on every pose and measures how far face-api moves from the clean face. The video and full report stay on this machine. After a completed job, you can publish its experiment settings and aggregate results in the Public Research beta.</p>
-    <p class="sub"><a href="https://ghostmaxxing.vecna.eu/docs/guides/localfuzzer.html" target="_blank" rel="noopener">How to use it</a> · <a href="https://ghostmaxxing.vecna.eu/docs/guides/localfuzzer-report.html" target="_blank" rel="noopener">How to read the report</a></p>
-    <p class="facts" id="facts"></p>
-    <div id="warnings"></div>
-  </div>
+<header class="tool-bar tool-bar--sticky">
+  <a class="tool-bar__home" href="https://ghostmaxxing.vecna.eu/" target="_blank" rel="noopener" aria-label="Ghostmaxxing website"><img src="/images/logo/mark-small-ondark.svg" width="22" height="22" alt=""></a>
+  <h1 class="tool-bar__name">Ghostyle Fuzzer</h1>
+  <div class="tool-bar__state" aria-live="polite"><i class="state-dot" id="stateDot" aria-hidden="true"></i><span id="stateText">Loading</span></div>
 </header>
+
+<div class="wrap intro">
+  <p class="sub">Upload a video of one face turning its head. The fuzzer paints random Ghostyles on every pose and measures how far face-api moves from the clean face. The video and full report stay on this machine. After a completed job, you can publish its experiment settings and aggregate results in the Public Research beta.</p>
+  <p class="sub"><a href="https://ghostmaxxing.vecna.eu/docs/guides/localfuzzer.html" target="_blank" rel="noopener">How to use it</a> · <a href="https://ghostmaxxing.vecna.eu/docs/guides/localfuzzer-report.html" target="_blank" rel="noopener">How to read the report</a></p>
+  <p class="facts mono" id="facts"></p>
+  <div id="warnings"></div>
+</div>
 
 <main class="wrap">
   <section class="panel" id="new">

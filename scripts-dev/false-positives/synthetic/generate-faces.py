@@ -52,8 +52,8 @@ from PIL import Image  # noqa: E402
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import stylegan2_cpu as sg2  # noqa: E402
 
-VERSION = '0.1.0'
 ROOT = Path(__file__).resolve().parents[3]
+VERSION = json.loads((ROOT / 'package.json').read_text())['version']
 CLI = ROOT / 'scripts-dev' / 'false-positives.cjs'
 
 # Nine poses: the frontal image and eight directions, as if the person looks

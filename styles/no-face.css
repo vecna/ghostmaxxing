@@ -1,0 +1,17 @@
+/* The no-face stripes: the detector found no face.
+
+   Yellow and black stripes at 45 degrees. They are not a colour of the
+   traffic light: without a face there is no distance, thus there is nothing
+   to compare. Always write the words too ("no face found").
+
+     <span class="gm-no-face">            a bar, a tile or a panel
+     <span class="gm-no-face gm-no-face--fine">   a mark smaller than 16px
+     <div class="gm-no-face-frame">       a border around a picture
+
+   In a page stylesheet, use the token: background: var(--gm-no-face).
+   In a canvas, use noFacePattern() of lab-js/no-face.mjs.
+
+   Layer: COMPONENT. The values are in tokens.css, section 6. */
+.gm-no-face { background: var(--gm-no-face); }
+.gm-no-face--fine { background: var(--gm-no-face-fine); }
+.gm-no-face-frame { border: 5px solid transparent; border-image: var(--gm-no-face) 5; }

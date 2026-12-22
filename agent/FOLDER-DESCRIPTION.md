@@ -20,8 +20,8 @@ not copy it.
 - `test/server.test.mjs` runs with `npm test` in this folder (`node --test`),
   against a false fuzzer and a false backend. The root `npm test` does not run
   it; `npm run agent:test` does.
-- `server.json` is the entry for the MCP Registry. Its version must be equal to
-  the version in `package.json`.
+- `server.json` is the entry for the MCP Registry. Its version is the
+  version of the repository: `npm version` in the root writes it.
 
 Privacy: a tool result goes to the model of the agent, images of the face
 included. `README.md` says this to the user and explains how to publish.

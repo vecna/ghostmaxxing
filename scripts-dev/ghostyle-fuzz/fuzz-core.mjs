@@ -15,10 +15,10 @@
  */
 
 import { FACE_LANDMARK_COUNT, LEFT_EYE, RIGHT_EYE, faceOpenings, paintableTriangles } from '../../lab-js/face-paint-mesh.mjs';
+import { APP_VERSION } from '../../lab-js/version.mjs';
 import { GHOSTYLE_FORMAT, GHOSTYLE_MESH, nearestPoint, stringifyGhostyle } from '../../lab-js/ghostyle-format.mjs';
 
 export { faceOpenings, stringifyGhostyle };
-export const CORE_VERSION = '1.4.0';
 export const BAND_GEOMETRY_VERSION = 2;
 
 /** face-api identity threshold: dlib's LFW default, as in realtime.js and the video loader. */
@@ -1172,7 +1172,7 @@ export function buildGhostyle({ recipe, recipeId, seed, strokes, palette, date, 
       created: date,
       generator: {
          tool: 'ghostyle-fuzz',
-         core: CORE_VERSION,
+         core: APP_VERSION,
          geometry: BAND_GEOMETRY_VERSION,
          recipeId,
          recipe,

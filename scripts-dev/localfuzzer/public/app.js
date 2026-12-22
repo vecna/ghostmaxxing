@@ -65,6 +65,16 @@ function renderInfo() {
    $('warnings').replaceChildren(...i.warnings.map((w) => h('div', { class: 'warning' }, w)));
 }
 
+/** The state of the service, in the bar. */
+function renderState() {
+   const running = state.jobs.find((j) => j.status === 'running');
+   const waiting = state.jobs.filter((j) => j.status === 'queued').length;
+   const text = running ? `Job ${running.label}: ${Math.round(running.percent || 0)} %${waiting ? `, ${waiting} in the queue` : ''}` : waiting ? `${waiting} in the queue` : 'No job runs now';
+   $('stateDot').classList.toggle('running', Boolean(running));
+   $('stateDot').classList.remove('error');
+   if ($('stateText').textContent !== text) $('stateText').textContent = text;
+}
+
 // ---- 1. upload -------------------------------------------------------------
 
 function setupUpload() {
@@ -220,7 +230,7 @@ function renderCell(c, i) {
          h('button', { type: 'button', class: 'ghost danger', disabled: plan.cells.length === 1, onclick: () => { plan.cells.splice(i, 1); renderSettings(); markCustom(); } }, 'Remove')),
       isCustom ? h('textarea', {
          spellcheck: 'false', 'aria-label': 'custom recipe JSON',
-         oninput: (e) => { try { c.recipe = JSON.parse(e.target.value); e.target.style.borderColor = ''; markCustom(); } catch { e.target.style.borderColor = 'var(--bad)'; } },
+         oninput: (e) => { try { c.recipe = JSON.parse(e.target.value); e.target.style.borderColor = ''; markCustom(); } catch { e.target.style.borderColor = 'var(--gm-tool-red)'; } },
       }, JSON.stringify(c.recipe, null, 2)) : null,
       h('div', { class: 'opts' },
          num('trials', 'trials', '--trials', { min: 1, step: 1 }),
@@ -321,6 +331,7 @@ function statusLine(j) {
 }
 
 function renderJobs() {
+   renderState();
    const box = $('jobs');
    if (!state.jobs.length) { box.replaceChildren(h('p', { class: 'muted' }, 'No job yet.')); return; }
    box.replaceChildren(...state.jobs.map((j) => {
@@ -367,7 +378,11 @@ async function refreshJobs() {
       for (const id of [...state.selected]) if (!state.jobs.some((j) => j.id === id)) state.selected.delete(id);
       $('compareBtn').disabled = state.selected.size < 2;
       renderJobs();
-   } catch { /* server restarting: try again next tick */ }
+   } catch {
+      // The server restarts: try again at the next tick.
+      $('stateText').textContent = 'The service does not answer';
+      $('stateDot').classList.add('error');
+   }
 }
 
 async function compare() {
@@ -661,7 +676,7 @@ function renderDetail(job) {
       body.push(h('h3', {}, 'The video, as face-api sees it'), h('p', { class: 'small' },
          `${a.imprints} imprints (clean poses), yaw ${a.yaw.map((v) => v.toFixed(0)).join('..')}°, pitch ${a.pitch.map((v) => v.toFixed(0)).join('..')}°; face scale ${a.pxPerCm.toFixed(1)} px/cm; sharpness ${Math.round(a.sharpnessMedian)}; clean detection score ${a.cleanScoreMean.toFixed(2)}; noise between neighbouring poses ${a.noiseFloor.median} (p90 ${a.noiseFloor.p90}, the identity threshold is ${s.threshold}); ${a.unrecognisedBins} pose(s) seen but never recognised clean.`),
          h('p', { class: 'muted small' }, 'Sharper, larger faces let the overlays move the identity; blurry or small faces mostly make the detector lose the face. Escape rates of videos with different numbers of imprints are not on the same scale: compare videos with "Compare selected".'));
-      body.push(h('h3', {}, 'Results per cell'), h('div', { class: 'legend' }, h('span', { style: '--c:var(--lost)' }, 'detector lost the face'), h('span', { style: '--c:var(--descr)' }, 'face found, identity moved > 0.60')),
+      body.push(h('h3', {}, 'Results per cell'), h('div', { class: 'legend' }, h('span', { style: '--c:var(--gm-no-face-fine)' }, 'no face found'), h('span', { style: '--c:var(--gm-tool-green)' }, 'face found, identity moved > 0.60')),
          h('div', { class: 'tablewrap' }, h('table', {},
             h('thead', {}, h('tr', {}, ...['recipe', 'trials', 'escape (mean)', '', '= lost', '+ identity', 'identity | detected', 'face covered', 'best'].map((t) => h('th', {}, t)))),
             h('tbody', {}, ...s.recipes.map((r) => h('tr', {},

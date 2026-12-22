@@ -86,4 +86,4 @@ export const DETECTOR_OPTIONS = new faceapi.TinyFaceDetectorOptions({
 });
 
 export const UPLOAD_CONSENT_VERSION = '2026-07-v1';
-export const APP_VERSION = '1.3.0';
+export { APP_VERSION } from './version.mjs';

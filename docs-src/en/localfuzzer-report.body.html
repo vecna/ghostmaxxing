@@ -61,7 +61,7 @@
 
           <section id="two-criteria">
             <h2>1 · Two criteria</h2>
-            <p>Each point is one trial. The two axes are the escape rate and the worst case. The escape rate is the part of the clean poses that escaped. The worst case is the smallest dAtlas of the trial. Higher and more to the right is stronger in this test. The gold line is the Pareto front: the trials that no other trial beats on the two numbers.</p>
+            <p>Each point is one trial. The two axes are the escape rate and the worst case. The escape rate is the part of the clean poses that escaped. The worst case is the smallest dAtlas of the trial. Higher and more to the right is stronger in this test. The line is the Pareto front: the trials that no other trial beats on the two numbers.</p>
             <div class="docs-report-example"><span class="docs-report-example__label">Example</span><p>A trial with 80% escape and a worst case of 0.22 escapes on many poses, but one pose is easy to recognise. A trial with 55% and 0.51 escapes on fewer poses and has no easy pose. Neither is better on the two criteria.</p></div>
           </section>
 
@@ -78,17 +78,17 @@
             <p>A saved trial has links to its Ghostyle file, a CSV file with one row for each pose, and a sheet of pose images.</p>
 
             <h3 id="profile">Evasion profile</h3>
-            <p>Each mark is one clean pose at its time in the video. dAtlas is the distance to the nearest clean pose. dPair is the distance to the same frame. A value above the threshold escapes. A triangle means that the detector found no face, thus there is no distance. The grey band is the normal change between clean poses.</p>
+            <p>Each mark is one clean pose at its time in the video. dAtlas is the distance to the nearest clean pose. dPair is the distance to the same frame. A value above the threshold escapes. Yellow and black stripes mean that the detector found no face, thus there is no distance. The grey band is the normal change between clean poses.</p>
             <p>If <code>dPair</code> is above the threshold and <code>dAtlas</code> is not, the Ghostyle moved the face away from its own clean frame but near a different clean pose.</p>
 
             <h3 id="pose-map">Pose map</h3>
-            <p>Each cell is one head angle: left-right by up-down. Red is below the threshold, cream is at the threshold (a match), and teal is above it. × means that the detector found no face. Grey means that face-api did not recognise the clean pose, thus the fuzzer cannot score it.</p>
-            <p>Look for areas of teal cells that touch. A Ghostyle that works on one extreme pose only is less reliable.</p>
+            <p>Each cell is one head angle: left-right by up-down. Red is below the threshold, cream is at the threshold (a match), and green is above it. Yellow and black stripes mean that the detector found no face. Grey means that face-api did not recognise the clean pose, thus the fuzzer cannot score it.</p>
+            <p>Look for areas of green or striped cells that touch. A Ghostyle that works on one extreme pose only is less reliable.</p>
           </section>
 
           <section id="matrix">
             <h2>4 · Fuzz matrix</h2>
-            <p>The rows are trials and the columns are clean imprints. The colours are those of the pose map. A teal row is a trial that works on many poses. A red column is a pose that defeats many Ghostyles. A grey or empty cell is not an escape.</p>
+            <p>The rows are trials and the columns are clean imprints. The colours are those of the pose map. A green or striped row is a trial that works on many poses. A red column is a pose that defeats many Ghostyles. A grey or empty cell is not an escape.</p>
             <p>Sort the rows by escape rate or worst case, and the columns by angle or time. Then you can see if the pattern follows the Ghostyle, the pose or the time of the recording.</p>
           </section>
 

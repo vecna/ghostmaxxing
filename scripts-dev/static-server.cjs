@@ -23,7 +23,7 @@ const http = require('node:http');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
 
-const VERSION = '1.1.0';
+const { version: VERSION } = require('../package.json');
 const ROOT = path.resolve(__dirname, '..');
 
 const MIME = {

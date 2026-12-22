@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Ghostmaxxing research",
   "short_name": "GM research",
-  "version": "0.1.0",
+  "version": "1.5.0",
   "description": "Select pictures of one actor in a film and send them to the Ghostmaxxing research on false positives in face recognition.",
   "homepage_url": "https://ghostmaxxing.vecna.eu/research-false-positives.html",
   "icons": {

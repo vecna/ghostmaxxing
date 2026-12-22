@@ -28,6 +28,8 @@
                 <tr><td><code>npm run update:genealogy</code></td><td>Builds the genealogy chart. Needs Python 3.</td><td><code>genealogy.html</code>, <code>styles/genealogy.css</code></td></tr>
                 <tr><td><code>npm run codemap</code></td><td>Builds the script map.</td><td><code>codemap/codemap.json</code>, <code>codemap/mmd/</code>, <code>codemap/codemap.html</code></td></tr>
                 <tr><td><code>npm run i18n:extract</code></td><td>Exports the interface strings for translation.</td><td><code>translations/ghostmaxxing.pot</code>, <code>translations/ghostmaxxing-summary.csv</code></td></tr>
+                <tr><td><code>npm version patch</code></td><td>Gives the full package the next version, then makes the commit and the tag. Read <a href="#sync-version">sync-version.cjs</a>.</td><td><code>package.json</code> and each file with the version</td></tr>
+                <tr><td><code>npm run validate:version</code></td><td>Checks that all the files have the version of <code>package.json</code>.</td><td>None</td></tr>
                 <tr><td><code>npm run update:coverage-badge</code></td><td>Writes the coverage value in the README.</td><td><code>README.md</code></td></tr>
                 <tr><td><code>npm run htmls</code></td><td>Runs all the builds above, with the unit tests.</td><td>All the files above</td></tr>
                 <tr><td><code>npm run htmls:install</code></td><td>Runs <code>htmls</code>, then installs the site in the backend.</td><td>All the files above and <code>../gstmxx-backend/client-interface/</code></td></tr>
@@ -184,7 +186,7 @@
                 <p><code>python3 scripts-dev/false-positives/synthetic/generate-faces.py all --weights &lt;file&gt;</code> makes the synthetic face set of version 0.1. It needs PyTorch and weights that are not in the repository: see <code>scripts-dev/false-positives/synthetic/README.md</code>.</p>
                 <p>Changes: <code>measurements.json</code>, <code>results.json</code> and <code>composites/</code> in the face set folder; <code>research-false-positives.html</code>. The face sets are not in this repository. The backend keeps them and serves the synthetic ones at <code>/api/research/</code>, so the pictures of the method page need the backend. The format of a face set is in <code>tutorials/face-sets.md</code> of the backend repository.</p>
                 <p><strong>Face sets of real persons.</strong> The backend makes them with <code>npm run export:face-sets</code>. Each identity has one frontal picture and 0 to 8 other pictures with measured head angles. The script gives each picture the name of a pose from its angles (below 8 degrees the head is not turned) and also groups the probes by the head turn from the frontal picture. The folder and these files are private: <code>measurements.json</code> has the face descriptors, <code>results.json</code> has a row for each person. <code>measure</code> saves no painted picture. <code>analyse</code> also writes <code>results.public.json</code>: sums, rates and histograms only. It is the one file that you can publish. There is no public file below 10 identities, and a group below 5 probes shows its size only. <code>page --dataset</code> refuses a face set of real persons, because the page shows the pictures of that face set.</p>
-                <p><strong>The method page.</strong> The generated page title has no project suffix. <code>/research-false-positives.html</code> is version 0.2. The consent text of the face sets links to it, thus it tells a volunteer what happens to the pictures. To put the numbers of the real persons on the page, copy <code>results.public.json</code> from the export folder to <code>data/false-positives/results.public.json</code> and run <code>page</code>. The script refuses a file that is not a public results file. The page then has two sets of results and a comparison. It shows no picture of a real person. Without the file, the page says that there is no result with real persons yet. The numbers 9 pictures, 30 days, 10 persons and 5 probes in the text come from the code, but the 30 days are a copy of <code>PENDING_DAYS</code> of the backend: change the two together.</p>
+                <p><strong>The method page.</strong> The generated page title has no project suffix. <code>/research-false-positives.html</code> has the version of the package. The consent text of the face sets links to it, thus it tells a volunteer what happens to the pictures. To put the numbers of the real persons on the page, copy <code>results.public.json</code> from the export folder to <code>data/false-positives/results.public.json</code> and run <code>page</code>. The script refuses a file that is not a public results file. The page then has two sets of results and a comparison. It shows no picture of a real person. Without the file, the page says that there is no result with real persons yet. The numbers 9 pictures, 30 days, 10 persons and 5 probes in the text come from the code, but the 30 days are a copy of <code>PENDING_DAYS</code> of the backend: change the two together.</p>
                 <p>When a person deletes a face set, the backend removes the pictures from each export and deletes <code>measurements.json</code> and <code>results.json</code> there. Run <code>measure</code> and <code>analyse</code> again. Do the analysis in the export folder of the backend, not on a copy: the backend cannot clean a copy.</p></article>
 
               <article class="docs-maintenance-item" id="mark-ai-images"><h3>mark-ai-images.cjs</h3>
@@ -217,6 +219,20 @@
                 </ul>
                 <p>The shapes and the colours of the mark are constants at the top of the script. To change the logo, change a constant and run the script. Needs <code>npm ci</code> for the PNG files.</p>
                 <p>Changes: the SVG and PNG files in <code>images/logo/</code> (marks, small cuts, logotypes, icons), and <code>web-files/apple-touch-icon.png</code> and <code>web-files/favicon.ico</code>. The script prints four lines that <code>lab-js/realtime/realtime-gallery.js</code> must contain; copy them there if the small cut changed. Then run <code>node scripts-dev/build-social-cards.cjs --only generic</code>, because that card shows the mark.</p></article>
+
+              <article class="docs-maintenance-item" id="sync-version"><h3>sync-version.cjs</h3>
+                <p><code>npm version patch|minor|major|&lt;x.y.z&gt;</code>. npm runs this script.</p>
+                <p>The full repository has one version: the site, the tools, the Ghostyle Fuzzer and its Docker image, the browser extension, the MCP server, the scripts, the visual styleguide and the false-positive research. The version is in <code>package.json</code>.</p>
+                <ul>
+                  <li><code>npm version patch</code>: 1.5.0 becomes 1.5.1.</li>
+                  <li><code>npm version minor</code>: 1.5.0 becomes 1.6.0.</li>
+                  <li><code>--no-git-tag-version</code>: change the files, but make no commit and no tag.</li>
+                  <li><code>npm run version:sync</code>: copy the version of <code>package.json</code> to the other files.</li>
+                  <li><code>npm run validate:version</code>: change nothing. The exit code is 1 if a file has a different version, or if a script has a version of its own.</li>
+                </ul>
+                <p>Changes: the files in <code>TARGETS</code> in the script. In <code>CHANGELOG.md</code> the heading “Unreleased” becomes the version and the date. Then npm makes one commit and the tag <code>v&lt;x.y.z&gt;</code>. Commit your other changes first: npm refuses a folder with changes.</p>
+                <p>To push the commit and the tag, run <code>git push --follow-tags</code>. The tag starts the publication of the Docker image. The npm package of the MCP server and the packages of the extension are not published by this command.</p>
+                <p>A new file that shows the version must be in <code>TARGETS</code>. A Node script reads <code>package.json</code>. A browser module imports <code>lab-js/version.mjs</code>. The consent texts, the data formats and the face sets have their own versions.</p></article>
 
               <article class="docs-maintenance-item" id="colour-inventory"><h3>colour-inventory.cjs</h3>
                 <p><code>node scripts-dev/colour-inventory.cjs [--write | --check | --json]</code>, or <code>npm run colours:inventory</code> and <code>npm run validate:colours</code>.</p>
@@ -271,6 +287,8 @@
               <li>Run <code>npm run i18n:extract</code> if the interface strings changed.</li>
               <li>Open each tool, the documentation home, one guide and one API page through the server that you deploy.</li>
               <li>Read all <code>skip missing</code> messages of the install script.</li>
+              <li>Write the changes below “Unreleased” in <code>CHANGELOG.md</code> and commit.</li>
+              <li>Run <code>npm version patch</code>, or <code>minor</code>. Then run <code>git push --follow-tags</code>.</li>
             </ol>
           </section>
         </article>
