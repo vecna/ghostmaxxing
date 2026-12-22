@@ -532,7 +532,7 @@ test.describe('Ghostmaxxing tool', () => {
       expect(copied.image.text).toBe('Ghostmaxxing · https://ghostmaxxing.vecna.eu/\nGhostyle remote-red');
       expect(copied.lines).toEqual(expect.arrayContaining(['Ghostmaxxing · https://ghostmaxxing.vecna.eu/', 'Ghostyle remote-red']));
       expect(copied.image.height).toBeGreaterThan(copied.image.videoHeight);
-      expect(copied.image.footerPixel).toEqual([16, 13, 10, 255]);
+      expect(copied.image.footerPixel).toEqual([6, 31, 26, 255]);
       const [red, green, blue] = copied.image.samplePixel;
       expect(red).toBeGreaterThan(200);
       expect(green).toBeLessThan(60);

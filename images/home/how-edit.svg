@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="220" height="220" viewBox="0 0 220 220" role="img" aria-labelledby="title desc">
+  <title id="title">Edit a Ghostyle</title>
+  <desc id="desc">A stylised face with one makeup patch on the cheek. The patch has four corner points. Beside it, a dark card with braces and three lines of data.</desc>
+  <rect width="220" height="220" fill="#fff1cf"/>
+  <path d="M150 0h70v220h-70z" fill="#f26a1b"/>
+  <g transform="translate(-18 14) scale(0.82)">
+  <path d="M78 51c-15 12-22 35-20 65 3 39 23 68 50 68s47-29 50-68c2-30-5-53-20-65-15-13-45-13-60 0z" fill="#fff1cf" stroke="#0a0a08" stroke-width="3.66"/>
+  <path d="M73 58c8-20 27-30 50-25 18 4 31 17 35 38-14-11-32-16-50-16-13 0-25 2-35 7z" fill="#072e26" stroke="#0a0a08" stroke-width="3.66"/>
+  <path d="M116 80l34 6-5 25-31-11z" fill="#f0c24a" stroke="#0a0a08" stroke-width="3.05"/>
+  <path d="M88 143c12-8 27-8 40 1-4 12-12 18-20 18-9 0-16-6-20-19z" fill="#ff5f8f" stroke="#0a0a08" stroke-width="3.05"/>
+  <path d="M72 96c8-7 19-7 27 0-8 6-19 6-27 0zM119 96c8-7 19-7 27 0-8 6-19 6-27 0z" fill="#fff1cf" stroke="#0a0a08" stroke-width="3.05"/>
+  <circle cx="86" cy="96" r="3.5" fill="#0a0a08"/><circle cx="133" cy="96" r="3.5" fill="#0a0a08"/>
+  <path d="M109 101l-5 24 10 2" fill="none" stroke="#0a0a08" stroke-width="3.66" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <path d="M34.5 110.8l24.6-6.6 4.9 18-26.2 8.2z" fill="#ff5f8f" stroke="#0a0a08" stroke-width="2.5"/>
+  <g fill="#fff1cf" stroke="#0a0a08" stroke-width="2.5"><rect x="30" y="106.3" width="9" height="9"/><rect x="54.6" y="99.7" width="9" height="9"/><rect x="59.5" y="117.7" width="9" height="9"/><rect x="33.3" y="125.9" width="9" height="9"/></g>
+  <rect x="118" y="96" width="90" height="100" fill="#072e26" stroke="#0a0a08" stroke-width="3"/>
+  <path d="M138 110c-7 0-7 5-7 10v10c0 5-2 8-6 8 4 0 6 3 6 8v10c0 5 0 10 7 10M188 110c7 0 7 5 7 10v10c0 5 2 8 6 8-4 0-6 3-6 8v10c0 5 0 10-7 10" fill="none" stroke="#fff1cf" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M146 124h30" fill="none" stroke="#ff5f8f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M146 138h22" fill="none" stroke="#f0c24a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M146 152h34" fill="none" stroke="#fff1cf" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

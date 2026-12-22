@@ -24,7 +24,7 @@ export function copySnapshot(video, layers, detail, opacities) {
    drawCameraLayers(video, canvas, layers, opacities);
 
    const context = canvas.getContext('2d');
-   context.fillStyle = '#100d0a';
+   context.fillStyle = '#061f1a';
    context.fillRect(0, height, width, canvas.height - height);
    context.font = '550 ' + fontSize + 'px system-ui';
    context.textBaseline = 'middle';

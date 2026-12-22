@@ -4,7 +4,8 @@
  * @description
  * Lists the colours that each tool and each page group uses.
  *
- * The script reads each CSS, HTML, SVG and JavaScript file that Git tracks.
+ * The script reads each CSS, HTML, SVG and JavaScript file that Git tracks,
+ * and each new file that Git does not ignore.
  * It extracts hexadecimal colours, rgb(), rgba(), hsl() and hsla() values,
  * colour names, other colour functions, and custom properties (definitions
  * and var() uses). It follows the links from each tool page (stylesheets,
@@ -12,8 +13,9 @@
  *
  * It compares each colour with the --gm-* tokens of styles/tokens.css: the
  * colour is the value of a token, is near a token, or has no token. It also
- * lists each SVG illustration with the files that use it and the colours
- * that are not a token.
+ * lists each SVG illustration with a number, the files that use it and the
+ * colours that are not a token. A picture keeps its number: the numbers are
+ * in styles/colour-inventory.json.
  *
  * Usage:
  *   node scripts-dev/colour-inventory.cjs            print a summary
@@ -103,7 +105,7 @@ const KEYWORDS = ['transparent', 'currentcolor'];
 function listFiles() {
   let files;
   try {
-    files = execFileSync('git', ['ls-files', '-z'], { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })
+    files = execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard'], { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })
       .split('\0').filter(Boolean);
   } catch {
     files = walk('');
@@ -577,7 +579,9 @@ function build() {
 
   // Tokens of tokens.css that no file uses. The styleguide shows each token, thus it does not count.
   const everyUse = merge(Object.entries(records).filter(([file]) => file !== GUIDE_PATH).map(([, record]) => record)).uses;
-  inventory.illustrations = illustrations(files, records, palette);
+  const census = illustrations(files, records, palette, previousNumbers());
+  inventory.illustrations = census.files;
+  inventory.nextIllustrationNumber = census.next;
   inventory.unusedGmTokens = Object.keys(records['styles/tokens.css']?.defines || {})
     .filter(name => name.startsWith('--gm-') && !everyUse[name]).sort();
   return inventory;
@@ -593,25 +597,31 @@ const USAGE_EXTENSIONS = new Set(['.html', '.css', '.js', '.mjs', '.cjs', '.py']
  * as a PNG, JPEG or WebP export with the same name), and its colours that
  * are not the value of a token.
  */
-function illustrations(files, records, palette) {
+function illustrations(files, records, palette, previous) {
   const svgs = files.filter(file => file.endsWith('.svg') && ILLUSTRATION_PATHS.some(rule => rule.test(file)));
   let sources;
   try {
-    sources = execFileSync('git', ['ls-files', '-z'], { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })
+    sources = execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard'], { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })
       .split('\0').filter(Boolean);
   } catch { sources = walk(''); }
   sources = sources
     .filter(file => USAGE_EXTENSIONS.has(path.extname(file)) && file !== SELF && !EXCLUDED.some(rule => rule.test(file)))
     .filter(file => fs.existsSync(path.join(ROOT, file)))
     .map(file => [file, readSource(file)]);
+  // A file keeps its number. A new file gets the next number. The number of a
+  // removed file is not used again, thus a number always names one picture.
+  let next = previous.next;
   const out = {};
-  for (const file of svgs) {
+  const numbered = [...svgs].sort((a, b) => (previous.numbers[a] ?? Infinity) - (previous.numbers[b] ?? Infinity) || (a < b ? -1 : 1));
+  for (const file of numbered) {
     const text = fs.readFileSync(path.join(ROOT, file), 'utf8');
+    const number = previous.numbers[file] ?? next++;
     const viewBox = /viewBox\s*=\s*["']([^"']+)["']/.exec(text);
     const stem = path.posix.basename(file, '.svg').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const name = new RegExp(`(^|[/"'\`( ])${stem}(@2x)?\\.(svg|png|jpe?g|webp)`);
     const compared = compareWithTokens(records[file].literals, palette);
     out[file] = {
+      number,
       viewBox: viewBox ? viewBox[1].trim().replace(/\s+/g, ' ') : null,
       usedBy: sources.filter(([source, body]) => source !== file && name.test(body)).map(([source]) => source).sort(),
       colours: Object.keys(records[file].literals).length,
@@ -620,7 +630,19 @@ function illustrations(files, records, palette) {
       noToken: compared.noToken,
     };
   }
-  return out;
+  return { files: out, next };
+}
+
+/** Reads the numbers of the illustrations from the inventory file, if it exists. */
+function previousNumbers() {
+  try {
+    const saved = JSON.parse(fs.readFileSync(path.join(ROOT, JSON_PATH), 'utf8'));
+    const numbers = Object.fromEntries(Object.entries(saved.illustrations || {})
+      .filter(([, data]) => Number.isInteger(data.number)).map(([file, data]) => [file, data.number]));
+    return { numbers, next: saved.nextIllustrationNumber || Math.max(0, ...Object.values(numbers)) + 1 };
+  } catch {
+    return { numbers: {}, next: 1 };
+  }
 }
 
 function merge(list) {
@@ -704,10 +726,10 @@ function renderIllustrations(inventory) {
     const off = [...Object.entries(data.nearToken).map(([value, near]) => `${chip(value)} near <code>${near.token}</code>`), ...data.noToken.map(chip)].join(' ');
     const used = data.usedBy.length ? data.usedBy.map(source => `<code>${escapeHtml(source)}</code>`).join(', ') : 'No file';
     const size = data.viewBox ? data.viewBox.split(' ').slice(2).join(' × ') : 'No viewBox';
-    return `<tr><td><img class="sg-thumb" src="/${escapeHtml(file)}" alt="" width="64" height="64" loading="lazy"></td><td><code>${escapeHtml(file)}</code><br><small>${escapeHtml(size)}</small></td><td>${used}</td><td>${off || 'None'}</td></tr>`;
+    return `<tr id="illustration-${data.number}"><th scope="row">${data.number}</th><td><img class="sg-thumb" src="/${escapeHtml(file)}" alt="" width="64" height="64" loading="lazy"></td><td><code>${escapeHtml(file)}</code><br><small>${escapeHtml(size)}</small></td><td>${used}</td><td>${off || 'None'}</td></tr>`;
   }).join('\n');
   return `${CENSUS.start}
-<div class="sg-table" tabindex="0" role="region" aria-label="Illustration census"><table><thead><tr><th scope="col">Picture</th><th scope="col">File and size</th><th scope="col">Named in</th><th scope="col">Colours that are not a token</th></tr></thead><tbody>
+<div class="sg-table sg-census" tabindex="0" role="region" aria-label="Illustration census"><table><thead><tr><th scope="col">No.</th><th scope="col">Picture</th><th scope="col">File and size</th><th scope="col">Named in</th><th scope="col">Colours that are not a token</th></tr></thead><tbody>
 ${rows}
 </tbody></table></div>
 ${CENSUS.end}`;

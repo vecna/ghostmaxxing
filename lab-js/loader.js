@@ -360,7 +360,7 @@ function drawTimeline(session) {
    canvas.height = Math.round(cssHeight * ratio);
    context.setTransform(ratio, 0, 0, ratio, 0, 0);
    context.clearRect(0, 0, cssWidth, cssHeight);
-   context.fillStyle = '#17130f';
+   context.fillStyle = '#061f1a';
    context.fillRect(0, 0, cssWidth, cssHeight);
 
    const left = 150;
@@ -379,7 +379,7 @@ function drawTimeline(session) {
    context.font = '700 11px ui-monospace, monospace';
    context.textBaseline = 'middle';
    for (const lane of Object.values(lanes)) {
-      context.fillStyle = '#b8aa96';
+      context.fillStyle = '#b7aa98';
       context.fillText(lane.label, 10, lane.top + lane.height / 2);
       context.strokeStyle = 'rgba(255, 241, 207, 0.12)';
       context.strokeRect(left, lane.top, plotWidth, lane.height);
@@ -405,7 +405,7 @@ function drawTimeline(session) {
    });
    context.stroke();
    for (const sample of timelineSamples) {
-      context.fillStyle = sample.comparable ? '#86e2b2' : sample.facePresent ? '#f0c24a' : '#756b60';
+      context.fillStyle = sample.comparable ? '#86e2b2' : sample.facePresent ? '#f0c24a' : '#b7aa98';
       const py = lanes.presence.top + (sample.comparable
          ? 7
          : sample.facePresent ? lanes.presence.height / 2 : lanes.presence.height - 7);
@@ -440,7 +440,7 @@ function drawTimeline(session) {
       context.lineTo(left + plotWidth, thresholdY);
       context.stroke();
       context.setLineDash([]);
-      context.fillStyle = '#d8c9b5';
+      context.fillStyle = '#b7aa98';
       context.font = '700 9px ui-monospace, monospace';
       context.textAlign = 'right';
       context.fillText(
@@ -485,7 +485,7 @@ function drawTimeline(session) {
    context.lineTo(left + plotWidth, faceThresholdY);
    context.stroke();
    context.setLineDash([]);
-   context.fillStyle = '#d8c9b5';
+   context.fillStyle = '#b7aa98';
    context.font = '700 9px ui-monospace, monospace';
    context.textAlign = 'right';
    context.fillText('× no 2D face', left + plotWidth - 6, faceThresholdY - 7);

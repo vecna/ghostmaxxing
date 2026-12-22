@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="220" height="220" viewBox="0 0 220 220" role="img" aria-labelledby="title desc">
+  <title id="title">Analyse a video</title>
+  <desc id="desc">A frame of a video with a stylised face in it. Below the frame, a timeline with three marks and a play button.</desc>
+  <rect width="220" height="220" fill="#fff1cf"/>
+  <path d="M0 0h220v30H0z" fill="#f26a1b"/>
+  <rect x="32" y="18" width="156" height="132" fill="#072e26" stroke="#0a0a08" stroke-width="3"/>
+  <g fill="#fff1cf"><rect x="40" y="26" width="10" height="10"/><rect x="40" y="46" width="10" height="10"/><rect x="40" y="66" width="10" height="10"/><rect x="40" y="86" width="10" height="10"/><rect x="40" y="106" width="10" height="10"/><rect x="40" y="126" width="10" height="10"/>
+  <rect x="170" y="26" width="10" height="10"/><rect x="170" y="46" width="10" height="10"/><rect x="170" y="66" width="10" height="10"/><rect x="170" y="86" width="10" height="10"/><rect x="170" y="106" width="10" height="10"/><rect x="170" y="126" width="10" height="10"/></g>
+  <rect x="58" y="26" width="104" height="116" fill="#fff1cf" stroke="#0a0a08" stroke-width="2.5"/>
+  <g transform="translate(45 14) scale(0.6)">
+  <path d="M78 51c-15 12-22 35-20 65 3 39 23 68 50 68s47-29 50-68c2-30-5-53-20-65-15-13-45-13-60 0z" fill="#fff1cf" stroke="#0a0a08" stroke-width="5.0"/>
+  <path d="M73 58c8-20 27-30 50-25 18 4 31 17 35 38-14-11-32-16-50-16-13 0-25 2-35 7z" fill="#072e26" stroke="#0a0a08" stroke-width="5.0"/>
+  <path d="M116 80l34 6-5 25-31-11z" fill="#f0c24a" stroke="#0a0a08" stroke-width="4.17"/>
+  <path d="M122 116l34 9-17 27-27-12z" fill="#0b4a3c" stroke="#0a0a08" stroke-width="4.17"/>
+  <path d="M88 143c12-8 27-8 40 1-4 12-12 18-20 18-9 0-16-6-20-19z" fill="#ff5f8f" stroke="#0a0a08" stroke-width="4.17"/>
+  <path d="M72 96c8-7 19-7 27 0-8 6-19 6-27 0zM119 96c8-7 19-7 27 0-8 6-19 6-27 0z" fill="#fff1cf" stroke="#0a0a08" stroke-width="4.17"/>
+  <circle cx="86" cy="96" r="3.5" fill="#0a0a08"/><circle cx="133" cy="96" r="3.5" fill="#0a0a08"/>
+  <path d="M109 101l-5 24 10 2" fill="none" stroke="#0a0a08" stroke-width="5.0" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <path d="M60 184h146" fill="none" stroke="#0a0a08" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M96 174v20M140 174v20" fill="none" stroke="#0a0a08" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M168 172v24" fill="none" stroke="#ff5f8f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="32" cy="184" r="17" fill="#f0c24a" stroke="#0a0a08" stroke-width="3"/>
+  <path d="M27 175l14 9-14 9z" fill="#0a0a08"/>
+</svg>

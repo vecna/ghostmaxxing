@@ -33,7 +33,7 @@
   border-top: 1px solid var(--gm-border);
   font-family: var(--sans);
   font-size: 0.85rem;
-  font-weight: 780;
+  font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.14em;
   color: var(--gm-text);
@@ -63,7 +63,7 @@
 
 .reference-entry {
   padding: 1.1rem;
-  border: 1px solid rgba(7, 26, 51, 0.32);
+  border: 1px solid color-mix(in srgb, var(--gm-text) 32%, transparent);
   background: var(--gm-panel);
   box-shadow: var(--gm-shadow-block);
   scroll-margin-top: 1.5rem;
@@ -107,7 +107,7 @@
   display: inline-flex;
   align-items: center;
   padding: 0.3rem 0.6rem;
-  border: 1px solid rgba(5, 5, 5, 0.24);
+  border: 1px solid color-mix(in srgb, var(--gm-ink) 24%, transparent);
   background: var(--gm-panel-strong);
   color: var(--gm-text);
   font-family: var(--sans);
@@ -127,15 +127,15 @@
 /* A tag no one else in the archive uses. */
 .tag--unique {
   color: var(--gm-ink);
-  font-weight: 780;
-  border-color: rgba(5, 5, 5, 0.5);
+  font-weight: 700;
+  border-color: color-mix(in srgb, var(--gm-ink) 50%, transparent);
 }
 
 /* The earliest entry using this tag — a small lineage marker, since we
    deliberately don't offer click-to-filter on tags (see README). */
 .tag--new {
   color: var(--gm-green);
-  font-weight: 780;
+  font-weight: 700;
   border-color: var(--gm-green);
 }
 
@@ -145,7 +145,7 @@
   padding: 0.05em 0.4em;
   border-radius: 999px;
   font-size: 0.85em;
-  font-weight: 780;
+  font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.03em;
 }
@@ -165,10 +165,10 @@
   display: inline-flex;
   align-items: center;
   padding: 0.3rem 0.65rem;
-  border: 1px solid rgba(5, 5, 5, 0.4);
+  border: 1px solid color-mix(in srgb, var(--gm-ink) 40%, transparent);
   font-family: var(--sans);
   font-size: 0.72rem;
-  font-weight: 780;
+  font-weight: 700;
   letter-spacing: 0.03em;
   line-height: 1;
   color: var(--gm-ink);
@@ -187,7 +187,7 @@
   align-items: center;
   gap: 0.1rem;
   padding: 0.3rem 0.5rem 0.3rem 0.3rem;
-  border: 1px solid rgba(5, 5, 5, 0.24);
+  border: 1px solid color-mix(in srgb, var(--gm-ink) 24%, transparent);
   background: var(--gm-panel-strong);
 }
 
@@ -215,11 +215,11 @@
   gap: 0.4rem;
   margin-top: 0.85rem;
   padding: 0.4rem 0.75rem;
-  border: 1px solid rgba(5, 5, 5, 0.4);
+  border: 1px solid color-mix(in srgb, var(--gm-ink) 40%, transparent);
   background: rgba(255, 255, 255, 0.4);
   font-family: var(--sans);
   font-size: 0.78rem;
-  font-weight: 780;
+  font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: var(--gm-ink);
@@ -247,7 +247,7 @@
 .reference-entry__assessment summary:hover,
 .reference-entry__assessment summary:focus-visible {
   background: var(--gm-cream);
-  border-color: rgba(5, 5, 5, 0.7);
+  border-color: color-mix(in srgb, var(--gm-ink) 70%, transparent);
 }
 
 .reference-entry__facts {
@@ -255,7 +255,7 @@
   gap: 1rem;
   margin: 0;
   padding-top: 0.9rem;
-  border-top: 1px solid rgba(7, 26, 51, 0.18);
+  border-top: 1px solid color-mix(in srgb, var(--gm-text) 18%, transparent);
 }
 
 .reference-entry__fact {
@@ -268,7 +268,7 @@
   color: var(--gm-ink);
   font-family: var(--sans);
   font-size: 0.7rem;
-  font-weight: 780;
+  font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
 }

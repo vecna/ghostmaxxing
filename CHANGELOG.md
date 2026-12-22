@@ -11,16 +11,27 @@
 - New script `scripts-dev/colour-inventory.cjs` (`npm run colours:inventory`,
   `npm run validate:colours`). It writes `styles/colour-inventory.json` and
   the generated sections of the styleguide.
-- The colours of the camera tools are tokens in `styles/tokens.css`, section 5
-  (`--gm-tool-*`). They replace the `--workshop-*` properties.
+- The colours of the tools are tokens in `styles/tokens.css`, section 5
+  (`--gm-tool-*`). They replace the `--workshop-*` properties. The tools are
+  dark green now, not dark brown: the ground is `--gm-green-night`, the panels
+  are `--gm-green-deep`, the controls are `--gm-green` and the lines are
+  `--gm-green-soft`. The site pages use `--gm-green-deep` where they used
+  `--gm-green-night`.
+- Video Analyser has the look of the other tools: the dark ground, panels with
+  a line, mono labels. It was an orange page. The time of an event is a link
+  in the text, not a button.
+- Six step pictures in `images/home/`, one for each tool that had no picture.
+  No page uses them yet. Each illustration has a number in the styleguide.
 - Makeup Inspector: its stylesheet used ten custom properties that had no
   definition after `styles/lab.css` was removed. The page had an orange ground
   and dark text on dark panels. It uses the tool tokens now.
 - Colours with a small difference are one colour: the creams are
   `--gm-cream`, the yellows are `--gm-yellow`, the two light greens of the
   tools are `#86e2b2`, and `--gm-soil` is `--gm-green-deep`.
-- Font weights: 400, 550 and 700 only. 500 is now 400, 600 is now 550 and 650
-  is now 700. Pink is the primary action and a highlight.
+- Font weights: 400, 550 and 700 only. 500 is now 400, 600 and 620 are now
+  550, and 650 and above are now 700. `styles/vendor/README.md` lists the font
+  files to add for the weight 550. Pink is the primary action and a highlight.
+- A colour near a token is now the token, in the tools and in the site pages.
 
 - A Ghostyle is now a JSON file (`ghostyle/1`) with data only: shapes on the
   468 points of the MediaPipe face mesh, each point with an optional offset in

@@ -109,7 +109,7 @@ test('copies the current image before recording and adds the Lab reading when av
    const bare = await page.evaluate(() => window.copiedImages[0]);
    expect(bare.text).toBe('Ghostmaxxing · https://ghostmaxxing.vecna.eu/');
    expect(bare.height).toBeGreaterThan(bare.videoHeight);
-   expect(bare.footerPixel).toEqual([16, 13, 10, 255]);
+   expect(bare.footerPixel).toEqual([6, 31, 26, 255]);
 
    await page.getByRole('button', { name: 'Save', exact: true }).click();
    await expect(page.locator('#gm-face')).toHaveText('#0');

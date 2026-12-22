@@ -10,7 +10,7 @@
     --gm-pink: #ff5f8f;
     --gm-yellow: #f0c24a;
     --gm-green: #0b4a3c;
-    --gm-green-night: #061f1a;
+    --gm-green-deep: rgb(7, 46, 38);
     --tile: 82px;
     --gap: 8px;
     --serif: "Newsreader", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
@@ -50,7 +50,7 @@ header p { margin: 2px 0 0; font-size: 12px; }
     align-items: center;
     overflow: hidden;
     border: 2px solid var(--gm-ink);
-    background: var(--gm-green-night);
+    background: var(--gm-green-deep);
     color: var(--gm-cream);
     font-size: 12.5px;
     line-height: 1.25;

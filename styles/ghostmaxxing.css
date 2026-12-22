@@ -28,7 +28,7 @@
 /* --- Top: the meter ------------------------------------------------------ */
 .gx {
   --status: var(--gm-tool-grey);
-  --stripes: repeating-linear-gradient(135deg, var(--gm-tool-grey) 0 4px, #4f443a 4px 9px);
+  --stripes: repeating-linear-gradient(135deg, var(--gm-tool-grey) 0 4px, var(--gm-tool-panel-raised) 4px 9px);
 }
 .gx[data-status="matched"] { --status: var(--gm-tool-red); }
 .gx[data-status="near"] { --status: var(--gm-tool-yellow); }

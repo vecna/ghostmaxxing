@@ -229,20 +229,20 @@ export function createGraph(options) {
     if (!ctx || viewportW <= 0 || viewportH <= 0) return;
 
     const colors = {
-      plotBg: token(canvasEl, '--rt-plot-bg', '#2c2318'),
+      plotBg: token(canvasEl, '--rt-plot-bg', '#072e26'),
       trace: token(canvasEl, '--rt-trace', '#fff1cf'),
       thresholdLine: token(canvasEl, '--rt-threshold', '#f0c24a'),
       noise: token(canvasEl, '--rt-noise', '#86e2b2'),
       grid: token(canvasEl, '--rt-grid', 'rgba(255, 241, 207,0.08)'),
-      gap: token(canvasEl, '--rt-gap', '#8a7b6a'),
-      faint: token(canvasEl, '--rt-gap', '#8a7b6a'),
+      gap: token(canvasEl, '--rt-gap', '#b7aa98'),
+      faint: token(canvasEl, '--rt-gap', '#b7aa98'),
       applying: token(canvasEl, '--rt-phase-applying', 'rgba(242,106,27,0.13)'),
       measuring: token(canvasEl, '--rt-phase-measuring', 'rgba(134, 226, 178,0.13)'),
       eventApplying: token(canvasEl, '--rt-event-applying', '#f26a1b'),
       eventMeasuring: token(canvasEl, '--rt-event-measuring', '#86e2b2'),
       outsideGuide: token(canvasEl, '--rt-quality-outside', 'rgba(242,106,27,0.22)'),
       lighting: token(canvasEl, '--rt-quality-light', 'rgba(240, 194, 74,0.20)'),
-      noFace: token(canvasEl, '--rt-quality-no-face', 'rgba(138,123,106,0.24)'),
+      noFace: token(canvasEl, '--rt-quality-no-face', 'rgba(183,170,152,0.26)'),
     };
 
     const scrollTop = scrollEl.scrollTop;
@@ -438,7 +438,7 @@ export function createGraph(options) {
     const cx = PAD_LEFT + plotWidth / 2;
     const cy = y + GAP_BLOCK_PX / 2;
 
-    ctx.fillStyle = token(canvasEl, '--rt-plot-bg', '#2c2318');
+    ctx.fillStyle = token(canvasEl, '--rt-plot-bg', '#072e26');
     ctx.fillRect(cx - metrics.width / 2 - 5, cy - 7, metrics.width + 10, 14);
     ctx.fillStyle = colors.gap;
     ctx.fillText(label, cx, cy);
@@ -513,7 +513,7 @@ export function createGraph(options) {
     ctx.lineTo(cx - MARKER_RADIUS, y);
     ctx.stroke();
 
-    ctx.fillStyle = token(canvasEl, '--rt-plot-bg', '#2c2318');
+    ctx.fillStyle = token(canvasEl, '--rt-plot-bg', '#072e26');
     ctx.strokeStyle = colors.trace;
     ctx.lineWidth = 1.25;
     ctx.beginPath();
@@ -523,7 +523,7 @@ export function createGraph(options) {
 
     ctx.fillStyle = colors.trace;
     ctx.fillRect(cx - 3.5, y - 2, 7, 4.5);
-    ctx.fillStyle = token(canvasEl, '--rt-plot-bg', '#2c2318');
+    ctx.fillStyle = token(canvasEl, '--rt-plot-bg', '#072e26');
     ctx.beginPath();
     ctx.arc(cx, y + 0.25, 1.4, 0, Math.PI * 2);
     ctx.fill();
@@ -537,7 +537,7 @@ export function createGraph(options) {
    * @returns {void}
    */
   function drawAxisStrip(colors) {
-    ctx.fillStyle = token(canvasEl, '--rt-surface-solid', 'rgba(12,9,6,0.86)');
+    ctx.fillStyle = token(canvasEl, '--rt-surface-solid', 'rgba(6,31,26,0.86)');
     ctx.fillRect(0, 0, viewportW, AXIS_STRIP_PX);
     ctx.strokeStyle = colors.grid;
     ctx.lineWidth = 1;

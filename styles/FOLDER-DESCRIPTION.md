@@ -61,7 +61,7 @@ These files are linked directly by HTML pages and provide page layout or unique 
 - `realtime.css` — layout, timeline, experiment phases, descriptor equalizer, and radial plot for the Makeup Inspector.
   - Included by: `realtime.html`
 
-- `loader.css` — behavior and layout for the loader/fixture-analysis page.
+- `loader.css` — layout of the Video Analyser. It has the look of the other tools: the dark ground, panels with a line, mono labels. Its colours are the `--gm-tool-*` tokens.
   - Included by: `loader.html`
 
 - `docs.css` — styling for generated functional documentation pages.

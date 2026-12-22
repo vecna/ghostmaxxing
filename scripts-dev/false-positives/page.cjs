@@ -543,7 +543,7 @@ node scripts-dev/false-positives.cjs page    --dataset ${esc(datasetPath)}</code
     <meta name="robots" content="noindex" />
     <link rel="canonical" href="${SITE}/research-false-positives.html" />
     <link rel="manifest" href="/manifest.webmanifest" />
-    <meta name="theme-color" content="#14100c" />
+    <meta name="theme-color" content="#0a0a08" />
     <link rel="icon" type="image/svg+xml" href="/images/logo/mark-favicon.svg" />
     <link rel="icon" type="image/png" sizes="32x32" href="/images/logo/favicon-32.png" />
     <link rel="apple-touch-icon" href="/images/logo/favicon-180.png" />

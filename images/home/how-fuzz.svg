@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="220" height="220" viewBox="0 0 220 220" role="img" aria-labelledby="title desc">
+  <title id="title">Test many patterns</title>
+  <desc id="desc">Four small faces in a grid, each with a different makeup pattern. One of them has a check mark.</desc>
+  <rect width="220" height="220" fill="#fff1cf"/>
+  <path d="M176 0h44v220h-44z" fill="#2f7a5c"/>
+  <g transform="translate(-12 -8) scale(0.46)">
+  <path d="M78 51c-15 12-22 35-20 65 3 39 23 68 50 68s47-29 50-68c2-30-5-53-20-65-15-13-45-13-60 0z" fill="#fff1cf" stroke="#0a0a08" stroke-width="6.52"/>
+  <path d="M73 58c8-20 27-30 50-25 18 4 31 17 35 38-14-11-32-16-50-16-13 0-25 2-35 7z" fill="#072e26" stroke="#0a0a08" stroke-width="6.52"/>
+  <path d="M64 84l38-10 8 26-43 13z" fill="#f26a1b" stroke="#0a0a08" stroke-width="5.43"/>
+  <path d="M72 96c8-7 19-7 27 0-8 6-19 6-27 0zM119 96c8-7 19-7 27 0-8 6-19 6-27 0z" fill="#fff1cf" stroke="#0a0a08" stroke-width="5.43"/>
+  <circle cx="86" cy="96" r="3.5" fill="#0a0a08"/><circle cx="133" cy="96" r="3.5" fill="#0a0a08"/>
+  <path d="M109 101l-5 24 10 2" fill="none" stroke="#0a0a08" stroke-width="6.52" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g transform="translate(72 -8) scale(0.46)">
+  <path d="M78 51c-15 12-22 35-20 65 3 39 23 68 50 68s47-29 50-68c2-30-5-53-20-65-15-13-45-13-60 0z" fill="#fff1cf" stroke="#0a0a08" stroke-width="6.52"/>
+  <path d="M73 58c8-20 27-30 50-25 18 4 31 17 35 38-14-11-32-16-50-16-13 0-25 2-35 7z" fill="#072e26" stroke="#0a0a08" stroke-width="6.52"/>
+  <path d="M60 70l92-10 3 18-93 12z" fill="#072e26" stroke="#0a0a08" stroke-width="5.43"/>
+  <path d="M112 112l42 4-4 18-40-6z" fill="#ff5f8f" stroke="#0a0a08" stroke-width="5.43"/>
+  <path d="M72 96c8-7 19-7 27 0-8 6-19 6-27 0zM119 96c8-7 19-7 27 0-8 6-19 6-27 0z" fill="#fff1cf" stroke="#0a0a08" stroke-width="5.43"/>
+  <circle cx="86" cy="96" r="3.5" fill="#0a0a08"/><circle cx="133" cy="96" r="3.5" fill="#0a0a08"/>
+  <path d="M109 101l-5 24 10 2" fill="none" stroke="#0a0a08" stroke-width="6.52" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g transform="translate(-12 96) scale(0.46)">
+  <path d="M78 51c-15 12-22 35-20 65 3 39 23 68 50 68s47-29 50-68c2-30-5-53-20-65-15-13-45-13-60 0z" fill="#fff1cf" stroke="#0a0a08" stroke-width="6.52"/>
+  <path d="M73 58c8-20 27-30 50-25 18 4 31 17 35 38-14-11-32-16-50-16-13 0-25 2-35 7z" fill="#072e26" stroke="#0a0a08" stroke-width="6.52"/>
+  <path d="M116 80l34 6-5 25-31-11z" fill="#f0c24a" stroke="#0a0a08" stroke-width="5.43"/>
+  <path d="M122 116l34 9-17 27-27-12z" fill="#0b4a3c" stroke="#0a0a08" stroke-width="5.43"/>
+  <path d="M72 96c8-7 19-7 27 0-8 6-19 6-27 0zM119 96c8-7 19-7 27 0-8 6-19 6-27 0z" fill="#fff1cf" stroke="#0a0a08" stroke-width="5.43"/>
+  <circle cx="86" cy="96" r="3.5" fill="#0a0a08"/><circle cx="133" cy="96" r="3.5" fill="#0a0a08"/>
+  <path d="M109 101l-5 24 10 2" fill="none" stroke="#0a0a08" stroke-width="6.52" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g transform="translate(72 96) scale(0.46)">
+  <path d="M78 51c-15 12-22 35-20 65 3 39 23 68 50 68s47-29 50-68c2-30-5-53-20-65-15-13-45-13-60 0z" fill="#fff1cf" stroke="#0a0a08" stroke-width="6.52"/>
+  <path d="M73 58c8-20 27-30 50-25 18 4 31 17 35 38-14-11-32-16-50-16-13 0-25 2-35 7z" fill="#072e26" stroke="#0a0a08" stroke-width="6.52"/>
+  <path d="M64 118l30-8 6 22-32 10z" fill="#f0c24a" stroke="#0a0a08" stroke-width="5.43"/>
+  <path d="M84 160l46-4 2 14-44 6z" fill="#f26a1b" stroke="#0a0a08" stroke-width="5.43"/>
+  <path d="M72 96c8-7 19-7 27 0-8 6-19 6-27 0zM119 96c8-7 19-7 27 0-8 6-19 6-27 0z" fill="#fff1cf" stroke="#0a0a08" stroke-width="5.43"/>
+  <circle cx="86" cy="96" r="3.5" fill="#0a0a08"/><circle cx="133" cy="96" r="3.5" fill="#0a0a08"/>
+  <path d="M109 101l-5 24 10 2" fill="none" stroke="#0a0a08" stroke-width="6.52" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <rect x="138" y="72" width="42" height="42" fill="#072e26" stroke="#0a0a08" stroke-width="3"/>
+  <path d="M148 93l8 8 15-17" fill="none" stroke="#f0c24a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M190 150l14 12-14 12" fill="none" stroke="#fff1cf" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

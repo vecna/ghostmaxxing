@@ -202,6 +202,7 @@ function drawAlignedFaceCrop(video, landmarks, canvas) {
    const context = canvas.getContext('2d', { willReadFrequently: true });
    context.save();
    context.setTransform(1, 0, 0, 1, 0, 0);
+   // Image data for the model, not an interface colour: keep black.
    context.fillStyle = '#000';
    context.fillRect(0, 0, canvas.width, canvas.height);
    context.translate(canvas.width / 2, canvas.height / 2);

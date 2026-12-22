@@ -139,7 +139,7 @@ export function watermark(source, meta) {
   const ctx = canvas.getContext('2d');
   ctx.drawImage(source, 0, 0);
 
-  ctx.fillStyle = '#0c0906';
+  ctx.fillStyle = '#061f1a';
   ctx.fillRect(0, source.height, canvas.width, barHeight);
 
   const markSize = Math.max(24, Math.round(barHeight * 0.82));

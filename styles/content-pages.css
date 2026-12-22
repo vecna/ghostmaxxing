@@ -24,11 +24,11 @@
   width: fit-content;
   margin-bottom: 1rem;
   padding: 0.42rem 0.62rem;
-  border: 1px solid rgba(5, 5, 5, 0.24);
+  border: 1px solid color-mix(in srgb, var(--gm-ink) 24%, transparent);
   background: var(--gm-panel);
   color: var(--gm-text);
   font-size: 0.78rem;
-  font-weight: 780;
+  font-weight: 700;
   letter-spacing: 0.08em;
   line-height: 1;
   text-transform: uppercase;
@@ -108,7 +108,7 @@
 
 .content-section {
   padding-top: 2rem;
-  border-top: 1px solid rgba(7, 26, 51, 0.22);
+  border-top: 1px solid color-mix(in srgb, var(--gm-text) 22%, transparent);
 }
 
 .content-section:first-child {
@@ -136,7 +136,7 @@
 
 .content-page strong {
   color: var(--gm-ink);
-  font-weight: 800;
+  font-weight: 700;
 }
 
 /* The prose link rule that lived here is gone — see styles/prose.css.
@@ -152,7 +152,7 @@
   position: sticky;
   top: 1.5rem;
   padding: 1rem;
-  border: 1px solid rgba(7, 26, 51, 0.28);
+  border: 1px solid color-mix(in srgb, var(--gm-text) 28%, transparent);
   background: var(--gm-panel);
   box-shadow: var(--gm-shadow-block);
 }
@@ -189,7 +189,7 @@
   display: block;
   min-height: 9rem;
   padding: 1rem;
-  border: 1px solid rgba(7, 26, 51, 0.32);
+  border: 1px solid color-mix(in srgb, var(--gm-text) 32%, transparent);
   background: var(--gm-panel);
   box-shadow: var(--gm-shadow-block);
 }

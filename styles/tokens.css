@@ -39,10 +39,11 @@
   --gm-text: #0a2540;
   --gm-muted: #35526e;
 
-  /* FOUR greens, ordered light to dark. The order is the contract: --soft is
-     the one that reads as a surface, --green draws the lines on it, --deep is
-     the lens barrel and the body of the smoke, --night is the ground the fire
-     sits in. Nothing should pick a green by eye. */
+  /* FOUR greens, ordered light to dark. --soft reads as a surface, --green
+     draws the lines on it, --deep is the lens barrel, the body of the smoke
+     and each dark surface of the site pages. --night is only the ground of
+     the camera tools (section 5): do not use it on a site page. Nothing
+     should pick a green by eye. */
   --gm-green-soft: #2f7a5c;
   --gm-green: #0b4a3c;
   --gm-green-deep: rgb(7, 46, 38);
@@ -166,26 +167,29 @@
 
 
   /* --- 5. Tools ----------------------------------------------------------
-     The dark surfaces of the camera tools: Makeup Lab, Makeup Inspector,
-     Ghostyle Showroom, Ghostyle Editor and Ghostyle Transfer. One palette
+     The dark surfaces of the tools: Makeup Lab, Makeup Inspector, Video
+     Analyser, Ghostyle Showroom, Ghostyle Editor and Ghostyle Transfer. One palette
      for all of them. Change a value here to change it in each tool.
 
-     Ground and text. */
-  --gm-tool-ground: #100d0a;
-  --gm-tool-panel: #1d1710;
-  --gm-tool-panel-raised: #2f271e;
-  --gm-tool-line: #705b41;
+     Ground and text. Each value is a green of section 1, or cream mixed
+     with the ground. */
+  --gm-tool-ground: var(--gm-green-night);
+  --gm-tool-panel: var(--gm-green-deep);
+  --gm-tool-panel-raised: var(--gm-green);
+  --gm-tool-line: var(--gm-green-soft);
   --gm-tool-hairline: rgba(255, 241, 207, 0.14);
   --gm-tool-hairline-soft: rgba(255, 241, 207, 0.08);
   --gm-tool-text: var(--gm-cream);
-  --gm-tool-muted: #c8b79d;
-  --gm-tool-faint: #837567;
+  --gm-tool-muted: color-mix(in srgb, var(--gm-cream) 74%, var(--gm-green-night));
+  --gm-tool-faint: color-mix(in srgb, var(--gm-cream) 45%, var(--gm-green-night));
 
-  /* The four colours of a result (docs/understand/#colours):
-       red     the distance is 0.60 or below: a match
-       yellow  above 0.60 and not above 0.65: near the match threshold
-       green   above 0.65: no match
+  /* The four colours of a result (docs/understand/#colours). They work as a
+     traffic light for the person who tests a pattern:
+       red     the distance is 0.60 or below: a match. The pattern failed
+       yellow  above 0.60 and not above 0.65: near the match threshold. Attention
+       green   above 0.65: no match. The pattern works in this test
        grey    no face found: there is no distance
+     Red is not pink: pink is the primary action, red is a negative result.
      The tools also use them for other cues (focus ring, local operation).
      The pass on each tool gives those cues their own names. */
   --gm-tool-red: #ff8b82;

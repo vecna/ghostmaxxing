@@ -393,7 +393,7 @@
   display: block;
   width: 100%;
   height: auto;
-  background: var(--gm-green-night);
+  background: var(--gm-green-deep);
 }
 
 .docs-figure figcaption {
@@ -486,7 +486,7 @@
   padding: 0.9rem 1rem;
   overflow-x: auto;
   border: 2px solid var(--gm-ink);
-  background: var(--gm-green-night);
+  background: var(--gm-green-deep);
   color: var(--gm-cream);
 }
 
@@ -605,7 +605,7 @@
   padding: 0.9rem 1rem;
   overflow-x: auto;
   border: 2px solid var(--gm-ink);
-  background: var(--gm-green-night);
+  background: var(--gm-green-deep);
   color: var(--gm-cream);
   font-family: var(--mono);
   font-size: 0.85rem;

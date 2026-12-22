@@ -68,7 +68,7 @@
   container-type: inline-size;
 }
 .match-segment[data-status="absent"] {
-  background: repeating-linear-gradient(135deg, #706257 0 2px, #4f443a 2px 5px);
+  background: repeating-linear-gradient(135deg, var(--gm-tool-faint) 0 2px, var(--gm-tool-panel-raised) 2px 5px);
 }
 @container (max-width: 19px) { .match-segment span { visibility: hidden; } }
 .workshop-visually-hidden {
@@ -126,7 +126,7 @@
   border: 1px solid var(--gm-tool-line); border-radius: 9px; padding: clamp(12px, 4vw, 24px);
   color: var(--gm-tool-text); background: var(--gm-tool-panel);
 }
-.workshop-panel::backdrop { background: #000b; }
+.workshop-panel::backdrop { background: color-mix(in srgb, var(--gm-ink) 73%, transparent); }
 .workshop-panel h1 { margin: 0 36px 8px 0; font: 550 1.55rem/1.1 var(--serif); }
 .workshop-panel h1 small { font: .75rem var(--mono); color: var(--gm-tool-muted); white-space: nowrap; }
 .workshop-panel p, .workshop-panel time { color: var(--gm-tool-muted); font-weight: 400; }
@@ -156,7 +156,7 @@
 .workshop-panel .cardlist, .workshop-panel .upload-field, .workshop-panel .receipt-log { display: grid; gap: 8px; }
 .workshop-panel .card { border-top: 1px solid var(--gm-tool-line); padding-block: 8px; }
 .workshop-panel .card h3 { margin: 0; }
-.workshop-panel .upload-preview { display: block; width: 100%; max-height: 32dvh; background: #000; }
+.workshop-panel .upload-preview { display: block; width: 100%; max-height: 32dvh; background: var(--gm-ink); }
 .workshop-panel .upload-meta { margin-block: 6px; font: .75rem var(--mono); }
 .workshop-panel .upload-meta-row { display: flex; justify-content: space-between; gap: 8px; overflow-wrap: anywhere; }
 .workshop-panel .upload-chiplist, .workshop-panel .upload-actions, .workshop-panel .receipt-actions { display: flex; flex-wrap: wrap; gap: 5px; }

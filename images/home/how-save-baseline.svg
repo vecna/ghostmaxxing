@@ -21,7 +21,7 @@
   </g>
 
   <g transform="translate(138 151)">
-    <rect x="0" y="0" width="58" height="48" fill="#061f1a" stroke="#0a0a08" stroke-width="3"/>
+    <rect x="0" y="0" width="58" height="48" fill="#072e26" stroke="#0a0a08" stroke-width="3"/>
     <circle cx="18" cy="20" r="9" fill="#fff1cf"/>
     <path d="M6 39c1-9 6-13 12-13s11 4 12 13" fill="#fff1cf"/>
     <path d="M38 15l5 5 9-11" fill="none" stroke="#f0c24a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>

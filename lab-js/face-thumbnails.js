@@ -90,6 +90,7 @@ export async function captureThumbnail(videoEl, box, options = {}) {
    const destX = (outputSize - destWidth) / 2;
    const destY = (outputSize - destHeight) / 2;
 
+   // Image data of a saved face, not an interface colour: keep black.
    ctx.fillStyle = 'rgba(0, 0, 0, 1)';
    ctx.fillRect(0, 0, outputSize, outputSize);
    ctx.drawImage(

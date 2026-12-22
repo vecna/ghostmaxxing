@@ -358,7 +358,7 @@ test('copies the live composite with the active Ghostyle id and the project URL'
    await expect(page.locator('#player-status')).toHaveText('Image copied');
    const styled = await page.evaluate(() => window.copiedImages[0]);
    expect(styled.text).toBe('Ghostmaxxing · https://ghostmaxxing.vecna.eu/\nGhostyle test-red');
-   expect(styled.footerPixel).toEqual([16, 13, 10, 255]);
+   expect(styled.footerPixel).toEqual([6, 31, 26, 255]);
 
    await page.getByRole('combobox', { name: 'Ghostyle' }).selectOption('');
    await expect.poll(() => cheek(page)).toEqual([0, 0, 0, 0]);
