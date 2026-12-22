@@ -24,6 +24,7 @@
           <section id="detection">
             <h2>Detection</h2>
             <p>The detector is TinyFaceDetector from face-api, with an input size of <code>416</code> and a <a href="/docs/glossary/#detection-threshold">detection score threshold</a> of <code>0.5</code>. A <a href="/docs/glossary/#bounding-box">bounding box</a> means that the detector found a possible face. It says nothing about identity.</p>
+            <p>This is the standard detection. Some tools do a second try when it finds no face: the approximate detection, with a score threshold of <code>0.1</code>. A face from the approximate detection has a detection score from 0.1 to 0.5. The model can match it or not, as for each other face. <a href="/docs/understand/#checks">The face check</a> shows which detection found the face.</p>
             <div class="docs-note"><p><strong>History:</strong> the first CV Dazzle designs worked against Haar cascade detectors, which looked for the contrast between the eyes, the nose and the forehead. The tools do not use that detector.</p></div>
           </section>
 

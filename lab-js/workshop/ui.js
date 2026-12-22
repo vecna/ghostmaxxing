@@ -100,7 +100,7 @@ export function createWorkshopUi(doc, actions) {
          let node = segmentNodes.get(key);
          if (!node) {
             node = doc.createElement('span');
-            node.className = 'match-segment';
+            node.className = 'match-segment gm-status';
             node.dataset.status = segment.status;
             node.setAttribute('role', 'img');
             const id = doc.createElement('span');

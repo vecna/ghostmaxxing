@@ -9,4 +9,5 @@ The browser modules run directly as ES modules.
 - `face-archive.js` stores numbered 128-dimensional face references shared by Lab and Realtime. `realtime/` manages a calibrated comparison session.
 - `loader.js` and `video-loader/` run repeatable measurements on locally selected videos.
 - `ghostyle-format.mjs` defines the JSON Ghostyle format: the check, the points with offsets, and the painting of the shapes on the UV texture. It also runs in Node for the validator and the fuzzer. `ghostyle3d-uv-renderer.js` puts the texture of a Ghostyle onto a live mesh and keeps the eyes and the mouth clear.
+- `face-check.mjs` does the standard detection and then, only if it finds no face, the approximate detection (`detectInTwoPasses`), and writes the face check, the mark of `styles/face-check.css` (`createFaceCheck`, `updateFaceCheck`). The options of the two detections are in `config.js`.
 - `workshop/media.js`, `workshop/overlays.js`, `upload-consent.js`, and `i18n.js` provide shared browser media, overlays, clip consent, and translations.

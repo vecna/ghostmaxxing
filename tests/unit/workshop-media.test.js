@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+   APPROXIMATE_DETECTOR_OPTIONS,
    DETECTOR_OPTIONS,
    MEDIAPIPE_FACE_LANDMARKER_URL,
    MEDIAPIPE_WASM_URL,
@@ -7,6 +8,7 @@ import {
 } from '../../lab-js/config.js';
 import {
    CLIP_DURATION_MS,
+   createApproximateDetector,
    createFaceDetector,
    deliverMedia,
    drawCameraLayers,
@@ -89,6 +91,10 @@ describe('workshop face models', () => {
       const frame = document.createElement('canvas');
       expect(await detect(frame)).toBe(result);
       expect(api.detectSingleFace).toHaveBeenCalledWith(frame, DETECTOR_OPTIONS);
+
+      expect(await createApproximateDetector(api)(frame)).toBe(result);
+      expect(api.detectSingleFace).toHaveBeenLastCalledWith(frame, APPROXIMATE_DETECTOR_OPTIONS);
+      expect(APPROXIMATE_DETECTOR_OPTIONS).not.toBe(DETECTOR_OPTIONS);
 
       api.nets.faceRecognitionNet.loadFromUri.mockRejectedValueOnce(new Error('missing shard'));
       await expect(createFaceDetector(api)).rejects.toThrow('missing shard');

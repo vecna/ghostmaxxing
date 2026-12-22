@@ -127,7 +127,7 @@ render options:
   --output <file>        Output picture; .png or .jpg decides the format
                          (default: scratch/<input>-<layers>[-<ghostyle>].jpg)
   --save-identity        Save the face as an identity first, so the box label
-                         reads "Recognised" instead of the detection label.
+                         reads "Match" instead of the detection label.
                          Slower; off by default.
   --crop face|frame      face: crop around the detected face (default)
                          frame: the whole 640x480 feed as the lab shows it

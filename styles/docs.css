@@ -404,6 +404,22 @@
   line-height: 1.45;
 }
 
+/* A list of face checks: the mark at the left, the words at the right. */
+.docs-checks {
+  display: grid;
+  gap: 0.9rem;
+  margin-top: 1.2rem;
+  padding: 0;
+  list-style: none;
+}
+
+.docs-checks li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 1rem;
+  align-items: center;
+}
+
 .docs-note,
 .docs-warning {
   margin-top: 1.4rem;

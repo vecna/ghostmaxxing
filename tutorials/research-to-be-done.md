@@ -113,3 +113,20 @@ Finally, the `deep` atlas used `bin: 10` (`10°` yaw × pitch cells) and `sample
 **Report:** the two shares for each pair, with the light, the camera and the skin tone. Give the pairs where the tool found no face in the painted photo.
 
 **Question to answer:** how different can the two photos be before the Ghostyle needs manual work?
+
+## The approximate detection: its score threshold and its check
+
+**Statement in the guide:** if the standard detection finds no face, a tool tries again with a score threshold of 0.1 (`APPROXIMATE_DETECTOR_OPTIONS` in `lab-js/config.js`). The Ghostyle Showroom uses a face from this second try only when MediaPipe finds a face in the camera image too.
+
+**Status:** the value 0.1 has no measurement behind it. It comes from the first Lab (commit `04d4d5e`). In `measurements.json` of the research on false positives, version 0.1 (882 synthetic images, 3 Ghostyles), 1146 of the 2646 painted images have a face only at the second try. Their detection score has a median of 0.23, and 486 of them have a score from 0.10 to 0.20. Thus the value decides many results. The file has no bounding box: nobody checked that a face found at 0.1 is on the face. Makeup Lab, Makeup Inspector and Video Analyser do only the standard detection.
+
+**Experiment:**
+
+1. On the synthetic face set, run the detector with score thresholds from 0.05 to 0.5 in steps of 0.05, on the clean images and on the painted images. Keep the bounding box.
+2. For each detection below 0.5, compute the overlap between the bounding box and the box of the MediaPipe landmarks. Record the distance to the template of the same identity.
+3. Run the detector at each threshold on images without a person: rooms, walls, objects. Count the detections.
+4. In a browser, measure the time of the second try on a phone and on a laptop, for the camera of Makeup Lab and Makeup Inspector.
+
+**Report:** for each threshold, the share of painted images with a face, the share of those faces that are on the face (by the overlap), the share that match, and the number of faces found in images without a person. The time of the second try on each device.
+
+**Questions to answer:** which score threshold finds the most faces that are on the face, without faces in an empty image? Which overlap with the MediaPipe landmarks is a good rule to accept a face from the approximate detection? Is the second try fast enough for the tools that read the camera without MediaPipe?

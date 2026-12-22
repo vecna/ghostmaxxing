@@ -30,7 +30,7 @@
   <link rel="stylesheet" href="/styles/ghostmaxxing.css">
 </head>
 <body class="gm-tool-page--lab gx-page">
-  <main class="gx" id="gx" data-phase="invite" data-status="empty">
+  <main class="gx gm-status" id="gx" data-phase="invite" data-status="empty">
     <header class="tool-bar gx-top">
       <a class="tool-bar__home" href="/" aria-label="Home" data-i18n-aria-label="lab_home">
         <img src="/images/logo/mark-small-ondark.svg" width="22" height="22" alt="">
@@ -54,13 +54,16 @@
         <span class="gx-stamp gx-stamp--next" aria-hidden="true" data-i18n="gx_stamp_next">Next</span>
       </div>
 
+      <div id="gx-check" class="gx-check" hidden>
+      <span id="gx-face-check" class="gm-check" role="img" aria-label="No measurement yet." data-i18n-aria-label="face_check_idle"><span class="gm-check__pass"></span><span class="gm-check__pass"></span><span class="gm-check__link"></span><span class="gm-check__result"></span></span>
       <ol id="gx-directions" class="gx-directions" aria-label="Directions tested with this Ghostyle" data-i18n-aria-label="gx_directions_label" hidden>
-        <li data-direction="up" title="Up" data-i18n-title="gx_direction_up"></li>
-        <li data-direction="left" title="Left" data-i18n-title="gx_direction_left"></li>
-        <li data-direction="centre" title="Centre" data-i18n-title="gx_direction_centre"></li>
-        <li data-direction="right" title="Right" data-i18n-title="gx_direction_right"></li>
-        <li data-direction="down" title="Down" data-i18n-title="gx_direction_down"></li>
+        <li class="gm-result" data-direction="up" title="Up" data-i18n-title="gx_direction_up"></li>
+        <li class="gm-result" data-direction="left" title="Left" data-i18n-title="gx_direction_left"></li>
+        <li class="gm-result" data-direction="centre" title="Centre" data-i18n-title="gx_direction_centre"></li>
+        <li class="gm-result" data-direction="right" title="Right" data-i18n-title="gx_direction_right"></li>
+        <li class="gm-result" data-direction="down" title="Down" data-i18n-title="gx_direction_down"></li>
       </ol>
+      </div>
 
       <div id="gx-invite" class="gx-invite">
         <h1 class="gx-invite__name">Ghostyle Showroom</h1>

@@ -116,6 +116,6 @@ test('copies the current image before recording and adds the Lab reading when av
    await copy.click();
    await expect.poll(() => page.evaluate(() => window.copiedImages.length)).toBe(2);
    const compared = await page.evaluate(() => window.copiedImages[1]);
-   expect(compared.text).toContain('Recognised · #0 · Distance 0.000 / threshold 0.60');
+   expect(compared.text).toContain('Match · #0 · Distance 0.000 / threshold 0.60');
    expect(compared.height).toBeGreaterThan(bare.height);
 });

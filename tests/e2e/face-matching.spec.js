@@ -20,17 +20,17 @@ test('updates the timeline when either verdict or candidate changes', async ({ p
    await expect(page.locator('#gm-face')).toHaveText('#0');
    await page.evaluate(() => { window.workshopDescriptor = 2; });
    await expect(page.locator('#gm-face')).toHaveText('#7');
-   await expect(timeline.getByRole('img', { name: 'Recognised · #0' })).toBeVisible();
-   await expect(timeline.getByRole('img', { name: 'Recognised · #7' })).toBeVisible();
+   await expect(timeline.getByRole('img', { name: 'Match · #0' })).toBeVisible();
+   await expect(timeline.getByRole('img', { name: 'Match · #7' })).toBeVisible();
 
    await page.evaluate(() => { window.workshopDescriptor = 0.6; });
    await expect(banner).toHaveAttribute('data-status', 'near');
    await expect(page.locator('#gm-num')).toHaveText('0.600');
-   await expect(timeline.getByRole('img', { name: 'Near threshold · #0' })).toBeVisible();
+   await expect(timeline.getByRole('img', { name: 'Near the threshold · #0' })).toBeVisible();
 
    await page.evaluate(() => { window.workshopDescriptor = 1.3; });
    await expect(banner).toHaveAttribute('data-status', 'far');
-   await expect(timeline.getByRole('img', { name: 'Above threshold · #7' })).toBeVisible();
+   await expect(timeline.getByRole('img', { name: 'No match · #7' })).toBeVisible();
 
    await page.evaluate(() => { window.workshopDescriptor = null; });
    await expect(banner).toHaveAttribute('data-status', 'absent');
@@ -74,13 +74,13 @@ test('saves and matches two fixture faces and shows an empty frame with the real
    await expect(save).toBeEnabled({ timeout: 60000 });
    await save.click();
    await expect(count).toHaveText('1', { timeout: 30000 });
-   await expect(status).toHaveText('Recognised · #0', { timeout: 20000 });
+   await expect(status).toHaveText('Match · #0', { timeout: 20000 });
 
    await page.evaluate(() => window.seekWorkshopFixture(4));
-   await expect(status).toHaveText('Above threshold · #0', { timeout: 20000 });
+   await expect(status).toHaveText('No match · #0', { timeout: 20000 });
    await save.click();
    await expect(count).toHaveText('2', { timeout: 30000 });
-   await expect(status).toHaveText('Recognised · #1', { timeout: 20000 });
+   await expect(status).toHaveText('Match · #1', { timeout: 20000 });
 
    await page.evaluate(() => window.seekWorkshopFixture(7));
    await expect(page.locator('#readout')).toHaveAttribute('data-status', 'absent', { timeout: 20000 });

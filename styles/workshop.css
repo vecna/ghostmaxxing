@@ -31,10 +31,8 @@
   display: flex; align-items: center; flex: none; gap: clamp(5px, 1.2vw, 12px);
   font: 550 clamp(11px, 2.8vw, 15px) var(--mono); font-variant-numeric: tabular-nums;
 }
-.match-current, .match-segment { --observation: var(--gm-tool-grey); }
-.match-bar [data-status="matched"] { --observation: var(--gm-tool-red); }
-.match-bar [data-status="near"] { --observation: var(--gm-tool-yellow); }
-.match-bar [data-status="far"] { --observation: var(--gm-tool-green); }
+/* The colour of the reading comes from .gm-status of face-check.css. */
+.match-current, .match-segment { --observation: var(--gm-status); }
 .match-bar [data-status="absent"] { --observation: var(--gm-tool-faint); }
 .match-face {
   color: var(--observation); min-width: 3ch; text-align: center;

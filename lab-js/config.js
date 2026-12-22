@@ -85,5 +85,18 @@ export const DETECTOR_OPTIONS = new faceapi.TinyFaceDetectorOptions({
    scoreThreshold: 0.5
 });
 
+/**
+ * Options of the approximate detection: a second try with a score threshold
+ * of 0.1. A tool does it only when the standard detection (`DETECTOR_OPTIONS`)
+ * finds no face. A face that only this try finds has a detection score from
+ * 0.1 to 0.5. Do not use it for a baseline or for a saved face.
+ *
+ * @see lab-js/face-check.mjs – `detectInTwoPasses()`.
+ */
+export const APPROXIMATE_DETECTOR_OPTIONS = new faceapi.TinyFaceDetectorOptions({
+   inputSize: 416,
+   scoreThreshold: 0.1
+});
+
 export const UPLOAD_CONSENT_VERSION = '2026-07-v1';
 export { APP_VERSION } from './version.mjs';

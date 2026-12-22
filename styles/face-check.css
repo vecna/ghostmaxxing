@@ -1,0 +1,124 @@
+/* The face check: what the two detections found and the result of the
+   matching, as one mark. Use it where a tool or a page shows a reading.
+
+     <span class="gm-check" data-detection="approximate" data-status="far" role="img" aria-label="...">
+       <span class="gm-check__pass"></span>     standard detection
+       <span class="gm-check__pass"></span>     approximate detection
+       <span class="gm-check__link"></span>     the line from the try that found the face
+       <span class="gm-check__result">0.71</span>   the result of the matching
+     </span>
+
+   data-detection
+     standard      the first try found the face. The second try is not necessary
+     approximate   the first try found no face, the second try found it
+     none          the two tries found no face: no face found, no distance
+     no-subject    no face in frame: the detector and MediaPipe find no face
+     (no value)    no measurement yet
+
+   data-status, only with standard or approximate: matched, near, far. They
+   are the statuses of lab-js/workshop/recognition.js.
+
+   Three rules:
+     1. A square never has a result colour. A circle never has stripes.
+     2. A square with a dashed border is a try that the tool did not do. It is
+        not a try that found no face: that one has the no-face stripes.
+     3. Always write the words too. The mark has an aria-label, made by
+        updateFaceCheck() of lab-js/face-check.mjs.
+
+   Sizes: the default square is 18px. gm-check--large 30px, for a site page.
+   gm-check--medium 11px, without the number. gm-check--small 6px, without the
+   check sign. gm-check--on-light for a cream or an orange ground.
+
+   For a mark smaller than this, use .gm-result: a circle with the result
+   colour, or a square with the no-face stripes.
+
+   .gm-status gives --gm-status, the result colour of data-status, to an
+   element and its children. A tool stylesheet uses it for a border or a dot.
+
+   Layer: COMPONENT. The colours are in tokens.css, sections 5 and 6. */
+.gm-status { --gm-status: var(--gm-tool-grey); }
+.gm-status[data-status="matched"] { --gm-status: var(--gm-tool-red); }
+.gm-status[data-status="near"] { --gm-status: var(--gm-tool-yellow); }
+.gm-status[data-status="far"] { --gm-status: var(--gm-tool-green); }
+
+.gm-result {
+  display: inline-block; box-sizing: border-box; width: 14px; height: 14px; border-radius: 50%;
+  background: var(--gm-tool-grey);
+}
+.gm-result[data-status="matched"] { background: var(--gm-tool-red); }
+.gm-result[data-status="near"] { background: var(--gm-tool-yellow); }
+.gm-result[data-status="far"] { background: var(--gm-tool-green); }
+.gm-result[data-status="absent"] { border-radius: 0; background: var(--gm-no-face-fine); }
+
+.gm-check {
+  --s: 18px; --g: 6px; --w: 14px; --b: 2px;
+  --mark: var(--gm-cream); --on-mark: var(--gm-ink); --quiet: var(--gm-tool-faint);
+  --result: transparent; --stripes: var(--gm-no-face);
+  display: inline-grid; flex: none; vertical-align: middle;
+  grid-template-columns: var(--s) var(--w) calc(var(--s) * 2 + var(--g));
+  grid-template-rows: var(--s) var(--s); row-gap: var(--g);
+}
+.gm-check > * { box-sizing: border-box; }
+.gm-check__pass { grid-column: 1; position: relative; border: var(--b) dashed var(--quiet); }
+.gm-check__pass:nth-child(1) { grid-row: 1; }
+.gm-check__pass:nth-child(2) { grid-row: 2; }
+.gm-check__link { grid-column: 2; grid-row: 1 / 3; position: relative; }
+.gm-check__result {
+  grid-column: 3; grid-row: 1 / 3; display: grid; place-items: center; border-radius: 50%;
+  border: var(--b) dashed var(--quiet); background: var(--result); color: var(--gm-ink);
+  font: 700 calc(var(--s) * .6)/1 var(--mono); font-variant-numeric: tabular-nums;
+}
+
+/* The try that found the face: a full square with the check sign. */
+.gm-check[data-detection="standard"] .gm-check__pass:nth-child(1),
+.gm-check[data-detection="approximate"] .gm-check__pass:nth-child(2) {
+  background: var(--mark); border: var(--b) solid var(--mark);
+}
+.gm-check[data-detection="standard"] .gm-check__pass:nth-child(1)::after,
+.gm-check[data-detection="approximate"] .gm-check__pass:nth-child(2)::after {
+  content: ""; position: absolute; left: 50%; top: 44%; width: 30%; height: 56%;
+  border: solid var(--on-mark); border-width: 0 var(--b) var(--b) 0;
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+/* A try that found no face: the no-face stripes. */
+.gm-check[data-detection="approximate"] .gm-check__pass:nth-child(1),
+.gm-check[data-detection="none"] .gm-check__pass {
+  background: var(--stripes); border: var(--b) solid var(--gm-ink);
+}
+/* No face in frame: there is no person to measure. */
+.gm-check[data-detection="no-subject"] .gm-check__pass {
+  border: var(--b) solid var(--gm-tool-grey);
+  background: color-mix(in srgb, var(--gm-tool-grey) 35%, transparent);
+}
+
+/* The line: from the try that found the face to the result. */
+.gm-check:is([data-detection="standard"], [data-detection="approximate"]) .gm-check__link::before {
+  content: ""; position: absolute; left: 0; width: 50%; height: calc((var(--s) + var(--g)) / 2);
+  border-right: var(--b) solid var(--mark);
+}
+.gm-check[data-detection="standard"] .gm-check__link::before {
+  top: calc(var(--s) / 2 - var(--b) / 2); border-top: var(--b) solid var(--mark);
+}
+.gm-check[data-detection="approximate"] .gm-check__link::before {
+  bottom: calc(var(--s) / 2 - var(--b) / 2); border-bottom: var(--b) solid var(--mark);
+}
+.gm-check:is([data-detection="standard"], [data-detection="approximate"]) .gm-check__link::after {
+  content: ""; position: absolute; left: 50%; right: 0; top: calc(50% - var(--b) / 2);
+  height: var(--b); background: var(--mark);
+}
+
+/* The result has a colour only when there is a distance. */
+.gm-check:is([data-detection="standard"], [data-detection="approximate"])[data-status="matched"] { --result: var(--gm-tool-red); }
+.gm-check:is([data-detection="standard"], [data-detection="approximate"])[data-status="near"] { --result: var(--gm-tool-yellow); }
+.gm-check:is([data-detection="standard"], [data-detection="approximate"])[data-status="far"] { --result: var(--gm-tool-green); }
+.gm-check:is([data-detection="standard"], [data-detection="approximate"]) .gm-check__result { border: var(--b) solid var(--gm-ink); }
+
+.gm-check--large { --s: 30px; --g: 10px; --w: 22px; --b: 3px; }
+.gm-check--medium { --s: 11px; --g: 3px; --w: 8px; --b: 1.5px; }
+.gm-check--small { --s: 6px; --g: 2px; --w: 5px; --b: 1px; --stripes: var(--gm-no-face-fine); }
+.gm-check--medium .gm-check__result, .gm-check--small .gm-check__result { font-size: 0; }
+.gm-check--small .gm-check__pass::after { content: none; }
+.gm-check--on-light {
+  --mark: var(--gm-ink); --on-mark: var(--gm-cream);
+  --quiet: color-mix(in srgb, var(--gm-ink) 45%, transparent);
+}

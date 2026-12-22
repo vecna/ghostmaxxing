@@ -360,19 +360,19 @@ export const messages = {
       pt: "Últimos 8 segundos de reconhecimento",
    },
    lab_match_recognised: {
-      en: "Recognised",
-      it: "Riconosciuto",
-      pt: "Reconhecido",
+      en: "Match",
+      it: "Corrispondenza",
+      pt: "Correspondência",
    },
    lab_match_near: {
-      en: "Near threshold",
+      en: "Near the threshold",
       it: "Vicino alla soglia",
       pt: "Perto do limiar",
    },
    lab_match_far: {
-      en: "Above threshold",
-      it: "Oltre la soglia",
-      pt: "Acima do limiar",
+      en: "No match",
+      it: "Nessuna corrispondenza",
+      pt: "Sem correspondência",
    },
    lab_record: {
       en: "Record 1s",
@@ -923,14 +923,34 @@ export const messages = {
       pt: "Sem referência",
    },
    gx_state_lost: {
-      en: "Not detected with this Ghostyle",
-      it: "Non rilevato con questo Ghostyle",
-      pt: "Não detectado com este Ghostyle",
+      en: "No face found",
+      it: "Nessun volto trovato",
+      pt: "Nenhum rosto encontrado",
    },
-   gx_state_lost_makeup: {
-      en: "Face not detected",
-      it: "Volto non rilevato",
-      pt: "Rosto não detectado",
+   face_check_standard: {
+      en: "Standard detection: face found. Approximate detection: not necessary.",
+      it: "Individuazione standard: volto trovato. Individuazione approssimata: non necessaria.",
+      pt: "Detecção padrão: rosto encontrado. Detecção aproximada: não necessária.",
+   },
+   face_check_approximate: {
+      en: "Standard detection: no face found. Approximate detection: face found.",
+      it: "Individuazione standard: nessun volto trovato. Individuazione approssimata: volto trovato.",
+      pt: "Detecção padrão: nenhum rosto encontrado. Detecção aproximada: rosto encontrado.",
+   },
+   face_check_none: {
+      en: "Standard detection: no face found. Approximate detection: no face found. There is no distance.",
+      it: "Individuazione standard: nessun volto trovato. Individuazione approssimata: nessun volto trovato. Non c'è una distanza.",
+      pt: "Detecção padrão: nenhum rosto encontrado. Detecção aproximada: nenhum rosto encontrado. Não há distância.",
+   },
+   face_check_no_subject: {
+      en: "No face in frame.",
+      it: "Nessun volto nell'inquadratura.",
+      pt: "Nenhum rosto no quadro.",
+   },
+   face_check_idle: {
+      en: "No measurement yet.",
+      it: "Nessuna misura per ora.",
+      pt: "Nenhuma medição ainda.",
    },
    gx_state_busy: {
       en: "Testing start images…",

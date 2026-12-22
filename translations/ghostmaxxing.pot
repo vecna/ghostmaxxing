@@ -412,21 +412,21 @@ msgid "Last 8 seconds of recognition"
 msgstr ""
 
 #. key: lab_match_recognised
-#. it: Riconosciuto
+#. it: Corrispondenza
 #: lab-js/i18n.js
-msgid "Recognised"
+msgid "Match"
 msgstr ""
 
 #. key: lab_match_near
 #. it: Vicino alla soglia
 #: lab-js/i18n.js
-msgid "Near threshold"
+msgid "Near the threshold"
 msgstr ""
 
 #. key: lab_match_far
-#. it: Oltre la soglia
+#. it: Nessuna corrispondenza
 #: lab-js/i18n.js
-msgid "Above threshold"
+msgid "No match"
 msgstr ""
 
 #. key: lab_record
@@ -1028,15 +1028,39 @@ msgid "No baseline yet"
 msgstr ""
 
 #. key: gx_state_lost
-#. it: Non rilevato con questo Ghostyle
+#. it: Nessun volto trovato
 #: lab-js/i18n.js
-msgid "Not detected with this Ghostyle"
+msgid "No face found"
 msgstr ""
 
-#. key: gx_state_lost_makeup
-#. it: Volto non rilevato
+#. key: face_check_standard
+#. it: Individuazione standard: volto trovato. Individuazione approssimata: non necessaria.
 #: lab-js/i18n.js
-msgid "Face not detected"
+msgid "Standard detection: face found. Approximate detection: not necessary."
+msgstr ""
+
+#. key: face_check_approximate
+#. it: Individuazione standard: nessun volto trovato. Individuazione approssimata: volto trovato.
+#: lab-js/i18n.js
+msgid "Standard detection: no face found. Approximate detection: face found."
+msgstr ""
+
+#. key: face_check_none
+#. it: Individuazione standard: nessun volto trovato. Individuazione approssimata: nessun volto trovato. Non c'è una distanza.
+#: lab-js/i18n.js
+msgid "Standard detection: no face found. Approximate detection: no face found. There is no distance."
+msgstr ""
+
+#. key: face_check_no_subject
+#. it: Nessun volto nell'inquadratura.
+#: lab-js/i18n.js
+msgid "No face in frame."
+msgstr ""
+
+#. key: face_check_idle
+#. it: Nessuna misura per ora.
+#: lab-js/i18n.js
+msgid "No measurement yet."
 msgstr ""
 
 #. key: gx_state_busy

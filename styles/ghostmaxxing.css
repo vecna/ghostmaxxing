@@ -26,12 +26,8 @@
 .gx .gx-primary { background: var(--gm-tool-text); color: var(--gm-tool-ground); border-color: var(--gm-tool-text); }
 
 /* --- Top: the meter ------------------------------------------------------ */
-.gx {
-  --status: var(--gm-tool-grey);
-}
-.gx[data-status="matched"] { --status: var(--gm-tool-red); }
-.gx[data-status="near"] { --status: var(--gm-tool-yellow); }
-.gx[data-status="far"] { --status: var(--gm-tool-green); }
+/* The colour of the reading comes from .gm-status of face-check.css. */
+.gx { --status: var(--gm-status); }
 .gx-top { grid-area: 1 / 1; flex-wrap: wrap; }
 .gx-meter {
   --reading: 0; --threshold: 0.6;
@@ -173,25 +169,25 @@
 .gx-notice:empty { display: none; }
 
 /* --- Directions tested with this Ghostyle ---------------------------------- */
-.gx-directions {
-  position: absolute; right: 10px; bottom: 10px; z-index: 2; margin: 0; padding: 5px; list-style: none;
-  display: grid; grid-template: repeat(3, 12px) / repeat(3, 12px); gap: 3px;
+/* The face check of the reading, and at its right the directions. The marks are .gm-result. */
+.gx-check {
+  position: absolute; right: 10px; bottom: 10px; z-index: 2; padding: 5px;
+  display: flex; align-items: center; gap: 10px;
   background: color-mix(in srgb, var(--gm-tool-ground) 80%, transparent); border-radius: 6px; pointer-events: none;
 }
-.gx-directions li {
-  width: 12px; height: 12px; border-radius: 50%;
-  border: 1.5px solid var(--gm-tool-muted); box-sizing: border-box;
+.gx-check[hidden] { display: none; }
+.gx-directions {
+  margin: 0; padding: 0; list-style: none;
+  display: grid; grid-template: repeat(3, 12px) / repeat(3, 12px); gap: 3px;
 }
+.gx-directions li { width: 12px; height: 12px; border: 1.5px solid var(--gm-tool-muted); }
+.gx-directions li:not([data-status]) { background: transparent; }
 .gx-directions [data-direction="up"] { grid-area: 1 / 2; }
 .gx-directions [data-direction="left"] { grid-area: 2 / 1; }
 .gx-directions [data-direction="centre"] { grid-area: 2 / 2; }
 .gx-directions [data-direction="right"] { grid-area: 2 / 3; }
 .gx-directions [data-direction="down"] { grid-area: 3 / 2; }
 .gx-directions [data-status] { border: 0; }
-.gx-directions [data-status="matched"] { background: var(--gm-tool-red); }
-.gx-directions [data-status="near"] { background: var(--gm-tool-yellow); }
-.gx-directions [data-status="far"] { background: var(--gm-tool-green); }
-.gx-directions [data-status="absent"] { background: var(--gm-no-face-fine); }
 .gx-directions [data-current] { outline: 2px solid var(--gm-tool-text); outline-offset: 1px; }
 
 /* --- Choose row and dock ------------------------------------------------- */
@@ -248,11 +244,7 @@
 }
 .gx-ranking button::before { content: counter(rank); color: var(--gm-tool-muted); font-family: var(--mono); }
 .gx-ranking [data-current] button { border-color: var(--gm-tool-text); }
-.gx-rank__swatch { width: 14px; height: 14px; border-radius: 3px; background: var(--gm-tool-grey); }
-.gx-rank__swatch[data-status="matched"] { background: var(--gm-tool-red); }
-.gx-rank__swatch[data-status="near"] { background: var(--gm-tool-yellow); }
-.gx-rank__swatch[data-status="far"] { background: var(--gm-tool-green); }
-.gx-rank__swatch[data-status="absent"] { background: var(--gm-no-face-fine); }
+/* The mark of a row is .gm-result of face-check.css. */
 .gx-rank__id { font-weight: 550; overflow-wrap: anywhere; }
 .gx-rank__detail { grid-column: 3 / -1; color: var(--gm-tool-muted); font-size: .8rem; }
 .gx-rank__paint { font-family: var(--mono); white-space: nowrap; }

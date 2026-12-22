@@ -1,5 +1,6 @@
 /** @module workshop/media */
 import {
+   APPROXIMATE_DETECTOR_OPTIONS,
    DETECTOR_OPTIONS,
    MEDIAPIPE_FACE_LANDMARKER_URL,
    MEDIAPIPE_TASKS_VISION_URL,
@@ -28,6 +29,17 @@ export async function createFaceDetector(api) {
       api.nets.faceRecognitionNet.loadFromUri(MODEL_URLS.recognition),
    ]);
    return async frame => api.detectSingleFace(frame, DETECTOR_OPTIONS)
+      .withFaceLandmarks().withFaceDescriptor();
+}
+
+/**
+ * Returns the approximate detection: the same models with a score threshold of
+ * 0.1. Call it only when the detector of `createFaceDetector` finds no face.
+ * @param {object} api The face-api runtime, with the models loaded.
+ * @returns {WorkshopFaceDetector} Detector.
+ */
+export function createApproximateDetector(api) {
+   return async frame => api.detectSingleFace(frame, APPROXIMATE_DETECTOR_OPTIONS)
       .withFaceLandmarks().withFaceDescriptor();
 }
 

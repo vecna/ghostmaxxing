@@ -98,12 +98,14 @@ async function mockModels(page) {
             };
          }
          window.faceapi = {
-            TinyFaceDetectorOptions: class {},
+            TinyFaceDetectorOptions: class { constructor(options = {}) { Object.assign(this, options); } },
             nets: { tinyFaceDetector: net, faceLandmark68Net: net, faceRecognitionNet: net },
-            detectSingleFace: frame => ({
+            // With gxOnlyApproximate, only the detection with the score threshold of 0.1 finds the face.
+            detectSingleFace: (frame, options) => ({
                withFaceLandmarks: () => {
-                  const result = Promise.resolve(observe(frame));
-                  result.withFaceDescriptor = () => Promise.resolve(observe(frame));
+                  const found = () => (window.gxOnlyApproximate && !(options?.scoreThreshold < 0.5) ? undefined : observe(frame));
+                  const result = Promise.resolve(found());
+                  result.withFaceDescriptor = () => Promise.resolve(found());
                   return result;
                },
             }),
@@ -437,7 +439,7 @@ test.describe('Ghostmaxxing tool', () => {
 
       await expect(reading).toHaveAttribute('data-status', 'matched');
       await expect(page.locator('#gx-reading-value')).toHaveText('0.30');
-      await expect(page.locator('#gx-reading-state')).toHaveText('Recognised');
+      await expect(page.locator('#gx-reading-state')).toHaveText('Match');
       await expect(page.locator('#gx-threshold')).toHaveText('0.60');
       const red = await page.evaluate(() => getComputedStyle(document.body).getPropertyValue('--gm-tool-red').trim());
       expect(await reading.evaluate(element => getComputedStyle(element).getPropertyValue('--status').trim())).toBe(red);
@@ -447,18 +449,40 @@ test.describe('Ghostmaxxing tool', () => {
       await expect.poll(async () => Number(await reading.evaluate(element => element.style.getPropertyValue('--reading')))).toBeCloseTo(0.3, 5);
       await expect(page.locator('#gx-directions')).toBeVisible();
       await expect(page.locator('#gx-directions [data-direction="centre"]')).toHaveAttribute('data-status', 'matched');
+      // The face check: the standard detection found the face, the circle has the result colour.
+      const check = page.locator('#gx-face-check');
+      await expect(check).toBeVisible();
+      await expect(check).toHaveAttribute('data-detection', 'standard');
+      await expect(check).toHaveAttribute('data-status', 'matched');
+      await expect(check).toHaveAttribute('aria-label', 'Standard detection: face found. Approximate detection: not necessary. Match 0.30.');
+      await expect(check.locator('.gm-check__result')).toHaveText('0.30');
+      expect(await check.locator('.gm-check__result').evaluate(element => getComputedStyle(element).backgroundColor)).toBe('rgb(255, 139, 130)');
+      expect(await check.locator('.gm-check__pass').nth(1).evaluate(element => getComputedStyle(element).borderTopStyle)).toBe('dashed');
 
       await page.evaluate(() => { window.gxComposite = 0.62; });
       await expect(reading).toHaveAttribute('data-status', 'near');
-      await expect(page.locator('#gx-reading-state')).toHaveText('Near threshold');
+      await expect(page.locator('#gx-reading-state')).toHaveText('Near the threshold');
       await page.evaluate(() => { window.gxComposite = 0.9; });
       await expect(reading).toHaveAttribute('data-status', 'far');
       await expect(page.locator('#gx-reading-value')).toHaveText('0.90');
       await expect.poll(border).toBe('rgb(134, 226, 178)');
       await expect(page.locator('#gx-notice')).toHaveText('Good result. Turn your head slowly to test other directions.');
+      // Only the approximate detection finds the face: the reading is the same, the face check says it.
+      await page.evaluate(() => { window.gxOnlyApproximate = true; });
+      await expect(check).toHaveAttribute('data-detection', 'approximate');
+      await expect(check).toHaveAttribute('data-status', 'far');
+      await expect(check).toHaveAttribute('aria-label', 'Standard detection: no face found. Approximate detection: face found. No match 0.90.');
+      expect(await check.locator('.gm-check__pass').first().evaluate(element => getComputedStyle(element).backgroundImage)).toContain('repeating-linear-gradient');
+      expect((await state(page)).detection).toBe('approximate');
+      await page.evaluate(() => { window.gxOnlyApproximate = false; });
+      await expect(check).toHaveAttribute('data-detection', 'standard');
       await page.evaluate(() => { window.gxComposite = null; });
       await expect(reading).toHaveAttribute('data-status', 'absent');
-      await expect(page.locator('#gx-reading-state')).toHaveText('Not detected with this Ghostyle');
+      await expect(page.locator('#gx-reading-state')).toHaveText('No face found');
+      await expect(check).toHaveAttribute('data-detection', 'none');
+      await expect(check).not.toHaveAttribute('data-status');
+      await expect(check.locator('.gm-check__result')).toHaveText('');
+      expect(await page.locator('#gx-directions [data-direction="centre"]').evaluate(element => getComputedStyle(element).borderRadius)).toBe('50%');
       await expect(page.locator('#gx-reading-value')).toHaveText('—');
 
       // Makeup mode reads the camera frame, not the overlay.

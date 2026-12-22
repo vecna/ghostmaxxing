@@ -31,7 +31,8 @@
 import { initI18n, t } from '../i18n.js';
 import { DETECTOR_OPTIONS } from '../config.js';
 import { stringifyGhostyle, validateGhostyle } from '../ghostyle-format.mjs';
-import { createFaceDetector, loadFaceMesh, openCamera } from '../workshop/media.js';
+import { createApproximateDetector, createFaceDetector, loadFaceMesh, openCamera } from '../workshop/media.js';
+import { detectInTwoPasses, updateFaceCheck } from '../face-check.mjs';
 import { copySnapshot } from '../workshop/snapshot.js';
 import { loadCatalog, loadGhostyle } from '../ghostyle-player/catalog.js';
 import { createPreview } from '../ghostyle-player/preview.js';
@@ -123,6 +124,9 @@ export function initGhostmaxxing(logger = console) {
    const reading = byId('gx-reading');
    const readingValue = byId('gx-reading-value');
    const readingState = byId('gx-reading-state');
+   const checkBox = byId('gx-check');
+   const faceCheck = byId('gx-face-check');
+   let lastCheck = { detection: null, status: null };
    const paintValue = byId('gx-paint');
    const directionsBox = byId('gx-directions');
    const previousButton = byId('gx-previous');
@@ -178,7 +182,11 @@ export function initGhostmaxxing(logger = console) {
    let phase = 'invite';
    let stream = null;
    let detectFull = null;
-   let detectWeak = null;
+   let detectApproximate = null;
+   /** The standard detection, then the approximate detection if the first finds no face. */
+   const detectFace = frame => detectInTwoPasses(detectFull, detectApproximate, frame);
+   /** The try that found the face in the last frame with a face. */
+   let lastDetection = null;
    let detectLandmarks = null;
    let faceMesh = null;
    let baseline = null;
@@ -217,7 +225,7 @@ export function initGhostmaxxing(logger = console) {
    const bench = createBench({
       images: () => startImages.usable(),
       renderer: preview.renderer,
-      detect: async frame => (await detectFull(frame)) ?? (await detectWeak(frame)),
+      detect: async frame => (await detectFace(frame)).result,
       baseline: () => baseline,
    });
 
@@ -231,6 +239,7 @@ export function initGhostmaxxing(logger = console) {
          index: deck.index,
          makeup,
          status: lastStatus,
+         detection: lastCheck.detection,
          distance: lastDistance,
          coverage: lastCoverage,
          direction: lastDirection,
@@ -266,17 +275,22 @@ export function initGhostmaxxing(logger = console) {
       return seconds < 120 ? t('gx_time_seconds', { n: seconds }) : t('gx_time_minutes', { n: Math.round(seconds / 60) });
    }
 
-   /** Writes the meter: the dot, the number, the word for the status, and the border colour. */
-   function showReading(status, distance = null) {
+   /**
+    * Writes the meter and the face check: the dot, the number, the word for the status, the
+    * border colour, and which of the two detections found the face.
+    */
+   function showReading(status, distance = null, found = null) {
       lastStatus = status;
       lastDistance = Number.isFinite(distance) ? distance : null;
       reading.dataset.status = status;
       root.dataset.status = status;
       reading.style.setProperty('--reading', String(Math.max(0, Math.min(1, lastDistance ?? 0))));
       readingValue.textContent = lastDistance === null ? '—' : lastDistance.toFixed(2);
-      const label = status === 'absent' && makeup ? 'gx_state_lost_makeup' : STATE_LABELS[status];
+      const label = STATE_LABELS[status];
       readingState.dataset.i18n = label;
       readingState.textContent = t(label);
+      checkBox.hidden = !baseline;
+      lastCheck = updateFaceCheck(faceCheck, { status, detection: found, distance: lastDistance }, t, t(label));
    }
 
    /** Writes the paint share next to the meter. */
@@ -305,8 +319,7 @@ export function initGhostmaxxing(logger = console) {
          stream = nextStream;
          detectFull = detector;
          const api2d = globalThis.faceapi;
-         const weak = new api2d.TinyFaceDetectorOptions({ inputSize: 416, scoreThreshold: 0.1 });
-         detectWeak = frame => api2d.detectSingleFace(frame, weak).withFaceLandmarks().withFaceDescriptor();
+         detectApproximate = createApproximateDetector(api2d);
          detectLandmarks = frame => api2d.detectSingleFace(frame, DETECTOR_OPTIONS).withFaceLandmarks();
       } catch (error) {
          logger.warn('Could not start the Ghostmaxxing camera or models', error);
@@ -645,11 +658,13 @@ export function initGhostmaxxing(logger = console) {
       const shown = shownGhostyle();
       let result = null;
       try {
-         if (makeup) {
-            result = await detectFull(video);
-         } else {
-            compositeFrame(video, shown ? overlayLayers : [], measureCanvas);
-            result = await detectFull(measureCanvas) ?? await detectWeak(measureCanvas);
+         const frame = makeup ? video : compositeFrame(video, shown ? overlayLayers : [], measureCanvas);
+         const found = await detectFace(frame);
+         // The approximate detection counts only where the face geometry shows a face:
+         // with a score threshold of 0.1 it can find a face in an empty frame.
+         if (found.detection === 'standard' || present) {
+            result = found.result;
+            if (result) lastDetection = found.detection;
          }
       } catch (error) {
          logger.warn('Ghostmaxxing measurement failed', error);
@@ -664,7 +679,7 @@ export function initGhostmaxxing(logger = console) {
       const sample = classifyReading(result?.descriptor ?? null, baseline.descriptor);
       const distance = smoother.push(sample.distance);
       const status = statusForDistance(distance, true);
-      showReading(status, distance);
+      showReading(status, distance, lastDetection);
       if (!active || makeup || searchPreview) return;
       results.addLive(active.id, lastDirection, distance, lastCoverage);
       showDirections();
@@ -810,7 +825,7 @@ export function initGhostmaxxing(logger = console) {
          const button = document.createElement('button');
          button.type = 'button';
          const swatch = document.createElement('span');
-         swatch.className = 'gx-rank__swatch';
+         swatch.className = 'gx-rank__swatch gm-result';
          swatch.dataset.status = row.worst;
          const name = document.createElement('span');
          name.className = 'gx-rank__id';

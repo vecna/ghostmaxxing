@@ -31,10 +31,11 @@
               <li>Red: 0.60 or below. The model matches the two faces.</li>
               <li>Yellow: above 0.60 and not above 0.65. The face is near the threshold.</li>
               <li>Green: above 0.65. The model does not match the faces.</li>
-              <li>Yellow and black stripes: “Not detected with this Ghostyle”. The detector found no face in the image with the pattern. There is no distance to measure.</li>
+              <li>Yellow and black stripes: “No face found”. The detector found no face in the image with the pattern. There is no distance to measure.</li>
             </ul>
             <p><strong>Paint</strong> is the part of your face that the Ghostyle covers, in percent. The Showroom counts the area inside the outline of the face. It does not count the eyes and the mouth. Less paint is easier to apply.</p>
-            <p>Below the meter, five marks show the directions that you tested with this Ghostyle: centre, left, right, up and down. Each mark has the colour of the worst result in that direction. When a result is green or has yellow and black stripes, the Showroom asks you to turn your head and test the other directions. The direction is an approximate value from the position of the nose in the face.</p>
+            <p>At the bottom right of the camera image, the <a href="/docs/understand/#checks">face check</a> shows how the Showroom found your face. The top square is the standard detection. If it finds no face, the Showroom does the approximate detection, with a score threshold of 0.1: this is the bottom square. The circle has the colour of the result and the distance. The Showroom uses a face from the approximate detection only when MediaPipe finds a face in the camera image too. If there is no person in the camera image, the meter shows “No face in frame”.</p>
+            <p>At the right of the face check, five marks show the directions that you tested with this Ghostyle: centre, left, right, up and down. Each mark is a circle with the colour of the worst result in that direction. A direction where the detector found no face has a square with yellow and black stripes. When a result is green or has yellow and black stripes, the Showroom asks you to turn your head and test the other directions. The direction is an approximate value from the position of the nose in the face.</p>
             <p>Repeat the test in different light. Read the <a href="/docs/understand/#limits">limits of a test</a>.</p>
           </section>
 
@@ -79,7 +80,7 @@
 
           <section id="makeup">
             <h2>Test real makeup</h2>
-            <p>Select <strong>Makeup</strong> to use the pattern as a guide while you apply makeup. You still see the pattern, but the model now measures only the camera image. It compares your real makeup with the original reference.</p>
+            <p>Select <strong>Makeup</strong> to use the pattern as a guide while you apply makeup. You still see the pattern, but the model now measures only the camera image. It compares your real makeup with the original reference. The Showroom does the two detections in this mode too.</p>
             <p>Select <strong>Makeup</strong> again to include the digital pattern in the reading.</p>
           </section>
 

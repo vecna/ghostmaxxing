@@ -94,7 +94,7 @@ node scripts-dev/lab-capture.cjs render --baseline original1.jpg \
           </tr>
           <tr>
           <td><code>--save-identity</code></td>
-          <td>Save the face as an identity before drawing, so the box label reads <code>Recognised · #0</code> rather than <code>face detected</code>. Adds about a minute. Off by default.</td>
+          <td>Save the face as an identity before drawing, so the box label reads <code>Match · #0</code> rather than <code>face detected</code>. Adds about a minute. Off by default.</td>
           </tr>
           <tr>
           <td><code>--crop face|frame</code></td>
@@ -135,10 +135,10 @@ Save and exports the lab's face database from <code>localStorage</code>. The sec
 session seeds that database before loading <code>--dazzled</code>, waits for the lab's
 recognition loop to report, and reads the distance several times. It prints the
 readings, the threshold and a verdict:</p>
-<pre class="docs-pre"><code>baseline : original1.jpg  (saved, lab reported &quot;Recognised · #0&quot;)
+<pre class="docs-pre"><code>baseline : original1.jpg  (saved, lab reported &quot;Match · #0&quot;)
 dazzled  : original1-with-ghostyle.jpg
 threshold: 0.6
-readings : 0.50 (Recognised · #0), 0.50 (Recognised · #0), 0.50 (Recognised · #0)
+readings : 0.50 (Match · #0), 0.50 (Match · #0), 0.50 (Match · #0)
 distance : min 0.5  mean 0.5  max 0.5
 verdict  : still recognised: every reading is at or below the threshold 0.6
           </code></pre>

@@ -27,6 +27,25 @@
             </ul>
           </section>
 
+          <section id="checks">
+            <h2>The face check</h2>
+            <p>A reading has three checks, in this order. The face check is the mark that shows them: two squares for the two detections and a circle for the matching.</p>
+            <ol>
+              <li><strong>Standard detection.</strong> The detector looks for a face with a score threshold of 0.5. This is the top square.</li>
+              <li><strong>Approximate detection.</strong> If the standard detection finds no face, the detector tries again with a score threshold of 0.1. This is the bottom square. If the standard detection finds the face, the tool does not do this step.</li>
+              <li><strong>Matching.</strong> The model compares the face with the baseline. The circle has the colour of the result. The line shows which detection found the face.</li>
+            </ol>
+            <ul class="docs-checks">
+              <li><span class="gm-check gm-check--on-light" data-detection="standard" data-status="matched" role="img" aria-label="Standard detection: face found. Approximate detection: not necessary. Match."><span class="gm-check__pass"></span><span class="gm-check__pass"></span><span class="gm-check__link"></span><span class="gm-check__result"></span></span> <span>The standard detection found the face. The result is a match.</span></li>
+              <li><span class="gm-check gm-check--on-light" data-detection="approximate" data-status="far" role="img" aria-label="Standard detection: no face found. Approximate detection: face found. No match."><span class="gm-check__pass"></span><span class="gm-check__pass"></span><span class="gm-check__link"></span><span class="gm-check__result"></span></span> <span>The standard detection found no face. The approximate detection found it. The result is no match.</span></li>
+              <li><span class="gm-check gm-check--on-light" data-detection="approximate" data-status="matched" role="img" aria-label="Standard detection: no face found. Approximate detection: face found. Match."><span class="gm-check__pass"></span><span class="gm-check__pass"></span><span class="gm-check__link"></span><span class="gm-check__result"></span></span> <span>The approximate detection found the face, and the result is a match. A face that is difficult to find is not always difficult to match.</span></li>
+              <li><span class="gm-check gm-check--on-light" data-detection="none" role="img" aria-label="Standard detection: no face found. Approximate detection: no face found. There is no distance."><span class="gm-check__pass"></span><span class="gm-check__pass"></span><span class="gm-check__link"></span><span class="gm-check__result"></span></span> <span><strong>No face found.</strong> The two detections found no face in an image that has a face. There is no distance, thus the circle is empty.</span></li>
+              <li><span class="gm-check gm-check--on-light" data-detection="no-subject" role="img" aria-label="No face in frame."><span class="gm-check__pass"></span><span class="gm-check__pass"></span><span class="gm-check__link"></span><span class="gm-check__result"></span></span> <span><strong>No face in frame.</strong> There is no person in the image: the detector and MediaPipe find no face.</span></li>
+            </ul>
+            <p>A square with a check sign is the detection that found the face. A square with yellow and black stripes is a detection that found no face. A square with a dashed border is a detection that the tool did not do.</p>
+            <p>The Ghostyle Showroom, the Ghostyle Fuzzer and the <a href="/research-false-positives.html">research on false positives</a> do the approximate detection. Makeup Lab, Makeup Inspector and Video Analyser do only the standard detection.</p>
+          </section>
+
           <section id="tools">
             <h2>What each tool measures</h2>
             <ul>
@@ -79,6 +98,7 @@
           <nav>
             <a href="#distance">Distance and threshold</a>
             <a href="#colours">Colours</a>
+            <a href="#checks">The face check</a>
             <a href="#tools">What each tool measures</a>
             <a href="#limits">Not a guarantee</a>
             <a href="#report">Test conditions</a>
