@@ -296,20 +296,28 @@ describe('ghostyle-fuzz core 1.1.0: forced colour, overlap, zones, paired seeds'
       for (const zone of ZONES) expect(z.filter((v) => v === zone).length).toBeGreaterThan(10);
    });
 
-   it('writes a valid Ghostyle for each recipe of the repository, also for long bands with many fragments', () => {
+   const recipeFolder = resolve(process.cwd(), 'scripts-dev/ghostyle-fuzz/recipes');
+   const recipeCases = readdirSync(recipeFolder).filter(file => file.endsWith('.json')).sort()
+      .flatMap(name => [1, 2, 3].map(seed => ({ name, seed })));
+
+   function buildRecipeGhostyle(name, seed) {
       const anchor = syntheticAnchor();
-      const folder = resolve(process.cwd(), 'scripts-dev/ghostyle-fuzz/recipes');
-      let largest = 0;
-      for (const name of readdirSync(folder).filter((file) => file.endsWith('.json'))) {
-         const recipe = normaliseRecipe(JSON.parse(readFileSync(resolve(folder, name), 'utf8')));
-         for (const seed of [1, 2, 3]) {
-            const trial = drawTrial(seed, recipe, anchor, skin);
-            const ghostyle = buildGhostyle({ ...trial, recipe, recipeId: trialRecipeId(recipe), date: '2026-12-20', uv: anchor.uv });
-            expect(validateGhostyle(ghostyle), `${name} seed ${seed}`).toEqual({ ok: true, errors: [] });
-            largest = Math.max(largest, ...ghostyle.shapes.map((shape) => shape.paths.length));
-         }
-      }
+      const recipe = normaliseRecipe(JSON.parse(readFileSync(resolve(recipeFolder, name), 'utf8')));
+      const trial = drawTrial(seed, recipe, anchor, skin);
+      return buildGhostyle({ ...trial, recipe, recipeId: trialRecipeId(recipe), date: '2026-12-20', uv: anchor.uv });
+   }
+
+   // Each geometry trial has its own timeout, even as the recipe list grows.
+   it.each(recipeCases)('writes a valid Ghostyle for $name with seed $seed', ({ name, seed }) => {
+      const ghostyle = buildRecipeGhostyle(name, seed);
+      expect(validateGhostyle(ghostyle)).toEqual({ ok: true, errors: [] });
+   });
+
+   it('writes a valid Ghostyle for a long band with more than 64 fragments', () => {
+      const ghostyle = buildRecipeGhostyle('one-long-band.json', 1);
+      expect(validateGhostyle(ghostyle)).toEqual({ ok: true, errors: [] });
       // A band of several centimetres crosses more than 64 triangles of the mesh.
+      const largest = Math.max(...ghostyle.shapes.map(shape => shape.paths.length));
       expect(largest).toBeGreaterThan(64);
    });
 
