@@ -247,8 +247,8 @@
               <li>Templates: <code>projects/templates/projects.template.html</code>, <code>references/templates/references.template.html</code>.</li>
               <li>Generators: <code>HEADER</code> and <code>FOOTER</code> in <code>scripts-dev/build-genealogy.py</code>; <code>siteHeader()</code> and <code>siteFooter()</code> in <code>scripts-dev/build-functional-docs.cjs</code>.</li>
               <li>Copied when the page is built: <code>research-false-positives.html</code> takes the header and the footer of <code>data-protection.html</code>. Run <code>node scripts-dev/false-positives.cjs page</code> after a change.</li>
-              <li>Tool pages, which have a short menu: <code>lab.html</code>, <code>realtime.html</code>, <code>loader.html</code>, <code>ghostyle-player.html</code>, <code>ghostyle-transfer.html</code>.</li>
             </ul>
+            <p>The tool pages do not have the header, the menu or the footer. They have the bar of <code>styles/tool-bar.css</code>: the mark, which links to the homepage, then the reading or the name of the tool, its state and its controls. The bar has no link to a different tool. Each page has its own copy of the markup: <code>lab.html</code>, <code>ghostyle-showroom.html</code>, <code>realtime.html</code>, <code>loader.html</code>, <code>ghostyle-player.html</code>, <code>ghostyle-transfer.html</code>.</p>
             <p>Then run <code>npm run docs:functional</code>, <code>npm run update:projects</code>, <code>npm run update:references</code> and <code>npm run update:genealogy</code>. The tool names are in <code>tutorials/brand-voice.md</code>.</p>
             <p>Each page also has three lines for the tab icon in its <code>&lt;head&gt;</code>: <code>mark-favicon.svg</code>, <code>favicon-32.png</code> and <code>favicon-180.png</code>. Keep these lines the same in all pages, templates and generators.</p>
           </section>

@@ -26,6 +26,9 @@ The architecture is described in the header comment of `styles/styles.css`: ever
 - `chrome.css` — the shared site header/footer chrome, including the common navigation structure and framing for content pages.
   - Loaded by: `styles.css`
 
+- `tool-bar.css` — the bar at the top of the six tools: the mark, the reading or the name of the tool, its state, its controls. The bar has no link to a different tool.
+  - Loaded by: `styles.css`
+
 - `prose.css` — typography and inline-link treatment for long-form content blocks, used when a page opts in to the `gm-prose` pattern.
   - Loaded by: `styles.css`
 
@@ -56,7 +59,7 @@ These files are linked directly by HTML pages and provide page layout or unique 
 
 - `workshop.css` — Makeup Lab camera, recognition history, and face archive. Its colours are the `--gm-tool-*` tokens.
 - `ghostyle-player.css` — Player camera, editor, and brush, with shared styling used by Transfer.
-- `ghostyle-transfer.css` — Transfer photo inputs, preview, and sensitivity controls.
+- `ghostyle-transfer.css` — Ghostyle Transfer: the four views (two photos, preview, flat face shape), the colour buttons, and the sensitivity control.
 
 - `realtime.css` — layout, timeline, experiment phases, descriptor equalizer, and radial plot for the Makeup Inspector.
   - Included by: `realtime.html`

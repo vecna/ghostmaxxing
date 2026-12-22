@@ -183,6 +183,9 @@
   --gm-tool-muted: color-mix(in srgb, var(--gm-cream) 74%, var(--gm-green-night));
   --gm-tool-faint: color-mix(in srgb, var(--gm-cream) 45%, var(--gm-green-night));
 
+  /* The height of the bar at the top of each tool (tool-bar.css). */
+  --gm-tool-bar-height: 42px;
+
   /* The four colours of a result (docs/understand/#colours). They work as a
      traffic light for the person who tests a pattern:
        red     the distance is 0.60 or below: a match. The pattern failed

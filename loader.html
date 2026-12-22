@@ -23,45 +23,26 @@
 </head>
 
 <body class="loader-page">
-  <main class="loader-shell" aria-labelledby="loader-title">
-    <header class="loader-header">
-      <nav class="gm-tool-nav" aria-label="Tool navigation">
-  <a class="gm-tool-nav__home" href="/" aria-label="Ghostmaxxing homepage"><img src="/images/logo/mark-small-ondark.svg" width="22" height="22" alt="" aria-hidden="true"><span>Ghostmaxxing</span></a>
-<details class="gm-site-nav__group gm-site-nav__group--tools">
-  <summary class="gm-site-nav__trigger" aria-controls="gmToolSwitcher">Tools <span aria-hidden="true">▾</span></summary>
-  <div class="gm-site-menu" id="gmToolSwitcher"><ul>
-  <li><a href="/ghostyle-showroom.html">Ghostyle Showroom</a></li>
-  <li><a href="/lab.html">Makeup Lab</a></li>
-  <li><a href="/loader.html" aria-current="page">Video Analyser</a></li>
-  <li><a href="/realtime.html">Makeup Inspector</a></li>
-  <li><a href="/ghostyle-player.html">Ghostyle Editor</a></li>
-  <li><a href="/ghostyle-transfer.html">Ghostyle Transfer</a></li>
-  <li><a href="/docs/guides/localfuzzer.html">Ghostyle Fuzzer</a></li>
-</ul><p class="gm-site-menu__intro">Switching tools leaves this page and its current session.</p></div>
-</details>
-<a href="/docs/guides/video-loader.html">Help</a>
-</nav>
-      <div class="loader-header__tools">
-        <label class="locale-control">
-          <span class="locale-control__flag" aria-hidden="true"></span>
-          <select id="localeSelect" class="locale-select" aria-label="Language" data-i18n-aria-label="language_label"></select>
-        </label>
-        <div class="loader-status" aria-live="polite">
-          <span id="statusDot" class="status-dot"></span>
-          <span id="statusText">loading models</span>
-        </div>
-      </div>
-    </header>
+  <header class="tool-bar tool-bar--sticky">
+    <a class="tool-bar__home" href="/" aria-label="Home" data-i18n-aria-label="lab_home">
+      <img src="/images/logo/mark-small-ondark.svg" width="22" height="22" alt="" />
+    </a>
+    <h1 id="loader-title" class="tool-bar__name">Video Analyser</h1>
+    <div class="tool-bar__state" aria-live="polite">
+      <i id="statusDot" class="status-dot" aria-hidden="true"></i>
+      <span id="statusText">loading models</span>
+    </div>
+    <label class="locale-control">
+      <span class="locale-control__flag" aria-hidden="true"></span>
+      <select id="localeSelect" class="locale-select" aria-label="Language" data-i18n-aria-label="language_label"></select>
+    </label>
+  </header>
 
-    <section class="loader-intro">
-      <div>
-        <p class="loader-kicker">Existing video → evidence</p>
-        <h1 id="loader-title" class="loader-title">Video Analyser</h1>
-      </div>
-      <p class="loader-intro__copy">
-        Select a local video. It stays on this device while MediaPipe maps frequent visual changes and face-api verifies selected moments.
-      </p>
-    </section>
+  <main class="loader-shell" aria-labelledby="loader-title">
+    <p class="loader-intro">
+      Select a local video. It stays on this device while MediaPipe maps frequent visual changes and face-api verifies selected moments.
+      <a href="/docs/guides/video-loader.html" target="_blank" rel="noopener" data-i18n="tool_guide">Read the guide ↗</a>
+    </p>
 
     <section class="loader-stage" aria-label="Local video source">
       <div id="viewer" class="loader-viewer">
@@ -180,7 +161,6 @@
 
   <script src="/lab-js/vendor/face-api.js"></script>
   <script type="module" src="/lab-js/loader.js"></script>
-  <script src="/lab-js/tool-nav.js" defer></script>
 </body>
 
 </html>

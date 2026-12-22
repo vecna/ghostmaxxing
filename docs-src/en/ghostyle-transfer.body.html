@@ -13,15 +13,32 @@
           <ol>
             <li>Select the photo without makeup in <strong>Clean photo</strong>.</li>
             <li>Select the photo with makeup in <strong>Painted photo</strong>.</li>
-            <li>Change <strong>Sensitivity</strong> until <strong>Ghostyle preview</strong> shows the painted areas only.</li>
+            <li>Compare <strong>Ghostyle without a face</strong> with the painted photo. It shows the pattern alone, on a flat face shape.</li>
+            <li>Change <strong>Sensitivity</strong> until the pattern has the painted areas only.</li>
+            <li>In <strong>Colours</strong>, remove each colour that is not makeup.</li>
             <li>Select <strong>Download Ghostyle .json</strong>.</li>
           </ol>
-          <p><strong>Keep the pose, expression, framing and light the same in both photos.</strong> The tool can mistake other changes for makeup.</p>
-          <p>The tool puts the two faces on the same <a href="/docs/glossary/#uv-map">UV map</a> before it compares them.</p>
+          <p><strong>Use the same light, pose, expression and framing in both photos.</strong> The tool corrects a small difference of exposure or white balance, and a face that moved in the frame. It can mistake other changes for makeup, such as a new shadow or hair on the face.</p>
+        </section>
+        <section id="colours">
+          <h2>Remove a colour</h2>
+          <p>The tool writes a Ghostyle with the 64 colours of a fixed list: 9 greys, and 11 hues in 5 tones. A photo shows one paint in many shades, because the light changes on the face. The tool replaces each shade with the nearest colour of the list, then joins the near shades of one stroke. The colour in the Ghostyle is thus near the colour of the paint, not equal to it.</p>
+          <p><strong>Colours</strong> has one button for each colour that the tool found, with its share of the painted area. Select a button to remove all the areas of that colour from the Ghostyle. Select it again to put the colour back. <strong>Put back all colours</strong> restores the full list.</p>
+          <p>If the tool shows bare skin as paint, the light is different in the two photos. The skin is then one or two colours of the list: remove them. If small areas stay, decrease <strong>Sensitivity</strong>.</p>
         </section>
         <section id="preview">
           <h2>Try the Ghostyle</h2>
-          <p>The preview shows the Ghostyle on the clean photo. To see it on a different face, use <strong>Try another face (optional)</strong>. To see it on the live camera, <a href="/docs/guides/ghostyle-player.html#source">load the file in the Ghostyle Editor</a>.</p>
+          <p><strong>Ghostyle preview</strong> shows the Ghostyle on the clean photo. To see it on a different face, use <strong>Try another face (optional)</strong>. To see it on the live camera, <a href="/docs/guides/ghostyle-player.html#source">load the file in the Ghostyle Editor</a>.</p>
+          <p><strong>Ghostyle without a face</strong> has a dark ground. Select <strong>Light ground</strong> to see a dark paint.</p>
+        </section>
+        <section id="no-face">
+          <h2>If the tool finds no face in the painted photo</h2>
+          <p>Strong makeup can stop the detection of the face. The tool then uses the face position of the clean photo and shows a yellow message. The result is correct only if the two photos have the same framing: the same camera position, the same distance and the same pose. The tool does this only if the two photos have the same shape.</p>
+        </section>
+        <section id="method">
+          <h2>How the tool finds the makeup</h2>
+          <p>The tool reads the 468 points of the face mesh in each photo and puts the two faces on the same <a href="/docs/glossary/#uv-map">UV map</a>. A point of the face then has the same position in the two photos. The tool estimates the light of the painted photo from the areas that changed the least, and removes the difference. Then it compares each sample of the painted photo with the clean samples near it. A sample with a different colour is paint.</p>
+          <p>The tool was checked on the synthetic faces of the repository, with their photos as they are and after a change of rotation, size, exposure, white balance and noise. It was not measured on photos of persons.</p>
         </section>
         <section id="references">
           <h2>Compare with saved faces</h2>

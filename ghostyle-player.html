@@ -28,11 +28,11 @@
 </head>
 <body class="gm-tool-page--lab player-page">
   <main class="player" id="player">
-    <header class="player-bar">
-      <a class="match-home" href="/" aria-label="Home" data-i18n-aria-label="lab_home">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10h-6v-6H9v6H3z"/></svg>
+    <header class="tool-bar">
+      <a class="tool-bar__home" href="/" aria-label="Home" data-i18n-aria-label="lab_home">
+        <img src="/images/logo/mark-small-ondark.svg" width="22" height="22" alt="">
       </a>
-      <h1>Ghostyle Editor</h1>
+      <h1 class="tool-bar__name">Ghostyle Editor</h1>
       <label class="player-style">
         <span class="workshop-visually-hidden">Ghostyle</span>
         <select id="ghostyle-select" disabled>
@@ -94,9 +94,6 @@
              <button id="copySnapshotBtn" type="button" disabled data-i18n="lab_copy_snapshot">Copy image</button>
              <button id="gm-nav-upload" type="button"><span data-i18n="upload_button">Upload</span> <span id="gm-upload-badge" class="workshop-count" hidden></span></button>
            </div>
-           <a href="/ghostyle-showroom.html">Ghostyle Showroom</a>
-           <a href="/lab.html" data-i18n="player_lab">Makeup Lab</a>
-           <a href="/ghostyle-transfer.html">Ghostyle Transfer</a>
          </div>
       </div>
     </div>

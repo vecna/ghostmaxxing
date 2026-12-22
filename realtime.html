@@ -26,24 +26,18 @@
 </head>
 
 <body class="gm-tool-page--realtime">
-  <main id="ui-layer" aria-label="Makeup Inspector">
+  <header class="tool-bar">
+    <a class="tool-bar__home" href="/" aria-label="Home" data-i18n-aria-label="lab_home">
+      <img src="/images/logo/mark-small-ondark.svg" width="22" height="22" alt="" />
+    </a>
+    <h1 class="tool-bar__name">Makeup Inspector</h1>
+    <div id="status-pill" class="tool-bar__state" aria-live="polite">
+      <i id="status-swatch" data-quality="neutral" aria-hidden="true"></i>
+      <span id="status-text">Loading models…</span>
+    </div>
+  </header>
 
-    <nav class="gm-tool-nav" aria-label="Tool navigation">
-  <a class="gm-tool-nav__home" href="/" aria-label="Ghostmaxxing homepage"><img src="/images/logo/mark-small-ondark.svg" width="22" height="22" alt="" aria-hidden="true"><span>Ghostmaxxing</span></a>
-<details class="gm-site-nav__group gm-site-nav__group--tools">
-  <summary class="gm-site-nav__trigger" aria-controls="gmToolSwitcher">Tools <span aria-hidden="true">▾</span></summary>
-  <div class="gm-site-menu" id="gmToolSwitcher"><ul>
-  <li><a href="/ghostyle-showroom.html">Ghostyle Showroom</a></li>
-  <li><a href="/lab.html">Makeup Lab</a></li>
-  <li><a href="/loader.html">Video Analyser</a></li>
-  <li><a href="/realtime.html" aria-current="page">Makeup Inspector</a></li>
-  <li><a href="/ghostyle-player.html">Ghostyle Editor</a></li>
-  <li><a href="/ghostyle-transfer.html">Ghostyle Transfer</a></li>
-  <li><a href="/docs/guides/localfuzzer.html">Ghostyle Fuzzer</a></li>
-</ul><p class="gm-site-menu__intro">Switching tools leaves this page and its current session.</p></div>
-</details>
-<a href="/docs/guides/realtime.html">Help</a>
-</nav>
+  <main id="ui-layer" aria-label="Makeup Inspector">
 
     <section id="graph-container" aria-label="Descriptor distance over time">
       <header class="panel-header">
@@ -114,11 +108,6 @@
       <video id="webcam" class="source-camera" autoplay muted playsinline></video>
       <canvas id="baseline-guide" aria-hidden="true"></canvas>
       <div class="video-scrim"></div>
-      <div id="status-pill" aria-live="polite">
-        <i id="status-swatch" data-quality="neutral" aria-hidden="true"></i>
-        <span id="status-text">Loading models…</span>
-      </div>
-
       <div id="calibration-ui">
         <div id="capture-ring" class="capture-ring" role="progressbar" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0" aria-label="Clean baseline samples collected">
           <svg viewBox="0 0 116 116" aria-hidden="true">
@@ -182,6 +171,7 @@
               <button id="btn-use-camera" class="sb-btn" type="button" hidden>Use camera</button>
               <button id="btn-baseline" class="sb-btn sb-btn--warn" type="button" hidden>Reset baseline</button>
               <span class="source-menu__note">The file stays on this device.</span>
+              <a class="source-menu__note" href="/docs/guides/realtime.html" target="_blank" rel="noopener">Read the guide ↗</a>
             </div>
           </details>
         </div>
@@ -234,7 +224,6 @@
 
   <script src="/lab-js/vendor/face-api.js"></script>
   <script type="module" src="/lab-js/realtime/realtime.js"></script>
-  <script src="/lab-js/tool-nav.js" defer></script>
 </body>
 
 </html>

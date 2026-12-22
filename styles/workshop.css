@@ -22,18 +22,8 @@
   padding: 24px; text-align: center; font: 1rem var(--sans);
 }
 
-.match-bar {
-  position: absolute; inset: 0 0 auto;
-  display: flex; align-items: center; gap: clamp(5px, 1.5vw, 16px);
-  padding: env(safe-area-inset-top) max(8px, env(safe-area-inset-right)) 0 max(8px, env(safe-area-inset-left));
-  height: calc(42px + env(safe-area-inset-top)); box-sizing: border-box;
-  background: var(--gm-tool-ground); border-bottom: 1px solid var(--gm-tool-line);
-}
-.match-home {
-  display: grid; place-items: center; flex: 0 0 34px; height: 36px;
-  color: var(--gm-tool-text);
-}
-.match-home svg, .workshop-rail svg, .screen__close svg {
+.match-bar { position: absolute; inset: 0 0 auto; }
+.workshop-rail svg, .screen__close svg {
   width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8;
   stroke-linecap: round; stroke-linejoin: round;
 }
@@ -166,5 +156,4 @@
 
 @media (max-width: 380px) {
   .workshop-dock { font-size: .74rem; }
-  .match-home { flex-basis: 28px; }
 }

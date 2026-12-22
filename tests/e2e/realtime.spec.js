@@ -209,16 +209,16 @@ test.describe('Realtime page', () => {
     await outsideGuide.click();
   });
 
-  test('keeps the home control clear of the distance status', async ({ page }) => {
+  test('keeps the bar clear of the distance status', async ({ page }) => {
     await page.goto('/realtime.html');
 
-    const [homeBox, qualityBox] = await Promise.all([
-      page.locator('.gm-tool-nav').boundingBox(),
+    const [barBox, qualityBox] = await Promise.all([
+      page.locator('.tool-bar').boundingBox(),
       page.locator('#distance-quality').boundingBox(),
     ]);
-    expect(homeBox).not.toBeNull();
+    expect(barBox).not.toBeNull();
     expect(qualityBox).not.toBeNull();
-    expect(homeBox.y + homeBox.height).toBeLessThanOrEqual(qualityBox.y);
+    expect(barBox.y + barBox.height).toBeLessThanOrEqual(qualityBox.y);
 
     const statusLayout = await page.locator('#status-pill').evaluate((element) => ({
       whiteSpace: getComputedStyle(element).whiteSpace,

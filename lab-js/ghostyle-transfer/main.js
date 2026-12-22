@@ -1,4 +1,9 @@
-/** @module ghostyle-transfer/main */
+/**
+ * @module ghostyle-transfer/main
+ * @description Wires the page of Ghostyle Transfer: the two source photos,
+ * the preview on a face, the view without a face, the list of colours and
+ * the download. The photos stay in the browser.
+ */
 import { createFaceArchive, FACE_ARCHIVE_KEY } from '../face-archive.js';
 import { isFaceDescriptor } from '../face-descriptor.js';
 import { captureThumbnail } from '../face-thumbnails.js';
@@ -8,10 +13,14 @@ import { downloadGhostyle } from '../ghostyle-player/editor.js';
 import { initI18n, t } from '../i18n.js';
 import { createFaceDetector, loadFaceMesh } from '../workshop/media.js';
 import { classifyRecognition } from '../workshop/recognition.js';
-import { buildTransferGhostyle, extractPolygons } from './polygons.js';
+import { drawFlatGhostyle } from './flat.js';
+import { traceGhostyle } from './polygons.js';
+import { findPaint } from './regions.js';
 import { compareFaces } from './uv-diff.js';
 
 const MAX_IMAGE_EDGE = 1600;
+// Two photos have the same framing only if their shapes agree within this share.
+const SAME_SHAPE = 0.02;
 const atlasUrl = new URL('../../data/face_canonical_uv.json', import.meta.url);
 
 /**
@@ -100,6 +109,11 @@ function initTransfer() {
       return response.json();
    });
    const preview = byId('transfer-preview');
+   const flat = byId('transfer-flat');
+   const flatGround = byId('transfer-flat-ground');
+   const palette = byId('transfer-palette');
+   const restore = byId('restore-transfer-colours');
+   const removed = new Set();
    const sensitivity = byId('transfer-sensitivity');
    const sensitivityValue = byId('transfer-sensitivity-value');
    const download = byId('download-transfer');
@@ -108,7 +122,9 @@ function initTransfer() {
    const removeTarget = byId('clear-transfer-target');
    const status = byId('transfer-status');
    let renderer;
+   let atlas;
    let diff;
+   let paint;
    let result;
    let generation = 0;
    let redraw = 0;
@@ -119,11 +135,12 @@ function initTransfer() {
     * @param {HTMLElement} element Status region.
     * @param {?string} key Translation key, or null to clear.
     * @param {object} [params] Substitution values.
-    * @param {boolean} [error=false] Whether the status reports a failure.
+    * @param {boolean|'attention'} [error=false] True for a failure. `'attention'` for a result that the person must check.
     */
    function report(element, key, params = {}, error = false) {
       element.textContent = key ? t(key, params) : '';
-      element.toggleAttribute('data-error', error);
+      element.toggleAttribute('data-error', error === true);
+      element.toggleAttribute('data-attention', error === 'attention');
    }
 
    /** Reflects fresh archive contents in both readings, including edits made from Lab. */
@@ -149,7 +166,10 @@ function initTransfer() {
       save.disabled = saving || !clean?.mesh || !isFaceDescriptor(clean?.recognition?.descriptor);
    }
 
-   /** Paints the current Ghostyle on the selected preview face. */
+   /** Reads a colour of the tool palette from the stylesheet. */
+   const token = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+
+   /** Paints the current Ghostyle on the selected preview face and on the flat face shape. */
    function renderPreview() {
       const clean = slots.clean.current;
       const target = slots.target.current;
@@ -157,49 +177,125 @@ function initTransfer() {
       const frame = selected?.frame ?? null;
       const ctx = drawFrame(preview, frame);
       if (ctx && result && selected.mesh) renderer.render(result.ghostyle, ctx, selected.mesh);
+
+      flat.hidden = !atlas;
+      if (!atlas) return;
+      const light = flatGround.getAttribute('aria-pressed') === 'true';
+      drawFlatGhostyle(flat.getContext('2d'), result?.ghostyle ?? null, atlas.uv, {
+         ground: token('--gm-tool-ground'),
+         face: token(light ? '--gm-tool-text' : '--gm-tool-panel-raised'),
+         line: token('--gm-tool-line'),
+      });
    }
 
-   /** Clears stale downloads as soon as the photo pair or threshold changes. */
+   /**
+    * Shows one chip for each colour that the tool found. A pressed chip is
+    * a colour in the Ghostyle. The share is the part of the paint area
+    * that has the colour.
+    */
+   function renderPalette() {
+      const colours = paint?.colours ?? [];
+      const total = colours.reduce((sum, colour) => sum + colour.area, 0);
+      const focused = document.activeElement?.dataset?.colour;
+      palette.replaceChildren(...colours.map(({ index, hex, area }) => {
+         const chip = document.createElement('button');
+         const share = Math.max(1, Math.round(100 * area / total));
+         chip.type = 'button';
+         chip.className = 'transfer-chip';
+         chip.dataset.colour = String(index);
+         chip.setAttribute('aria-pressed', String(!removed.has(index)));
+         chip.setAttribute('aria-label', t('transfer_colour_label', { hex, share }));
+         chip.style.setProperty('--transfer-colour', hex);
+         const text = document.createElement('span');
+         text.textContent = hex + ' ' + share + '%';
+         chip.append(document.createElement('i'), text);
+         return chip;
+      }));
+      if (focused) palette.querySelector('[data-colour="' + focused + '"]')?.focus();
+      restore.hidden = !colours.some(({ index }) => removed.has(index));
+   }
+
+   /** Clears stale downloads as soon as the photo pair, the threshold or the colours change. */
    function invalidateResult() {
       generation += 1;
       cancelAnimationFrame(redraw);
       result = null;
       download.disabled = true;
-      renderPreview();
       return generation;
    }
 
    /**
-    * Retraces the cached UV samples and builds the Ghostyle offered for
-    * download. A revision check keeps a late result from replacing a newer
-    * input or slider value.
+    * Traces the colours that are not removed and builds the Ghostyle
+    * offered for download.
     */
-   function schedulePolygons() {
-      const revision = invalidateResult();
-      if (!diff) return;
-      report(status, 'transfer_extracting');
-      redraw = requestAnimationFrame(async () => {
-         try {
-            const polygons = extractPolygons(diff, Number(sensitivity.value));
-            if (!polygons.length) {
-               report(status, 'transfer_no_pattern');
-               return;
-            }
-            const ghostyle = buildTransferGhostyle(polygons, (await loadAtlas()).uv);
-            const check = validateGhostyle(ghostyle);
-            if (!check.ok) throw new Error(check.errors.join('; '));
-            if (revision !== generation) return;
-            result = { ghostyle, text: stringifyGhostyle(ghostyle) };
+   function buildGhostyle() {
+      invalidateResult();
+      renderPalette();
+      if (!paint?.colours.length) {
+         renderPreview();
+         report(status, 'transfer_no_pattern');
+         return;
+      }
+      try {
+         const { ghostyle, polygons } = traceGhostyle(paint, atlas.uv, { removed });
+         if (!polygons.length) {
             renderPreview();
-            report(status, polygons.length === 1 ? 'transfer_one_polygon' : 'transfer_polygons', { count: polygons.length });
-            download.disabled = false;
-         } catch (error) {
-            if (revision !== generation) return;
-            result = null;
-            console.warn('Could not build Ghostyle', error);
-            report(status, 'transfer_extract_error', {}, true);
+            report(status, 'transfer_all_removed');
+            return;
          }
+         const check = validateGhostyle(ghostyle);
+         if (!check.ok) throw new Error(check.errors.join('; '));
+         result = { ghostyle, text: stringifyGhostyle(ghostyle) };
+         renderPreview();
+         report(status, 'transfer_ready', {
+            colours: new Set(polygons.map(polygon => polygon.index)).size,
+            count: polygons.length,
+         });
+         download.disabled = false;
+      } catch (error) {
+         result = null;
+         renderPreview();
+         console.warn('Could not build Ghostyle', error);
+         report(status, 'transfer_extract_error', {}, true);
+      }
+   }
+
+   /**
+    * Finds the paint again in the cached UV samples, at the sensitivity of
+    * the slider. A colour that the person removed stays removed if the tool
+    * finds it again.
+    */
+   function schedulePaint() {
+      const revision = invalidateResult();
+      if (!diff) {
+         paint = null;
+         renderPalette();
+         renderPreview();
+         return;
+      }
+      report(status, 'transfer_extracting');
+      redraw = requestAnimationFrame(() => {
+         if (revision !== generation) return;
+         paint = findPaint(diff, Number(sensitivity.value));
+         buildGhostyle();
       });
+   }
+
+   /**
+    * Gives the mesh to use for the painted photo. Strong makeup can stop
+    * the detection of the face. The tool then uses the face position of
+    * the clean photo, which is correct only if the two photos have the same
+    * framing. The tool does this only if the photos have the same shape.
+    * @returns {{mesh: ?Array, fallback: boolean}} The mesh, and whether it is from the clean photo.
+    */
+   function paintedMesh() {
+      const clean = slots.clean.current;
+      const painted = slots.painted.current;
+      if (painted?.mesh) return { mesh: painted.mesh, fallback: false };
+      if (!painted?.noFace || !clean?.mesh || !painted.frame) return { mesh: null, fallback: false };
+      const shape = frame => frame.width / frame.height;
+      const same = Math.abs(shape(clean.frame) / shape(painted.frame) - 1) <= SAME_SHAPE;
+      return { mesh: same ? clean.mesh : null, fallback: same };
    }
 
    /**
@@ -210,34 +306,42 @@ function initTransfer() {
       diff = null;
       sensitivity.disabled = true;
       const revision = invalidateResult();
+      paint = null;
+      removed.clear();
+      renderPalette();
+      renderPreview();
       const clean = slots.clean.current;
       const painted = slots.painted.current;
+      const { mesh, fallback } = paintedMesh();
+      if (painted?.noFace) {
+         report(painted.slot.message, fallback ? 'transfer_same_position' : 'transfer_no_face', {}, fallback ? 'attention' : true);
+      }
       if (!clean || !painted) {
          report(status, 'transfer_start');
          return;
       }
-      if (!clean.mesh || !painted.mesh) {
-         report(status, clean.error || painted.error ? 'transfer_check_photos' : 'transfer_reading_pair');
+      if (!clean.mesh || !mesh) {
+         report(status, clean.error || painted.error && !fallback ? 'transfer_check_photos' : 'transfer_reading_pair');
          return;
       }
 
       report(status, 'transfer_extracting');
       try {
-         const atlas = await loadAtlas();
+         atlas = await loadAtlas();
          if (revision !== generation) return;
          renderer ??= createUvRenderer({ atlas });
-         const readPixels = ({ frame, mesh }) => ({
+         const readPixels = (frame, landmarks) => ({
             pixels: frame.getContext('2d').getImageData(0, 0, frame.width, frame.height),
-            mesh,
+            mesh: landmarks,
          });
-         diff = compareFaces(readPixels(clean), readPixels(painted), atlas);
+         diff = compareFaces(readPixels(clean.frame, clean.mesh), readPixels(painted.frame, mesh), atlas);
          if (!diff.coverage) {
             diff = null;
             report(status, 'transfer_no_coverage', {}, true);
             return;
          }
          sensitivity.disabled = false;
-         schedulePolygons();
+         schedulePaint();
       } catch (error) {
          if (revision !== generation) return;
          console.warn('Could not compare the source photos', error);
@@ -271,7 +375,7 @@ function initTransfer() {
     */
    async function replacePhoto(role, file) {
       const slot = slots[role];
-      const current = file ? {} : null;
+      const current = file ? { slot } : null;
       slot.current = current;
       report(slot.message, file ? 'transfer_reading_photo' : null);
       if (slot.image) drawFrame(slot.image, null);
@@ -306,6 +410,7 @@ function initTransfer() {
             const meshes = detector.detect(current.frame).faceLandmarks;
             current.mesh = meshes.length === 1 ? meshes[0] : null;
             current.error = !current.mesh;
+            current.noFace = meshes.length === 0;
             report(slot.message, current.mesh ? null : meshes.length ? 'transfer_many_faces' : 'transfer_no_face', {}, current.error);
          } catch (error) {
             if (slot.current !== current) return;
@@ -360,7 +465,23 @@ function initTransfer() {
    });
    sensitivity.addEventListener('input', () => {
       sensitivityValue.value = sensitivity.value;
-      schedulePolygons();
+      schedulePaint();
+   });
+   palette.addEventListener('click', event => {
+      const chip = event.target.closest('.transfer-chip');
+      if (!chip) return;
+      const index = Number(chip.dataset.colour);
+      if (!removed.delete(index)) removed.add(index);
+      buildGhostyle();
+   });
+   restore.addEventListener('click', () => {
+      removed.clear();
+      buildGhostyle();
+      palette.querySelector('.transfer-chip')?.focus();
+   });
+   flatGround.addEventListener('click', () => {
+      flatGround.setAttribute('aria-pressed', String(flatGround.getAttribute('aria-pressed') !== 'true'));
+      renderPreview();
    });
    download.addEventListener('click', () => {
       if (result) downloadGhostyle(result.text, result.ghostyle.id);
@@ -369,6 +490,11 @@ function initTransfer() {
    window.addEventListener('storage', event => {
       if (event.key === FACE_ARCHIVE_KEY || event.key === null) refreshMatches();
    });
+   // The flat face shape is on the page before the first photo.
+   loadAtlas().then(data => {
+      atlas ??= data;
+      renderPreview();
+   }).catch(error => console.warn('Could not load the face UV atlas', error));
 }
 
 initTransfer();

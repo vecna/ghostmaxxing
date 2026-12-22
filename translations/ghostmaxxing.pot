@@ -5,14 +5,14 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Ghostmaxxing 1.3.0\n"
-"POT-Creation-Date: 2026-12-21\n"
+"POT-Creation-Date: 2026-12-22\n"
 "Language-Team: NotYetExisting <translators at vecna dot eu>\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 
-#. key: transfer_tools
-#. it: Strumenti
+#. key: tool_guide
+#. it: Leggi la guida ↗
 #: lab-js/i18n.js
-msgid "Tools"
+msgid "Read the guide ↗"
 msgstr ""
 
 #. key: transfer_intro
@@ -88,9 +88,9 @@ msgid "Waiting for face detection in both photos…"
 msgstr ""
 
 #. key: transfer_extracting
-#. it: Estrazione dei poligoni del Ghostyle…
+#. it: Ricerca del trucco…
 #: lab-js/i18n.js
-msgid "Extracting Ghostyle polygons…"
+msgid "Finding the paint…"
 msgstr ""
 
 #. key: transfer_bad_photo
@@ -130,21 +130,63 @@ msgid "The two face meshes have no comparable areas."
 msgstr ""
 
 #. key: transfer_no_pattern
-#. it: Nessuna zona di colore a questa sensibilità.
+#. it: Nessun trucco trovato a questa sensibilità.
 #: lab-js/i18n.js
-msgid "No paint regions at this sensitivity."
+msgid "No paint found at this sensitivity."
 msgstr ""
 
-#. key: transfer_one_polygon
-#. it: 1 poligono pronto da esportare.
+#. key: transfer_ready
+#. it: Colori: {colours}. Aree: {count}. Il Ghostyle è pronto.
 #: lab-js/i18n.js
-msgid "1 polygon ready to export."
+msgid "Colours: {colours}. Areas: {count}. The Ghostyle is ready."
 msgstr ""
 
-#. key: transfer_polygons
-#. it: {count} poligoni pronti da esportare.
+#. key: transfer_all_removed
+#. it: Tutti i colori sono rimossi. Rimetti almeno un colore.
 #: lab-js/i18n.js
-msgid "{count} polygons ready to export."
+msgid "All colours are removed. Put back one colour or more."
+msgstr ""
+
+#. key: transfer_same_position
+#. it: Nessun volto trovato in questa foto. Lo strumento usa la posizione del volto della foto pulita. Controlla che le due foto abbiano la stessa inquadratura.
+#: lab-js/i18n.js
+msgid "No face found in this photo. The tool uses the face position of the clean photo. Check that the two photos have the same framing."
+msgstr ""
+
+#. key: transfer_flat
+#. it: Ghostyle senza volto
+#: lab-js/i18n.js
+msgid "Ghostyle without a face"
+msgstr ""
+
+#. key: transfer_light_ground
+#. it: Fondo chiaro
+#: lab-js/i18n.js
+msgid "Light ground"
+msgstr ""
+
+#. key: transfer_colours
+#. it: Colori
+#: lab-js/i18n.js
+msgid "Colours"
+msgstr ""
+
+#. key: transfer_colours_hint
+#. it: Seleziona un colore per rimuovere tutte le sue aree dal Ghostyle. Selezionalo di nuovo per rimetterlo.
+#: lab-js/i18n.js
+msgid "Select a colour to remove all its areas from the Ghostyle. Select it again to put it back."
+msgstr ""
+
+#. key: transfer_restore_colours
+#. it: Rimetti tutti i colori
+#: lab-js/i18n.js
+msgid "Put back all colours"
+msgstr ""
+
+#. key: transfer_colour_label
+#. it: Colore {hex}, {share}% del trucco
+#: lab-js/i18n.js
+msgid "Colour {hex}, {share}% of the paint"
 msgstr ""
 
 #. key: transfer_extract_error
@@ -343,12 +385,6 @@ msgstr ""
 #. it: Registra 2 s
 #: lab-js/i18n.js
 msgid "Record 2s"
-msgstr ""
-
-#. key: player_lab
-#. it: Makeup Lab
-#: lab-js/i18n.js
-msgid "Makeup Lab"
 msgstr ""
 
 #. key: player_tracking_error

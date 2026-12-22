@@ -30,21 +30,15 @@
 </head>
 <body class="gm-tool-page--lab transfer-page">
   <main class="player transfer">
-    <header class="player-bar">
-      <a class="match-home" href="/" aria-label="Home" data-i18n-aria-label="lab_home">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10h-6v-6H9v6H3z"/></svg>
+    <header class="tool-bar tool-bar--sticky">
+      <a class="tool-bar__home" href="/" aria-label="Home" data-i18n-aria-label="lab_home">
+        <img src="/images/logo/mark-small-ondark.svg" width="22" height="22" alt="">
       </a>
-      <h1>Ghostyle Transfer</h1>
-      <nav class="transfer-links" aria-label="Tools" data-i18n-aria-label="transfer_tools">
-        <a href="/lab.html" data-i18n="player_lab">Makeup Lab</a>
-        <a href="/ghostyle-showroom.html">Ghostyle Showroom</a>
-        <a href="/ghostyle-player.html">Ghostyle Editor</a>
-        <a href="/docs/guides/ghostyle-transfer.html">Help</a>
-      </nav>
+      <h1 class="tool-bar__name">Ghostyle Transfer</h1>
     </header>
 
     <div class="transfer-workspace">
-      <p class="transfer-intro" data-i18n="transfer_intro">Use two photos of the same face with similar pose and lighting. Processing stays in this browser.</p>
+      <p class="transfer-intro"><span data-i18n="transfer_intro">Use two photos of the same face with similar pose and lighting. Processing stays in this browser.</span> <a href="/docs/guides/ghostyle-transfer.html" target="_blank" rel="noopener" data-i18n="tool_guide">Read the guide ↗</a></p>
       <div class="transfer-grid">
         <section class="transfer-card" aria-labelledby="clean-heading">
           <h2 id="clean-heading" data-i18n="transfer_clean">Clean photo</h2>
@@ -80,15 +74,30 @@
           <div class="transfer-image"><canvas id="transfer-preview" role="img" aria-labelledby="preview-heading" hidden></canvas></div>
           <div class="transfer-details"><p id="target-message" role="status"></p></div>
         </section>
+        <section class="transfer-card" aria-labelledby="flat-heading">
+          <h2 id="flat-heading" data-i18n="transfer_flat">Ghostyle without a face</h2>
+          <div class="transfer-target">
+            <button id="transfer-flat-ground" type="button" aria-pressed="false" data-i18n="transfer_light_ground">Light ground</button>
+          </div>
+          <div class="transfer-image"><canvas id="transfer-flat" width="768" height="768" role="img" aria-labelledby="flat-heading" hidden></canvas></div>
+          <div class="transfer-details"></div>
+        </section>
       </div>
+
+      <section class="transfer-colours" aria-labelledby="colours-heading">
+        <h2 id="colours-heading" data-i18n="transfer_colours">Colours</h2>
+        <p id="transfer-colours-hint" class="transfer-colours__hint" data-i18n="transfer_colours_hint">Select a colour to remove all its areas from the Ghostyle. Select it again to put it back.</p>
+        <div id="transfer-palette" class="transfer-palette" role="group" aria-labelledby="colours-heading" aria-describedby="transfer-colours-hint"></div>
+        <button id="restore-transfer-colours" type="button" hidden data-i18n="transfer_restore_colours">Put back all colours</button>
+      </section>
     </div>
 
     <footer class="player-dock">
       <p id="transfer-status" class="transfer-status" role="status" data-i18n="transfer_start">Choose a clean photo and a painted photo.</p>
       <div class="player-controls transfer-controls">
         <label for="transfer-sensitivity" data-i18n="transfer_sensitivity">Sensitivity</label>
-        <input id="transfer-sensitivity" type="range" min="0" max="100" value="65" disabled>
-        <output id="transfer-sensitivity-value" for="transfer-sensitivity" aria-hidden="true">65</output>
+        <input id="transfer-sensitivity" type="range" min="0" max="100" value="60" disabled>
+        <output id="transfer-sensitivity-value" for="transfer-sensitivity" aria-hidden="true">60</output>
         <button id="download-transfer" type="button" disabled data-i18n="transfer_download">Download Ghostyle .json</button>
       </div>
     </footer>

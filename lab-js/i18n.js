@@ -24,10 +24,10 @@ export const localeFlags = {
 export const LOCALE_STORAGE_KEY = 'ghostmaxxing-locale';
 
 export const messages = {
-   transfer_tools: {
-      en: "Tools",
-      it: "Strumenti",
-      pt: "Ferramentas",
+   tool_guide: {
+      en: "Read the guide ↗",
+      it: "Leggi la guida ↗",
+      pt: "Leia o guia ↗",
    },
    transfer_intro: {
       en: "Use two photos of the same face with similar pose and lighting. Processing stays in this browser.",
@@ -90,9 +90,9 @@ export const messages = {
       pt: "Aguardando a detecção do rosto nas duas fotos…",
    },
    transfer_extracting: {
-      en: "Extracting Ghostyle polygons…",
-      it: "Estrazione dei poligoni del Ghostyle…",
-      pt: "Extraindo os polígonos do Ghostyle…",
+      en: "Finding the paint…",
+      it: "Ricerca del trucco…",
+      pt: "Procurando a maquiagem…",
    },
    transfer_bad_photo: {
       en: "Could not open this image. Choose another photo.",
@@ -125,19 +125,54 @@ export const messages = {
       pt: "As duas malhas faciais não têm áreas comparáveis.",
    },
    transfer_no_pattern: {
-      en: "No paint regions at this sensitivity.",
-      it: "Nessuna zona di colore a questa sensibilità.",
-      pt: "Nenhuma região pintada com esta sensibilidade.",
+      en: "No paint found at this sensitivity.",
+      it: "Nessun trucco trovato a questa sensibilità.",
+      pt: "Nenhuma maquiagem encontrada com esta sensibilidade.",
    },
-   transfer_one_polygon: {
-      en: "1 polygon ready to export.",
-      it: "1 poligono pronto da esportare.",
-      pt: "1 polígono pronto para exportar.",
+   transfer_ready: {
+      en: "Colours: {colours}. Areas: {count}. The Ghostyle is ready.",
+      it: "Colori: {colours}. Aree: {count}. Il Ghostyle è pronto.",
+      pt: "Cores: {colours}. Áreas: {count}. O Ghostyle está pronto.",
    },
-   transfer_polygons: {
-      en: "{count} polygons ready to export.",
-      it: "{count} poligoni pronti da esportare.",
-      pt: "{count} polígonos prontos para exportar.",
+   transfer_all_removed: {
+      en: "All colours are removed. Put back one colour or more.",
+      it: "Tutti i colori sono rimossi. Rimetti almeno un colore.",
+      pt: "Todas as cores foram removidas. Recoloque pelo menos uma cor.",
+   },
+   transfer_same_position: {
+      en: "No face found in this photo. The tool uses the face position of the clean photo. Check that the two photos have the same framing.",
+      it: "Nessun volto trovato in questa foto. Lo strumento usa la posizione del volto della foto pulita. Controlla che le due foto abbiano la stessa inquadratura.",
+      pt: "Nenhum rosto encontrado nesta foto. A ferramenta usa a posição do rosto da foto sem maquiagem. Confira se as duas fotos têm o mesmo enquadramento.",
+   },
+   transfer_flat: {
+      en: "Ghostyle without a face",
+      it: "Ghostyle senza volto",
+      pt: "Ghostyle sem rosto",
+   },
+   transfer_light_ground: {
+      en: "Light ground",
+      it: "Fondo chiaro",
+      pt: "Fundo claro",
+   },
+   transfer_colours: {
+      en: "Colours",
+      it: "Colori",
+      pt: "Cores",
+   },
+   transfer_colours_hint: {
+      en: "Select a colour to remove all its areas from the Ghostyle. Select it again to put it back.",
+      it: "Seleziona un colore per rimuovere tutte le sue aree dal Ghostyle. Selezionalo di nuovo per rimetterlo.",
+      pt: "Selecione uma cor para remover todas as suas áreas do Ghostyle. Selecione de novo para recolocá-la.",
+   },
+   transfer_restore_colours: {
+      en: "Put back all colours",
+      it: "Rimetti tutti i colori",
+      pt: "Recolocar todas as cores",
+   },
+   transfer_colour_label: {
+      en: "Colour {hex}, {share}% of the paint",
+      it: "Colore {hex}, {share}% del trucco",
+      pt: "Cor {hex}, {share}% da maquiagem",
    },
    transfer_extract_error: {
       en: "Could not generate the Ghostyle.",
@@ -303,11 +338,6 @@ export const messages = {
       en: "Record 2s",
       it: "Registra 2 s",
       pt: "Gravar 2 s",
-   },
-   player_lab: {
-      en: "Makeup Lab",
-      it: "Makeup Lab",
-      pt: "Makeup Lab",
    },
    player_tracking_error: {
       en: "2D face tracking unavailable.",
