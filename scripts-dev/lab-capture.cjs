@@ -81,8 +81,8 @@ const VIDEO_EXTENSIONS = ['.mp4', '.webm', '.mov', '.mkv', '.avi', '.m4v', '.ogv
 const LAYER_NAMES = ['none', 'box', 'landmarks', 'mesh'];
 const STORAGE = { db: 'gstmxx.faces.v1', locale: 'ghostmaxxing-locale' };
 const LAB_CHROME = [
-   '.player-bar', '.player-dock', '.player-parameters', '#player-status', '#player-source-panel',
-   '.match-bar', '.workshop-rail', '.workshop-dock', '.workshop-toast', '#placeholder',
+   '.tool-bar', '.player-dock', '.player-parameters', '#player-status', '#player-source-panel',
+   '.workshop-rail', '.workshop-dock', '.workshop-toast', '#placeholder',
 ];
 
 // ---------------------------------------------------------------------------

@@ -18,7 +18,7 @@ test('keeps home, the reading and the history on one compact row on mobile', asy
    const timeline = page.locator('#gm-history');
 
    await expect(home).toHaveAttribute('href', '/');
-   await expect(home.locator('img')).toHaveCount(0);
+   await expect(home.locator('img')).toHaveAttribute('src', '/images/logo/mark-small-ondark.svg');
    const [container, icon, status, track] = await Promise.all(
       [bar, home, reading, timeline].map(element => element.boundingBox()),
    );

@@ -17,8 +17,6 @@
   gap: 1.25rem;
 }
 
-.loader-header,
-.loader-intro,
 .loader-source-controls,
 .loader-analysis-controls,
 .loader-report__header,
@@ -28,38 +26,8 @@
   align-items: center;
 }
 
-.loader-header {
-  justify-content: space-between;
-  gap: 1.5rem;
-  padding-bottom: 0.9rem;
-  border-bottom: 1px solid var(--gm-tool-line);
-}
-
-.loader-header__tools {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-}
-
-.loader-status {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.55rem;
-  min-height: 2.5rem;
-  padding: 0.5rem 0.9rem;
-  border: 1px solid var(--gm-tool-line);
-  border-radius: 999px;
-  background: var(--gm-tool-panel);
-  color: var(--gm-tool-text);
-  font: 700 0.68rem var(--mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
+/* The state of the analysis, in the bar of the tool (tool-bar.css). */
 .status-dot {
-  width: 0.7rem;
-  height: 0.7rem;
-  border-radius: 50%;
   background: var(--gm-tool-faint);
 }
 
@@ -81,21 +49,25 @@
 }
 
 .loader-intro {
-  justify-content: space-between;
-  gap: 2rem;
+  max-width: 78ch;
+  margin: 0;
+  color: var(--gm-tool-muted);
+  font: 400 0.95rem/1.5 var(--sans);
 }
 
-.loader-title,
+.loader-intro a {
+  color: var(--gm-tool-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+}
+
 .loader-report h2 {
   margin: 0;
   color: var(--gm-tool-text);
   font-family: var(--serif);
   font-weight: 700;
   line-height: 1.1;
-}
-
-.loader-title {
-  font-size: clamp(1.3rem, 2.4vw, 1.9rem);
 }
 
 .loader-kicker,
@@ -110,13 +82,6 @@
 
 .loader-kicker {
   margin-bottom: 0.35rem;
-}
-
-.loader-intro__copy {
-  max-width: 40rem;
-  margin: 0;
-  color: var(--gm-tool-muted);
-  font: 400 0.95rem/1.5 var(--sans);
 }
 
 .loader-stage,
@@ -661,20 +626,18 @@ input[type="range"]:focus-visible {
 /* The language control comes from pages.css, which gives it the colours of
    an orange page. */
 .loader-page .locale-select {
+  width: 2.75rem;
+  min-width: 2.75rem;
+  min-height: 1.9rem;
   border: 1px solid var(--gm-tool-line);
+  border-radius: 6px;
   background: var(--gm-tool-panel);
 }
 
 @media (max-width: 820px) {
-  .loader-header,
-  .loader-intro,
   .loader-report__header {
     align-items: stretch;
     flex-direction: column;
-  }
-
-  .loader-header__tools {
-    justify-content: space-between;
   }
 
   .loader-viewer {

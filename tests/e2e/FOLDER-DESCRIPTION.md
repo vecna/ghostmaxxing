@@ -17,3 +17,4 @@ camera baseline test opens the Makeup Lab to verify the shared ID and preview.
 `docs-guides.spec.js` builds the functional documentation and checks the two tool groups, guide links and mobile path to Ghostyle Showroom.
 
 `extension-popup.spec.js` loads the research browser extension in a real browser as an unpacked package: MediaPipe under the Manifest V3 content security policy, the capture of a tab, the selection of pictures, the request to a stand-in server and the delete request. The test copy has `<all_urls>` because a test cannot press the toolbar button that grants `activeTab`.
+`tool-bar.spec.js` checks that the six tools have the same bar and no link to a different tool.

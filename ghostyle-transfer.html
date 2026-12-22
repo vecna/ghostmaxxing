@@ -30,21 +30,15 @@
 </head>
 <body class="gm-tool-page--lab transfer-page">
   <main class="player transfer">
-    <header class="player-bar">
-      <a class="match-home" href="/" aria-label="Home" data-i18n-aria-label="lab_home">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10h-6v-6H9v6H3z"/></svg>
+    <header class="tool-bar tool-bar--sticky">
+      <a class="tool-bar__home" href="/" aria-label="Home" data-i18n-aria-label="lab_home">
+        <img src="/images/logo/mark-small-ondark.svg" width="22" height="22" alt="">
       </a>
-      <h1>Ghostyle Transfer</h1>
-      <nav class="transfer-links" aria-label="Tools" data-i18n-aria-label="transfer_tools">
-        <a href="/lab.html" data-i18n="player_lab">Makeup Lab</a>
-        <a href="/ghostyle-showroom.html">Ghostyle Showroom</a>
-        <a href="/ghostyle-player.html">Ghostyle Editor</a>
-        <a href="/docs/guides/ghostyle-transfer.html">Help</a>
-      </nav>
+      <h1 class="tool-bar__name">Ghostyle Transfer</h1>
     </header>
 
     <div class="transfer-workspace">
-      <p class="transfer-intro" data-i18n="transfer_intro">Use two photos of the same face with similar pose and lighting. Processing stays in this browser.</p>
+      <p class="transfer-intro"><span data-i18n="transfer_intro">Use two photos of the same face with similar pose and lighting. Processing stays in this browser.</span> <a href="/docs/guides/ghostyle-transfer.html" target="_blank" rel="noopener" data-i18n="tool_guide">Read the guide ↗</a></p>
       <div class="transfer-grid">
         <section class="transfer-card" aria-labelledby="clean-heading">
           <h2 id="clean-heading" data-i18n="transfer_clean">Clean photo</h2>

@@ -20,6 +20,9 @@
   background: var(--gm-tool-ground);
   color: var(--gm-tool-text);
   color-scheme: dark;
+  display: grid;
+  grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+  height: 100dvh;
 }
 
 #ui-layer,
@@ -80,7 +83,7 @@
 
 #ui-layer {
   width: 100%;
-  height: 100dvh;
+  min-height: 0;
   display: grid;
   grid-template-columns: 244px minmax(0, 1fr) 244px;
   gap: 14px;
@@ -98,12 +101,6 @@
 
 #ui-layer.hide-equalizer #embedding-panel {
   display: none;
-}
-
-/* The fixed home control occupies the graph header's top-left corner. Reserve
-   that space so it never sits on top of the distance-quality label or value. */
-#graph-container .panel-header {
-  padding-left: 54px;
 }
 
 
@@ -473,50 +470,18 @@
     );
 }
 
-#status-pill {
-  position: absolute;
-  top: 12px;
-  left: 60px;
-  max-width: calc(100% - 72px);
-  padding: 7px 12px;
-  border: 1px solid var(--gm-tool-hairline);
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--gm-tool-ground) 60%, transparent);
-  color: var(--gm-tool-muted);
-  font: 11px var(--mono);
-  letter-spacing: 0.04em;
-  backdrop-filter: blur(8px);
-  z-index: 4;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  white-space: nowrap;
-  overflow: hidden;
-}
-
-#status-pill > span {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
+/* The state of the measurement, in the bar of the tool (tool-bar.css). */
 #status-swatch {
-  flex: none;
-  width: 8px;
-  height: 8px;
   border: 1px solid color-mix(in srgb, var(--gm-tool-text) 28%, transparent);
-  border-radius: 1px;
-  background: transparent;
 }
 
-#status-swatch[data-quality="valid"] { background: var(--rt-trace); }
+#status-swatch[data-quality="valid"] { background: var(--gm-tool-text); }
 #status-swatch[data-quality="outside-guide"] { background: var(--gm-bg); }
 #status-swatch[data-quality="lighting"] { background: var(--gm-tool-yellow); }
 #status-swatch[data-quality="no-face"] { background: var(--gm-tool-faint); }
 
 #status-pill.is-warn {
   color: var(--gm-tool-text);
-  border-color: color-mix(in srgb, var(--gm-tool-text) 28%, transparent);
 }
 
 
@@ -867,6 +832,12 @@
 .source-menu__note {
   color: var(--gm-tool-muted);
   font: 10px/1.4 var(--mono);
+}
+
+a.source-menu__note {
+  color: var(--gm-tool-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .source-menu__control {

@@ -42,18 +42,6 @@
 .gm-site-footer__responsibility { margin:2rem 0 0; padding-top:1rem; border-top:1px solid var(--gm-green-soft); max-width:85ch; font:400 .88rem/1.6 var(--sans); }
 .gm-site-footer__responsibility a { color:inherit; }
 .gm-site-footer :focus-visible { outline:2px solid var(--gm-cream); outline-offset:4px; }
-/* Tool navigation is compact and has no footer over the camera workspace. */
-.gm-tool-nav { display:flex; align-items:center; gap:1rem; padding:.35rem .6rem; background:var(--gm-soil); color:var(--gm-cream); position:relative; z-index:100; border:1px solid var(--gm-green-soft); font:400 .8rem var(--sans); }
-.gm-tool-nav > a, .gm-tool-nav .gm-site-nav__trigger { color:var(--gm-cream); font-size:.8rem; }
-.gm-tool-nav .gm-site-nav__trigger { padding:.25rem .1rem; }
-.gm-tool-nav__home { display:flex; gap:.4rem; align-items:center; text-decoration:none; }
-.gm-tool-nav__home img { display:block; }
-.gm-tool-nav .gm-site-menu { right:auto; left:0; max-width:min(24rem,calc(100vw - 2rem)); }
-.gm-tool-nav :focus-visible { outline:2px solid var(--gm-cream); outline-offset:3px; }
-.gm-tool-nav .gm-site-menu :focus-visible { outline-color:var(--gm-ink); }
-.gm-tool-page--lab > .gm-tool-nav, .gm-tool-page--realtime .gm-tool-nav { position:fixed; top:.5rem; left:.5rem; }
-.gm-tool-page--realtime #ui-layer { padding-top:64px; }
-.gm-tool-page--realtime #graph-container .panel-header { padding-left:12px; }
 @media (max-width:1050px) {
   .gm-site-header { padding:1.1rem 1.25rem; gap:.8rem; }
   .gm-site-wordmark__sub { display:none; }
@@ -72,13 +60,9 @@
   .gm-site-nav__trigger { padding:.65rem .1rem; }
   .gm-site-footer__inner { padding:1.25rem; }
   .gm-site-footer__columns { grid-template-columns:repeat(2,minmax(0,1fr)); gap:1.5rem; }
-  .gm-tool-nav .gm-site-menu { position:absolute; width:min(21rem,calc(100vw - 2rem)); left:0; padding:.8rem; }
 }
 @media (max-width:400px) {
   .gm-site-header { padding:.8rem; gap:.6rem; }
   .gm-site-wordmark__title { font-size:1.15rem; }
   .gm-site-footer__columns { grid-template-columns:1fr; }
-  .gm-tool-nav { gap:.7rem; }
-  .gm-tool-nav__home span { display:none; }
-  .gm-tool-nav .gm-site-menu { left:0; }
 }

@@ -1,0 +1,50 @@
+/* The bar at the top of each tool. One component for the six tools:
+
+     <header class="tool-bar">
+       <a class="tool-bar__home">   the mark, link to the homepage
+       <h1 class="tool-bar__name">  the name of the tool, if the bar has no reading
+       .tool-bar__state             what the tool does now, on one line
+       ...                          the controls of the tool, at the right
+
+   Makeup Lab and Ghostyle Showroom put their reading after the mark. Do not
+   add a menu, or a link to a different tool or to a guide. The one exception
+   is the 0.60 of Ghostyle Showroom, which explains the reading.
+
+   Layer: COMPONENT. The page stylesheet gives the bar its place. */
+.tool-bar {
+  display: flex; align-items: center; gap: 4px clamp(5px, 1.5vw, 16px);
+  box-sizing: border-box; min-height: calc(var(--gm-tool-bar-height) + env(safe-area-inset-top));
+  padding: env(safe-area-inset-top) max(8px, env(safe-area-inset-right)) 0 max(8px, env(safe-area-inset-left));
+  background: var(--gm-tool-ground); color: var(--gm-tool-text);
+  border-bottom: 1px solid var(--gm-tool-line);
+  font: 550 .875rem/1.2 var(--sans);
+}
+/* For a tool with a page that scrolls. */
+.tool-bar--sticky { position: sticky; top: 0; z-index: 20; }
+.tool-bar__home { display: grid; place-items: center; flex: 0 0 34px; height: 36px; }
+.tool-bar__home img { display: block; width: 22px; height: 22px; }
+.tool-bar__name {
+  flex: none; margin: 0; color: var(--gm-tool-text);
+  font: 700 1.1rem/1 var(--serif); white-space: nowrap;
+}
+.tool-bar__state {
+  flex: 1 1 0; min-width: 0;
+  display: flex; align-items: center; gap: 8px; overflow: hidden;
+  color: var(--gm-tool-muted); font: 400 .72rem/1.3 var(--mono); white-space: nowrap;
+}
+.tool-bar__state > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.tool-bar__state > span::first-letter { text-transform: uppercase; }
+.tool-bar__state > i { flex: none; box-sizing: border-box; width: 9px; height: 9px; border-radius: 50%; }
+.tool-bar :focus-visible { outline: 2px solid var(--gm-tool-yellow); outline-offset: 1px; }
+
+/* A long state has two lines on a phone. The height of the bar is the same. */
+@media (max-width: 600px) {
+  .tool-bar__state { white-space: normal; font-size: .68rem; }
+  .tool-bar__state > span {
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2;
+  }
+}
+@media (max-width: 380px) {
+  .tool-bar__home { flex-basis: 28px; }
+  .tool-bar__name { font-size: 1rem; }
+}

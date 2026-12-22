@@ -33,25 +33,21 @@
 .gx[data-status="matched"] { --status: var(--gm-tool-red); }
 .gx[data-status="near"] { --status: var(--gm-tool-yellow); }
 .gx[data-status="far"] { --status: var(--gm-tool-green); }
-.gx-top {
-  grid-area: 1 / 1; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px;
-  padding: calc(5px + env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) 5px max(8px, env(safe-area-inset-left));
-  border-bottom: 1px solid var(--gm-tool-line);
-}
+.gx-top { grid-area: 1 / 1; flex-wrap: wrap; }
 .gx-meter {
   --reading: 0; --threshold: 0.6;
   flex: 1 1 16rem; min-width: 0;
   display: grid; grid-template-columns: auto 1fr auto; grid-template-areas: "bar bar bar" "reading verdict paint";
-  align-items: baseline; gap: 4px 10px;
-  font: 550 clamp(.78rem, 3.1vw, .9rem) var(--mono); font-variant-numeric: tabular-nums;
+  align-items: baseline; gap: 3px 10px;
+  font: 550 clamp(.78rem, 3.1vw, .9rem)/1.2 var(--mono); font-variant-numeric: tabular-nums;
 }
 .gx-meter__bar {
-  grid-area: bar; position: relative; display: block; height: 6px; margin: 6px 0 2px;
+  grid-area: bar; position: relative; display: block; height: 6px; margin: 5px 0 1px;
   background: color-mix(in srgb, var(--gm-tool-text) 26%, transparent);
 }
 /* The threshold tick. */
 .gx-meter__bar::before {
-  content: ""; position: absolute; top: -6px; bottom: -6px; left: calc(var(--threshold) * 100%);
+  content: ""; position: absolute; top: -4px; bottom: -4px; left: calc(var(--threshold) * 100%);
   width: 2px; margin-left: -1px; background: var(--gm-tool-text);
 }
 /* The reading dot, in the colour of the status. */

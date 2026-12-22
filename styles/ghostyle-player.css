@@ -20,12 +20,6 @@
 }
 .player :focus-visible { outline: 2px solid var(--gm-tool-yellow); outline-offset: 1px; }
 .player a { color: inherit; text-underline-offset: 3px; }
-.player-bar {
-  display: flex; align-items: center; gap: 8px;
-  padding: calc(5px + env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) 5px max(8px, env(safe-area-inset-left));
-  border-bottom: 1px solid var(--gm-tool-line);
-}
-.player-bar h1 { margin: 0; font: 700 clamp(.96rem, 2.1vw, 1.4rem)/1 var(--serif); }
 .player-style { flex: 1; display: flex; justify-content: end; min-width: 0; }
 .player-style select { max-width: min(100%, 340px); }
 .player-workspace { display: grid; grid-template-columns: minmax(0, 1fr); min-height: 0; }

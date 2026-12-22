@@ -24,10 +24,10 @@ export const localeFlags = {
 export const LOCALE_STORAGE_KEY = 'ghostmaxxing-locale';
 
 export const messages = {
-   transfer_tools: {
-      en: "Tools",
-      it: "Strumenti",
-      pt: "Ferramentas",
+   tool_guide: {
+      en: "Read the guide ↗",
+      it: "Leggi la guida ↗",
+      pt: "Leia o guia ↗",
    },
    transfer_intro: {
       en: "Use two photos of the same face with similar pose and lighting. Processing stays in this browser.",
@@ -303,11 +303,6 @@ export const messages = {
       en: "Record 2s",
       it: "Registra 2 s",
       pt: "Gravar 2 s",
-   },
-   player_lab: {
-      en: "Makeup Lab",
-      it: "Makeup Lab",
-      pt: "Makeup Lab",
    },
    player_tracking_error: {
       en: "2D face tracking unavailable.",

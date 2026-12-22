@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- The six tools have the same bar at the top (`styles/tool-bar.css`), 42px
+  high. The ghost replaces the house icon and links to the homepage. The Tools
+  menu and the links to other tools are removed from the tools; the About
+  dialog of Makeup Lab still lists them. The link to the guide moved from the
+  bar into the page of Makeup Inspector, Video Analyser and Ghostyle Transfer.
+- Makeup Inspector: the state of the measurement is in the bar, not over the
+  camera image. Video Analyser: the name, the state and the language are in
+  the bar. `lab-js/tool-nav.js` is removed.
 - Visual styleguide 3.0.0: seven sections. The writing rules, the page text
   rules, the preview rules and the hosting rules are removed from it: they are
   in `tutorials/brand-voice.md` and `tutorials/seo.md`. The section about the

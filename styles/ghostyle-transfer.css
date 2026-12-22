@@ -1,15 +1,11 @@
 body.transfer-page { overflow: auto; }
 .player.transfer { position: static; min-height: 100dvh; grid-template-rows: auto 1fr auto; }
-.transfer-links {
-  display: flex; flex-wrap: wrap; justify-content: end; gap: 6px 14px;
-  margin-inline-start: auto; padding-inline-end: 6px;
-  font-size: .81rem;
-}
 .transfer-workspace {
   width: min(100%, 94rem); margin-inline: auto;
   padding: 14px clamp(12px, 3vw, 28px) 18px;
 }
 .transfer-intro { margin: 0 0 12px; color: var(--gm-tool-muted); }
+.transfer-intro a { color: var(--gm-tool-text); text-decoration: underline; white-space: nowrap; }
 .transfer-grid {
   display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px;
 }
@@ -57,5 +53,4 @@ body.transfer-page { overflow: auto; }
 }
 @media (max-width: 400px) {
   .transfer-workspace { padding-inline: 8px; }
-  .transfer-links { column-gap: 8px; font-size: .72rem; }
 }
