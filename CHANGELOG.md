@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Documentation index: each tool has its step picture beside it (pictures 54
+  to 59 of the illustration census, and picture 11 for Makeup Lab). The
+  primary tools are rows, not cards: the section title is the only difference
+  between the two groups. The section titles are larger and lighter than the
+  names of the tools. "Advanced tools" is "Secondary tools" in the
+  documentation, the menus, the README and `llms.txt`. The address `/docs/#advanced` is the same.
 - One version for the full package. The site, the Ghostyle Fuzzer, the browser
   extension, the MCP server, the scripts, the visual styleguide and the
   false-positive research had versions of their own (0.1.0 to 3.0.0). Now each

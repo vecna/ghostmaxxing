@@ -52,7 +52,7 @@ Use these names in menus, headings, guides, metadata and translations. Do not tr
 
 Rules for the names:
 
-- Feature Ghostyle Showroom, Makeup Lab and Ghostyle Fuzzer. Group the other four tools under Advanced tools.
+- Feature Ghostyle Showroom, Makeup Lab and Ghostyle Fuzzer. Group the other four tools under Secondary tools.
 - After the first mention on a page, "the lab", "the inspector", "the editor" and "the fuzzer" are permitted.
 - The button in the header is **Try a Ghostyle** and opens Ghostyle Showroom.
 - The line below the site name is "Makeup that confuses face recognition".

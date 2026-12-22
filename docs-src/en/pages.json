@@ -3,7 +3,7 @@
     "source": "index.body.html",
     "output": "docs/index.html",
     "title": "Documentation",
-    "description": "Choose a primary or advanced tool. Start with Ghostyle Showroom to try digital makeup with your camera.",
+    "description": "Choose a primary or secondary tool. Start with Ghostyle Showroom to try digital makeup with your camera.",
     "section": "tools",
     "mainClass": "docs-main--landing"
   },
