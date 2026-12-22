@@ -45,7 +45,7 @@ These files are linked directly by HTML pages and provide page layout or unique 
 - `editorial.css` — shared typography, links and layout for the homepage and About.
   - Included by: `index.html`, `about.html`
 
-- `index.css` — homepage-specific styling for the landing page.
+- `index.css` — homepage-specific styling for the landing page. It places the face check section (`.home-checks`); the mark itself is in `face-check.css`.
   - Included by: `index.html`
 
 - `camera-stage.css` — the six-camera field, its fact panels and its finale. Split out of `index.css` when the stage moved off the homepage; it is placement for one block and knows nothing about the page around it.

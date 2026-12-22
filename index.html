@@ -422,6 +422,39 @@
       </div>
     </section>
 
+      <!-- THE FACE CHECK. The two steps where a pattern can stop face
+         recognition, with the mark of styles/face-check.css. The left group
+         sets the detection, the right group sets the matching, and
+         pages-js/checks.js writes the mark and the sentence. Without a face
+         there is no distance, thus the right group is off. The section has no
+         distance: it explains the steps, it is not a measurement. Without
+         JavaScript the first state stays on the page. -->
+      <section class="home-checks" aria-labelledby="checksTitle">
+        <div class="editorial-wrap">
+          <h2 id="checksTitle">Face recognition has two weak points</h2>
+          <p>A system must find a face before it can compare it. A pattern can stop the first step or the second step. Select a result at each side.</p>
+          <div class="home-checks__grid">
+            <fieldset class="home-checks__group" id="checksDetection">
+              <legend>1 · Detection: find a face</legend>
+              <label class="home-checks__option"><input type="radio" name="checks-detection" value="standard" checked><span class="home-checks__pair" aria-hidden="true"><i data-pass="found"></i><i></i></span><span>The standard detection finds the face.</span></label>
+              <label class="home-checks__option"><input type="radio" name="checks-detection" value="approximate"><span class="home-checks__pair" aria-hidden="true"><i data-pass="none"></i><i data-pass="found"></i></span><span>Only the approximate detection, a second try, finds the face.</span></label>
+              <label class="home-checks__option"><input type="radio" name="checks-detection" value="none"><span class="home-checks__pair" aria-hidden="true"><i data-pass="none"></i><i data-pass="none"></i></span><span>The two detections find no face.</span></label>
+            </fieldset>
+            <figure class="home-checks__figure">
+              <span class="gm-check gm-check--display gm-check--on-light" id="checksMark" data-detection="standard" data-status="matched" role="img" aria-label="Standard detection: face found. Approximate detection: not necessary. Match."><span class="gm-check__pass"></span><span class="gm-check__pass"></span><span class="gm-check__link"></span><span class="gm-check__result"></span></span>
+              <figcaption class="home-checks__say" id="checksSay" aria-live="polite"><b>Face recognition works</b>The system finds the face and matches it with the reference image.</figcaption>
+            </figure>
+            <fieldset class="home-checks__group" id="checksResult">
+              <legend>2 · Matching: compare the face</legend>
+              <label class="home-checks__option"><input type="radio" name="checks-result" value="matched" checked><span class="gm-result" data-status="matched" aria-hidden="true"></span><span>Match. The distance is 0.60 or below.</span></label>
+              <label class="home-checks__option"><input type="radio" name="checks-result" value="near"><span class="gm-result" data-status="near" aria-hidden="true"></span><span>Near the threshold. Above 0.60, not above 0.65.</span></label>
+              <label class="home-checks__option"><input type="radio" name="checks-result" value="far"><span class="gm-result" data-status="far" aria-hidden="true"></span><span>No match. The distance is above 0.65.</span></label>
+            </fieldset>
+          </div>
+          <p class="home-checks__more">A result is for one face, one camera and one light. <a href="/docs/understand/#checks">Read how the face check works</a> and <a href="/docs/understand/#limits">the limits of a test</a>.</p>
+        </div>
+      </section>
+
       <section class="editorial-wrap home-case">
         <div>
           <h2>Public space is becoming hostile</h2>
@@ -584,6 +617,7 @@
 
     <script src="/pages-js/nav.js" defer></script>
     <script src="/pages-js/story.js" defer></script>
+    <script src="/pages-js/checks.js" defer></script>
 
   </body>
 </html>

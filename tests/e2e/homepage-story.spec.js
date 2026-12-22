@@ -10,6 +10,60 @@ import { test, expect } from '@playwright/test';
 // JavaScript.
 
 test.describe('Ghostmaxxing homepage story', () => {
+  test('explains the two weak points with the face check, between the story and the case', async ({ page }) => {
+    await page.goto('/index.html');
+    const section = page.locator('.home-checks');
+    await expect(section.locator('h2')).toHaveText('Face recognition has two weak points');
+    expect(await page.evaluate(() => {
+      const order = [...document.querySelectorAll('main > section')].map(node => node.className.split(' ')[0]);
+      return order.indexOf('home-checks') - order.indexOf('story');
+    })).toBe(1);
+    expect(await section.evaluate(node => getComputedStyle(node).backgroundColor)).toBe('rgb(255, 241, 207)');
+    const box = await section.boundingBox();
+    expect(box.width).toBe(await page.evaluate(() => document.documentElement.clientWidth));
+
+    const mark = page.locator('#checksMark');
+    const say = page.locator('#checksSay');
+    await expect(mark).toHaveAttribute('data-detection', 'standard');
+    await expect(mark).toHaveAttribute('data-status', 'matched');
+    await expect(say).toContainText('Face recognition works');
+    expect(await mark.locator('.gm-check__result').evaluate(node => getComputedStyle(node).backgroundColor)).toBe('rgb(255, 139, 130)');
+
+    // The matching: the circle takes the colour of the choice.
+    await section.getByText('No match. The distance is above 0.65.').click();
+    await expect(mark).toHaveAttribute('data-status', 'far');
+    await expect(say).toContainText('Weak point 2: matching');
+    expect(await mark.locator('.gm-check__result').evaluate(node => getComputedStyle(node).backgroundColor)).toBe('rgb(134, 226, 178)');
+
+    // The detection: the second try, with the keyboard.
+    await section.locator('input[value="standard"]').focus();
+    await page.keyboard.press('ArrowDown');
+    await expect(mark).toHaveAttribute('data-detection', 'approximate');
+    await expect(mark).toHaveAttribute('aria-label', 'Standard detection: no face found. Approximate detection: face found. No match.');
+    await expect(say).toContainText('only at the second try');
+
+    // No face: no distance, thus the matching is off and the circle is empty.
+    await section.getByText('The two detections find no face.').click();
+    await expect(mark).toHaveAttribute('data-detection', 'none');
+    await expect(mark).not.toHaveAttribute('data-status');
+    await expect(page.locator('#checksResult')).toHaveJSProperty('disabled', true);
+    await expect(page.locator('#checksResult input').first()).toBeDisabled();
+    await expect(say).toContainText('Weak point 1: detection');
+    expect(await mark.locator('.gm-check__result').evaluate(node => getComputedStyle(node).backgroundColor)).toBe('rgba(0, 0, 0, 0)');
+    expect(await mark.locator('.gm-check__pass').first().evaluate(node => getComputedStyle(node).backgroundImage)).toContain('repeating-linear-gradient');
+
+    await section.getByText('The standard detection finds the face.').click();
+    await expect(page.locator('#checksResult input').first()).toBeEnabled();
+    await expect(mark).toHaveAttribute('data-status', 'far');
+    // The section gives the thresholds and no measured distance.
+    expect((await section.innerText()).match(/\d\.\d+/g).every(number => ['0.60', '0.65', '0.05'].includes(number))).toBe(true);
+    await expect(section.locator('a[href="/docs/understand/#limits"]')).toBeVisible();
+
+    await page.setViewportSize({ width: 390, height: 800 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+    await expect(mark).toBeVisible();
+  });
+
   test('offers the three primary tools, Confidential Disclosure and four questions', async ({ page }) => {
     await page.goto('/index.html');
     await expect(page.locator('header .gm-site-cta')).toHaveAttribute('href', '/ghostyle-showroom.html');

@@ -26,6 +26,8 @@
         updateFaceCheck() of lab-js/face-check.mjs.
 
    Sizes: the default square is 18px. gm-check--large 30px, for a site page.
+   gm-check--display from 44px to 64px, without the number, for a mark that is
+   the subject of a section.
    gm-check--medium 11px, without the number. gm-check--small 6px, without the
    check sign. gm-check--on-light for a cream or an orange ground.
 
@@ -114,9 +116,10 @@
 .gm-check:is([data-detection="standard"], [data-detection="approximate"]) .gm-check__result { border: var(--b) solid var(--gm-ink); }
 
 .gm-check--large { --s: 30px; --g: 10px; --w: 22px; --b: 3px; }
+.gm-check--display { --s: clamp(44px, 12vw, 64px); --g: calc(var(--s) * .3); --w: calc(var(--s) * .75); --b: 5px; }
 .gm-check--medium { --s: 11px; --g: 3px; --w: 8px; --b: 1.5px; }
 .gm-check--small { --s: 6px; --g: 2px; --w: 5px; --b: 1px; --stripes: var(--gm-no-face-fine); }
-.gm-check--medium .gm-check__result, .gm-check--small .gm-check__result { font-size: 0; }
+.gm-check--display .gm-check__result, .gm-check--medium .gm-check__result, .gm-check--small .gm-check__result { font-size: 0; }
 .gm-check--small .gm-check__pass::after { content: none; }
 .gm-check--on-light {
   --mark: var(--gm-ink); --on-mark: var(--gm-cream);
