@@ -1,13 +1,13 @@
 body.transfer-page { overflow: auto; }
 .player.transfer { position: static; min-height: 100dvh; grid-template-rows: auto 1fr auto; }
 .transfer-workspace {
-  width: min(100%, 94rem); margin-inline: auto;
+  width: min(100%, 110rem); margin-inline: auto;
   padding: 14px clamp(12px, 3vw, 28px) 18px;
 }
 .transfer-intro { margin: 0 0 12px; color: var(--gm-tool-muted); }
 .transfer-intro a { color: var(--gm-tool-text); text-decoration: underline; white-space: nowrap; }
 .transfer-grid {
-  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px;
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px;
 }
 .transfer-card {
   display: grid; grid-row: span 4; grid-template-rows: subgrid; gap: 7px; min-width: 0;
@@ -15,10 +15,11 @@ body.transfer-page { overflow: auto; }
   border: 1px solid var(--gm-tool-line); border-radius: 6px;
   background: var(--gm-tool-panel);
 }
-.transfer-card h2 { margin: 0; font: 700 1.2rem var(--serif); }
+.transfer-card h2, .transfer-colours h2 { margin: 0; font: 700 1.2rem var(--serif); }
 .transfer-card p { margin: 0; color: var(--gm-tool-muted); }
 .transfer-card p:empty { display: none; }
 .transfer-card [data-error], .transfer-status[data-error] { color: var(--gm-tool-red); }
+.transfer-card [data-attention] { color: var(--gm-tool-yellow); }
 .transfer-card input[type="file"] { align-self: end; width: 100%; min-width: 0; font: inherit; text-overflow: ellipsis; }
 .transfer-card input::file-selector-button {
   min-height: 34px; margin-inline-end: 7px; padding-inline: 8px;
@@ -32,11 +33,41 @@ body.transfer-page { overflow: auto; }
 }
 .transfer-image canvas { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
 .transfer-details, .transfer-target { display: grid; align-content: start; gap: 5px; }
+.transfer-target { align-content: end; justify-items: start; }
+.transfer-target > .transfer-target-picker { justify-self: stretch; }
 .transfer-reference, .transfer-target-picker {
   display: flex; flex-wrap: wrap; align-items: center; gap: 5px 10px;
 }
 .transfer-target-picker { flex-wrap: nowrap; }
 .transfer-target-label { color: var(--gm-tool-muted); font-size: .8rem; }
+
+/* The colours of the Ghostyle. A chip is a button: pressed means that the
+   colour is in the Ghostyle. The swatch shows a colour of the photo, which
+   the script sets in --transfer-colour. It is not a colour of the interface. */
+.transfer-colours {
+  display: grid; gap: 7px; justify-items: start; margin-top: 10px;
+  padding: clamp(8px, 1.4vw, 14px);
+  border: 1px solid var(--gm-tool-line); border-radius: 6px;
+  background: var(--gm-tool-panel);
+}
+.transfer-colours__hint { margin: 0; color: var(--gm-tool-muted); }
+.transfer-palette { display: flex; flex-wrap: wrap; gap: 6px; }
+.transfer-palette:empty { display: none; }
+.player .transfer-chip[aria-pressed] {
+  display: inline-flex; align-items: center; gap: 7px; padding: 3px 9px 3px 4px;
+  color: var(--gm-tool-text); background: var(--gm-tool-ground);
+  font: 400 .78rem var(--mono);
+}
+.transfer-chip i {
+  box-sizing: border-box; width: 26px; height: 26px; border-radius: 3px;
+  background: var(--transfer-colour); border: 1px solid var(--gm-tool-line);
+}
+.player .transfer-chip[aria-pressed="false"] {
+  color: var(--gm-tool-faint); background: transparent; border-style: dashed;
+}
+.transfer-chip[aria-pressed="false"] i { opacity: .25; }
+.transfer-chip[aria-pressed="false"] span { text-decoration: line-through; }
+
 .transfer-status { margin: 8px 12px 3px; min-height: 1.2em; text-align: center; }
 .transfer-controls { gap: 6px 10px; }
 .transfer-controls input { accent-color: var(--gm-tool-green); max-width: 35vw; }
@@ -45,11 +76,12 @@ body.transfer-page { overflow: auto; }
   --action-color: var(--gm-tool-green);
   --action-border: color-mix(in srgb, var(--gm-tool-green) 45%, var(--gm-tool-line));
 }
-@media (max-width: 740px) {
+@media (max-width: 1100px) {
   .transfer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .transfer-card:last-child { grid-column: 1 / -1; }
+  .transfer-image { height: clamp(11rem, 38vh, 28rem); }
+}
+@media (max-width: 740px) {
   .transfer-image { height: clamp(9rem, 33vw, 18rem); min-height: 0; }
-  .transfer-card:last-child .transfer-image { height: clamp(12rem, 46vw, 22rem); }
 }
 @media (max-width: 400px) {
   .transfer-workspace { padding-inline: 8px; }

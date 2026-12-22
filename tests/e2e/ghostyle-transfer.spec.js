@@ -6,6 +6,8 @@ import { parseGhostyle } from '../../lab-js/ghostyle-format.mjs';
 const fixtures = 'tests/fixtures/synthetic-faces';
 const cleanPhoto = fixtures + '/figure3-clean.jpeg';
 const archiveKey = 'gstmxx.faces.v1';
+// The colours of the list that are nearest to the two colours of controlledPhoto.
+const controlledFills = ['#10fef2', '#d60afb'];
 
 /**
  * Paints two known shapes on the same source pixels. This isolates transfer
@@ -23,7 +25,39 @@ async function controlledPhoto() {
    return { name: 'painted-control.png', mimeType: 'image/png', buffer: canvas.toBuffer('image/png') };
 }
 
-test('extracts from two files and downloads the JSON Ghostyle used in the preview', async ({ page }) => {
+/** A photo without a face, in a shape that no fixture has. */
+function emptyPhoto() {
+   const canvas = createCanvas(300, 300);
+   const ctx = canvas.getContext('2d');
+   ctx.fillStyle = '#777777';
+   ctx.fillRect(0, 0, 300, 300);
+   return { name: 'no-face.png', mimeType: 'image/png', buffer: canvas.toBuffer('image/png') };
+}
+
+/** Counts the pixels of a canvas that have one of the given colours. */
+const countColours = (canvas, colours) => canvas.evaluate((element, list) => {
+   const { data } = element.getContext('2d').getImageData(0, 0, element.width, element.height);
+   const wanted = list.map(hex => [1, 3, 5].map(start => parseInt(hex.slice(start, start + 2), 16)));
+   const counts = list.map(() => 0);
+   for (let i = 0; i < data.length; i += 4) {
+      wanted.forEach(([r, g, b], n) => {
+         if (data[i] === r && data[i + 1] === g && data[i + 2] === b) counts[n] += 1;
+      });
+   }
+   return counts;
+}, colours);
+
+/** Clicks the download button and reads the Ghostyle of the file. */
+async function downloadGhostyle(page) {
+   const downloaded = page.waitForEvent('download');
+   await page.getByRole('button', { name: 'Download Ghostyle .json' }).click();
+   const file = await downloaded;
+   const ghostyle = parseGhostyle(await readFile(await file.path(), 'utf8'));
+   expect(file.suggestedFilename()).toBe(ghostyle.id + '.json');
+   return ghostyle;
+}
+
+test('extracts from two files, shows the four views and downloads the JSON Ghostyle', async ({ page }) => {
    await page.goto('/ghostyle-transfer.html');
    const clean = page.getByRole('button', { name: 'Clean photo', exact: true });
    const painted = page.getByRole('button', { name: 'Painted photo', exact: true });
@@ -31,14 +65,22 @@ test('extracts from two files and downloads the JSON Ghostyle used in the previe
    const slider = page.getByRole('slider', { name: 'Sensitivity' });
    const status = page.locator('#transfer-status');
    const preview = page.getByRole('img', { name: 'Ghostyle preview' });
+   const flat = page.getByRole('img', { name: 'Ghostyle without a face' });
+   const chips = page.getByRole('group', { name: 'Colours' }).getByRole('button');
+   const restore = page.getByRole('button', { name: 'Put back all colours' });
    await expect(download).toBeDisabled();
+   // The face shape is on the page before the first photo, without paint.
+   await expect(flat).toBeVisible();
+   expect(await countColours(flat, controlledFills)).toEqual([0, 0]);
+
    await clean.setInputFiles(cleanPhoto);
    await painted.setInputFiles(await controlledPhoto());
-   await expect(status).toHaveText('2 polygons ready to export.', { timeout: 25_000 });
+   await expect(status).toHaveText('Colours: 2. Areas: 2. The Ghostyle is ready.', { timeout: 25_000 });
    await expect(preview).toBeVisible();
    const topEdges = await page.locator('.transfer-image').evaluateAll(images => (
       images.map(image => image.getBoundingClientRect().top)
    ));
+   expect(topEdges).toHaveLength(4);
    expect(new Set(topEdges).size).toBe(1);
    const changed = await preview.evaluate(canvas => {
       const { width, height } = canvas;
@@ -51,20 +93,42 @@ test('extracts from two files and downloads the JSON Ghostyle used in the previe
       return pixels;
    });
    expect(changed).toBeGreaterThan(250);
+   for (const count of await countColours(flat, controlledFills)) expect(count).toBeGreaterThan(250);
+   await page.getByRole('button', { name: 'Light ground' }).click();
+   await expect(page.getByRole('button', { name: 'Light ground' })).toHaveAttribute('aria-pressed', 'true');
+   for (const count of await countColours(flat, controlledFills)) expect(count).toBeGreaterThan(250);
 
-   const downloaded = page.waitForEvent('download');
-   await download.click();
-   const file = await downloaded;
-   const ghostyle = parseGhostyle(await readFile(await file.path(), 'utf8'));
-   expect(file.suggestedFilename()).toBe(ghostyle.id + '.json');
+   let ghostyle = await downloadGhostyle(page);
    expect(ghostyle.id).toMatch(/^transfer-[a-z0-9]{8}$/);
    expect(ghostyle.generator).toMatchObject({ tool: 'ghostyle-transfer' });
-   expect(ghostyle.shapes.map(shape => shape.fill).sort()).toEqual(['#19e4db', '#ba1be5']);
+   expect(ghostyle.shapes.map(shape => shape.fill).sort()).toEqual(controlledFills);
    expect(ghostyle.shapes.every(shape => shape.fillRule === 'evenodd' && shape.paths.length >= 1)).toBe(true);
 
+   // One chip for each colour. A chip removes all the areas of its colour.
+   await expect(chips).toHaveCount(2);
+   await expect(restore).toBeHidden();
+   const violet = page.getByRole('button', { name: /^Colour #d60afb, \d+% of the paint$/ });
+   await expect(violet).toHaveAttribute('aria-pressed', 'true');
+   await violet.click();
+   await expect(violet).toHaveAttribute('aria-pressed', 'false');
+   await expect(violet).toBeFocused();
+   await expect(status).toHaveText('Colours: 1. Areas: 1. The Ghostyle is ready.');
+   expect((await countColours(flat, controlledFills))[1]).toBe(0);
+   ghostyle = await downloadGhostyle(page);
+   expect(ghostyle.shapes.map(shape => shape.fill)).toEqual([controlledFills[0]]);
+   await page.getByRole('button', { name: /^Colour #10fef2, / }).click();
+   await expect(status).toHaveText('All colours are removed. Put back one colour or more.');
+   await expect(download).toBeDisabled();
+   await restore.click();
+   await expect(status).toHaveText('Colours: 2. Areas: 2. The Ghostyle is ready.');
+   await expect(restore).toBeHidden();
+
+   // A removed colour stays removed when the sensitivity changes.
+   await violet.click();
    await slider.fill('78');
    await expect(page.locator('#transfer-sensitivity-value')).toHaveText('78');
    await expect(download).toBeEnabled();
+   await expect(violet).toHaveAttribute('aria-pressed', 'false');
 
    const target = page.getByLabel('Try another face (optional)');
    await target.setInputFiles(fixtures + '/figure10-clean.jpeg');
@@ -75,8 +139,53 @@ test('extracts from two files and downloads the JSON Ghostyle used in the previe
    await expect(download).toBeEnabled();
 
    await painted.setInputFiles(cleanPhoto);
-   await expect(status).toHaveText('No paint regions at this sensitivity.', { timeout: 15_000 });
+   await expect(status).toHaveText('No paint found at this sensitivity.', { timeout: 15_000 });
    await expect(download).toBeDisabled();
+   await expect(chips).toHaveCount(0);
+});
+
+test('reads the makeup of a synthetic face in few colours', async ({ page }) => {
+   await page.goto('/ghostyle-transfer.html');
+   await page.getByRole('button', { name: 'Clean photo', exact: true }).setInputFiles(fixtures + '/figure10-clean.jpeg');
+   await page.getByRole('button', { name: 'Painted photo', exact: true }).setInputFiles(fixtures + '/figure10-painted.jpeg');
+   await expect(page.getByRole('button', { name: 'Download Ghostyle .json' })).toBeEnabled({ timeout: 30_000 });
+   const chips = page.getByRole('group', { name: 'Colours' }).getByRole('button');
+   const labels = await chips.evaluateAll(buttons => buttons.map(button => button.getAttribute('aria-label')));
+   const colours = labels.map(label => {
+      const [, hex, share] = label.match(/^Colour (#[0-9a-f]{6}), (\d+)% of the paint$/);
+      return { hex, share: Number(share) };
+   });
+   // The face has a light blue paint and an orange paint. They are the two largest colours.
+   expect(colours.length).toBeLessThanOrEqual(10);
+   const [first, second] = colours.map(({ hex }) => [1, 3, 5].map(start => parseInt(hex.slice(start, start + 2), 16)));
+   expect(first[2]).toBeGreaterThan(first[0] + 100);
+   expect(second[0]).toBeGreaterThan(second[2] + 100);
+   expect(colours[0].share + colours[1].share).toBeGreaterThan(75);
+
+   const ghostyle = await downloadGhostyle(page);
+   expect(new Set(ghostyle.shapes.map(shape => shape.fill))).toEqual(new Set(colours.map(colour => colour.hex)));
+   expect(ghostyle.shapes.length).toBeLessThan(80);
+});
+
+test('uses the face position of the clean photo when the makeup stops the detection', async ({ page }) => {
+   await page.goto('/ghostyle-transfer.html');
+   const painted = page.getByRole('button', { name: 'Painted photo', exact: true });
+   const message = page.locator('#painted-message');
+   const download = page.getByRole('button', { name: 'Download Ghostyle .json' });
+   await page.getByRole('button', { name: 'Clean photo', exact: true }).setInputFiles(fixtures + '/figure9-clean.jpeg');
+   await painted.setInputFiles(fixtures + '/figure9-065-broken-checker.jpeg');
+   await expect(download).toBeEnabled({ timeout: 30_000 });
+   await expect(message).toHaveText('No face found in this photo. The tool uses the face position of the clean photo. Check that the two photos have the same framing.');
+   await expect(message).toHaveAttribute('data-attention', '');
+   const ghostyle = await downloadGhostyle(page);
+   expect(ghostyle.shapes.length).toBeGreaterThan(20);
+
+   // A photo with a different shape cannot have the same framing.
+   await painted.setInputFiles(emptyPhoto());
+   await expect(message).toHaveText('No face detected. Try a clearer, more frontal photo.', { timeout: 15_000 });
+   await expect(message).toHaveAttribute('data-error', '');
+   await expect(download).toBeDisabled();
+   await expect(page.locator('#transfer-status')).toHaveText('Check the messages under the source photos.');
 });
 
 test('recovers from an invalid photo on mobile and shares its saved reference with Lab', async ({ page }) => {
@@ -97,6 +206,7 @@ test('recovers from an invalid photo on mobile and shares its saved reference wi
    await expect(download).toBeDisabled();
    await painted.setInputFiles(fixtures + '/figure3-painted.jpeg');
    await expect(download).toBeEnabled({ timeout: 25_000 });
+   await expect(page.getByRole('group', { name: 'Colours' }).getByRole('button').first()).toBeVisible();
    await expect(save).toBeEnabled({ timeout: 25_000 });
    const archiveBeforeSave = await page.evaluate(key => JSON.parse(localStorage.getItem(key)), archiveKey);
    expect(archiveBeforeSave.faces).toHaveLength(1);

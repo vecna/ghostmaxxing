@@ -1,6 +1,14 @@
-/** @module ghostyle-transfer/polygons */
-import { GHOSTYLE_FORMAT, GHOSTYLE_MESH, nearestPoint, randomGhostyleId } from '../ghostyle-format.mjs';
-import { medianBin } from './uv-diff.js';
+/**
+ * @module ghostyle-transfer/polygons
+ * @description Traces the paint areas of the UV map as polygons and writes
+ * them as a Ghostyle. The module has no side effects at load and runs in
+ * Node for the unit tests.
+ */
+import {
+   GHOSTYLE_FORMAT, GHOSTYLE_MESH, LIMITS, nearestPoint, randomGhostyleId, stringifyGhostyle,
+} from '../ghostyle-format.mjs';
+import { PALETTE } from './palette.js';
+import { NO_PAINT } from './regions.js';
 
 const DX = [1, 0, -1, 0];
 const DY = [0, 1, 0, -1];
@@ -8,7 +16,8 @@ const DY = [0, 1, 0, -1];
 /**
  * A colored region in canonical UV coordinates.
  * @typedef {object} TransferPolygon
- * @property {string} color Representative color as CSS hex.
+ * @property {string} color Color of the list, as CSS hex.
+ * @property {number} index Index of the color in the list.
  * @property {number[][][]} rings Perimeter and any inner boundaries.
  */
 
@@ -79,30 +88,27 @@ function simplify(points, tolerance) {
 }
 
 /**
- * Turns connected changed UV samples into editable polygons. Four-way
- * connectivity keeps strokes that touch only at a corner separate. Tiny
- * components are filtered before tracing to suppress scattered photo noise.
- * @param {object} diff Cached output of compareFaces.
- * @param {number} sensitivity Slider value from 0 to 100.
- * @param {object} [options] Contour settings for tests or alternate grids.
- * @param {number} [options.minArea] Minimum area in UV samples.
+ * Turns each connected area of one colour into a polygon. Four-way
+ * connectivity keeps areas that touch only at a corner separate.
+ * @param {object} paint Output of `findPaint`.
+ * @param {object} [options] Selection and contour settings.
+ * @param {Iterable<number>} [options.removed] Colour indices that the person removed. Their areas are not traced.
  * @param {number} [options.tolerance=0.6] Contour simplification in UV samples.
- * @returns {TransferPolygon[]} Flat colors and normalized UV rings.
+ * @returns {TransferPolygon[]} Polygons with normalized UV rings, from the largest colour to the smallest.
  */
-export function extractPolygons({ size, scores, rgb }, sensitivity, {
-   minArea = Math.max(4, Math.ceil(size * size * 0.0004)),
-   tolerance = 0.6,
-} = {}) {
-   const threshold = 90 - 0.82 * sensitivity;
-   const mask = Uint8Array.from(scores, score => Number(score > threshold));
-   const queue = new Uint32Array(mask.length);
+export function extractPolygons({ size, labels, colours }, { removed = [], tolerance = 0.6 } = {}) {
+   const skip = new Set(removed);
+   const rank = new Map(colours.map(({ index }, position) => [index, position]));
+   const seen = new Uint8Array(labels.length);
+   const queue = new Uint32Array(labels.length);
    const stride = size + 1;
    const polygons = [];
 
-   for (let seed = 0; seed < mask.length; seed += 1) {
-      if (mask[seed] !== 1) continue;
+   for (let seed = 0; seed < labels.length; seed += 1) {
+      const label = labels[seed];
+      if (seen[seed] || label === NO_PAINT || skip.has(label)) continue;
       queue[0] = seed;
-      mask[seed] = 2;
+      seen[seed] = 1;
       let end = 1;
       for (let i = 0; i < end; i += 1) {
          const pixel = queue[i];
@@ -112,38 +118,33 @@ export function extractPolygons({ size, scores, rgb }, sensitivity, {
             const nx = x + DX[d];
             const ny = y + DY[d];
             const neighbor = ny * size + nx;
-            if (nx < 0 || nx >= size || ny < 0 || ny >= size || mask[neighbor] !== 1) continue;
-            mask[neighbor] = 2;
+            if (nx < 0 || nx >= size || ny < 0 || ny >= size || seen[neighbor] || labels[neighbor] !== label) continue;
+            seen[neighbor] = 1;
             queue[end++] = neighbor;
          }
       }
-      if (end < minArea) continue;
 
       const edges = new Set();
-      const colors = Array.from({ length: 3 }, () => new Uint32Array(256));
       for (let i = 0; i < end; i += 1) {
          const pixel = queue[i];
          const x = pixel % size;
          const y = Math.floor(pixel / size);
          const topLeft = y * stride + x;
-         if (y === 0 || !mask[pixel - size]) edges.add(topLeft * 4);
-         if (x === size - 1 || !mask[pixel + 1]) edges.add((topLeft + 1) * 4 + 1);
-         if (y === size - 1 || !mask[pixel + size]) edges.add((topLeft + stride + 1) * 4 + 2);
-         if (x === 0 || !mask[pixel - 1]) edges.add((topLeft + stride) * 4 + 3);
-         for (let channel = 0; channel < 3; channel += 1) {
-            colors[channel][rgb[pixel * 3 + channel]] += 1;
-         }
+         if (y === 0 || labels[pixel - size] !== label) edges.add(topLeft * 4);
+         if (x === size - 1 || labels[pixel + 1] !== label) edges.add((topLeft + 1) * 4 + 1);
+         if (y === size - 1 || labels[pixel + size] !== label) edges.add((topLeft + stride + 1) * 4 + 2);
+         if (x === 0 || labels[pixel - 1] !== label) edges.add((topLeft + stride) * 4 + 3);
       }
       const rings = traceRings(edges, stride).map(ring => {
          const simplified = simplify([...ring, ring[0]], tolerance);
          return (simplified.length >= 3 ? simplified : ring)
             .map(point => point.map(value => Number((value / size).toFixed(5))));
       });
-      if (!rings.length) continue;
-      const color = '#' + colors.map(histogram => medianBin(histogram, end).toString(16).padStart(2, '0')).join('');
-      polygons.push({ color, rings });
+      if (rings.length) polygons.push({ color: PALETTE[label], index: label, rings, area: end });
    }
-   return polygons;
+   return polygons
+      .sort((a, b) => rank.get(a.index) - rank.get(b.index) || b.area - a.area)
+      .map(({ color, index, rings }) => ({ color, index, rings }));
 }
 
 /**
@@ -173,4 +174,28 @@ export function buildTransferGhostyle(polygons, uv, {
          fillRule: 'evenodd',
       })),
    };
+}
+
+/**
+ * Traces the paint and writes a Ghostyle inside the size limits of the
+ * format. If the first Ghostyle is too large, the function traces again
+ * with simpler contours.
+ * @param {object} paint Output of `findPaint`.
+ * @param {number[][]} uv UV coordinates of the mesh vertices.
+ * @param {object} [options] Selection, and values for tests.
+ * @param {Iterable<number>} [options.removed] Colour indices that the person removed.
+ * @param {string} [options.id] Ghostyle id.
+ * @param {string} [options.created] Date as YYYY-MM-DD.
+ * @returns {{ghostyle: object, polygons: TransferPolygon[]}} The Ghostyle and its polygons. The Ghostyle has no shapes if no paint is left.
+ */
+export function traceGhostyle(paint, uv, { removed = [], ...identity } = {}) {
+   let result;
+   for (const tolerance of [0.6, 1, 1.6, 2.5, 4]) {
+      const polygons = extractPolygons(paint, { removed, tolerance }).slice(0, LIMITS.shapes);
+      const ghostyle = buildTransferGhostyle(polygons, uv, identity);
+      result = { ghostyle, polygons };
+      const points = ghostyle.shapes.reduce((sum, shape) => sum + shape.paths.reduce((n, path) => n + path.length, 0), 0);
+      if (points <= LIMITS.points && stringifyGhostyle(ghostyle).length <= LIMITS.bytes) break;
+   }
+   return result;
 }

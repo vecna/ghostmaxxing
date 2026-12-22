@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- Ghostyle Transfer has a new method. It compares the two photos in OKLab on
+  the UV map, with a search around each sample, and corrects the exposure,
+  the white balance and the contrast of the painted photo. The paint has
+  colours of a fixed list of 64 (`lab-js/ghostyle-transfer/palette.js`), and
+  the shades of one stroke are one colour. The page has a fourth view,
+  "Ghostyle without a face", and a list of the colours: one button removes
+  all the areas of a colour. If the makeup stops the detection of the face in
+  the painted photo, the tool uses the face position of the clean photo and
+  says so. The default sensitivity is 60. The statuses "1 polygon ready to
+  export" and "{count} polygons ready to export" are replaced.
 - The six tools have the same bar at the top (`styles/tool-bar.css`), 42px
   high. The ghost replaces the house icon and links to the homepage. The Tools
   menu and the links to other tools are removed from the tools; the About

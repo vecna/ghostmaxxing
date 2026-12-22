@@ -96,3 +96,20 @@ In the `deep` run on `my-moving-face.mp4`, splitting the `30 cm²` painted area 
 The `deep` run also showed two different escape mechanisms by face zone: `bands-eyes` produced the highest face-loss rate (`22.5%` lost vs `4.3%` descriptor escape), whereas `bands-nose` produced the highest descriptor escape (`12.5%`, or `14.0%` when detected). Using the existing `zones` and `noOverlap` cell options on the same video, you can test combined and single zones that were skipped, such as `eyes` + `nose-cheeks` (`--zones eyes,nose-cheeks --no-overlap`) or `forehead` and `mouth-chin` alone, to see whether pairing eye-loss placement with nose-cheek identity shift raises escape rates on the hardest frontal imprints (`#13` at `8.6%` escape and `#12` at `11.2%`). For colour selection, you can test [three-bands-perceptual.json](ghostmaxxing/scripts-dev/ghostyle-fuzz/recipes/three-bands-perceptual.json), which switches `palette.contrast` from `"luminance"` to `"perceptual"` against your skin swatch (`L* 63.43, a* 20.02, b* 15.45`), and extend the random search beyond seeds `1000–1099` on only the strongest recipes (`six-thin-lines`, `bands-nose`, `bands-opaque`) by increasing `trials` (for example `500` or `1,000` with a new `seed`) while enabling pruning (`prune: true`, `pruneSubset: 12`, `pruneMargin: 0.15`) to keep runtime low while searching for `worstCase` values above `0.60`.
 
 Finally, the `deep` atlas used `bin: 10` (`10°` yaw × pitch cells) and `sampleFps: 15`, which reduced `953` frames (`29.98 fps`) to `15` imprints (`yaw -20.07°` to `+15.05°`, `pitch -24.78°` to `+8.90°`) and selected anchor `#14` (`23.02 s`, `26.391 px/cm`), where frontal behaviour differed sharply from imprint `#13` (`21.42 s`, `23.760 px/cm`, `8.6%` escape vs `28.7%` at `#14`). Using the existing `atlas` options in [jobs-core.cjs](ghostmaxxing/scripts-dev/localfuzzer/jobs-core.cjs#L114-L121), you can rerun the same video with finer pose sampling (`bin: 5`, `sampleFps: 30`, `candidates: 5` or `10`, `maxImprints: 120`) to test whether the `100%` escape designs (`bands-nose` seeds `1063` and `1089`, `six-thin-lines` seed `1058`) still reach `0.60` on intermediate head angles that `10°` bins omitted. You can also set `anchorWindow` (for example `20-22` to pin the anchor near `#13` instead of `#14`) on the same cells to measure how much anchor sharpness, scale (`pxPerCm`), and landmark fit affect UV stroke placement and escape scores on the same face.
+
+## Ghostyle Transfer on photos of persons
+
+**Statement in the guide:** Ghostyle Transfer was checked on synthetic faces only.
+
+**Status:** not measured on photos of persons. On the 10 synthetic pairs of `tests/fixtures/synthetic-faces/`, the tool was checked by eye, with the photos as they are and after a change of rotation (6 degrees), size, exposure, white balance and noise.
+
+**Experiment:**
+
+1. Ask persons who give consent for a clean photo and a painted photo. Do not ask for the same room or the same phone.
+2. For each pair, draw by hand the painted areas on the painted photo. This is the reference.
+3. Run Ghostyle Transfer at the default sensitivity. Record the share of the reference that the Ghostyle covers, and the share of the Ghostyle that is outside the reference.
+4. Record the number of colours that a person must remove, and the sensitivity that gives the best result.
+
+**Report:** the two shares for each pair, with the light, the camera and the skin tone. Give the pairs where the tool found no face in the painted photo.
+
+**Question to answer:** how different can the two photos be before the Ghostyle needs manual work?

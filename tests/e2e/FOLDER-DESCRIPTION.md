@@ -12,7 +12,7 @@ The face-matching integration test also runs the actual face-api models on
 `workshop-sequence.webm` to save two faces and observe a blank frame. Realtime's
 camera baseline test opens the Makeup Lab to verify the shared ID and preview.
 
-`ghostyle-transfer.spec.js` exercises local photo loading, preview, JavaScript export and shared Lab face references with the bundled models.
+`ghostyle-transfer.spec.js` exercises Ghostyle Transfer with the bundled models: local photo loading, the four views, the colour buttons, the JSON export, the makeup of a synthetic face, the face position of the clean photo when the painted photo has no detection, and shared Lab face references.
 
 `docs-guides.spec.js` builds the functional documentation and checks the two tool groups, guide links and mobile path to Ghostyle Showroom.
 

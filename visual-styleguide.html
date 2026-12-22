@@ -39,14 +39,14 @@
 <tr><td>Video Analyser</td><td>5</td><td>10</td><td>1</td><td>0</td><td>17</td><td>0</td></tr>
 <tr><td>Ghostyle Showroom</td><td>6</td><td>3</td><td>0</td><td>0</td><td>12</td><td>0</td></tr>
 <tr><td>Ghostyle Editor</td><td>5</td><td>3</td><td>0</td><td>0</td><td>13</td><td>0</td></tr>
-<tr><td>Ghostyle Transfer</td><td>4</td><td>1</td><td>1</td><td>0</td><td>13</td><td>0</td></tr>
+<tr><td>Ghostyle Transfer</td><td>5</td><td>1</td><td>1</td><td>0</td><td>13</td><td>0</td></tr>
 <tr><td>Ghostyle Fuzzer</td><td>8</td><td>51</td><td>11</td><td>40</td><td>0</td><td>0</td></tr>
 <tr><td>Browser extension</td><td>2</td><td>9</td><td>0</td><td>0</td><td>6</td><td>0</td></tr>
 <tr><td>Site pages</td><td>22</td><td>18</td><td>1</td><td>9</td><td>31</td><td>0</td></tr>
 <tr><td>Documentation and script map</td><td>3</td><td>21</td><td>8</td><td>9</td><td>9</td><td>0</td></tr>
 <tr><td>Images and illustrations</td><td>53</td><td>20</td><td>6</td><td>2</td><td>2</td><td>0</td></tr>
 <tr><td>MCP server (agent/)</td><td>2</td><td>4</td><td>0</td><td>4</td><td>0</td><td>0</td></tr>
-<tr><td>Tests</td><td>21</td><td>46</td><td>14</td><td>23</td><td>1</td><td>1</td></tr>
+<tr><td>Tests</td><td>21</td><td>47</td><td>14</td><td>24</td><td>1</td><td>1</td></tr>
 <tr><td>Maintenance scripts and other files</td><td>10</td><td>57</td><td>17</td><td>30</td><td>4</td><td>0</td></tr>
 </tbody></table></div>
 <p>Tokens of <code>styles/tokens.css</code> that no file uses with <code>var()</code>: <code>--gm-smoke-1</code>, <code>--gm-smoke-2</code>, <code>--gm-smoke-3</code>, <code>--gm-smoke-4</code>.</p>
@@ -144,7 +144,7 @@
 <tr><td><code>styles/workshop.css</code><br><small>Also in: Makeup Lab, Ghostyle Showroom, Ghostyle Transfer</small></td><td>None</td><td><code>--gm-ink</code> ×2, <code>--gm-tool-faint</code> ×2, <code>--gm-tool-green</code> ×2, <code>--gm-tool-grey</code> ×1, <code>--gm-tool-ground</code> ×8, <code>--gm-tool-line</code> ×14, <code>--gm-tool-muted</code> ×4, <code>--gm-tool-panel</code> ×1, <code>--gm-tool-panel-raised</code> ×3, <code>--gm-tool-red</code> ×3, <code>--gm-tool-text</code> ×6, <code>--gm-tool-yellow</code> ×2</td><td><code>--mono</code> ×5, <code>--observation</code> ×2, <code>--sans</code> ×3, <code>--serif</code> ×1</td></tr>
 </tbody></table></div></details>
 <h3>Ghostyle Transfer</h3>
-<p>4 files. 1 colours written as a value. 13 <code>--gm-*</code> tokens. 8 other custom properties.</p>
+<p>5 files. 1 colours written as a value. 13 <code>--gm-*</code> tokens. 9 other custom properties.</p>
 <ul>
 <li><strong>Near a token:</strong> <span class="sg-chip"><i style="background:#000000"></i><code>#000000</code></span> near <code>--gm-ink</code> (2.8).</li>
 <li>Other colour functions: <code>color-mix(in srgb, var(--action-color) 33%, var(--gm-tool-line))</code>, <code>color-mix(in srgb, var(--action-color) 9%, var(--gm-tool-panel))</code>, <code>color-mix(in srgb, var(--gm-ink) 73%, transparent)</code>, <code>color-mix(in srgb, var(--gm-tool-green) 27%, transparent)</code>, <code>color-mix(in srgb, var(--gm-tool-green) 45%, var(--gm-tool-line))</code>, <code>color-mix(in srgb, var(--gm-tool-ground) 87%, transparent)</code>.</li>
@@ -152,8 +152,9 @@
 <details class="sg-details"><summary>Files of Ghostyle Transfer</summary>
 <div class="sg-table" tabindex="0" role="region" aria-label="Colours of Ghostyle Transfer"><table><thead><tr><th scope="col">File</th><th scope="col">Colours written as a value</th><th scope="col"><code>--gm-*</code> tokens</th><th scope="col">Other custom properties</th></tr></thead><tbody>
 <tr><td><code>lab-js/face-thumbnails.js</code><br><small>Also in: Makeup Lab, Makeup Inspector</small></td><td><span class="sg-chip"><i style="background:#000000"></i><code>#000000</code></span> ×1</td><td>None</td><td>None</td></tr>
+<tr><td><code>lab-js/ghostyle-transfer/main.js</code></td><td>None</td><td>None</td><td>None</td></tr>
 <tr><td><code>styles/ghostyle-player.css</code><br><small>Also in: Ghostyle Editor</small></td><td>None</td><td><code>--gm-tool-green</code> ×3, <code>--gm-tool-ground</code> ×5, <code>--gm-tool-line</code> ×5, <code>--gm-tool-muted</code> ×2, <code>--gm-tool-panel</code> ×3, <code>--gm-tool-red</code> ×4, <code>--gm-tool-text</code> ×5, <code>--gm-tool-yellow</code> ×1, <code>--gm-yellow</code> ×2</td><td><code>--action-border</code> ×1, <code>--action-color</code> ×4, <code>--action-surface</code> ×1, <code>--editor-font-size</code> ×1, <code>--mono</code> ×1, <code>--sans</code> ×1</td></tr>
-<tr><td><code>styles/ghostyle-transfer.css</code></td><td>None</td><td><code>--gm-tool-green</code> ×4, <code>--gm-tool-ground</code> ×2, <code>--gm-tool-line</code> ×4, <code>--gm-tool-muted</code> ×3, <code>--gm-tool-panel</code> ×1, <code>--gm-tool-red</code> ×1, <code>--gm-tool-text</code> ×2</td><td><code>--mono</code> ×1, <code>--serif</code> ×1</td></tr>
+<tr><td><code>styles/ghostyle-transfer.css</code></td><td>None</td><td><code>--gm-tool-faint</code> ×1, <code>--gm-tool-green</code> ×4, <code>--gm-tool-ground</code> ×3, <code>--gm-tool-line</code> ×6, <code>--gm-tool-muted</code> ×4, <code>--gm-tool-panel</code> ×2, <code>--gm-tool-red</code> ×1, <code>--gm-tool-text</code> ×3, <code>--gm-tool-yellow</code> ×1</td><td><code>--mono</code> ×2, <code>--serif</code> ×1, <code>--transfer-colour</code> ×1</td></tr>
 <tr><td><code>styles/workshop.css</code><br><small>Also in: Makeup Lab, Ghostyle Showroom, Ghostyle Editor</small></td><td>None</td><td><code>--gm-ink</code> ×2, <code>--gm-tool-faint</code> ×2, <code>--gm-tool-green</code> ×2, <code>--gm-tool-grey</code> ×1, <code>--gm-tool-ground</code> ×8, <code>--gm-tool-line</code> ×14, <code>--gm-tool-muted</code> ×4, <code>--gm-tool-panel</code> ×1, <code>--gm-tool-panel-raised</code> ×3, <code>--gm-tool-red</code> ×3, <code>--gm-tool-text</code> ×6, <code>--gm-tool-yellow</code> ×2</td><td><code>--mono</code> ×5, <code>--observation</code> ×2, <code>--sans</code> ×3, <code>--serif</code> ×1</td></tr>
 </tbody></table></div></details>
 <h3>Ghostyle Fuzzer</h3>
