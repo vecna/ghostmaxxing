@@ -278,6 +278,8 @@ function publicJob(job, { full = false } = {}) {
 }
 
 function feedbackPayload(job, body = {}) {
+   if (job.status !== 'done') throw new Error('the job is not complete');
+   if (body.includeAggregates !== true) throw new Error('select trial counts and aggregate scores');
    const summary = readJson(summaryFile(job.id));
    if (!summary) throw new Error('the job has no result summary yet');
    const recipes = job.plan.cells.map((cell) => {
@@ -292,12 +294,10 @@ function feedbackPayload(job, body = {}) {
          plan: { seed: cell.seed, plannedTrials: cell.trials, prune: cell.prune, pruneSubset: cell.pruneSubset, pruneMargin: cell.pruneMargin },
       };
    });
-   const selected = Array.isArray(body.selectedGhostyles) ? body.selectedGhostyles : [];
-   const selectedGhostyles = selected.map((picked) => {
-      const item = (summary.materialised || []).find((candidate) => candidate.recipeId === picked.recipeId && candidate.seed === Number(picked.seed));
-      if (!item) throw new Error(`selected Ghostyle ${picked.recipeId}/${picked.seed} was not materialised by this job`);
-      return item;
-   });
+   const selectedGhostyles = body.includeGhostyles === true
+      ? (summary.materialised || []).filter((item) => item.scores?.escapeRate > 0.8)
+         .sort((a, b) => b.scores.escapeRate - a.scores.escapeRate).slice(0, 5)
+      : [];
    return feedbackCore.buildFeedbackPayload({
       version: VERSION,
       runtime: { platform: process.platform, arch: process.arch, node: process.version, backend: job.plan.gpu ? 'webgl' : 'swiftshader' },
@@ -410,7 +410,7 @@ async function researchFetch(url, options = {}) {
 /** The consent text is the text of the backend, read at the moment the page shows it. */
 async function fetchFaceSetConsent() {
    const { ok, status, data } = await researchFetch(`${FACE_SETS_URL}/consent`, { timeoutMs: 15000 });
-   if (!ok) throw new Error(status === 404 ? 'the research server does not accept face sets' : `the research server answered HTTP ${status}`);
+   if (!ok) throw new Error(status === 404 ? 'the consent endpoint was not found on the configured research server (HTTP 404)' : `the research server answered HTTP ${status}`);
    return faceSetCore.readConsent(data);
 }
 
@@ -695,7 +695,10 @@ function streamArchive(res, job, what) {
    let entries;
    if (what === 'ghostyles') {
       fs.writeFileSync(path.join(dir, 'README.txt'), ghostylesReadme(job));
-      entries = ['README.txt', 'summary.json', `${a}/report.html`, `${a}/anchor.png`, `${a}/runs`];
+      const summary = readJson(summaryFile(job.id));
+      const folders = (summary?.materialised || []).slice().sort((x, y) => y.scores.escapeRate - x.scores.escapeRate).slice(0, 10)
+         .map((item) => item.folder).filter((folder) => typeof folder === 'string' && /^runs\/[a-zA-Z0-9._-]+$/.test(folder));
+      entries = ['README.txt', 'summary.json', `${a}/report.html`, `${a}/anchor.png`, ...folders.map((folder) => `${a}/${folder}`)];
    } else {
       entries = ['job.json', 'job.log', 'summary.json', 'recipes', `${a}/pose-atlas.json`, `${a}/trials.ndjson`];
    }

@@ -42,7 +42,7 @@ test('the Ghostyle Fuzzer keeps a public receipt and checks recorded research af
    const pagePath = '/scripts-dev/localfuzzer/public/';
    const jobId = 'fixture-job';
    const job = {
-      id: jobId, label: 'Fixture run', status: 'done', preset: 'quick', video: { original: 'local.mp4' },
+      id: jobId, label: 'Fixture run', status: 'done', preset: 'quick', hasReport: true, atlasDirName: 'atlas', video: { original: 'local.mp4' },
       steps: [], commands: [], summary: {
          generatedAt: receivedAt, threshold: 0.6, recipes: [], materialised: [],
          atlas: { imprints: 12, yaw: [-30, 30], pitch: [-10, 10], pxPerCm: 1, sharpnessMedian: 2, cleanScoreMean: 0.9, noiseFloor: { median: 0.1, p90: 0.2 } },
@@ -57,20 +57,37 @@ test('the Ghostyle Fuzzer keeps a public receipt and checks recorded research af
    await page.route(`**/api/jobs/${jobId}`, (route) => route.fulfill({ json: job }));
    await page.route(`**/api/jobs/${jobId}/log?*`, (route) => route.fulfill({ json: {} }));
    await page.route(`**/api/jobs/${jobId}/feedback`, (route) => {
-      expect(route.request().postDataJSON()).toEqual({ consent: true, consentVersion: '2026-11-v2', selectedGhostyles: [] });
+      expect(route.request().postDataJSON()).toEqual({ consent: true, consentVersion: '2026-11-v2', includeAggregates: true, includeGhostyles: false });
       return route.fulfill({ json: { submissionId: id } });
    });
    await page.route(`**/api/fuzzer-results/${id}`, (route) => route.fulfill({ json: { annotations } }));
 
    await page.goto(pagePath);
-   await page.getByRole('button', { name: 'Open', exact: true }).click();
+   await page.getByRole('button', { name: 'View results', exact: true }).click();
+   await expect(page.getByLabel('Download results').locator('option')).toHaveText(['⬇ Download', 'Top 10 Ghostyles', 'Logs']);
+   await page.route(`**/api/jobs/${jobId}/download?what=ghostyles`, (route) => route.fulfill({ contentType: 'application/zip', headers: { 'Content-Disposition': 'attachment; filename="ghostyles.zip"' }, body: 'test archive' }));
+   const archive = page.waitForEvent('download');
+   await page.getByLabel('Download results').selectOption('ghostyles');
+   expect((await archive).suggestedFilename()).toBe('ghostyles.zip');
+   const publish = page.getByRole('button', { name: 'Publish results' });
+   await expect(publish).toBeDisabled();
+   await page.getByLabel(/I agree to publish/).check();
+   await expect(publish).toBeDisabled();
+   await page.getByLabel(/Scores, seeds and colours/).check();
+   await expect(publish).toBeEnabled();
+   await page.getByLabel(/Scores, seeds and colours/).uncheck();
+   await expect(publish).toBeDisabled();
+   await page.getByLabel('Trial counts and aggregate scores (required)').check();
+   await expect(publish).toBeEnabled();
+   await page.getByLabel(/I agree to publish/).uncheck();
+   await expect(publish).toBeDisabled();
    await page.getByLabel(/I agree to publish/).check();
    const download = page.waitForEvent('download');
    await page.getByRole('button', { name: 'Publish results' }).click();
    expect((await download).suggestedFilename()).toBe(`ghostmaxxing-research-${id}.json`);
    await expect(page.getByRole('link', { name: `View submission ${id}` })).toHaveAttribute('href', `http://localhost:8080/research-submission.html?id=${id}`);
    await page.reload();
-   await page.getByRole('button', { name: 'Open', exact: true }).click();
+   await page.getByRole('button', { name: 'View results', exact: true }).click();
    await page.getByRole('button', { name: 'Check research use' }).click();
    await expect(page.getByText(/Linked research: Pose coverage study/)).toBeVisible();
 });

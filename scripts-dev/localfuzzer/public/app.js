@@ -6,7 +6,7 @@ const $ = (id) => document.getElementById(id);
 const state = {
    info: null, upload: null, fromJob: null, preset: 'quick', plan: null,
    jobs: [], selected: new Set(), detailId: null, logFrom: 0, previewTimer: null, previewSeq: 0,
-   shareSelected: new Set(), receipts: [],
+   shareOptions: { aggregates: false, ghostyles: false, consent: false }, feedbackBusy: false, receipts: [],
    face: null, // the face-set panel of the open job: { jobId, data, consent, consentError, picked, agree, link, busy, message }
 };
 
@@ -333,7 +333,7 @@ function renderJobs() {
             h('div', { class: 'meta' }, statusLine(j)),
             hl ? h('div', { class: 'meta' }, `best so far: seed ${hl.seed} (${hl.recipeId}) escapes ${pct(hl.scores.escapeRate)} = ${pct(hl.scores.lostRate)} lost + ${pct(hl.scores.descriptorEscape)} identity moved, face covered ${pct(hl.coverage)}`) : null),
          h('div', { class: 'actions' },
-            h('button', { type: 'button', onclick: () => openDetail(j.id) }, 'Open'),
+            h('button', { type: 'button', onclick: () => openDetail(j.id) }, j.status === 'done' ? 'View results' : 'View progress'),
             ['queued', 'running'].includes(j.status) ? h('button', { type: 'button', class: 'danger', onclick: () => act(j, 'cancel', `Cancel "${j.label}"? A running job stops after its current trial; results so far are kept.`) }, 'Cancel') : null,
             ['cancelled', 'failed'].includes(j.status) ? h('button', { type: 'button', onclick: () => act(j, 'resume') }, 'Resume') : null,
             j.status !== 'running' ? h('button', { type: 'button', class: 'danger', onclick: () => removeJob(j) }, 'Delete') : null),
@@ -383,7 +383,7 @@ async function compare() {
 // ---- 3. detail ---------------------------------------------------------------
 
 function openDetail(id) {
-   if (state.detailId !== id) state.shareSelected.clear();
+   if (state.detailId !== id) state.shareOptions = { aggregates: false, ghostyles: false, consent: false };
    state.detailId = id; state.logFrom = 0;
    $('log').textContent = '';
    $('detail').hidden = false;
@@ -398,12 +398,6 @@ function splitBar(s) {
       h('i', { class: 'l', style: `width:${100 * (s.lostRate || 0)}%` }), h('i', { class: 'd', style: `width:${100 * (s.descriptorEscape || 0)}%` }));
 }
 
-const ghostyleKey = (item) => `${item.recipeId}::${item.seed}`;
-const selectedGhostyles = () => [...state.shareSelected].map((key) => {
-   const split = key.lastIndexOf('::');
-   return { recipeId: key.slice(0, split), seed: Number(key.slice(split + 2)) };
-});
-
 function saveJson(name, value) {
    const blob = new Blob([`${JSON.stringify(value, null, 2)}\n`], { type: 'application/json' });
    const url = URL.createObjectURL(blob);
@@ -414,7 +408,8 @@ function saveJson(name, value) {
 
 function shareBody(consent = false) {
    return {
-      selectedGhostyles: selectedGhostyles(),
+      includeGhostyles: Boolean($('feedbackGhostyles')?.checked),
+      includeAggregates: Boolean($('feedbackAggregates')?.checked),
       consent,
       consentVersion: state.info.feedback.consentVersion,
    };
@@ -422,6 +417,7 @@ function shareBody(consent = false) {
 
 async function downloadFeedback(job) {
    const status = $('feedbackStatus');
+   if (!$('feedbackAggregates').checked) { status.textContent = 'Select trial counts and aggregate scores first.'; return; }
    status.textContent = 'preparing the anonymous package…';
    try {
       const payload = await api('POST', `/api/jobs/${job.id}/feedback-package`, shareBody(false));
@@ -432,9 +428,9 @@ async function downloadFeedback(job) {
 
 async function sendFeedback(job) {
    const status = $('feedbackStatus');
+   if (!$('feedbackAggregates').checked) { status.textContent = 'Select trial counts and aggregate scores first.'; return; }
    if (!$('feedbackConsent').checked) { status.textContent = 'Tick the consent box before sending.'; return; }
-   const button = $('feedbackSend');
-   button.disabled = true; status.textContent = 'sending the anonymous package…';
+   state.feedbackBusy = true; updateFeedbackButton(); status.textContent = 'sending the anonymous package…';
    try {
       const receipt = await api('POST', `/api/jobs/${job.id}/feedback`, shareBody(true));
       const endpoint = new URL(state.info.feedback.endpoint);
@@ -447,7 +443,7 @@ async function sendFeedback(job) {
       status.textContent = `Published as ${receipt.submissionId}.`;
       if (state.detailId === job.id) $('feedbackReceipts').replaceChildren(...receiptRows(job.id));
    } catch (error) { status.textContent = `Submission failed: ${error.message}`; }
-   finally { button.disabled = false; }
+   finally { state.feedbackBusy = false; updateFeedbackButton(); }
 }
 
 function receiptRows(jobId) {
@@ -476,16 +472,23 @@ function receiptRows(jobId) {
    });
 }
 
+function updateFeedbackButton() {
+   const button = $('feedbackSend');
+   if (button) button.disabled = state.feedbackBusy || !state.shareOptions.consent || !(state.shareOptions.aggregates || state.shareOptions.ghostyles);
+}
+
 function feedbackPanel(job) {
    const researchUrl = new URL('/research.html', state.info.feedback.endpoint);
    return h('section', { class: 'feedback-box' },
       h('h3', {}, 'Share results with Public Research'),
-      h('p', { class: 'small' }, 'The public package contains trial counts, aggregate scores, runtime details and recipe parameters. You can include scores and seeds for selected Ghostyles. Videos, face images, descriptors, custom labels and Ghostyle source stay on this device.'),
-      h('p', { class: 'muted small', id: 'feedbackSelection' }, `${state.shareSelected.size} optional trial result(s) selected.`),
-      h('label', { class: 'check consent' }, h('input', { type: 'checkbox', id: 'feedbackConsent' }), ' I agree to publish this package in the Public Research beta. Anyone can consult it by its public ID.'),
+      h('p', { class: 'small' }, 'Choose what to include. Trial counts and aggregate scores are required and include runtime details and recipe parameters.'),
+      h('label', { class: 'check' }, h('input', { type: 'checkbox', id: 'feedbackAggregates', checked: state.shareOptions.aggregates, onchange: (e) => { state.shareOptions.aggregates = e.target.checked; updateFeedbackButton(); } }), ' Trial counts and aggregate scores (required)'),
+      h('label', { class: 'check' }, h('input', { type: 'checkbox', id: 'feedbackGhostyles', checked: state.shareOptions.ghostyles, onchange: (e) => { state.shareOptions.ghostyles = e.target.checked; updateFeedbackButton(); } }), ' Scores, seeds and colours for up to five top Ghostyles with escape above 80%'),
+      h('p', { class: 'small' }, h('b', {}, 'These data do not include:'), ' videos, face images or biometric descriptors. They stay on your device. Ghostyle files and custom labels are not included.'),
+      h('label', { class: 'check consent' }, h('input', { type: 'checkbox', id: 'feedbackConsent', checked: state.shareOptions.consent, onchange: (e) => { state.shareOptions.consent = e.target.checked; updateFeedbackButton(); } }), ' I agree to publish this package in the Public Research beta. Will be visible by its public ID.'),
       h('div', { class: 'row' },
          h('button', { type: 'button', onclick: () => downloadFeedback(job) }, 'Download package to inspect'),
-         h('button', { type: 'button', class: 'primary', id: 'feedbackSend', onclick: () => sendFeedback(job) }, 'Publish results'),
+         h('button', { type: 'button', class: 'primary', id: 'feedbackSend', disabled: state.feedbackBusy || !state.shareOptions.consent || !(state.shareOptions.aggregates || state.shareOptions.ghostyles), onclick: () => sendFeedback(job) }, 'Publish results'),
          h('a', { href: researchUrl.href, target: '_blank', rel: 'noopener' }, 'Browse Public Research')),
       h('p', { class: 'muted small feedback-status', id: 'feedbackStatus', 'aria-live': 'polite' }),
       h('div', { id: 'feedbackReceipts' }, ...receiptRows(job.id)));
@@ -575,7 +578,7 @@ function renderFacePanel(job) {
    const face = state.face;
    if (!box || !face || face.jobId !== job.id) return;
    const out = [
-      h('h3', {}, 'Give pictures of your face to the research on false positives'),
+      h('h3', {}, h('a', { href: new URL('/research-false-positives.html', state.info.feedback.endpoint).href, target: '_blank', rel: 'noopener' }, 'Give pictures of your face to the research on false positives ↗')),
       h('p', { class: 'small' }, 'This is a different choice from the results above. It sends pictures of your face, not numbers. The research measures how near the faces of different persons are for a face-recognition model, and what a Ghostyle changes. For this it needs the faces of real persons. The server keeps the pictures private and does not publish them.'),
    ];
    const data = face.data;
@@ -635,16 +638,22 @@ function mountFacePanel(job) {
 }
 
 function renderDetail(job) {
-   $('detailTitle').textContent = `${job.label} · ${job.status}`;
+   $('detailTitle').replaceChildren(h('code', {}, job.label), document.createTextNode(` · ${job.status}`));
    const s = job.summary;
    const body = [];
    body.push(h('p', { class: 'muted small' }, `${job.video.original} (${job.video.probe ? `${job.video.probe.width}×${job.video.probe.height}, ${job.video.probe.duration ? job.video.probe.duration.toFixed(1) : '?'} s` : ''}) · preset ${job.preset} · created ${when(job.createdAt)}${job.startedAt ? ` · started ${when(job.startedAt)}` : ''}${job.finishedAt ? ` · ended ${when(job.finishedAt)}` : ''}${job.secondsPerEval ? ` · ${job.secondsPerEval} s per imprint evaluation` : ''}`));
    if (job.status === 'running' || job.status === 'queued') body.push(h('p', {}, statusLine(job)));
    if (job.error) body.push(h('div', { class: 'errors' }, h('pre', {}, job.error)));
    body.push(h('div', { class: 'row' },
-      job.hasReport ? h('a', { class: 'button', href: fileUrl(job, `${job.atlasDirName}/report.html`), target: '_blank', rel: 'noopener' }, 'Open the full report') : null,
-      job.hasReport ? h('a', { class: 'button', href: `/api/jobs/${job.id}/download?what=ghostyles` }, 'Download the Ghostyles (.zip)') : null,
-      h('a', { class: 'button', href: `/api/jobs/${job.id}/download?what=logs` }, 'Download the logs (.zip)'),
+      job.hasReport ? h('a', { class: 'button', href: fileUrl(job, `${job.atlasDirName}/report.html`), target: '_blank', rel: 'noopener' }, 'Open the full report ↗') : null,
+      h('select', { 'aria-label': 'Download results', onchange: (event) => {
+         const what = event.target.value;
+         event.target.value = '';
+         if (what) { const link = h('a', { href: `/api/jobs/${encodeURIComponent(job.id)}/download?what=${what}` }); document.body.append(link); link.click(); link.remove(); }
+      } },
+         h('option', { value: '', selected: true }, '⬇ Download'),
+         job.hasReport ? h('option', { value: 'ghostyles' }, 'Top 10 Ghostyles') : null,
+         h('option', { value: 'logs' }, 'Logs')),
       h('button', { type: 'button', onclick: () => rerun(job) }, 'Run again on this video…')));
    body.push(h('h3', {}, 'Steps'), h('ul', { class: 'steps' }, ...job.steps.map((st) => h('li', { class: st.status }, st.title, st.note ? h('span', { class: 'muted' }, ` (${st.note})`) : null))));
    if (s) {
@@ -666,16 +675,12 @@ function renderDetail(job) {
             h('div', { class: 'body' },
                h('b', {}, `escape ${pct(m.scores.escapeRate)}`), h('span', {}, splitBar(m.scores), `${pct(m.scores.lostRate)} lost + ${pct(m.scores.descriptorEscape)} identity`),
                h('span', { class: 'muted' }, `${m.recipeId} · seed ${m.seed}`), h('span', { class: 'muted' }, `face covered ${pct(m.coverage)} · worst ${m.scores.allLost ? 'all lost' : m.scores.worstCase}`),
-               h('label', { class: 'check share-pick' }, h('input', { type: 'checkbox', checked: state.shareSelected.has(ghostyleKey(m)), onchange: (event) => {
-                  if (event.target.checked) state.shareSelected.add(ghostyleKey(m)); else state.shareSelected.delete(ghostyleKey(m));
-                  if ($('feedbackSelection')) $('feedbackSelection').textContent = `${state.shareSelected.size} optional trial result(s) selected.`;
-               } }), ' include these trial scores in Public Research'),
                h('div', { class: 'links' },
                   h('a', { href: fileUrl(job, `${job.atlasDirName}/${m.files.ghostyle}`, true) }, 'Ghostyle .json'),
                   h('a', { href: fileUrl(job, `${job.atlasDirName}/${m.files.sheet}`), target: '_blank', rel: 'noopener' }, 'all poses'),
                   h('a', { href: fileUrl(job, `${job.atlasDirName}/${m.files.csv}`, true) }, 'CSV')))))));
       }
-      body.push(feedbackPanel(job));
+      if (job.status === 'done') body.push(feedbackPanel(job));
       if (state.info.faceSets) body.push(h('section', { class: 'feedback-box face-box', id: 'facePanel' }));
    }
    body.push(h('details', { class: 'commands' }, h('summary', {}, 'Commands run by this job'), h('pre', {}, job.commands.join('\n'))));

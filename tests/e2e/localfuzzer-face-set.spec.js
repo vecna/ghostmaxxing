@@ -58,7 +58,7 @@ test('the Ghostyle Fuzzer sends face pictures only after the person sees them an
    const calls = [];
    await mockServer(page, calls);
    await page.goto(pagePath);
-   await page.getByRole('button', { name: 'Open', exact: true }).click();
+   await page.getByRole('button', { name: 'View results', exact: true }).click();
    const panel = page.locator('#facePanel');
    await expect(panel.getByRole('heading', { name: 'Give pictures of your face to the research on false positives' })).toBeVisible();
 
@@ -110,7 +110,7 @@ test('the Ghostyle Fuzzer sends nothing when the consent text of the server is n
    await mockServer(page, calls);
    await page.route(`**/api/jobs/${jobId}/face-set/consent`, (route) => route.fulfill({ json: { ...consent, consentVersion: 'faces-2027-01-v2', supported: false } }));
    await page.goto(pagePath);
-   await page.getByRole('button', { name: 'Open', exact: true }).click();
+   await page.getByRole('button', { name: 'View results', exact: true }).click();
    const panel = page.locator('#facePanel');
    await panel.getByRole('button', { name: 'Show me the pictures first' }).click();
    await expect(panel.getByText(/Update the Ghostyle Fuzzer to send pictures/)).toBeVisible();

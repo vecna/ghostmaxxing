@@ -619,7 +619,7 @@ HEADER = """    <!-- NAVIGATION: intentionally duplicated in pages and generator
   <li><a href="/gallery.html">Gallery</a></li>
   <li><a href="/fediverse.html">Follow project updates</a></li>
   <li><a href="https://github.com/vecna/ghostmaxxing">Source code ↗</a></li>
-</ul></div><div><p class="gm-site-menu__kicker">Workshops and reports</p><ul>
+</ul></div><div><p class="gm-site-menu__kicker">ghostmaxxing in the world</p><ul>
   <li><a href="https://sindacato.nina.watch/en/blog/how-to-run-a-ghostati-workshop/">Run a workshop ↗</a></li>
   <li><a href="https://raccontaci.nina.watch/#/submission?context=9c38a82e-5575-4083-8de5-f7cc132350d4" target="_blank" rel="noopener noreferrer">Confidential Disclosure ↗</a></li>
 </ul></div></div>
@@ -663,7 +663,7 @@ FOOTER = """  <!-- FOOTER: intentionally duplicated; update the generator copies
   <li><a href="/docs/jsdoc/">API reference</a></li>
   <li><a href="https://github.com/vecna/gstmxx-backend">Backend source ↗</a></li>
 </ul></section>
-<section><h2>Workshops and reports</h2><ul>
+<section><h2>ghostmaxxing in the world</h2><ul>
   <li><a href="https://sindacato.nina.watch/en/blog/how-to-run-a-ghostati-workshop/">Run a workshop ↗</a></li>
   <li><a href="https://raccontaci.nina.watch/#/submission?context=9c38a82e-5575-4083-8de5-f7cc132350d4" target="_blank" rel="noopener noreferrer">Confidential Disclosure ↗</a></li>
   <li><a href="https://sindacato.nina.watch/it/blog/">Universal Union blog · Italiano ↗</a></li>

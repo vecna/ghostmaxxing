@@ -74,7 +74,7 @@ function buildFeedbackPayload({ version, runtime, job, summary, recipes, selecte
          secondsPerTrial: number(row.secondsPerTrial),
          aggregate: scoreSet(row),
          coverage: number(row.coverage),
-         best: row.best ? { seed: integer(row.best.seed), scores: scoreSet(row.best.scores), coverage: number(row.best.coverage) } : null,
+         best: null,
       })),
       selectedGhostyles: selectedGhostyles.map((item) => ({
          recipeId: recipeHash(item.recipeId),
