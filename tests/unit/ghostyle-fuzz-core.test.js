@@ -313,6 +313,22 @@ describe('ghostyle-fuzz core 1.1.0: forced colour, overlap, zones, paired seeds'
       expect(largest).toBeGreaterThan(64);
    });
 
+   it('fixes the circle mix and reproduces the matching mixed trial', () => {
+      const anchor = syntheticAnchor();
+      const load = name => normaliseRecipe(JSON.parse(readFileSync(resolve('scripts-dev/ghostyle-fuzz/recipes', name + '.json'), 'utf8')));
+      const mixed = load('circles');
+      const variants = ['circles-two', 'circles-three', 'circles-four'].map(load);
+      for (const seed of [1000, 1001, 1014, 1018]) {
+         const original = drawTrial(seed, mixed, anchor, skin);
+         for (const [index, recipe] of variants.entries()) {
+            const trial = drawTrial(seed, recipe, anchor, skin);
+            expect(trial.strokes.map(s => s.kind).join(' ')).toBe(['disk ring', 'disk disk ring', 'disk disk ring ring'][index]);
+            if (original.strokes.length === recipe.count) expect(trial).toEqual(original);
+         }
+      }
+      expect(() => normaliseRecipe({ ...mixed, count: 2.5 })).toThrow(/circle count/);
+   });
+
    it('draws the same strokes for a seed with --color and --paired, unlike the default', () => {
       const base = normaliseRecipe({ name: 'x', count: 3 });
       const anchor = syntheticAnchor();

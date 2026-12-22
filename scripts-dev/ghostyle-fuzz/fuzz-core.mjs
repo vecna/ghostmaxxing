@@ -677,6 +677,69 @@ function gridSamples(poly, step) {
    return out;
 }
 
+/** Shortest distance from a centre to the ordered face perimeter, in pixels. */
+function clearance(centre, perimeter) {
+   if (!pointInPolygon(centre, perimeter)) return 0;
+   let distance = Infinity;
+   for (let i = 0; i < perimeter.length; i++) {
+      const a = perimeter[i];
+      const b = perimeter[(i + 1) % perimeter.length];
+      const dx = b.x - a.x;
+      const dy = b.y - a.y;
+      const projection = ((centre.x - a.x) * dx + (centre.y - a.y) * dy) / (dx * dx + dy * dy || 1);
+      const t = Math.max(0, Math.min(1, projection));
+      distance = Math.min(distance, Math.hypot(centre.x - a.x - t * dx, centre.y - a.y - t * dy));
+   }
+   return distance;
+}
+
+/** Fit the requested disks and rings inside the face contour. */
+function drawCircles(rng, anchor, recipe, zoneOf) {
+   // Keep the original mix draw so the matching fixed recipe reproduces a legacy seed.
+   const sampledCount = 4 - Math.floor(rng() * 3);
+   const count = recipe.count ?? sampledCount;
+   const filled = Math.ceil(count / 2);
+   const perimeter = LANDMARK_SETS.faceOval.map(i => anchor.meshPx[i]);
+   const scale = anchor.pxPerCm / 2;
+   const candidates = anchor.meshPx.slice(0, STROKE_CENTRE_COUNT).map((centre, centreIndex) => ({
+      centre, centreIndex, radius: Math.min(recipe.maxDiameterCm * scale, clearance(centre, perimeter)),
+   })).filter(c => c.radius >= recipe.minDiameterCm * scale && (!zoneOf || recipe.zones.includes(zoneOf[c.centreIndex])));
+   // Retry the whole layout if earlier disks leave too little room for the last one.
+   for (let attempt = 0; candidates.length && attempt < 50; attempt++) {
+      const circles = [];
+      let available = candidates;
+      while (available.length && circles.length < count) {
+         const chosen = available[Math.floor(rng() * available.length)];
+         const diameterCm = recipe.minDiameterCm + rng() * (chosen.radius / scale - recipe.minDiameterCm);
+         const radius = diameterCm * scale;
+         circles.push({ ...chosen, radius, diameterCm, kind: circles.length < filled ? 'disk' : 'ring' });
+         if (recipe.overlap === false) {
+            available = available.map(c => ({
+               ...c, radius: Math.min(c.radius, dist2d(c.centre, chosen.centre) - radius),
+            })).filter(c => c.radius >= recipe.minDiameterCm * scale);
+         }
+      }
+      if (circles.length === count) return circles;
+   }
+   throw new Error('Cannot fit circles inside the face. Reduce the minimum diameter or widen the zones.');
+}
+
+/** Split a ring into convex sectors so mesh clipping keeps its centre empty. */
+function circleParts({ centre, radius, kind }) {
+   const loop = (r) => Array.from({ length: 40 }, (_, i) => {
+      const angle = 2 * Math.PI * i / 40;
+      return { x: centre.x + r * Math.cos(angle), y: centre.y + r * Math.sin(angle) };
+   });
+   const outer = loop(radius);
+   if (kind === 'disk') return { outer, parts: [outer] };
+   const inner = loop(radius * 0.6);
+   const parts = outer.map((point, i) => {
+      const next = (i + 1) % outer.length;
+      return [point, outer[next], inner[next], inner[i]];
+   });
+   return { outer, parts };
+}
+
 /** Attempts before a constrained placement (zones, no overlap) gives up. */
 export const PLACEMENT_ATTEMPTS = 1000;
 
@@ -712,31 +775,41 @@ export function drawStrokes(rng, anchor, recipe, colours) {
    }).filter(({ points }) => polygonArea(points) > 1e-8);
    const painted = [];
    const strokes = [];
-   for (let s = 0; s < recipe.count; s += 1) {
+   const circles = recipe.shape === 'circles' ? drawCircles(rng, anchor, recipe, zoneOf) : null;
+   const count = circles?.length ?? recipe.count;
+   for (let s = 0; s < count; s += 1) {
       let centreIndex; let angleDeg; let rect; let clipped;
-      let attempts = 0;
-      for (;;) {
-         centreIndex = Math.floor(rng() * STROKE_CENTRE_COUNT);
-         if (allowed) {
-            while (!allowed.has(zoneOf[centreIndex])) {
-               attempts += 1;
-               if (attempts > PLACEMENT_ATTEMPTS) throw new Error(`recipe zones ${recipe.zones.join(',')}: no mesh point found in them after ${PLACEMENT_ATTEMPTS} draws`);
-               centreIndex = Math.floor(rng() * STROKE_CENTRE_COUNT);
+      const circle = circles?.[s];
+      const geometry = circle && circleParts(circle);
+      if (circle) {
+         centreIndex = circle.centreIndex;
+         rect = clipped = geometry.outer;
+      } else {
+         let attempts = 0;
+         for (;;) {
+            centreIndex = Math.floor(rng() * STROKE_CENTRE_COUNT);
+            if (allowed) {
+               while (!allowed.has(zoneOf[centreIndex])) {
+                  attempts += 1;
+                  if (attempts > PLACEMENT_ATTEMPTS) throw new Error(`recipe zones ${recipe.zones.join(',')}: no mesh point found in them after ${PLACEMENT_ATTEMPTS} draws`);
+                  centreIndex = Math.floor(rng() * STROKE_CENTRE_COUNT);
+               }
             }
+            angleDeg = rng() * 180;
+            rect = rotatedRect(anchor.meshPx[centreIndex], recipe.lengthCm * anchor.pxPerCm, recipe.widthCm * anchor.pxPerCm, angleDeg);
+            clipped = clipToConvex(rect, oval);
+            if (!noOverlap) break;
+            const previous = strokes.filter((p) => p.anchorPolygonPx.length >= 3).map((p) => p.anchorPolygonPx.map(([x, y]) => ({ x, y })));
+            if (clipped.length >= 3 && !previous.some((poly) => convexPolygonsOverlap(clipped, poly))) break;
+            attempts += 1;
+            if (attempts > PLACEMENT_ATTEMPTS) throw new Error(`overlap false: could not place stroke ${s + 1} of ${recipe.count} without overlap after ${PLACEMENT_ATTEMPTS} attempts; use fewer or smaller strokes`);
          }
-         angleDeg = rng() * 180;
-         rect = rotatedRect(anchor.meshPx[centreIndex], recipe.lengthCm * anchor.pxPerCm, recipe.widthCm * anchor.pxPerCm, angleDeg);
-         clipped = clipToConvex(rect, oval);
-         if (!noOverlap) break;
-         const previous = strokes.filter((p) => p.anchorPolygonPx.length >= 3).map((p) => p.anchorPolygonPx.map(([x, y]) => ({ x, y })));
-         if (clipped.length >= 3 && !previous.some((poly) => convexPolygonsOverlap(clipped, poly))) break;
-         attempts += 1;
-         if (attempts > PLACEMENT_ATTEMPTS) throw new Error(`overlap false: could not place stroke ${s + 1} of ${recipe.count} without overlap after ${PLACEMENT_ATTEMPTS} attempts; use fewer or smaller strokes`);
       }
       const colourIndex = Math.floor(rng() * colours.length);
       const rectArea = polygonArea(rect);
       const clippedArea = clipped.length >= 3 ? polygonArea(clipped) : 0;
-      const fragments = clipped.length >= 3 ? bakeStroke(clipped, triangles, anchor.uv) : [];
+      const parts = geometry?.parts ?? [clipped];
+      const fragments = clipped.length >= 3 ? parts.flatMap(part => bakeStroke(part, triangles, anchor.uv)) : [];
       const polygons = fragments.map((fragment) => fragment.anchor);
       painted.push(...polygons);
       const samples = polygons.length ? gridSamples(clipped, grid).filter((p) => outsideOpenings(p)
@@ -746,7 +819,7 @@ export function drawStrokes(rng, anchor, recipe, colours) {
          : 0);
       strokes.push({
          centreIndex,
-         angleDeg: round(angleDeg, 2),
+         ...(circle ? { kind: circle.kind, diameterCm: circle.diameterCm } : { angleDeg: round(angleDeg, 2) }),
          colourIndex,
          colour: colours[colourIndex].hex,
          anchorPolygonPx: clipped.map((p) => [round(p.x, 1), round(p.y, 1)]),
@@ -940,7 +1013,7 @@ export function stratifiedSubset(imprints, size) {
 // Recipe
 // ---------------------------------------------------------------------------
 
-const RECIPE_KEYS = ['name', 'shape', 'count', 'lengthCm', 'widthCm', 'opacity', 'palette', 'color', 'overlap', 'zones', 'pairedSeeds'];
+const RECIPE_KEYS = ['minDiameterCm', 'maxDiameterCm', 'name', 'shape', 'count', 'lengthCm', 'widthCm', 'opacity', 'palette', 'color', 'overlap', 'zones', 'pairedSeeds'];
 const PALETTE_KEYS = ['pool', 'size', 'contrast', 'quantile', 'minPairDeltaE'];
 
 /**
@@ -973,7 +1046,24 @@ export function normaliseRecipe(raw) {
       return value;
    };
    const shape = raw.shape ?? 'line';
-   if (shape !== 'line') throw new Error('recipe: only shape "line" exists for now');
+   if (!['line', 'circles'].includes(shape)) throw new Error('recipe: shape must be line or circles');
+   const incompatible = shape === 'circles' ? ['lengthCm', 'widthCm'] : ['minDiameterCm', 'maxDiameterCm'];
+   for (const key of incompatible) {
+      if (key in raw) throw new Error(`recipe: ${key} is incompatible with ${shape}`);
+   }
+   const dimensions = {};
+   if (shape === 'circles') {
+      if (raw.count !== undefined) {
+         if (![2, 3, 4].includes(raw.count)) throw new Error('recipe: circle count must be 2, 3 or 4');
+         dimensions.count = raw.count;
+      }
+      dimensions.minDiameterCm = num(raw.minDiameterCm ?? 2, 'minDiameterCm', 0.1, 30);
+      dimensions.maxDiameterCm = num(raw.maxDiameterCm ?? 5.5, 'maxDiameterCm', dimensions.minDiameterCm, 30);
+   } else {
+      dimensions.count = Math.round(num(raw.count ?? 3, 'count', 1, 50));
+      dimensions.lengthCm = num(raw.lengthCm ?? 5, 'lengthCm', 0.1, 30);
+      dimensions.widthCm = num(raw.widthCm ?? 2, 'widthCm', 0.05, 30);
+   }
    let opacity = num(raw.opacity ?? 0.8, 'opacity', 0, 100);
    if (opacity > 1) opacity /= 100;
    const pool = palette.pool ?? 'xterm256';
@@ -984,9 +1074,7 @@ export function normaliseRecipe(raw) {
    const out = {
       name,
       shape,
-      count: Math.round(num(raw.count ?? 3, 'count', 1, 50)),
-      lengthCm: num(raw.lengthCm ?? 5, 'lengthCm', 0.1, 30),
-      widthCm: num(raw.widthCm ?? 2, 'widthCm', 0.05, 30),
+      ...dimensions,
       opacity: round(opacity, 4),
       palette: {
          pool,

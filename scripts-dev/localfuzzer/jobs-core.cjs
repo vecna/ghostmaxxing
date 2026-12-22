@@ -52,9 +52,16 @@ const STANDARD_CELLS = [
    cell('bands-no-overlap', 'three-bands.json', { noOverlap: true }),
    cell('bands-eyes', 'three-bands.json', { noOverlap: true, zones: ['eyes'] }),
    cell('bands-nose', 'three-bands.json', { noOverlap: true, zones: ['nose-cheeks'] }),
+   cell('six-thin-lines', 'six-thin-lines.json'),
+   cell('circles-four', 'circles-four.json'),
+   cell('circles-three', 'circles-three.json'),
+];
+
+const DEEP_CELLS = [
+   ...STANDARD_CELLS,
+   cell('circles-two', 'circles-two.json'),
    cell('bands-no-eyes', 'three-bands.json', { noOverlap: true, zones: ['forehead', 'nose-cheeks', 'mouth-chin'] }),
    cell('one-long-band', 'one-long-band.json'),
-   cell('six-thin-lines', 'six-thin-lines.json'),
 ];
 
 const PRESETS = {
@@ -73,8 +80,8 @@ const PRESETS = {
    },
    deep: {
       label: 'Deep',
-      description: 'The same matrix × 100 trials with every imprint swept (no pruning): for an overnight run. About 8-20 hours.',
-      plan: { preset: 'deep', gpu: false, atlas: { ...ATLAS_DEFAULTS }, cells: STANDARD_CELLS.map((c) => ({ ...c, trials: 100, prune: false })) },
+      description: 'Standard plus circles-two, bands-no-eyes and one-long-band. All 14 cells run 100 trials on every pose.',
+      plan: { preset: 'deep', gpu: false, atlas: { ...ATLAS_DEFAULTS }, cells: DEEP_CELLS.map((c) => ({ ...c, trials: 100, prune: false })) },
    },
 };
 

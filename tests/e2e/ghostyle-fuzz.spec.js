@@ -60,3 +60,45 @@ test('exported JSON bands follow the lips and leave the moving eyes clear', asyn
    }
    expect([result.insideMouth, ...result.eye, result.movedIris]).toEqual([0, 0, 0, 0]);
 });
+
+test('circles stay inside the face and exported rings keep a clear centre', async ({ page }) => {
+   await page.goto('/data/face_canonical_uv.json');
+   const result = await page.evaluate(async () => {
+      const core = await import('/scripts-dev/ghostyle-fuzz/fuzz-core.mjs');
+      const { parseGhostyle } = await import('/lab-js/ghostyle-format.mjs');
+      const { createUvRenderer } = await import('/lab-js/ghostyle3d-uv-renderer.js');
+      const atlas = await fetch('/data/face_canonical_uv.json').then(r => r.json());
+      const raw = await fetch('/scripts-dev/ghostyle-fuzz/recipes/circles.json').then(r => r.json());
+      const recipe = core.normaliseRecipe({ ...raw, pairedSeeds: true });
+      const mesh = atlas.uv.map(([u, v]) => [u, 1 - v, 0]);
+      const anchor = { ...atlas, meshPx: core.meshToPx(mesh, 400, 400), pxPerCm: 25 };
+      const perimeter = core.LANDMARK_SETS.faceOval.map(i => anchor.meshPx[i]);
+      const renderer = createUvRenderer({ atlas });
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = 400;
+      const ctx = canvas.getContext('2d');
+      const mixes = new Set();
+      for (let seed = 1000; seed < 1025; seed++) {
+         const trial = core.drawTrial(seed, recipe, anchor, [60, 20, 15]);
+         mixes.add(trial.strokes.map(s => s.kind).join(' '));
+         const built = core.buildGhostyle({ ...trial, recipe, recipeId: core.trialRecipeId(recipe), date: '2026-12-21', uv: atlas.uv });
+         ctx.clearRect(0, 0, 400, 400);
+         renderer.render(parseGhostyle(core.stringifyGhostyle(built)), ctx, mesh.map(([x, y]) => ({ x, y })));
+         for (const stroke of trial.strokes) {
+            const { x, y } = anchor.meshPx[stroke.centreIndex];
+            const radius = stroke.diameterCm * anchor.pxPerCm / 2;
+            let peak = 0;
+            for (let i = 0; i < 80; i++) {
+               const dx = radius * Math.cos(i * Math.PI / 40);
+               const dy = radius * Math.sin(i * Math.PI / 40);
+               if (!core.pointInPolygon({ x: x + dx, y: y + dy }, perimeter)) throw Error('Outside face');
+               peak = Math.max(peak, ctx.getImageData(x + dx * 0.8, y + dy * 0.8, 1, 1).data[3]);
+            }
+            if (peak < 128) throw Error('Missing paint');
+            if (stroke.kind === 'ring' && ctx.getImageData(x, y, 1, 1).data[3]) throw Error('Filled ring');
+         }
+      }
+      return [...mixes].sort();
+   });
+   expect(result).toEqual(['disk disk ring', 'disk disk ring ring', 'disk ring']);
+});

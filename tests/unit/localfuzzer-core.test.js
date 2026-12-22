@@ -18,6 +18,20 @@ describe('localfuzzer core: presets and plans', () => {
       }
    });
 
+   it('keeps both palettes and circles in Standard and reserves three cells for Deep', () => {
+      const names = preset => lf.presetPlan(preset).cells.map(c => c.name);
+      for (const preset of Object.keys(lf.PRESETS)) expect(names(preset)).not.toContain('circles');
+      for (const name of ['bands-palette', 'bands-any-colour', 'circles-four', 'circles-three']) {
+         expect(names('standard')).toContain(name);
+         expect(names('deep')).toContain(name);
+      }
+      for (const name of ['bands-no-eyes', 'one-long-band', 'circles-two']) {
+         expect(names('standard')).not.toContain(name);
+         expect(names('quick')).not.toContain(name);
+         expect(names('deep')).toContain(name);
+      }
+   });
+
    it('keeps the CLI defaults for omitted fields', () => {
       const { plan } = lf.normalisePlan({ cells: [{ recipe: 'three-bands.json' }] }, ctx);
       expect(plan.atlas).toEqual(lf.ATLAS_DEFAULTS);

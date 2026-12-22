@@ -24,6 +24,10 @@ Ghostyles over the head poses of one video. User documentation:
   (`three-bands-opaque`, `-any-colour`, `-perceptual`, `-white`, `-black`),
   placement (`three-bands-no-overlap`, `nose-bands`, `eye-bands`,
   `no-eyes-bands`, `forehead-cheeks-lines`).
+  `circles-four.json` (two disks and two rings), `circles-three.json` (two disks
+  and one ring) and `circles-two.json` (one of each) fix the mix. The original
+  `circles.json` samples the mix for older jobs. All use the same palette as
+  `three-bands-opaque.json`. The outer diameters range from 2 to 5.5 cm.
 - `run-samples.sh` — builds the atlases of several videos under one root and
   runs a small matrix of recipes and options on each with paired seeds, then
   `report` and `compare`; packs the logs for sharing.

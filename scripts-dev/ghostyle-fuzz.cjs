@@ -111,7 +111,7 @@ trial (the fuzzer; appends to <atlas dir>/trials.ndjson):
   --seed <n>              Master seed. Random when omitted, and printed. Trial k uses
                           seed + k, so --seed X --trials 1 repeats the trial of seed X.
   --top <k>               Trials materialised at the end: Pareto front of
-                          (escapeRate, worstCase) first (default: 20)
+                          (escapeRate, worstCase) first (default: 20). Use 0 for the trial log only.
   --no-prune              Sweep every imprint of every trial
   --prune-subset <n>      Imprints swept before a trial may be abandoned (default: 12)
   --prune-margin <x>      escapeRate slack before abandoning (default: 0.15)
@@ -713,12 +713,16 @@ async function trial(options) {
    const dir = path.dirname(options.atlas);
    const recipe = recipeWithOverrides(options);
    const recipeId = core.trialRecipeId(recipe);
+   if (options.top === 0) options.prune = false;
    const masterSeed = options.seed ?? crypto.randomBytes(4).readUInt32BE(0);
    const runId = `${new Date().toISOString().replace(/[-:]/g, '').replace(/\..*/, '')}-${masterSeed}`;
    const ndjson = path.join(dir, 'trials.ndjson');
    const colours = recipe.color ? `colour ${recipe.color} (forced)` : `palette ${recipe.palette.size} (${recipe.palette.contrast}${recipe.pairedSeeds ? ', paired seeds' : ''})`;
    const constraints = [recipe.overlap === false ? 'no overlap' : null, recipe.zones ? `zones ${recipe.zones.join('+')}` : null].filter(Boolean).join(', ');
-   progress(`recipe ${recipeId}: ${recipe.count} × ${recipe.shape} ${recipe.lengthCm}×${recipe.widthCm} cm, opacity ${recipe.opacity}, ${colours}${constraints ? `, ${constraints}` : ''}`);
+   const dimensions = recipe.shape === 'circles'
+      ? `${recipe.count ?? "mixed"} circles, diameter ${recipe.minDiameterCm} to ${recipe.maxDiameterCm} cm`
+      : `${recipe.count} × ${recipe.shape} ${recipe.lengthCm}×${recipe.widthCm} cm`;
+   progress(`recipe ${recipeId}: ${dimensions}, opacity ${recipe.opacity}, ${colours}${constraints ? `, ${constraints}` : ''}`);
    progress(`master seed ${masterSeed}${options.seed === null ? ' (random; pass --seed to repeat)' : ''}, ${options.trials} trial(s)`);
 
    const server = await startServer({ '/__atlas/': dir });
@@ -796,7 +800,7 @@ async function trial(options) {
       out();
       out(`run      : ${runId}  (${all.length} trial(s), ${all.filter((l) => l.pruned).length} pruned)`);
       out(`log      : ${displayPath(ndjson)}`);
-      if (completed.length) {
+      if (top.length) {
          const best = top[0];
          out(`best     : seed ${best.seed}  escape ${(100 * best.scores.escapeRate).toFixed(1)}%  worst ${best.scores.allLost ? 'all lost' : best.scores.worstCase}`);
          out(`pareto   : ${[...front].map((l) => l.seed).join(', ')}`);
