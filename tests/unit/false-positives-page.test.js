@@ -75,6 +75,17 @@ describe('false-positives method page', () => {
       expect(html).toContain('<meta name="robots" content="noindex" />');
    });
 
+   it('tells the Ghostyles apart by the line, with colours that are all tokens', () => {
+      const bins = [1, 2, 3];
+      const series = figures.GHOSTYLE_DASHES.map((dash, k) => ({ name: `paint ${k}`, colour: figures.COLOURS.ghostyle, dash, bins }));
+      const svg = figures.distanceHistogram(series, { min: 0, max: 1.2, step: 0.4 }, { label: 'test' });
+      // One line in the figure and one in the legend. The solid line has no attribute.
+      expect(new Set(figures.GHOSTYLE_DASHES).size).toBe(3);
+      for (const dash of figures.GHOSTYLE_DASHES.slice(1)) expect(svg.split(`stroke-dasharray="${dash}"`)).toHaveLength(3);
+      expect(svg).not.toContain('stroke-dasharray="none"');
+      expect(svg).not.toMatch(/#[0-9a-f]{6}/i);
+   });
+
    it('links only to parts of the page that are there', () => {
       for (const html of [build(null), build({ results: publicResults(realPersons()), url: null })]) {
          const ids = new Set([...html.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]));

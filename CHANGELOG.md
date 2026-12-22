@@ -20,8 +20,9 @@
   the job that runs. A moved identity is green and a lost face has the no-face
   stripes. On paper, the report keeps a white ground. Fixed: the bars of the
   results table were a thin line at the right.
-- False-positive research: the figures use the tokens. The three colours of
-  the Ghostyles do not change yet.
+- False-positive research: the figures use the tokens. The Ghostyles are
+  black, with a solid, a dashed and a dotted line, not violet, blue and
+  magenta.
 - Ghostyle Transfer has a new method. It compares the two photos in OKLab on
   the UV map, with a search around each sample, and corrects the exposure,
   the white balance and the contrast of the painted photo. The paint has

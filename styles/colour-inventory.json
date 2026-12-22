@@ -2053,16 +2053,13 @@
       "kind": "pages",
       "totals": {
         "files": 9,
-        "literalColours": 8,
+        "literalColours": 5,
         "gmTokens": 13,
         "otherCustomProperties": 6
       },
       "literals": {
         "#061f1a": 1,
         "#0a0a08": 4,
-        "#0e8fb0": 4,
-        "#6a4bc4": 77,
-        "#b02a7a": 4,
         "#f0c24a": 2,
         "#fff1cf": 1,
         "#fff1cf29": 1
@@ -2074,7 +2071,7 @@
         "--gm-border-strong": 1,
         "--gm-cream": 143,
         "--gm-green-soft": 905,
-        "--gm-ink": 11,
+        "--gm-ink": 94,
         "--gm-muted": 7,
         "--gm-no-face-fine": 2,
         "--gm-panel": 3,
@@ -2099,11 +2096,7 @@
           "#fff1cf29": "--gm-cream, --gm-tool-text"
         },
         "nearToken": {},
-        "noToken": [
-          "#0e8fb0",
-          "#6a4bc4",
-          "#b02a7a"
-        ]
+        "noToken": []
       },
       "notDefinedForThisGroup": [],
       "notDefinedInTheRepository": [],
@@ -2140,9 +2133,6 @@
           "alsoIn": [],
           "literals": {
             "#0a0a08": 2,
-            "#0e8fb0": 3,
-            "#6a4bc4": 76,
-            "#b02a7a": 3,
             "#f0c24a": 1
           },
           "defines": {
@@ -2153,6 +2143,7 @@
             "--gm-border": 15,
             "--gm-cream": 134,
             "--gm-green-soft": 904,
+            "--gm-ink": 82,
             "--gm-muted": 2,
             "--gm-no-face-fine": 1,
             "--gm-text": 1,
@@ -2163,17 +2154,14 @@
         },
         "scripts-dev/false-positives/figures.mjs": {
           "alsoIn": [],
-          "literals": {
-            "#0e8fb0": 1,
-            "#6a4bc4": 1,
-            "#b02a7a": 1
-          },
+          "literals": {},
           "defines": {},
           "uses": {
             "--gm-bg-deep": 1,
             "--gm-border": 1,
             "--gm-cream": 1,
             "--gm-green-soft": 1,
+            "--gm-ink": 1,
             "--gm-muted": 1,
             "--gm-text": 1,
             "--gm-tool-faint": 1
