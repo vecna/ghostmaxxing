@@ -74,6 +74,7 @@ const GROUPS = [
   { id: 'ghostyle-showroom', name: 'Ghostyle Showroom', kind: 'tool', entries: ['ghostyle-showroom.html'] },
   { id: 'ghostyle-editor', name: 'Ghostyle Editor', kind: 'tool', entries: ['ghostyle-player.html'] },
   { id: 'ghostyle-transfer', name: 'Ghostyle Transfer', kind: 'tool', entries: ['ghostyle-transfer.html'] },
+  { id: 'ghostyle-projector', name: 'Ghostyle Projector', kind: 'tool', entries: ['ghostyle-projector.html'] },
   {
     id: 'ghostyle-fuzzer', name: 'Ghostyle Fuzzer', kind: 'tool',
     paths: [/^scripts-dev\/ghostyle-fuzz/, /^scripts-dev\/localfuzzer\//],

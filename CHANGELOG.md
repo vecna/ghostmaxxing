@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- New prototype: Ghostyle Projector (`ghostyle-projector.html`,
+  `lab-js/ghostyle-projector/`). A projector shows the points of the face
+  mesh on a face, and a webcam on the projector finds the face. The page
+  calibrates the two with 16 projected dots and a homography, sends no light
+  to the eyes, and holds the picture with the Space key. "Simulate the
+  projector" runs it without a projector. It does not show a Ghostyle yet. It
+  has a guide (`docs/guides/ghostyle-projector.html`). It is not in the
+  documentation directory, because it has no step picture. It is not in the
+  menus, the sitemap, `web-files/` or the list of
+  `install-client-interface.cjs`.
 - Documentation index: each tool has its step picture beside it (pictures 54
   to 59 of the illustration census, and picture 11 for Makeup Lab). The
   primary tools are rows, not cards: the section title is the only difference

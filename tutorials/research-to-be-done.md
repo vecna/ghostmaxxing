@@ -130,3 +130,22 @@ Finally, the `deep` atlas used `bin: 10` (`10°` yaw × pitch cells) and `sample
 **Report:** for each threshold, the share of painted images with a face, the share of those faces that are on the face (by the overlap), the share that match, and the number of faces found in images without a person. The time of the second try on each device.
 
 **Questions to answer:** which score threshold finds the most faces that are on the face, without faces in an empty image? Which overlap with the MediaPipe landmarks is a good rule to accept a face from the approximate detection? Is the second try fast enough for the tools that read the camera without MediaPipe?
+
+## Ghostyle Projector: alignment on a face
+
+**Statement in the guide:** the error of the projection on the nose and on the sides of the face was not measured.
+
+**Status:** not measured. The prototype was run only with a simulated projector and the test video of the repository. It was not run with a projector.
+
+**Experiment:**
+
+1. Fix the webcam on the projector. Record the distance between the lens of the webcam and the lens of the projector.
+2. Calibrate on a flat board at the distance of the face. Record the number of dots and the mean error.
+3. Put a face in the light, with **Face contours** on. Take a photo with a second camera.
+4. On the photo, measure the distance between each projected contour and the part of the face, at the nose, the lips and the sides of the face, in millimetres.
+5. Repeat with the board nearer and farther than the face, and with a larger distance between the two lenses.
+6. Record whether MediaPipe loses the face when the projector is on, and the delay between a movement of the head and the movement of the picture.
+
+**Report:** the distances in millimetres for each setup, the projector and webcam models, and the light of the room.
+
+**Question to answer:** is a homography sufficient to follow a Ghostyle with a brush, or does the tool need a correction from the webcam for each part of the face?

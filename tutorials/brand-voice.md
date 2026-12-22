@@ -48,6 +48,7 @@ Use these names in menus, headings, guides, metadata and translations. Do not tr
 | **Ghostyle Showroom** | `ghostyle-showroom.html` | Try patterns, change colours and save favourites. | |
 | **Ghostyle Editor** | `ghostyle-player.html` | Draw and edit a Ghostyle. | Ghostyle Player, Face Brush |
 | **Ghostyle Transfer** | `ghostyle-transfer.html` | It transfers makeup from two photos into a Ghostyle. | |
+| **Ghostyle Projector** | `ghostyle-projector.html` | It projects a guide for makeup on a face. A prototype: it is not in the menus or in the documentation directory. | |
 | **Ghostyle Fuzzer** | Docker, guide at `/docs/guides/localfuzzer.html` | It makes and tests many random Ghostyles, which is fuzzing. | Local Fuzzer |
 
 Rules for the names:

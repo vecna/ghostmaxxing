@@ -64,6 +64,14 @@
     "mainClass": "docs-main--guide"
   },
   {
+    "source": "ghostyle-projector.body.html",
+    "output": "docs/guides/ghostyle-projector.html",
+    "title": "Use the Ghostyle Projector",
+    "description": "A prototype. Project the points of the face mesh on a face, as a guide for makeup.",
+    "section": "tools",
+    "mainClass": "docs-main--guide"
+  },
+  {
     "source": "video-loader.body.html",
     "output": "docs/guides/video-loader.html",
     "title": "Use the Video Analyser",

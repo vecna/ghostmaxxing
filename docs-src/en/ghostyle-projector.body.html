@@ -1,0 +1,48 @@
+      <section class="content-page__header-area gm-prose" aria-labelledby="projector-guide-title">
+        <span class="content-page__kicker"><a href="/docs/#advanced">Secondary tools</a></span>
+        <h1 id="projector-guide-title">Use the Ghostyle Projector</h1>
+        <p class="content-page__lead">A prototype. A projector shows the points of the face mesh on a face, as a guide for the person who applies the makeup. A webcam finds the face. The camera image stays in your browser.</p>
+        <div class="content-page__actions">
+          <a class="docs-link docs-link--primary" href="/ghostyle-projector.html">Open the Ghostyle Projector →</a>
+        </div>
+      </section>
+
+      <article class="docs-article gm-prose">
+        <section id="equipment">
+          <h2>What you need</h2>
+          <ul>
+            <li>A computer with a projector as a second screen. Set the screens to extend the desktop, not to mirror it.</li>
+            <li>A webcam on the projector, as near to the lens as possible. The two must not move relative to each other after the calibration.</li>
+            <li>A Chromium browser.</li>
+          </ul>
+          <p>On the projector, stop the automatic keystone correction and the automatic focus before the calibration. On the computer, stop the night light and the screen saver.</p>
+          <p><strong>Do not look into the lens of the projector.</strong> The tool sends no light to the eyes when it finds the face. It cannot do this before the calibration or when it finds no face, thus keep the brightness of the projector low.</p>
+        </section>
+        <section id="procedure">
+          <h2>How to use the Ghostyle Projector</h2>
+          <ol>
+            <li>Select <strong>Start camera</strong> and select the webcam on the projector in the list.</li>
+            <li>Select <strong>Open projector window</strong>. Move the window to the projector. Press <kbd>F</kbd> in that window for full screen.</li>
+            <li>Point the projector at a wall or a flat board at the distance of the face. Select <strong>Calibrate</strong>.</li>
+            <li>Put the face in the light of the projector. The projector shows the points of the mesh on the face.</li>
+            <li>Press <kbd>Space</kbd> to hold the picture. Press it again to follow the face.</li>
+          </ol>
+        </section>
+        <section id="calibration">
+          <h2>How the calibration works</h2>
+          <p>The projector shows 16 white dots, one at a time. The webcam compares a frame with the dot with the dark frames before and after it, and finds the centre of the dot. Keep the area in front of the webcam without movement during the calibration. From the pairs of positions, the tool calculates a homography: the rule that moves each point of the webcam image to its position in the projector image.</p>
+          <p>The result gives the number of dots that the webcam found and the mean error in projector pixels. If the webcam finds few dots, make the room darker or increase <strong>Wait for each dot (ms)</strong>: some projectors show a new picture late.</p>
+          <p>A homography is exact for a flat surface at one distance. A face is not flat, thus the webcam must be near the lens: the nearer it is, the smaller the error on the nose and on the sides of the face. This error was not measured.</p>
+          <p>Calibrate again if you move the webcam on the projector, change the zoom or the keystone, or change the size of the projector window.</p>
+        </section>
+        <section id="guide">
+          <h2>What the projector shows</h2>
+          <p><strong>Mesh points</strong> shows the 468 points of the face mesh. <strong>Face contours</strong> shows the oval of the face, the lips, the eyebrows and the ridge of the nose. Use the contours to check the alignment: they must be on the same parts of the face.</p>
+          <p>When the picture is held, the projector shows two bars in the lower left corner. Hold the picture when a hand or a brush covers the face.</p>
+          <p>This prototype does not show a Ghostyle yet.</p>
+        </section>
+        <section id="simulation">
+          <h2>Try it without a projector</h2>
+          <p>Select <strong>Simulate the projector</strong>. The page makes the camera image darker and adds the light of a simulated projector to it, smaller and turned by 2 degrees. The calibration and the guide then run as with a projector. The simulation does not show the delay of a projector, or the error from the shape of the face.</p>
+        </section>
+      </article>

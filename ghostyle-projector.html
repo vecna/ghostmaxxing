@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Prototype. Project the points of the face mesh on a face with a projector and a webcam, as a guide for makeup.">
+  <title>Ghostyle Projector — Ghostmaxxing</title>
+  <link rel="canonical" href="https://ghostmaxxing.vecna.eu/ghostyle-projector.html">
+  <meta property="og:title" content="Ghostyle Projector — Ghostmaxxing">
+  <meta property="og:description" content="Prototype. Project the points of the face mesh on a face with a projector and a webcam, as a guide for makeup.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://ghostmaxxing.vecna.eu/ghostyle-projector.html">
+  <meta property="og:image" content="https://ghostmaxxing.vecna.eu/images/social/ghostmaxxing-generic.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ghostmaxxing: test face-recognition camouflage in your browser.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Ghostyle Projector — Ghostmaxxing">
+  <meta name="twitter:description" content="Prototype. Project the points of the face mesh on a face with a projector and a webcam, as a guide for makeup.">
+  <meta name="twitter:image" content="https://ghostmaxxing.vecna.eu/images/social/ghostmaxxing-generic.jpg">
+  <meta name="twitter:image:alt" content="Ghostmaxxing: test face-recognition camouflage in your browser.">
+  <link rel="icon" type="image/svg+xml" href="/images/logo/mark-favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/logo/favicon-32.png">
+  <link rel="apple-touch-icon" href="/images/logo/favicon-180.png">
+  <link rel="stylesheet" href="/styles/styles.css">
+  <link rel="stylesheet" href="/styles/ghostyle-player.css">
+  <link rel="stylesheet" href="/styles/ghostyle-projector.css">
+  <script defer src="/lab-js/vendor/face-api.js"></script>
+</head>
+<body class="gm-tool-page--lab projector-page">
+  <main class="player projector">
+    <header class="tool-bar tool-bar--sticky">
+      <a class="tool-bar__home" href="/" aria-label="Home" data-i18n-aria-label="lab_home">
+        <img src="/images/logo/mark-small-ondark.svg" width="22" height="22" alt="">
+      </a>
+      <h1 class="tool-bar__name">Ghostyle Projector</h1>
+    </header>
+
+    <div class="projector-workspace">
+      <p class="projector-intro"><span data-i18n="projector_intro">Prototype. A projector shows the points of the face mesh on the face. A webcam on the projector finds the face. The camera image stays in this browser.</span> <a href="/docs/guides/ghostyle-projector.html" target="_blank" rel="noopener" data-i18n="tool_guide">Read the guide ↗</a></p>
+      <div class="projector-grid">
+        <section class="projector-card projector-card--view" aria-labelledby="projector-view-heading">
+          <h2 id="projector-view-heading" data-i18n="projector_view">What the webcam sees</h2>
+          <div class="projector-image">
+            <video id="projector-video" playsinline muted hidden></video>
+            <canvas id="projector-view" role="img" aria-labelledby="projector-view-heading" hidden></canvas>
+          </div>
+          <div id="projector-simulated-panel" class="projector-simulated" hidden>
+            <h2 id="projector-simulated-heading" data-i18n="projector_simulated">What the simulated projector shows</h2>
+            <div class="projector-image projector-image--small">
+              <canvas id="projector-simulated" width="1280" height="720" role="img" aria-labelledby="projector-simulated-heading"></canvas>
+            </div>
+          </div>
+        </section>
+
+        <div class="projector-steps">
+          <section class="projector-card" aria-labelledby="projector-camera-heading">
+            <h2 id="projector-camera-heading" data-i18n="projector_camera">1. Webcam</h2>
+            <p data-i18n="projector_camera_hint">Fix the webcam on the projector, near the lens.</p>
+            <div class="projector-row">
+              <button id="start-projector-camera" type="button" data-i18n="projector_start_camera">Start camera</button>
+              <select id="projector-camera" aria-labelledby="projector-camera-heading" disabled></select>
+            </div>
+          </section>
+
+          <section class="projector-card" aria-labelledby="projector-output-heading">
+            <h2 id="projector-output-heading" data-i18n="projector_output">2. Projector</h2>
+            <p data-i18n="projector_output_hint">Connect the projector as a second screen. Open the window, move it to the projector, then press F in that window for full screen.</p>
+            <div class="projector-row">
+              <button id="open-projector-window" type="button" data-i18n="projector_open">Open projector window</button>
+              <label class="projector-check"><input id="simulate-projector" type="checkbox"> <span data-i18n="projector_simulate">Simulate the projector</span></label>
+            </div>
+          </section>
+
+          <section class="projector-card" aria-labelledby="projector-calibration-heading">
+            <h2 id="projector-calibration-heading" data-i18n="projector_calibration">3. Calibration</h2>
+            <p data-i18n="projector_calibration_hint">Point the projector at a wall or a flat board at the distance of the face. The tool shows 16 dots and finds them with the webcam.</p>
+            <div class="projector-row">
+              <button id="calibrate-projector" type="button" disabled data-i18n="projector_calibrate">Calibrate</button>
+              <label class="projector-number"><span data-i18n="projector_delay">Wait for each dot (ms)</span> <input id="projector-delay" type="number" min="0" max="3000" step="50" value="400"></label>
+            </div>
+            <p id="projector-calibration-result" role="status"></p>
+          </section>
+
+          <section class="projector-card" aria-labelledby="projector-guide-heading">
+            <h2 id="projector-guide-heading" data-i18n="projector_guide">4. Guide on the face</h2>
+            <p data-i18n="projector_guide_hint">The projector sends no light to the eyes. Press Space to hold the picture, and again to follow the face.</p>
+            <div class="projector-row">
+              <label class="projector-check"><input id="projector-points" type="checkbox" checked> <span data-i18n="projector_points">Mesh points</span></label>
+              <label class="projector-check"><input id="projector-contours" type="checkbox"> <span data-i18n="projector_contours">Face contours</span></label>
+              <button id="projector-hold" type="button" aria-pressed="false" data-i18n="projector_hold">Hold (Space)</button>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <footer class="player-dock">
+      <p id="projector-status" class="projector-status" role="status" data-i18n="projector_need_camera">Start the camera.</p>
+    </footer>
+  </main>
+  <script type="module" src="/lab-js/ghostyle-projector/main.js"></script>
+</body>
+</html>

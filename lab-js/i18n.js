@@ -29,6 +29,186 @@ export const messages = {
       it: "Leggi la guida ↗",
       pt: "Leia o guia ↗",
    },
+   projector_intro: {
+      en: "Prototype. A projector shows the points of the face mesh on the face. A webcam on the projector finds the face. The camera image stays in this browser.",
+      it: "Prototipo. Un proiettore mostra i punti della mesh del volto sul volto. Una webcam sul proiettore trova il volto. L'immagine della camera resta in questo browser.",
+      pt: "Protótipo. Um projetor mostra os pontos da malha do rosto no rosto. Uma webcam no projetor encontra o rosto. A imagem da câmera fica neste navegador.",
+   },
+   projector_view: {
+      en: "What the webcam sees",
+      it: "Cosa vede la webcam",
+      pt: "O que a webcam vê",
+   },
+   projector_simulated: {
+      en: "What the simulated projector shows",
+      it: "Cosa mostra il proiettore simulato",
+      pt: "O que o projetor simulado mostra",
+   },
+   projector_camera: {
+      en: "1. Webcam",
+      it: "1. Webcam",
+      pt: "1. Webcam",
+   },
+   projector_camera_hint: {
+      en: "Fix the webcam on the projector, near the lens.",
+      it: "Fissa la webcam sul proiettore, vicino all'obiettivo.",
+      pt: "Fixe a webcam no projetor, perto da lente.",
+   },
+   projector_start_camera: {
+      en: "Start camera",
+      it: "Avvia la camera",
+      pt: "Iniciar câmera",
+   },
+   projector_camera_number: {
+      en: "Camera {number}",
+      it: "Camera {number}",
+      pt: "Câmera {number}",
+   },
+   projector_output: {
+      en: "2. Projector",
+      it: "2. Proiettore",
+      pt: "2. Projetor",
+   },
+   projector_output_hint: {
+      en: "Connect the projector as a second screen. Open the window, move it to the projector, then press F in that window for full screen.",
+      it: "Collega il proiettore come secondo schermo. Apri la finestra, spostala sul proiettore, poi premi F in quella finestra per lo schermo intero.",
+      pt: "Conecte o projetor como segunda tela. Abra a janela, mova-a para o projetor e pressione F nessa janela para tela cheia.",
+   },
+   projector_open: {
+      en: "Open projector window",
+      it: "Apri la finestra del proiettore",
+      pt: "Abrir janela do projetor",
+   },
+   projector_simulate: {
+      en: "Simulate the projector",
+      it: "Simula il proiettore",
+      pt: "Simular o projetor",
+   },
+   projector_window_note: {
+      en: "Move this window to the projector. Press F for full screen.",
+      it: "Sposta questa finestra sul proiettore. Premi F per lo schermo intero.",
+      pt: "Mova esta janela para o projetor. Pressione F para tela cheia.",
+   },
+   projector_calibration: {
+      en: "3. Calibration",
+      it: "3. Calibrazione",
+      pt: "3. Calibração",
+   },
+   projector_calibration_hint: {
+      en: "Point the projector at a wall or a flat board at the distance of the face. The tool shows 16 dots and finds them with the webcam.",
+      it: "Punta il proiettore su un muro o su un pannello piatto alla distanza del volto. Lo strumento mostra 16 punti e li trova con la webcam.",
+      pt: "Aponte o projetor para uma parede ou uma placa plana na distância do rosto. A ferramenta mostra 16 pontos e os encontra com a webcam.",
+   },
+   projector_calibrate: {
+      en: "Calibrate",
+      it: "Calibra",
+      pt: "Calibrar",
+   },
+   projector_delay: {
+      en: "Wait for each dot (ms)",
+      it: "Attesa per ogni punto (ms)",
+      pt: "Espera para cada ponto (ms)",
+   },
+   projector_calibrating: {
+      en: "Calibrating: dot {number} of {total}…",
+      it: "Calibrazione: punto {number} di {total}…",
+      pt: "Calibrando: ponto {number} de {total}…",
+   },
+   projector_calibrated: {
+      en: "Calibration ready: {found} of {total} dots, mean error {error} px.",
+      it: "Calibrazione pronta: {found} punti su {total}, errore medio {error} px.",
+      pt: "Calibração pronta: {found} de {total} pontos, erro médio {error} px.",
+   },
+   projector_calibration_failed: {
+      en: "Calibration failed: the webcam found {found} of {total} dots. Make the room darker, or increase the wait for each dot.",
+      it: "Calibrazione fallita: la webcam ha trovato {found} punti su {total}. Rendi la stanza più buia o aumenta l'attesa per ogni punto.",
+      pt: "Calibração falhou: a webcam encontrou {found} de {total} pontos. Escureça a sala ou aumente a espera para cada ponto.",
+   },
+   projector_calibration_stopped: {
+      en: "The calibration stopped because the projector window changed. Calibrate again.",
+      it: "La calibrazione si è fermata perché la finestra del proiettore è cambiata. Calibra di nuovo.",
+      pt: "A calibração parou porque a janela do projetor mudou. Calibre de novo.",
+   },
+   projector_calibration_lost: {
+      en: "The size of the projector window or of the camera image changed. Calibrate again.",
+      it: "La dimensione della finestra del proiettore o dell'immagine della camera è cambiata. Calibra di nuovo.",
+      pt: "O tamanho da janela do projetor ou da imagem da câmera mudou. Calibre de novo.",
+   },
+   projector_guide: {
+      en: "4. Guide on the face",
+      it: "4. Guida sul volto",
+      pt: "4. Guia no rosto",
+   },
+   projector_guide_hint: {
+      en: "The projector sends no light to the eyes. Press Space to hold the picture, and again to follow the face.",
+      it: "Il proiettore non manda luce sugli occhi. Premi Spazio per bloccare l'immagine, e di nuovo per seguire il volto.",
+      pt: "O projetor não envia luz aos olhos. Pressione Espaço para segurar a imagem, e de novo para seguir o rosto.",
+   },
+   projector_points: {
+      en: "Mesh points",
+      it: "Punti della mesh",
+      pt: "Pontos da malha",
+   },
+   projector_contours: {
+      en: "Face contours",
+      it: "Contorni del volto",
+      pt: "Contornos do rosto",
+   },
+   projector_hold: {
+      en: "Hold (Space)",
+      it: "Blocca (Spazio)",
+      pt: "Segurar (Espaço)",
+   },
+   projector_need_camera: {
+      en: "Start the camera.",
+      it: "Avvia la camera.",
+      pt: "Inicie a câmera.",
+   },
+   projector_loading: {
+      en: "Loading the face model…",
+      it: "Caricamento del modello del volto…",
+      pt: "Carregando o modelo do rosto…",
+   },
+   projector_model_error: {
+      en: "Could not load the face model. Load the page again.",
+      it: "Impossibile caricare il modello del volto. Ricarica la pagina.",
+      pt: "Não foi possível carregar o modelo do rosto. Recarregue a página.",
+   },
+   projector_camera_error: {
+      en: "Could not start the camera. Check the camera permission of the browser.",
+      it: "Impossibile avviare la camera. Controlla il permesso della camera nel browser.",
+      pt: "Não foi possível iniciar a câmera. Verifique a permissão da câmera no navegador.",
+   },
+   projector_popup_blocked: {
+      en: "The browser did not open the window. Allow pop-up windows for this page.",
+      it: "Il browser non ha aperto la finestra. Consenti le finestre pop-up per questa pagina.",
+      pt: "O navegador não abriu a janela. Permita janelas pop-up para esta página.",
+   },
+   projector_need_output: {
+      en: "Open the projector window, or select the simulation.",
+      it: "Apri la finestra del proiettore, o seleziona la simulazione.",
+      pt: "Abra a janela do projetor, ou selecione a simulação.",
+   },
+   projector_need_calibration: {
+      en: "Calibrate the projector.",
+      it: "Calibra il proiettore.",
+      pt: "Calibre o projetor.",
+   },
+   projector_following: {
+      en: "The picture follows the face.",
+      it: "L'immagine segue il volto.",
+      pt: "A imagem segue o rosto.",
+   },
+   projector_holding: {
+      en: "The picture is held. Press Space to follow the face.",
+      it: "L'immagine è bloccata. Premi Spazio per seguire il volto.",
+      pt: "A imagem está parada. Pressione Espaço para seguir o rosto.",
+   },
+   projector_no_face: {
+      en: "No face found in the camera image.",
+      it: "Nessun volto trovato nell'immagine della camera.",
+      pt: "Nenhum rosto encontrado na imagem da câmera.",
+   },
    transfer_intro: {
       en: "Use two photos of the same face with similar pose and lighting. Processing stays in this browser.",
       it: "Usa due foto dello stesso volto con posa e luce simili. Le immagini vengono elaborate in questo browser.",

@@ -1,6 +1,6 @@
 /**
  * @module tool-bar.spec
- * @description The six tools have the same bar (styles/tool-bar.css): the same
+ * @description The seven tools have the same bar (styles/tool-bar.css): the same
  * height, the mark at the same place, and no menu or link to a different tool.
  */
 import { test, expect } from '@playwright/test';
@@ -12,6 +12,7 @@ const TOOLS = {
   'Video Analyser': '/loader.html',
   'Ghostyle Editor': '/ghostyle-player.html',
   'Ghostyle Transfer': '/ghostyle-transfer.html',
+  'Ghostyle Projector': '/ghostyle-projector.html',
 };
 const PATHS = Object.values(TOOLS);
 

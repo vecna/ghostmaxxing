@@ -63,6 +63,7 @@ These files are linked directly by HTML pages and provide page layout or unique 
 - `workshop.css` — Makeup Lab camera, recognition history, and face archive. Its colours are the `--gm-tool-*` tokens.
 - `ghostyle-player.css` — Player camera, editor, and brush, with shared styling used by Transfer.
 - `ghostyle-transfer.css` — Ghostyle Transfer: the four views (two photos, preview, flat face shape), the colour buttons, and the sensitivity control.
+- `ghostyle-projector.css` — Ghostyle Projector prototype: the camera view and the four steps (webcam, projector, calibration, guide).
 
 - `realtime.css` — layout, timeline, experiment phases, descriptor equalizer, and radial plot for the Makeup Inspector.
   - Included by: `realtime.html`

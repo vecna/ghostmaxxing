@@ -15,6 +15,222 @@ msgstr ""
 msgid "Read the guide ↗"
 msgstr ""
 
+#. key: projector_intro
+#. it: Prototipo. Un proiettore mostra i punti della mesh del volto sul volto. Una webcam sul proiettore trova il volto. L'immagine della camera resta in questo browser.
+#: lab-js/i18n.js
+msgid "Prototype. A projector shows the points of the face mesh on the face. A webcam on the projector finds the face. The camera image stays in this browser."
+msgstr ""
+
+#. key: projector_view
+#. it: Cosa vede la webcam
+#: lab-js/i18n.js
+msgid "What the webcam sees"
+msgstr ""
+
+#. key: projector_simulated
+#. it: Cosa mostra il proiettore simulato
+#: lab-js/i18n.js
+msgid "What the simulated projector shows"
+msgstr ""
+
+#. key: projector_camera
+#. it: 1. Webcam
+#: lab-js/i18n.js
+msgid "1. Webcam"
+msgstr ""
+
+#. key: projector_camera_hint
+#. it: Fissa la webcam sul proiettore, vicino all'obiettivo.
+#: lab-js/i18n.js
+msgid "Fix the webcam on the projector, near the lens."
+msgstr ""
+
+#. key: projector_start_camera
+#. it: Avvia la camera
+#: lab-js/i18n.js
+msgid "Start camera"
+msgstr ""
+
+#. key: projector_camera_number
+#. it: Camera {number}
+#: lab-js/i18n.js
+msgid "Camera {number}"
+msgstr ""
+
+#. key: projector_output
+#. it: 2. Proiettore
+#: lab-js/i18n.js
+msgid "2. Projector"
+msgstr ""
+
+#. key: projector_output_hint
+#. it: Collega il proiettore come secondo schermo. Apri la finestra, spostala sul proiettore, poi premi F in quella finestra per lo schermo intero.
+#: lab-js/i18n.js
+msgid "Connect the projector as a second screen. Open the window, move it to the projector, then press F in that window for full screen."
+msgstr ""
+
+#. key: projector_open
+#. it: Apri la finestra del proiettore
+#: lab-js/i18n.js
+msgid "Open projector window"
+msgstr ""
+
+#. key: projector_simulate
+#. it: Simula il proiettore
+#: lab-js/i18n.js
+msgid "Simulate the projector"
+msgstr ""
+
+#. key: projector_window_note
+#. it: Sposta questa finestra sul proiettore. Premi F per lo schermo intero.
+#: lab-js/i18n.js
+msgid "Move this window to the projector. Press F for full screen."
+msgstr ""
+
+#. key: projector_calibration
+#. it: 3. Calibrazione
+#: lab-js/i18n.js
+msgid "3. Calibration"
+msgstr ""
+
+#. key: projector_calibration_hint
+#. it: Punta il proiettore su un muro o su un pannello piatto alla distanza del volto. Lo strumento mostra 16 punti e li trova con la webcam.
+#: lab-js/i18n.js
+msgid "Point the projector at a wall or a flat board at the distance of the face. The tool shows 16 dots and finds them with the webcam."
+msgstr ""
+
+#. key: projector_calibrate
+#. it: Calibra
+#: lab-js/i18n.js
+msgid "Calibrate"
+msgstr ""
+
+#. key: projector_delay
+#. it: Attesa per ogni punto (ms)
+#: lab-js/i18n.js
+msgid "Wait for each dot (ms)"
+msgstr ""
+
+#. key: projector_calibrating
+#. it: Calibrazione: punto {number} di {total}…
+#: lab-js/i18n.js
+msgid "Calibrating: dot {number} of {total}…"
+msgstr ""
+
+#. key: projector_calibrated
+#. it: Calibrazione pronta: {found} punti su {total}, errore medio {error} px.
+#: lab-js/i18n.js
+msgid "Calibration ready: {found} of {total} dots, mean error {error} px."
+msgstr ""
+
+#. key: projector_calibration_failed
+#. it: Calibrazione fallita: la webcam ha trovato {found} punti su {total}. Rendi la stanza più buia o aumenta l'attesa per ogni punto.
+#: lab-js/i18n.js
+msgid "Calibration failed: the webcam found {found} of {total} dots. Make the room darker, or increase the wait for each dot."
+msgstr ""
+
+#. key: projector_calibration_stopped
+#. it: La calibrazione si è fermata perché la finestra del proiettore è cambiata. Calibra di nuovo.
+#: lab-js/i18n.js
+msgid "The calibration stopped because the projector window changed. Calibrate again."
+msgstr ""
+
+#. key: projector_calibration_lost
+#. it: La dimensione della finestra del proiettore o dell'immagine della camera è cambiata. Calibra di nuovo.
+#: lab-js/i18n.js
+msgid "The size of the projector window or of the camera image changed. Calibrate again."
+msgstr ""
+
+#. key: projector_guide
+#. it: 4. Guida sul volto
+#: lab-js/i18n.js
+msgid "4. Guide on the face"
+msgstr ""
+
+#. key: projector_guide_hint
+#. it: Il proiettore non manda luce sugli occhi. Premi Spazio per bloccare l'immagine, e di nuovo per seguire il volto.
+#: lab-js/i18n.js
+msgid "The projector sends no light to the eyes. Press Space to hold the picture, and again to follow the face."
+msgstr ""
+
+#. key: projector_points
+#. it: Punti della mesh
+#: lab-js/i18n.js
+msgid "Mesh points"
+msgstr ""
+
+#. key: projector_contours
+#. it: Contorni del volto
+#: lab-js/i18n.js
+msgid "Face contours"
+msgstr ""
+
+#. key: projector_hold
+#. it: Blocca (Spazio)
+#: lab-js/i18n.js
+msgid "Hold (Space)"
+msgstr ""
+
+#. key: projector_need_camera
+#. it: Avvia la camera.
+#: lab-js/i18n.js
+msgid "Start the camera."
+msgstr ""
+
+#. key: projector_loading
+#. it: Caricamento del modello del volto…
+#: lab-js/i18n.js
+msgid "Loading the face model…"
+msgstr ""
+
+#. key: projector_model_error
+#. it: Impossibile caricare il modello del volto. Ricarica la pagina.
+#: lab-js/i18n.js
+msgid "Could not load the face model. Load the page again."
+msgstr ""
+
+#. key: projector_camera_error
+#. it: Impossibile avviare la camera. Controlla il permesso della camera nel browser.
+#: lab-js/i18n.js
+msgid "Could not start the camera. Check the camera permission of the browser."
+msgstr ""
+
+#. key: projector_popup_blocked
+#. it: Il browser non ha aperto la finestra. Consenti le finestre pop-up per questa pagina.
+#: lab-js/i18n.js
+msgid "The browser did not open the window. Allow pop-up windows for this page."
+msgstr ""
+
+#. key: projector_need_output
+#. it: Apri la finestra del proiettore, o seleziona la simulazione.
+#: lab-js/i18n.js
+msgid "Open the projector window, or select the simulation."
+msgstr ""
+
+#. key: projector_need_calibration
+#. it: Calibra il proiettore.
+#: lab-js/i18n.js
+msgid "Calibrate the projector."
+msgstr ""
+
+#. key: projector_following
+#. it: L'immagine segue il volto.
+#: lab-js/i18n.js
+msgid "The picture follows the face."
+msgstr ""
+
+#. key: projector_holding
+#. it: L'immagine è bloccata. Premi Spazio per seguire il volto.
+#: lab-js/i18n.js
+msgid "The picture is held. Press Space to follow the face."
+msgstr ""
+
+#. key: projector_no_face
+#. it: Nessun volto trovato nell'immagine della camera.
+#: lab-js/i18n.js
+msgid "No face found in the camera image."
+msgstr ""
+
 #. key: transfer_intro
 #. it: Usa due foto dello stesso volto con posa e luce simili. Le immagini vengono elaborate in questo browser.
 #: lab-js/i18n.js

@@ -1,0 +1,56 @@
+/* Ghostyle Projector (prototype). The page has the look of Ghostyle
+   Transfer: cards on the tool ground, with the colours of tokens.css. */
+body.projector-page { overflow: auto; }
+.player.projector { position: static; min-height: 100dvh; grid-template-rows: auto 1fr auto; }
+.projector-workspace {
+  width: min(100%, 94rem); margin-inline: auto;
+  padding: 14px clamp(12px, 3vw, 28px) 18px;
+}
+.projector-intro { margin: 0 0 12px; color: var(--gm-tool-muted); }
+.projector-intro a { color: var(--gm-tool-text); text-decoration: underline; white-space: nowrap; }
+.projector-grid {
+  display: grid; grid-template-columns: minmax(0, 3fr) minmax(18rem, 2fr); gap: 10px; align-items: start;
+}
+.projector-steps { display: grid; gap: 10px; }
+.projector-card {
+  display: grid; gap: 7px; min-width: 0;
+  padding: clamp(8px, 1.4vw, 14px);
+  border: 1px solid var(--gm-tool-line); border-radius: 6px;
+  background: var(--gm-tool-panel);
+}
+.projector-card h2 { margin: 0; font: 700 1.2rem var(--serif); }
+.projector-card p { margin: 0; color: var(--gm-tool-muted); }
+.projector-card p:empty { display: none; }
+.projector-card [data-error], .projector-status[data-error] { color: var(--gm-tool-red); }
+.projector-card [data-attention], .projector-status[data-attention] { color: var(--gm-tool-yellow); }
+.projector-image {
+  display: grid; place-items: center; overflow: hidden;
+  height: clamp(12rem, 62vh, 44rem);
+  border: 1px solid var(--gm-tool-line); border-radius: 4px; background: var(--gm-tool-ground);
+}
+.projector-image canvas { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+.projector-simulated { display: grid; gap: 7px; }
+.projector-image--small { height: clamp(7rem, 22vh, 14rem); }
+.projector-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.projector-row select { min-width: 0; max-width: 100%; flex: 1 1 10rem; }
+.projector-check, .projector-number { display: inline-flex; align-items: center; gap: 6px; }
+.projector-check input { accent-color: var(--gm-tool-green); }
+.projector-number input {
+  width: 5.5rem; min-height: 34px; padding: 3px 6px;
+  color: var(--gm-tool-text); background: var(--gm-tool-ground);
+  border: 1px solid var(--gm-tool-line); border-radius: 5px; font: inherit;
+}
+#calibrate-projector, #projector-hold {
+  --action-color: var(--gm-tool-green);
+  --action-border: color-mix(in srgb, var(--gm-tool-green) 45%, var(--gm-tool-line));
+}
+.projector-status { margin: 8px 12px; min-height: 1.2em; text-align: center; }
+/* "No face found": the stripes of styles/no-face.css, with the words. */
+.projector-status[data-no-face]::before {
+  content: ""; display: inline-block; width: 14px; height: 14px; margin-inline-end: 8px;
+  vertical-align: -2px; border-radius: 2px; background: var(--gm-no-face-fine);
+}
+@media (max-width: 900px) {
+  .projector-grid { grid-template-columns: minmax(0, 1fr); }
+  .projector-image { height: clamp(10rem, 56vw, 24rem); }
+}

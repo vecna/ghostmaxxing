@@ -23,6 +23,7 @@ To use a tool, read the [guides](/docs/). To change the code, start with [Develo
 | Video Analyser | `loader.html` | `lab-js/loader.js` |
 | Ghostyle Editor | `ghostyle-player.html` | `lab-js/ghostyle-player/main.js` |
 | Ghostyle Transfer | `ghostyle-transfer.html` | `lab-js/ghostyle-transfer/main.js` |
+| Ghostyle Projector (prototype) | `ghostyle-projector.html` | `lab-js/ghostyle-projector/main.js` |
 | Ghostyle Fuzzer | `http://localhost:11111` | `scripts-dev/localfuzzer/server.cjs`, `scripts-dev/ghostyle-fuzz.cjs` |
 
 ## Ghostyle interface

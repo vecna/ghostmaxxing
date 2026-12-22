@@ -72,7 +72,7 @@ describe('colour inventory: repository', () => {
   test('each tool has its files, and each custom property of a tool has a definition', () => {
     const tools = built.groups.filter(group => group.kind === 'tool');
     expect(tools.map(group => group.name)).toEqual(['Makeup Lab', 'Makeup Inspector', 'Video Analyser',
-      'Ghostyle Showroom', 'Ghostyle Editor', 'Ghostyle Transfer', 'Ghostyle Fuzzer', 'Browser extension']);
+      'Ghostyle Showroom', 'Ghostyle Editor', 'Ghostyle Transfer', 'Ghostyle Projector', 'Ghostyle Fuzzer', 'Browser extension']);
     for (const tool of tools) {
       expect(tool.totals.files, tool.name).toBeGreaterThan(0);
       expect(tool.notDefinedForThisGroup, tool.name).toEqual([]);
