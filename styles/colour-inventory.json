@@ -2053,16 +2053,13 @@
       "kind": "pages",
       "totals": {
         "files": 9,
-        "literalColours": 8,
+        "literalColours": 5,
         "gmTokens": 13,
         "otherCustomProperties": 6
       },
       "literals": {
         "#061f1a": 1,
         "#0a0a08": 4,
-        "#0e8fb0": 4,
-        "#6a4bc4": 77,
-        "#b02a7a": 4,
         "#f0c24a": 2,
         "#fff1cf": 1,
         "#fff1cf29": 1
@@ -2074,7 +2071,7 @@
         "--gm-border-strong": 1,
         "--gm-cream": 143,
         "--gm-green-soft": 905,
-        "--gm-ink": 11,
+        "--gm-ink": 94,
         "--gm-muted": 7,
         "--gm-no-face-fine": 2,
         "--gm-panel": 3,
@@ -2099,11 +2096,7 @@
           "#fff1cf29": "--gm-cream, --gm-tool-text"
         },
         "nearToken": {},
-        "noToken": [
-          "#0e8fb0",
-          "#6a4bc4",
-          "#b02a7a"
-        ]
+        "noToken": []
       },
       "notDefinedForThisGroup": [],
       "notDefinedInTheRepository": [],
@@ -2140,9 +2133,6 @@
           "alsoIn": [],
           "literals": {
             "#0a0a08": 2,
-            "#0e8fb0": 3,
-            "#6a4bc4": 76,
-            "#b02a7a": 3,
             "#f0c24a": 1
           },
           "defines": {
@@ -2153,6 +2143,7 @@
             "--gm-border": 15,
             "--gm-cream": 134,
             "--gm-green-soft": 904,
+            "--gm-ink": 82,
             "--gm-muted": 2,
             "--gm-no-face-fine": 1,
             "--gm-text": 1,
@@ -2163,17 +2154,14 @@
         },
         "scripts-dev/false-positives/figures.mjs": {
           "alsoIn": [],
-          "literals": {
-            "#0e8fb0": 1,
-            "#6a4bc4": 1,
-            "#b02a7a": 1
-          },
+          "literals": {},
           "defines": {},
           "uses": {
             "--gm-bg-deep": 1,
             "--gm-border": 1,
             "--gm-cream": 1,
             "--gm-green-soft": 1,
+            "--gm-ink": 1,
             "--gm-muted": 1,
             "--gm-text": 1,
             "--gm-tool-faint": 1
@@ -2851,7 +2839,7 @@
         "files": 3,
         "literalColours": 21,
         "gmTokens": 9,
-        "otherCustomProperties": 19
+        "otherCustomProperties": 22
       },
       "literals": {
         "#0c0906": 1,
@@ -2878,14 +2866,14 @@
       },
       "gmTokens": {
         "--gm-border-strong": 6,
-        "--gm-cream": 11,
+        "--gm-cream": 10,
         "--gm-green": 1,
         "--gm-green-deep": 6,
-        "--gm-ink": 23,
+        "--gm-ink": 24,
         "--gm-muted": 1,
         "--gm-pink": 4,
         "--gm-soil": 1,
-        "--gm-text": 3
+        "--gm-text": 2
       },
       "otherCustomProperties": {
         "--alert": 2,
@@ -2895,8 +2883,10 @@
         "--fg": 5,
         "--ink": 5,
         "--ink-deep": 2,
+        "--lh-heading": 2,
         "--line": 8,
         "--line-soft": 1,
+        "--ls-display": 1,
         "--ls-meta": 3,
         "--mono": 13,
         "--muted": 12,
@@ -2904,7 +2894,8 @@
         "--page-max": 1,
         "--panel": 4,
         "--sans": 1,
-        "--serif": 4,
+        "--serif": 3,
+        "--t-h2": 1,
         "--t-meta": 6,
         "--yellow": 4
       },
@@ -2965,7 +2956,7 @@
       "notDefinedInTheRepository": [],
       "keywords": {
         "currentcolor": 2,
-        "transparent": 3
+        "transparent": 2
       },
       "otherFunctions": {},
       "files": {
@@ -3051,23 +3042,25 @@
           "defines": {},
           "uses": {
             "--gm-border-strong": 6,
-            "--gm-cream": 11,
+            "--gm-cream": 10,
             "--gm-green": 1,
             "--gm-green-deep": 6,
-            "--gm-ink": 23,
+            "--gm-ink": 24,
             "--gm-muted": 1,
             "--gm-pink": 4,
             "--gm-soil": 1,
-            "--gm-text": 3,
+            "--gm-text": 2,
+            "--lh-heading": 2,
+            "--ls-display": 1,
             "--ls-meta": 3,
             "--mono": 9,
             "--page-max": 1,
             "--sans": 1,
-            "--serif": 1,
+            "--t-h2": 1,
             "--t-meta": 6
           },
           "keywords": {
-            "transparent": 2
+            "transparent": 1
           },
           "otherFunctions": {}
         }
@@ -4945,7 +4938,9 @@
       "viewBox": "0 0 220 220",
       "usedBy": [
         "about.html",
+        "docs-src/en/index.body.html",
         "index.html",
+        "tests/e2e/docs-guides.spec.js",
         "visual-styleguide.html"
       ],
       "colours": 8,
@@ -5546,7 +5541,10 @@
     "images/home/how-edit.svg": {
       "number": 54,
       "viewBox": "0 0 220 220",
-      "usedBy": [],
+      "usedBy": [
+        "docs-src/en/index.body.html",
+        "tests/e2e/docs-guides.spec.js"
+      ],
       "colours": 6,
       "customProperties": [],
       "nearToken": {},
@@ -5555,7 +5553,10 @@
     "images/home/how-fuzz.svg": {
       "number": 55,
       "viewBox": "0 0 220 220",
-      "usedBy": [],
+      "usedBy": [
+        "docs-src/en/index.body.html",
+        "tests/e2e/docs-guides.spec.js"
+      ],
       "colours": 8,
       "customProperties": [],
       "nearToken": {},
@@ -5564,7 +5565,10 @@
     "images/home/how-inspect.svg": {
       "number": 56,
       "viewBox": "0 0 220 220",
-      "usedBy": [],
+      "usedBy": [
+        "docs-src/en/index.body.html",
+        "tests/e2e/docs-guides.spec.js"
+      ],
       "colours": 7,
       "customProperties": [],
       "nearToken": {},
@@ -5573,7 +5577,10 @@
     "images/home/how-showroom.svg": {
       "number": 57,
       "viewBox": "0 0 220 220",
-      "usedBy": [],
+      "usedBy": [
+        "docs-src/en/index.body.html",
+        "tests/e2e/docs-guides.spec.js"
+      ],
       "colours": 7,
       "customProperties": [],
       "nearToken": {},
@@ -5582,7 +5589,10 @@
     "images/home/how-transfer.svg": {
       "number": 58,
       "viewBox": "0 0 220 220",
-      "usedBy": [],
+      "usedBy": [
+        "docs-src/en/index.body.html",
+        "tests/e2e/docs-guides.spec.js"
+      ],
       "colours": 8,
       "customProperties": [],
       "nearToken": {},
@@ -5591,7 +5601,10 @@
     "images/home/how-video.svg": {
       "number": 59,
       "viewBox": "0 0 220 220",
-      "usedBy": [],
+      "usedBy": [
+        "docs-src/en/index.body.html",
+        "tests/e2e/docs-guides.spec.js"
+      ],
       "colours": 7,
       "customProperties": [],
       "nearToken": {},

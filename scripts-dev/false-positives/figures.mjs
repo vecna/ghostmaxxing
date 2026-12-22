@@ -5,10 +5,11 @@
  * one takes numbers from results.json and returns one `<svg>` element.
  *
  * The colours are fixed for each thing, on the cream surface of the page:
- * own distance, other distance, and one colour for each Ghostyle in the order
- * of results.ghostyles. They are the tokens of styles/tokens.css; the three
- * colours of the Ghostyles have no token yet. "No face found" has the no-face
- * stripes. Text uses the text colours of the site, not the colour of a series.
+ * own distance, other distance, and ink for the Ghostyles. The line tells one
+ * Ghostyle from the other: solid, dashed, dotted, in the order of
+ * results.ghostyles. The colours are the tokens of styles/tokens.css. "No face
+ * found" has the no-face stripes. Text uses the text colours of the site, not
+ * the colour of a series.
  */
 
 import { noFaceSvgPattern } from '../../lab-js/no-face.mjs';
@@ -20,11 +21,14 @@ export const COLOURS = {
    grid: 'var(--gm-border)',
    own: 'var(--gm-green-soft)',
    other: 'var(--gm-bg-deep)',
-   ghostyles: ['#6a4bc4', '#0e8fb0', '#b02a7a'],
+   ghostyle: 'var(--gm-ink)',
    noMatch: 'var(--gm-tool-faint)',
    /** In a figure. In the page, the token --gm-no-face-fine. */
    noFace: 'url(#fp-no-face)',
 };
+
+/** The line of each Ghostyle, as `stroke-dasharray`: solid, dashed, dotted. */
+export const GHOSTYLE_DASHES = ['none', '7 4', '2 3.5'];
 
 const W = 720;
 
@@ -43,9 +47,17 @@ function text(x, y, content, { anchor = 'start', cls = 'fp-t', extra = '' } = {}
    return `<text x="${n(x)}" y="${n(y)}" text-anchor="${anchor}" class="${cls}"${extra}>${escapeXml(content)}</text>`;
 }
 
+const dashed = (dash) => (dash && dash !== 'none' ? ` stroke-dasharray="${dash}"` : '');
+
+/** A square for each item. An item with a `dash` has a sample of its line. */
 function legend(items, x, y) {
    let cursor = x;
    return items.map((item) => {
+      if (item.dash) {
+         const line = `<line x1="${n(cursor)}" x2="${n(cursor + 22)}" y1="${y - 3}" y2="${y - 3}" stroke="${item.colour}" stroke-width="2"${dashed(item.dash)}/>${text(cursor + 28, y + 1, item.name, { cls: 'fp-t fp-legend' })}`;
+         cursor += 36 + item.name.length * 6.2;
+         return line;
+      }
       const part = `<rect x="${cursor}" y="${y - 9}" width="12" height="12" rx="2" fill="${item.colour}"${item.opacity ? ` fill-opacity="${item.opacity}"` : ''}/>${text(cursor + 18, y + 1, item.name, { cls: 'fp-t fp-legend' })}`;
       cursor += 30 + item.name.length * 6.6;
       return part;
@@ -61,7 +73,7 @@ function thresholdLine(x, top, bottom, label) {
  * Distance histograms on one axis. Each series is shown as a share of its own
  * total, because the series have very different sizes.
  *
- * @param {{name: string, colour: string, bins: number[]}[]} series
+ * @param {{name: string, colour: string, dash?: string, bins: number[]}[]} series
  * @param {{min: number, max: number, step: number}} spec
  * @param {{label: string, threshold: number, xMax: number, height: number, thresholdLabel: string}} options
  */
@@ -89,10 +101,10 @@ export function distanceHistogram(series, spec, { label, threshold = 0.6, xMax =
       let d = `M${n(x(spec.min))} ${n(y(0))}`;
       list.forEach((v, i) => { d += ` L${n(x(spec.min + i * spec.step))} ${n(y(v))} L${n(x(spec.min + (i + 1) * spec.step))} ${n(y(v))}`; });
       d += ` L${n(x(spec.min + list.length * spec.step))} ${n(y(0))}`;
-      body += `<path d="${d} Z" fill="${series[s].colour}" fill-opacity="0.12"/><path d="${d}" fill="none" stroke="${series[s].colour}" stroke-width="2" stroke-linejoin="round"/>`;
+      body += `<path d="${d} Z" fill="${series[s].colour}" fill-opacity="0.12"/><path d="${d}" fill="none" stroke="${series[s].colour}" stroke-width="2" stroke-linejoin="round"${dashed(series[s].dash)}/>`;
    });
    body += thresholdLine(x(threshold), m.t - 6, m.t + ph, thresholdLabel);
-   body += legend(series.map((s) => ({ name: s.name, colour: s.colour })), m.l, 14);
+   body += legend(series.map((s) => ({ name: s.name, colour: s.colour, dash: s.dash })), m.l, 14);
    return svg(height, label, body);
 }
 

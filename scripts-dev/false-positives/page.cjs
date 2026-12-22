@@ -79,7 +79,7 @@ function resultBlocks(R, figures, { synthetic, tag = '', map = null }) {
    const T = R.matchThreshold;
    const c060 = R.clean.thresholds[0];
    const ghostyles = R.ghostyles;
-   const colourOf = (k) => COLOURS.ghostyles[k % COLOURS.ghostyles.length];
+   const dashOf = (k) => figures.GHOSTYLE_DASHES[k % figures.GHOSTYLE_DASHES.length];
    // A pose with no value (not in the face set, or a group too small to show) gives no figure.
    const hasGrid = GRID_KEYS.slice(1).every((key) => R.clean.byPose[key] && R.clean.byPose[key].own);
 
@@ -138,18 +138,17 @@ function resultBlocks(R, figures, { synthetic, tag = '', map = null }) {
 
    const histGhost = figures.distanceHistogram([
       { name: 'clean', colour: COLOURS.own, bins: R.clean.histogram.own },
-      ...ghostyles.map((g, k) => ({ name: g.name, colour: colourOf(k), bins: g.histogram.own })),
+      ...ghostyles.map((g, k) => ({ name: g.name, colour: COLOURS.ghostyle, dash: dashOf(k), bins: g.histogram.own })),
    ], R.histogramSpec, { label: `Histogram of the own distance, clean and with each Ghostyle${tag}`, threshold: T });
 
    // The map is not in each results file: the public file of real persons has it only on request.
-   const mapIndex = ghostyles.indexOf(strongest);
    let mapChart = '';
    if (map) {
       const arrows = [];
       map.ghostyles[strongest.id].slice(0, 12).forEach((painted, i) => {
          painted.poses.forEach((to, k) => { const from = map.clean[i].poses[k]; if (to && from) arrows.push({ from, to }); });
       });
-      mapChart = figures.descriptorMap(map.clean, arrows, { label: `Map of the descriptors on two axes${tag}`, arrowColour: colourOf(mapIndex), arrowName: `${strongest.name}: ${Math.min(12, map.clean.length)} identities, clean → painted` });
+      mapChart = figures.descriptorMap(map.clean, arrows, { label: `Map of the descriptors on two axes${tag}`, arrowColour: COLOURS.ghostyle, arrowName: `${strongest.name}: ${Math.min(12, map.clean.length)} identities, clean → painted` });
    }
 
    // ---- tables
@@ -220,7 +219,6 @@ function buildPage({ dataset, results, figures, datasetUrl, datasetPath, real = 
    const T = R.matchThreshold;
    const c060 = R.clean.thresholds[0];
    const ghostyles = R.ghostyles;
-   const colourOf = (k) => COLOURS.ghostyles[k % COLOURS.ghostyles.length];
    const poseKeys = dataset.poses.map((p) => p.key);
    const hasGrid = ['front', 'left', 'right', 'up', 'down', 'up-left', 'up-right', 'down-left', 'down-right'].every((k) => poseKeys.includes(k));
    const first = dataset.identities[0];

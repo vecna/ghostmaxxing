@@ -78,12 +78,21 @@
   scroll-margin-top: 4rem;
 }
 
-.docs-main--landing h2,
 .docs-main--guide .docs-article h2 {
   margin: 0;
   max-width: none;
   font-size: clamp(1.65rem, 3vw, 2.25rem);
   line-height: 1.1;
+}
+
+/* A section title is larger and lighter than the name of a tool. */
+.docs-main--landing h2 {
+  margin: 0;
+  max-width: none;
+  font-size: clamp(2rem, 1.6rem + 1.6vw, 3rem);
+  font-weight: 400;
+  line-height: var(--lh-heading);
+  letter-spacing: var(--ls-display);
 }
 
 .docs-main--guide .docs-article > section + section {
@@ -111,7 +120,7 @@
 
 .docs-directory,
 .docs-resources {
-  margin-bottom: 2.25rem;
+  margin-bottom: 3rem;
 }
 
 .docs-resources {
@@ -126,43 +135,59 @@
   margin-top: 0.75rem;
 }
 
-.docs-list {
+/* The tools on the documentation index. One row for each tool: the picture,
+   the name, the text, the links. The section title is the only difference
+   between the primary and the secondary tools. */
+.docs-tools {
   margin-top: 1rem;
-  border-bottom: 1px solid var(--gm-ink);
+  border-block: 2px solid var(--gm-ink);
 }
 
-.docs-list .docs-card {
+.docs-tool {
   display: grid;
-  grid-template-columns: minmax(12rem, 1fr) 2fr auto;
-  align-items: center;
-  gap: 1rem;
+  grid-template-columns: 9rem minmax(0, 1fr) 14rem;
+  grid-template-rows: 1fr auto auto 1fr;
+  column-gap: clamp(1.25rem, 3vw, 2.5rem);
   padding: 1rem 0;
-  border: none;
+}
+
+.docs-tool + .docs-tool {
   border-top: 1px solid var(--gm-ink);
-  background: transparent;
 }
 
-.docs-list .docs-card p,
-.docs-list .docs-card__actions {
-  margin: 0;
-  padding: 0;
-}
-
-.docs-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1rem;
-  margin-top: 1.5rem;
-}
-
-.docs-card {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  padding: 1.25rem;
+.docs-tool img {
+  grid-row: 1 / -1;
+  display: block;
+  width: 100%;
+  height: auto;
   border: 2px solid var(--gm-ink);
-  background: var(--gm-cream);
-  color: var(--gm-text);
+}
+
+.docs-tool h3 {
+  grid-area: 2 / 2;
+  max-width: none;
+  margin: 0;
+  font-size: var(--t-h2);
+  line-height: var(--lh-heading);
+  letter-spacing: -0.035em;
+}
+
+.docs-tool p {
+  grid-area: 3 / 2;
+  margin-top: 0.5rem;
+}
+
+.docs-tool__actions {
+  grid-area: 1 / 3 / -1 / 4;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+/* The rows are on orange: pink needs a cream or dark-green ground. */
+.docs-tool .docs-link {
+  border-color: var(--gm-ink);
 }
 
 .docs-step__number {
@@ -171,29 +196,6 @@
   font-weight: 550;
   letter-spacing: var(--ls-meta);
   text-transform: uppercase;
-}
-
-.docs-card h3 {
-  max-width: none;
-  margin: 0;
-  font-family: var(--serif);
-  font-size: clamp(1.7rem, 2.2vw, 2.5rem);
-  line-height: 0.98;
-  letter-spacing: -0.035em;
-}
-
-.docs-card p {
-  margin-top: 0.8rem;
-  font-size: 1rem;
-}
-
-.docs-card__actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.8rem;
-  margin-top: auto;
-  padding-top: 1.4rem;
 }
 
 .docs-link {
@@ -539,11 +541,6 @@
 }
 
 @media (max-width: 1050px) {
-  .docs-grid,
-  .docs-list .docs-card {
-    grid-template-columns: 1fr;
-  }
-
   .docs-reader {
     grid-template-columns: 1fr;
   }
@@ -566,6 +563,31 @@
   .docs-pipeline__stage + .docs-pipeline__stage {
     border-top: 1px solid var(--gm-border-strong);
     border-left: 0;
+  }
+}
+
+@media (max-width: 760px) {
+  .docs-tool {
+    grid-template-columns: clamp(5.5rem, 26vw, 9rem) minmax(0, 1fr);
+    grid-template-rows: none;
+    column-gap: 1rem;
+  }
+
+  .docs-tool img {
+    grid-row: 1 / 4;
+  }
+
+  .docs-tool h3 {
+    grid-area: 1 / 2;
+  }
+
+  .docs-tool p {
+    grid-area: 2 / 2;
+  }
+
+  .docs-tool__actions {
+    grid-area: 3 / 2;
+    margin-top: 0.8rem;
   }
 }
 

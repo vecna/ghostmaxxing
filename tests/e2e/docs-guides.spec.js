@@ -7,6 +7,34 @@ test.beforeAll(() => {
   execFileSync(process.execPath, ['scripts-dev/build-functional-docs.cjs']);
 });
 
+// The step picture of each tool, in images/home/.
+const pictures = {
+  'Ghostyle Showroom': 'how-showroom.svg',
+  'Makeup Lab': 'how-paint.svg',
+  'Ghostyle Fuzzer': 'how-fuzz.svg',
+  'Makeup Inspector': 'how-inspect.svg',
+  'Ghostyle Editor': 'how-edit.svg',
+  'Ghostyle Transfer': 'how-transfer.svg',
+  'Video Analyser': 'how-video.svg',
+};
+
+test('each tool has its picture beside it', async ({ page }) => {
+  await page.goto('/docs/');
+  await expect(page.locator('.docs-directory h2')).toHaveText(['Primary tools', 'Secondary tools']);
+  for (const width of [1280, 360]) {
+    await page.setViewportSize({ width, height: 800 });
+    for (const [name, file] of Object.entries(pictures)) {
+      const tool = page.locator('.docs-tool', { has: page.getByRole('heading', { name, exact: true }) });
+      const image = tool.locator('img');
+      await expect(image).toHaveAttribute('src', '/images/home/' + file);
+      await expect.poll(() => image.evaluate(node => node.naturalWidth)).toBe(220);
+      const [picture, title] = [await image.boundingBox(), await tool.locator('h3').boundingBox()];
+      expect(picture.x + picture.width).toBeLessThan(title.x);
+      expect(title.y).toBeLessThan(picture.y + picture.height);
+    }
+  }
+});
+
 test('the directory links each tool to its guide and back', async ({ page }) => {
   await page.goto('/docs/');
   const groups = {
@@ -14,10 +42,10 @@ test('the directory links each tool to its guide and back', async ({ page }) => 
     advanced: ['Makeup Inspector', 'Ghostyle Editor', 'Ghostyle Transfer', 'Video Analyser'],
   };
   for (const [id, names] of Object.entries(groups)) {
-    const cards = page.locator('#' + id + ' .docs-card');
-    await expect(cards.locator('h3')).toHaveText(names);
+    const tools = page.locator('#' + id + ' .docs-tool');
+    await expect(tools.locator('h3')).toHaveText(names);
     for (const [i, name] of names.entries()) {
-      const links = await cards.nth(i).locator('a').evaluateAll(nodes => nodes.map(a => a.pathname));
+      const links = await tools.nth(i).locator('a').evaluateAll(nodes => nodes.map(a => a.pathname));
       for (const guide of links.filter(path => path.startsWith('/docs/'))) {
         await page.goto(guide);
         await expect(page.locator('main h1')).toContainText(name);

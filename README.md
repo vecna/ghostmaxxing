@@ -37,7 +37,7 @@ To write one, read [Write a Ghostyle](https://ghostmaxxing.vecna.eu/docs/develop
 - [Makeup Lab](https://ghostmaxxing.vecna.eu/lab.html) compares real makeup with saved faces, alone or in a workshop.
 - [Ghostyle Fuzzer](https://ghostmaxxing.vecna.eu/docs/guides/localfuzzer.html) tests many patterns on a video of one face. It runs with Docker.
 
-## Advanced tools
+## Secondary tools
 
 - [Makeup Inspector](https://ghostmaxxing.vecna.eu/realtime.html): measure the change after each makeup step.
 - [Video Analyser](https://ghostmaxxing.vecna.eu/loader.html): compare moments of a recorded makeup video.

@@ -15,7 +15,7 @@ Licence: AGPL-3.0-or-later. Main author: Claudio Agosti (https://me.vecna.eu). S
 - [Home](https://ghostmaxxing.vecna.eu/): What the tools are and where to start.
 - [About](https://ghostmaxxing.vecna.eu/about.html): Why the project exists and where it comes from.
 - [Problems of face recognition](https://ghostmaxxing.vecna.eu/face-recognition-problems.html): Sources that document how police, people with camera glasses and the security industry use face recognition.
-- [Documentation](https://ghostmaxxing.vecna.eu/docs/): Guides for primary and advanced tools.
+- [Documentation](https://ghostmaxxing.vecna.eu/docs/): Guides for primary and secondary tools.
 - [Use Ghostyle Showroom](https://ghostmaxxing.vecna.eu/docs/guides/ghostyle-showroom.html): Try digital makeup, read the result, rank the Ghostyles on your face and adapt one with less paint or other colours.
 - [What is a Ghostyle?](https://ghostmaxxing.vecna.eu/docs/understand/ghostyle.html): The definition of a Ghostyle and why Ghostyles exist.
 - [Understand the results](https://ghostmaxxing.vecna.eu/docs/understand/): How to read a distance and the match threshold of 0.60, and why a result is not a guarantee.
@@ -32,7 +32,7 @@ Licence: AGPL-3.0-or-later. Main author: Claudio Agosti (https://me.vecna.eu). S
 - [Ghostyle Fuzzer](https://ghostmaxxing.vecna.eu/docs/guides/localfuzzer.html): Test patterns on a video of one face with Docker.
 - [Read a Ghostyle Fuzzer report](https://ghostmaxxing.vecna.eu/docs/guides/localfuzzer-report.html): Understand the results.
 
-## Advanced tools
+## Secondary tools
 
 - [Makeup Inspector](https://ghostmaxxing.vecna.eu/realtime.html): Measure the change after each makeup step.
 - [Video Analyser](https://ghostmaxxing.vecna.eu/loader.html): Compare moments of a recorded makeup video.
