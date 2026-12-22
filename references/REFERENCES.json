@@ -1,7 +1,7 @@
 {
   "schema_version": "2.1",
   "version": "1.1.0",
-  "last_updated": "November 2026",
+  "last_updated": "December 2026",
   "project_scope": "anti-surveillance / face-obfuscation / makeup-adjacent artistic, research, and activism references",
   "ordering_definition": "Default rendering order is newest first. Primary key year descending; secondary key closeness descending; tertiary key title ascending. The HTML page also exposes a genealogy mode that reverses the year order.",
   "language": "en",
@@ -72,7 +72,8 @@
       "toolkit",
       "wearable-accessory",
       "workshop",
-      "asymmetry"
+      "asymmetry",
+      "dataset-audit"
     ],
     "target": [
       "3d-face-recognition",
@@ -443,6 +444,51 @@
         "video": null,
         "doi": "https://doi.org/10.48550/arXiv.2105.03162",
         "arxiv": "https://arxiv.org/abs/2105.03162"
+      }
+    },
+    {
+      "slug": "exposing-ai",
+      "title": "Exposing.ai",
+      "author": [
+        "Adam Harvey",
+        "Jules LaPlace"
+      ],
+      "year": 2021,
+      "link": "https://exposing.ai/",
+      "type": "artistic",
+      "closeness": 35,
+      "description": "An art and research project by Adam Harvey, with Jules LaPlace, that investigates where biometric image datasets come from and where they end up. It includes a search tool for Flickr photos used in face recognition datasets.",
+      "visual_hint": "dataset_search",
+      "demonstrated": "Exposing.ai launched in January 2021 and builds on MegaPixels (2017–2020). It publishes analyses of face and biometric datasets collected \"in the wild\", among them FFHQ, IBM Diversity in Faces, MegaFace, Brainwash, Duke MTMC and UnConstrained College Students. Its search tool checks whether a person's Flickr photos are in dozens of publicly accessible datasets.",
+      "ghostati_relevance": "It documents the data side of face recognition: photos that people published became training and test material for the models that Ghostmaxxing tests against.",
+      "ghostati_testability": {
+        "level": "contextual",
+        "reason": "The project studies datasets, not an intervention on appearance. Ghostmaxxing cannot retest it in the browser pipeline, but it explains where face recognition models get their images."
+      },
+      "intervention": [
+        "dataset-audit",
+        "interactive-tool"
+      ],
+      "target": [
+        "face-recognition",
+        "machine-learning-models"
+      ],
+      "domain": [
+        "digital"
+      ],
+      "limitations": "The search covers Flickr photos in the publicly accessible datasets that the project indexed. A photo that the search does not find can still be in another dataset. The project does not test a face recognition system, and its home page gives August 2023 as the last update of the dataset analyses.",
+      "reproducibility": "documented-project",
+      "citation": "Adam Harvey, Exposing.ai, 2021",
+      "links": {
+        "canonical": "https://exposing.ai/",
+        "paper": null,
+        "project": "https://exposing.ai/",
+        "code": null,
+        "video": null,
+        "doi": null,
+        "arxiv": null,
+        "about": "https://exposing.ai/about/",
+        "datasets": "https://exposing.ai/datasets/"
       }
     },
     {
