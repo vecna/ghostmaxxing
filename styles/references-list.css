@@ -48,7 +48,7 @@
 
 .reference-group__count {
   margin-left: 0.15rem; /* fallback for engines without flexbox `gap` support */
-  font-weight: 600;
+  font-weight: 550;
   letter-spacing: 0;
   text-transform: none;
   opacity: 0.8;
@@ -121,7 +121,7 @@
   text-transform: capitalize;
   background: transparent;
   color: var(--gm-muted);
-  font-weight: 600;
+  font-weight: 550;
 }
 
 /* A tag no one else in the archive uses. */

@@ -54,6 +54,8 @@ Preview images are absolute, fetchable 1200×630 JPEG files. Open Graph and Twit
 
 The source list and generation notes live in `images/social/cards-manifest.json` and `images/social/FOLDER-DESCRIPTION.md`. New preview assets belong in `images/social/` or `images/preview/`; never overwrite an unrelated source image in `images/`. Record the source and generation method in the social-card manifest when adding a page-specific card.
 
+Use the correct document language. Link a translation with `hreflang` only if the translation exists.
+
 ## Structured data
 
 Every indexed page has exactly one parseable Schema.org JSON-LD block.
@@ -107,6 +109,22 @@ npm run codemap
 After regeneration, check titles, descriptions, canonical URLs, JSON-LD, preview image paths and dimensions, and sitemap entries for the affected pages. After deployment, test representative URLs with a Schema.org validator and the relevant social preview debuggers.
 
 `npm run htmls:install` replaces the sibling backend client interface before copying the site. Run it only when that deployment replacement is intended.
+
+## External hosting
+
+NINA or another organisation can serve the Ghostmaxxing interface from its own host and use the public backend of Ghostmaxxing. The hostname of the page is not the operator of each service that the page uses. Name each operator:
+
+| Operation | Operator |
+|---|---|
+| The interface, the assets and the models | The host that serves the copy |
+| The face comparison | The browser of the participant |
+| The upload after consent, the public gallery and its media | The Ghostmaxxing public backend. `lab-js/backend-url.js` selects it |
+| Ghòstati! workshops and Confidential Disclosure | NINA's Universal Union. Link its guidance |
+| Receipt links and receipts in the browser | The origin of the page that the participant used. A receipt does not move to another host |
+
+- Before a release on another host, test from that host: HTTPS and the camera permission, the asset paths, CORS, the content security policy, an upload and a deletion. A working local comparison does not show that the upload works.
+- A page that the host wants in search results uses the address of the host in the canonical link, Open Graph, the structured data and the sitemap. For a copy without changes, decide if the canonical address is the upstream page. The origin of the backend does not select the canonical address.
+- On sindacato.nina.watch, a link to the Makeup Lab that must keep the editorial page open uses `target="_blank" rel="noopener"`. Other external links need a clear label, not a new tab.
 
 ## External references
 

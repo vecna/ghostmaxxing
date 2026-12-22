@@ -26,9 +26,9 @@ export function copySnapshot(video, layers, detail, opacities) {
    const context = canvas.getContext('2d');
    context.fillStyle = '#100d0a';
    context.fillRect(0, height, width, canvas.height - height);
-   context.font = '600 ' + fontSize + 'px system-ui';
+   context.font = '550 ' + fontSize + 'px system-ui';
    context.textBaseline = 'middle';
-   context.fillStyle = '#ffe7a8';
+   context.fillStyle = '#fff1cf';
    for (let index = 0; index < lines.length; index++) {
       context.fillText(lines[index], margin, height + margin + lineHeight * (index + 0.5), width - margin * 2);
    }

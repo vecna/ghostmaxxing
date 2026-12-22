@@ -66,7 +66,9 @@ prefer. They were made here with headless Chromium at 1× and 2×.
 - **Colour.** All from `tokens.css`: `#f26a1b` orange, `#072e26` deep green,
   `#ff5f8f` pink, `#f0c24a` yellow, `#fff1cf` cream, `#0a0a08` ink. The pyre
   and smoke files carry the older v1 smoke ramp (`#031f19 #04302a #063f32
-  #0a4d3a`), exactly as the styleguide documents them as an accepted anomaly.
+  #0a4d3a`), which `styles/tokens.css` names as an accepted anomaly. The
+  styleguide has the style rules of the illustrations and a census of the
+  files.
 - **The pink rule holds.** Pink never sits bare on orange as a shape: in `04`
   and `05` the gust and whirlwind are ink-outlined, which is how the source
   files draw them; in `05` the spent pupils sit on deep green.

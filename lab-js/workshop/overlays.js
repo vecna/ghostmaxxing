@@ -22,7 +22,7 @@ export function paintLandmarks(canvas, points, video, mesh = false) {
    const x = mesh ? width : 1;
    const y = mesh ? height : 1;
    if (!mesh) {
-      ctx.strokeStyle = '#ffe7a8';
+      ctx.strokeStyle = '#fff1cf';
       ctx.lineWidth = radius;
       for (const [from, to] of CONTOURS) {
          if (!points[from]) continue;
@@ -33,7 +33,7 @@ export function paintLandmarks(canvas, points, video, mesh = false) {
          ctx.stroke();
       }
    }
-   ctx.fillStyle = mesh ? '#7fe3b0' : '#ffe7a8';
+   ctx.fillStyle = mesh ? '#86e2b2' : '#fff1cf';
    ctx.beginPath();
    for (const point of points) {
       ctx.moveTo(point.x * x + radius, point.y * y);

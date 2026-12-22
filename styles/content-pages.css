@@ -84,7 +84,7 @@
   color: var(--gm-text) !important;
   font-size: clamp(1.25rem, 1.2vw + 1rem, 2rem) !important;
   line-height: 1.16 !important;
-  font-weight: 650;
+  font-weight: 700;
 }
 
 .content-page__deck {

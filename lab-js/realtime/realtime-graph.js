@@ -230,18 +230,18 @@ export function createGraph(options) {
 
     const colors = {
       plotBg: token(canvasEl, '--rt-plot-bg', '#2c2318'),
-      trace: token(canvasEl, '--rt-trace', '#ffe7a8'),
-      thresholdLine: token(canvasEl, '--rt-threshold', '#f3c747'),
-      noise: token(canvasEl, '--rt-noise', '#7fe3b0'),
-      grid: token(canvasEl, '--rt-grid', 'rgba(255,231,168,0.08)'),
+      trace: token(canvasEl, '--rt-trace', '#fff1cf'),
+      thresholdLine: token(canvasEl, '--rt-threshold', '#f0c24a'),
+      noise: token(canvasEl, '--rt-noise', '#86e2b2'),
+      grid: token(canvasEl, '--rt-grid', 'rgba(255, 241, 207,0.08)'),
       gap: token(canvasEl, '--rt-gap', '#8a7b6a'),
       faint: token(canvasEl, '--rt-gap', '#8a7b6a'),
       applying: token(canvasEl, '--rt-phase-applying', 'rgba(242,106,27,0.13)'),
-      measuring: token(canvasEl, '--rt-phase-measuring', 'rgba(127,227,176,0.13)'),
+      measuring: token(canvasEl, '--rt-phase-measuring', 'rgba(134, 226, 178,0.13)'),
       eventApplying: token(canvasEl, '--rt-event-applying', '#f26a1b'),
-      eventMeasuring: token(canvasEl, '--rt-event-measuring', '#7fe3b0'),
+      eventMeasuring: token(canvasEl, '--rt-event-measuring', '#86e2b2'),
       outsideGuide: token(canvasEl, '--rt-quality-outside', 'rgba(242,106,27,0.22)'),
-      lighting: token(canvasEl, '--rt-quality-light', 'rgba(243,199,71,0.20)'),
+      lighting: token(canvasEl, '--rt-quality-light', 'rgba(240, 194, 74,0.20)'),
       noFace: token(canvasEl, '--rt-quality-no-face', 'rgba(138,123,106,0.24)'),
     };
 

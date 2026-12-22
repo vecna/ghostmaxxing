@@ -1039,7 +1039,7 @@ CSS = """/* ====================================================================
 .gen-hero__kicker {
   font-family: var(--mono);
   font-size: var(--t-meta);
-  font-weight: 600;
+  font-weight: 550;
   letter-spacing: var(--ls-meta);
   text-transform: uppercase;
   color: var(--gm-green-deep);
@@ -1112,7 +1112,7 @@ CSS = """/* ====================================================================
 .gen-year {
   font-family: var(--mono);
   font-size: 12.5px;
-  font-weight: 600;
+  font-weight: 550;
   letter-spacing: 0.06em;
   fill: var(--gm-green-deep);
 }
@@ -1158,7 +1158,7 @@ CSS = """/* ====================================================================
 }
 
 .gen-rowspan {
-  font-weight: 600;
+  font-weight: 550;
   letter-spacing: var(--ls-meta);
 }
 
@@ -1260,7 +1260,7 @@ CSS = """/* ====================================================================
   margin: 0 0 0.35rem;
   font-family: var(--mono);
   font-size: var(--t-meta);
-  font-weight: 600;
+  font-weight: 550;
   letter-spacing: var(--ls-meta);
   text-transform: uppercase;
   color: var(--gm-green-deep);
@@ -1310,7 +1310,7 @@ CSS = """/* ====================================================================
   margin: 0;
   font-family: var(--mono);
   font-size: var(--t-meta);
-  font-weight: 600;
+  font-weight: 550;
   letter-spacing: var(--ls-meta);
   text-transform: uppercase;
   color: var(--gm-green-deep);

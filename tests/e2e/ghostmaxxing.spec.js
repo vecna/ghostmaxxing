@@ -439,7 +439,7 @@ test.describe('Ghostmaxxing tool', () => {
       await expect(page.locator('#gx-reading-value')).toHaveText('0.30');
       await expect(page.locator('#gx-reading-state')).toHaveText('Recognised');
       await expect(page.locator('#gx-threshold')).toHaveText('0.60');
-      const red = await page.evaluate(() => getComputedStyle(document.body).getPropertyValue('--workshop-red').trim());
+      const red = await page.evaluate(() => getComputedStyle(document.body).getPropertyValue('--gm-tool-red').trim());
       expect(await reading.evaluate(element => getComputedStyle(element).getPropertyValue('--status').trim())).toBe(red);
       const border = () => page.locator('.gx-stage').evaluate(element => getComputedStyle(element, '::after').borderTopColor);
       expect(await border()).toBe('rgb(255, 139, 130)');

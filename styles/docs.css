@@ -27,7 +27,7 @@
   color: var(--gm-ink);
   font-family: var(--mono);
   font-size: var(--t-meta);
-  font-weight: 600;
+  font-weight: 550;
   letter-spacing: 0.05em;
   text-transform: uppercase;
 }
@@ -168,7 +168,7 @@
 .docs-step__number {
   font-family: var(--mono);
   font-size: var(--t-meta);
-  font-weight: 600;
+  font-weight: 550;
   letter-spacing: var(--ls-meta);
   text-transform: uppercase;
 }

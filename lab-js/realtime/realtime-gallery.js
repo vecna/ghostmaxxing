@@ -160,7 +160,7 @@ export function watermark(source, meta) {
   ctx.textAlign = 'left';
 
   const y = source.height + barHeight / 2;
-  ctx.fillStyle = '#ffe7a8';
+  ctx.fillStyle = '#fff1cf';
   ctx.fillText(detail, textX, y, availableWidth);
 
   return canvas;

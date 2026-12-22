@@ -20,9 +20,9 @@
    real, visible change to a page that was previously exempt. It is the price of
    having one palette, and it is the only page affected.
 
-   Nothing else may define a --gm-* value. styles/lab.css is the one deliberate
-   exception: the lab is a dark tool chrome with its own scoped, unprefixed
-   names (--ink, --panel, --fg) and is not part of the poster system.
+   Nothing else may define a --gm-* value. The dark tools have their colours
+   here too, in section 5 (--gm-tool-*). The old styles/lab.css, with its
+   unprefixed names (--ink, --panel, --fg), is removed.
 
    Layer: TOKENS. Depends on nothing. Import first, always.
    ========================================================================= */
@@ -51,13 +51,17 @@
   --gm-yellow: #f0c24a;
   --gm-cream: rgb(255, 241, 207);
 
-  /* Dazzle pink. RESERVED: only ever inside a lens, as wind, or as the logo
-     spiral. Contrast against --gm-bg is ~1.15:1 — never text, never on orange
-     without a cream or dark-green surface underneath. */
+  /* Dazzle pink. Two uses: the primary action (the CTA pill, with ink text
+     and a 2px ink border) and a highlight (a lens, the wind, the band of the
+     mark, the makeup in an illustration). Contrast against --gm-bg is
+     ~1.15:1: never text, never on orange without an ink edge or a cream or
+     dark-green surface underneath. */
   --gm-pink: #ff5f8f;
 
-  /* Soil under the camera field, and the ground the plume rises from. */
-  --gm-soil: #0a2b23;
+  /* Soil under the camera field, and the ground the plume rises from. It was
+     #0a2b23: a difference from --gm-green-deep that the eye does not see
+     (Delta E 1.9). Now it is the same colour. */
+  --gm-soil: var(--gm-green-deep);
 
   --gm-border: rgba(10, 10, 8, 0.26);
   --gm-border-strong: rgba(10, 10, 8, 0.55);
@@ -119,7 +123,10 @@
        --sans   everything else: body, nav, controls
        --mono   --t-meta only: years, tags, era labels, section numbers
 
-     Atkinson ships TWO weights, 400 and 700. Never ask for 500/600/650.
+     THREE weights in the CSS: 400, 550 and 700. Do not write 500, 600 or
+     650. No font file has the weight 550 now: the browser uses 700 for
+     Atkinson and Newsreader, and 600 for JetBrains Mono. A 550 file or a
+     variable font makes the middle weight visible without a CSS change.
 
      The fallback families ("Newsreader Fallback", "Atkinson Fallback") are
      metric-adjusted @font-face entries declared in styles/vendor/. They exist
@@ -156,4 +163,33 @@
      in pages.css at the 900px and 1700px breakpoints. */
   --camera-band-min-width: 2400px;
   --camera-band-height: clamp(10rem, 23vw, 21rem);
+
+
+  /* --- 5. Tools ----------------------------------------------------------
+     The dark surfaces of the camera tools: Makeup Lab, Makeup Inspector,
+     Ghostyle Showroom, Ghostyle Editor and Ghostyle Transfer. One palette
+     for all of them. Change a value here to change it in each tool.
+
+     Ground and text. */
+  --gm-tool-ground: #100d0a;
+  --gm-tool-panel: #1d1710;
+  --gm-tool-panel-raised: #2f271e;
+  --gm-tool-line: #705b41;
+  --gm-tool-hairline: rgba(255, 241, 207, 0.14);
+  --gm-tool-hairline-soft: rgba(255, 241, 207, 0.08);
+  --gm-tool-text: var(--gm-cream);
+  --gm-tool-muted: #c8b79d;
+  --gm-tool-faint: #837567;
+
+  /* The four colours of a result (docs/understand/#colours):
+       red     the distance is 0.60 or below: a match
+       yellow  above 0.60 and not above 0.65: near the match threshold
+       green   above 0.65: no match
+       grey    no face found: there is no distance
+     The tools also use them for other cues (focus ring, local operation).
+     The pass on each tool gives those cues their own names. */
+  --gm-tool-red: #ff8b82;
+  --gm-tool-yellow: var(--gm-yellow);
+  --gm-tool-green: #86e2b2;
+  --gm-tool-grey: #b7aa98;
 }

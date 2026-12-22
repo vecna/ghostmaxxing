@@ -90,7 +90,7 @@ export function createBaselineGuide({ canvasEl, videoEl, stageEl }) {
     const rightEye = RIGHT_EYE.map((index) => landmarks[index]);
     const nose = landmarks[30];
 
-    ctx.strokeStyle = getComputedStyle(canvasEl).getPropertyValue('--rt-guide').trim() || '#ffe7a8';
+    ctx.strokeStyle = getComputedStyle(canvasEl).getPropertyValue('--rt-guide').trim() || '#fff1cf';
     ctx.fillStyle = ctx.strokeStyle;
     ctx.lineWidth = 1.5;
     ctx.setLineDash([6, 5]);

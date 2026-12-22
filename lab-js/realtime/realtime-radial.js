@@ -105,7 +105,7 @@ export function createRadialGraph({ canvasEl, maxDelta = 0.15 }) {
     const centerX = width / 2;
     const centerY = height / 2;
     const radius = Math.max(4, Math.min(width, height) / 2 - 10);
-    const grid = css('--rt-grid', 'rgba(255,231,168,0.12)');
+    const grid = css('--rt-grid', 'rgba(255, 241, 207,0.12)');
 
     ctx.strokeStyle = grid;
     ctx.lineWidth = 1;
@@ -135,7 +135,7 @@ export function createRadialGraph({ canvasEl, maxDelta = 0.15 }) {
     if (live?.length) {
       const points = radialPoints(live, { centerX, centerY, radius, maxValue: maxDelta });
       path(points);
-      ctx.strokeStyle = css('--rt-radial-live', '#ffe7a8');
+      ctx.strokeStyle = css('--rt-radial-live', '#fff1cf');
       ctx.lineWidth = 1;
       ctx.stroke();
     }

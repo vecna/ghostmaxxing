@@ -217,6 +217,18 @@
                 <p>The shapes and the colours of the mark are constants at the top of the script. To change the logo, change a constant and run the script. Needs <code>npm ci</code> for the PNG files.</p>
                 <p>Changes: the SVG and PNG files in <code>images/logo/</code> (marks, small cuts, logotypes, icons), and <code>web-files/apple-touch-icon.png</code> and <code>web-files/favicon.ico</code>. The script prints four lines that <code>lab-js/realtime/realtime-gallery.js</code> must contain; copy them there if the small cut changed. Then run <code>node scripts-dev/build-social-cards.cjs --only generic</code>, because that card shows the mark.</p></article>
 
+              <article class="docs-maintenance-item" id="colour-inventory"><h3>colour-inventory.cjs</h3>
+                <p><code>node scripts-dev/colour-inventory.cjs [--write | --check | --json]</code>, or <code>npm run colours:inventory</code> and <code>npm run validate:colours</code>.</p>
+                <ul>
+                  <li>No option: print the number of colours of each tool and each group of files. It writes nothing.</li>
+                  <li><code>--write</code>: write <code>styles/colour-inventory.json</code> and the two generated sections of <code>visual-styleguide.html</code> (“Colours in each tool” and “Illustration census”).</li>
+                  <li><code>--check</code>: compare the two files with the repository. It writes nothing. The exit code is 1 if a file is not current.</li>
+                  <li><code>--json</code>: print the full inventory.</li>
+                </ul>
+                <p>The script reads each CSS, HTML, SVG and JavaScript file that Git tracks, without the third-party files. It extracts hexadecimal colours, <code>rgb()</code>, <code>hsl()</code>, colour names and custom properties. It follows the stylesheets, the scripts and the imports of each tool page to find the files of the tool. It compares each colour with the <code>--gm-*</code> tokens: the value of a token, near a token (Delta E 1976 of 10 or less), or no token. It lists each SVG illustration with the files that name it. It does not read the Ghostyle files or the raster images.</p>
+                <p>Run it with <code>--write</code> after a colour change or a new illustration. Then <code>git diff styles/colour-inventory.json</code> shows what changed. To add a tool, add its page to <code>GROUPS</code> at the top of the script.</p>
+                <p>Changes: <code>styles/colour-inventory.json</code> and <code>visual-styleguide.html</code>.</p></article>
+
               <article class="docs-maintenance-item" id="python-assets"><h3>build-illustrations.py, export-camera-icons.py</h3>
                 <p><code>python3 scripts-dev/&lt;script&gt;.py</code>. No options: the settings are in the source.</p>
                 <ul>

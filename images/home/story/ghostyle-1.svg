@@ -22,5 +22,5 @@
     <path d="M400,382 L389,472 C384,494 400,504 418,496"/>
     <path d="M344,586 C378,566 422,566 456,586 C422,610 378,610 344,586 Z"/>
   </g>
-  <text x="56" y="960" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="28" font-weight="600" letter-spacing="4" fill="#072e26">GHOSTYLE 1</text>
+  <text x="56" y="960" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="28" font-weight="550" letter-spacing="4" fill="#072e26">GHOSTYLE 1</text>
 </svg>

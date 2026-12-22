@@ -134,7 +134,6 @@ const NAMESPACES = {
       "styles/styles.css",
       "styles/tokens.css",
       "tutorials/brand-voice.md",
-      "tutorials/visual-direction.md",
       "package.json"
     ]
   },
@@ -273,7 +272,6 @@ const NAMESPACES = {
     outputPrefix: "C2P-copy",
     include: [
       "tutorials/brand-voice.md",
-      "tutorials/visual-direction.md",
       "docs-src/**/*.html",
       "docs-src/**/*.json",
       "docs-src/**/*.md",
@@ -302,7 +300,6 @@ const NAMESPACES = {
     ],
     required: [
       "tutorials/brand-voice.md",
-      "tutorials/visual-direction.md",
       "docs-src/README.md",
       "docs-src/en/pages.json",
       "JSDOC_index.md",

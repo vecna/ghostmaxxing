@@ -40,7 +40,7 @@ h1 { font-size: 20px; margin: 0 0 6px; }
 h2 { font-size: 16px; margin: 0 0 4px; }
 .sub { color: var(--muted); margin: 0 0 12px; max-width: 900px; }
 .facts { display: flex; flex-wrap: wrap; gap: 8px 22px; color: var(--muted); }
-.facts b { color: var(--text); font-weight: 600; }
+.facts b { color: var(--text); font-weight: 550; }
 .chip { display: inline-block; width: 14px; height: 14px; border-radius: 3px; vertical-align: -2px; border: 1px solid #0006; }
 .grid2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
 @media (max-width: 1000px) { .grid2 { grid-template-columns: 1fr; } }

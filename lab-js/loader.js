@@ -381,7 +381,7 @@ function drawTimeline(session) {
    for (const lane of Object.values(lanes)) {
       context.fillStyle = '#b8aa96';
       context.fillText(lane.label, 10, lane.top + lane.height / 2);
-      context.strokeStyle = 'rgba(255, 231, 168, 0.12)';
+      context.strokeStyle = 'rgba(255, 241, 207, 0.12)';
       context.strokeRect(left, lane.top, plotWidth, lane.height);
    }
    if (!session?.samples?.length) return;
@@ -393,7 +393,7 @@ function drawTimeline(session) {
    const threshold = session.baseline?.visualTriggerThreshold || 0.1;
    const driftMax = Math.max(0.1, threshold * 3, ...timelineSamples.map((sample) => sample.visualDrift || 0));
    context.lineWidth = 2;
-   context.strokeStyle = '#7fe3b0';
+   context.strokeStyle = '#86e2b2';
    context.beginPath();
    timelineSamples.forEach((sample, index) => {
       const px = x(sample.mediaTime);
@@ -405,7 +405,7 @@ function drawTimeline(session) {
    });
    context.stroke();
    for (const sample of timelineSamples) {
-      context.fillStyle = sample.comparable ? '#7fe3b0' : sample.facePresent ? '#f3c747' : '#756b60';
+      context.fillStyle = sample.comparable ? '#86e2b2' : sample.facePresent ? '#f0c24a' : '#756b60';
       const py = lanes.presence.top + (sample.comparable
          ? 7
          : sample.facePresent ? lanes.presence.height / 2 : lanes.presence.height - 7);
@@ -414,7 +414,7 @@ function drawTimeline(session) {
       context.fill();
    }
 
-   context.strokeStyle = '#f3c747';
+   context.strokeStyle = '#f0c24a';
    context.beginPath();
    let started = false;
    for (const sample of timelineSamples) {
@@ -433,7 +433,7 @@ function drawTimeline(session) {
    if (session.baseline) {
       const thresholdY = lanes.drift.top + lanes.drift.height
          - (session.baseline.visualTriggerThreshold / driftMax) * lanes.drift.height;
-      context.strokeStyle = 'rgba(243, 199, 71, 0.65)';
+      context.strokeStyle = 'rgba(240, 194, 74, 0.65)';
       context.setLineDash([4, 4]);
       context.beginPath();
       context.moveTo(left, thresholdY);
@@ -457,7 +457,7 @@ function drawTimeline(session) {
       .filter(Number.isFinite);
    const faceThreshold = session.config?.faceDistanceThreshold ?? 0.6;
    const faceMax = Math.max(0.8, faceThreshold * 1.25, ...numericFaceDistances.map((value) => value * 1.1));
-   context.fillStyle = '#ff8e72';
+   context.fillStyle = '#ff8b82';
    for (const entry of faceApiEntries) {
       const px = x(entry.mediaTime);
       if (Number.isFinite(entry.faceDistance)) {
@@ -467,7 +467,7 @@ function drawTimeline(session) {
          context.fill();
       } else {
          const py = lanes.face.top + 7;
-         context.strokeStyle = '#ff8e72';
+         context.strokeStyle = '#ff8b82';
          context.lineWidth = 1.6;
          context.beginPath();
          context.moveTo(px - 3, py - 3);
@@ -478,7 +478,7 @@ function drawTimeline(session) {
       }
    }
    const faceThresholdY = lanes.face.top + lanes.face.height - (faceThreshold / faceMax) * lanes.face.height;
-   context.strokeStyle = 'rgba(255, 142, 114, 0.7)';
+   context.strokeStyle = 'rgba(255, 139, 130, 0.7)';
    context.setLineDash([4, 4]);
    context.beginPath();
    context.moveTo(left, faceThresholdY);

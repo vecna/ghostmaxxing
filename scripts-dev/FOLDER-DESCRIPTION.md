@@ -24,6 +24,8 @@ Related-project generation lives beside its data in `projects/`, mirroring the e
 
 - `build-functional-docs.cjs` — builds the hand-authored, translatable functional documentation from `docs-src/en/`. It supplies shared public-site chrome and documentation navigation, writes the static pages under `docs/`. It does not generate the separate JSDoc reference under `docs/jsdoc/`.
 
+- `colour-inventory.cjs` — lists the colours that each tool and each group of files uses: hexadecimal values, `rgb()`, `hsl()`, colour names and custom properties, from each tracked CSS, HTML, SVG and JavaScript file. It follows the links of each tool page to find the files of the tool, compares each colour with the `--gm-*` tokens, and lists each SVG illustration with the files that name it. `--write` writes `styles/colour-inventory.json` and the two generated sections of `visual-styleguide.html`; `--check` compares them with the repository and writes nothing.
+
 - `build-logo.cjs` — writes all logo files from one geometry: the marks, small cuts, logotypes and icons in `images/logo/`, and `apple-touch-icon.png` and `favicon.ico` in `web-files/`. With `--check` it compares the SVG files and the mark of the Makeup Inspector capture watermark with the geometry and writes nothing.
 
 - `code2prompt.js` — generates filtered prompt bundles for AI tooling. It defines namespace-based include/exclude rules for design work, lab/runtime work, testing, copy review, repo map summaries, and a full snapshot safety-net export.

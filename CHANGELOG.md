@@ -2,6 +2,26 @@
 
 ## Unreleased
 
+- Visual styleguide 3.0.0: seven sections. The writing rules, the page text
+  rules, the preview rules and the hosting rules are removed from it: they are
+  in `tutorials/brand-voice.md` and `tutorials/seo.md`. The section about the
+  dark tools described `styles/lab.css`, which is removed; two generated
+  sections replace it, "Colours in each tool" and "Illustration census". The
+  guide has the style rules of the illustrations.
+- New script `scripts-dev/colour-inventory.cjs` (`npm run colours:inventory`,
+  `npm run validate:colours`). It writes `styles/colour-inventory.json` and
+  the generated sections of the styleguide.
+- The colours of the camera tools are tokens in `styles/tokens.css`, section 5
+  (`--gm-tool-*`). They replace the `--workshop-*` properties.
+- Makeup Inspector: its stylesheet used ten custom properties that had no
+  definition after `styles/lab.css` was removed. The page had an orange ground
+  and dark text on dark panels. It uses the tool tokens now.
+- Colours with a small difference are one colour: the creams are
+  `--gm-cream`, the yellows are `--gm-yellow`, the two light greens of the
+  tools are `#86e2b2`, and `--gm-soil` is `--gm-green-deep`.
+- Font weights: 400, 550 and 700 only. 500 is now 400, 600 is now 550 and 650
+  is now 700. Pink is the primary action and a highlight.
+
 - A Ghostyle is now a JSON file (`ghostyle/1`) with data only: shapes on the
   468 points of the MediaPipe face mesh, each point with an optional offset in
   thousandths of the UV map, and Canvas 2D fills, strokes and gradients. The
