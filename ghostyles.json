@@ -1,5 +1,8 @@
 [
   {"id": "fuzz-six-thin-lines-1058", "url": "ghostyles/fuzz-six-thin-lines-1058.json"},
   {"id": "fuzz-three-bands-opaque-1044", "url": "ghostyles/fuzz-three-bands-opaque-1044.json"},
-  {"id": "fuzz-six-thin-lines-1068", "url": "ghostyles/fuzz-six-thin-lines-1068.json"}
+  {"id": "fuzz-six-thin-lines-1068", "url": "ghostyles/fuzz-six-thin-lines-1068.json"},
+  {"id": "little-mouse", "url": "ghostyles/little-mouse.json"},
+  {"id": "panda", "url": "ghostyles/panda.json"},
+  {"id": "tiger", "url": "ghostyles/tiger.json"}
 ]
