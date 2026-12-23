@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- Follow project updates (`fediverse.html`) is not a beta page now. Each account
+  shows its three most recent posts, from `GET /api/fediverse`: **update the
+  backend**. Without it the page says that the posts did not load, and the rest
+  works.
+- Follow project updates: **Follow** opens the account on the Fediverse server
+  of the person. The page asks for the name of the server one time and keeps it
+  in the browser. It sends no request to that server. **Copy address** is for
+  the servers that do not have this function.
+- Follow project updates: the accounts that repeat or select posts are not on
+  the page. A new documentation page, Digest experiments
+  (`docs/develop/digest-experiments.html`), has their addresses and rules.
 - Ghostyle Editor: with **3D** on, the point near the pointer shows its number,
   and a click copies it for the JSON text. The points behind a turned face are
   ignored. The mesh does not show the points of the iris, which a Ghostyle

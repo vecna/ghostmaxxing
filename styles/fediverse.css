@@ -1,0 +1,235 @@
+/* ============================================================================
+   FEDIVERSE: the accounts of fediverse.html: recent posts, Follow, dialog.
+
+   Layer: PAGE. Load after styles.css, pages.css and content-pages.css.
+
+   The accounts are the rows of one cream panel with ink lines. The markup is
+   complete without JavaScript: pages-js/fediverse.js adds the posts, the copy
+   button and the dialog.
+   ========================================================================= */
+
+.fedi-server,
+.fedi-status {
+  margin-top: 1rem;
+}
+
+.fedi-status:empty {
+  display: none;
+}
+
+.fedi-server:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.fedi-accounts {
+  margin-top: 1.5rem;
+  border: 2px solid var(--gm-ink);
+  background: var(--gm-cream);
+}
+
+.fedi-account {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 1.5rem;
+  padding: 1.5rem;
+  scroll-margin-top: 1rem;
+}
+
+.fedi-account + .fedi-account {
+  border-top: 2px solid var(--gm-ink);
+}
+
+.fedi-account h3 {
+  margin-top: 0;
+}
+
+.fedi-account p {
+  margin-top: 0.6rem;
+  font-size: var(--t-body);
+}
+
+.fedi-account__address {
+  overflow-wrap: anywhere;
+}
+
+.fedi-account__address code {
+  font: 400 var(--t-small) / 1.4 var(--mono);
+  color: var(--gm-ink);
+}
+
+.fedi-account__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 0.9rem;
+  margin-top: 1rem;
+}
+
+/* The site header moves its button after the menu on a phone. Not here. */
+:is(.fedi-account, .fedi-dialog) .gm-site-cta {
+  order: 0;
+}
+
+.fedi-button {
+  padding: 0.6rem 0.8rem;
+  border: 2px solid var(--gm-ink);
+  border-radius: 0;
+  background: var(--gm-cream);
+  color: var(--gm-ink);
+  font: 700 var(--t-small) / 1.2 var(--sans);
+  cursor: pointer;
+}
+
+.fedi-button:hover {
+  background: var(--gm-ink);
+  color: var(--gm-cream);
+}
+
+.fedi-account p.fedi-account__count {
+  margin-top: 0;
+  color: var(--gm-muted);
+  font: 400 var(--t-meta) / 1.4 var(--mono);
+}
+
+/* --- Posts ---------------------------------------------------------------- */
+
+.fedi-posts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 0.6rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fedi-post {
+  display: grid;
+  gap: 0.4rem;
+  color: var(--gm-ink);
+  text-decoration: none;
+}
+
+.fedi-post__picture,
+.fedi-post__text {
+  box-sizing: border-box;
+  width: 100%;
+  aspect-ratio: 1;
+  border: 2px solid var(--gm-ink);
+}
+
+.fedi-post__picture {
+  display: block;
+  background: var(--gm-green-deep);
+  object-fit: cover;
+}
+
+/* A post without a picture: the title is in the square. */
+.fedi-post__text {
+  padding: 0.6rem;
+}
+
+.fedi-post__title {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+  font-size: var(--t-small);
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.fedi-post:hover .fedi-post__title {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.fedi-post__date {
+  color: var(--gm-muted);
+  font: 400 var(--t-meta) / 1.4 var(--mono);
+}
+
+/* --- Dialog --------------------------------------------------------------- */
+
+.fedi-dialog {
+  width: min(30rem, calc(100vw - 2rem));
+  padding: 1.5rem;
+  border: 2px solid var(--gm-ink);
+  background: var(--gm-cream);
+  color: var(--gm-text);
+}
+
+.fedi-dialog::backdrop {
+  background: color-mix(in srgb, var(--gm-ink) 73%, transparent);
+}
+
+.fedi-dialog h2 {
+  margin: 0;
+  color: var(--gm-ink);
+  font: 700 var(--t-h2) / var(--lh-heading) var(--serif);
+}
+
+.fedi-dialog p {
+  margin: 0.75rem 0 0;
+}
+
+.fedi-dialog label {
+  display: block;
+  margin-top: 1.25rem;
+  color: var(--gm-ink);
+  font-weight: 700;
+}
+
+.fedi-dialog input {
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: 0.4rem;
+  padding: 0.65rem 0.75rem;
+  border: 2px solid var(--gm-ink);
+  border-radius: 0;
+  background: transparent;
+  color: var(--gm-ink);
+  font: 400 1rem / 1.4 var(--mono);
+}
+
+.fedi-dialog input::placeholder {
+  color: var(--gm-muted);
+  opacity: 1;
+}
+
+.fedi-dialog__hint {
+  color: var(--gm-muted);
+  font-size: var(--t-small);
+}
+
+.fedi-dialog__error {
+  color: var(--gm-ink);
+  font-weight: 700;
+}
+
+.fedi-dialog .fedi-dialog__error:empty {
+  display: none;
+}
+
+.fedi-dialog__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+
+.fedi-dialog button.gm-site-cta {
+  font-family: var(--sans);
+  cursor: pointer;
+}
+
+@media (max-width: 760px) {
+  .fedi-account {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 1.1rem;
+  }
+}

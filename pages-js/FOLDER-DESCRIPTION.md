@@ -12,6 +12,8 @@ The scripts here are loaded directly by the HTML pages without a bundling step, 
 
 - `checks.js` — the face check section of the homepage. It reads the two groups of radio buttons (detection, matching), writes the state on the mark of `styles/face-check.css` with its `aria-label`, writes the sentence below the mark, and turns off the matching group when the two detections find no face. It has no number and no measurement. Without it the first state stays on the page.
 
+- `fediverse.js` — the accounts of `fediverse.html`. It gets the recent posts from `GET /api/fediverse` of the backend, copies an address, and makes the Follow buttons. A person follows from their own server, so the page asks one time for its name, keeps it in `localStorage` (`gm-fediverse-server`), and links each button to `/authorize_interaction` on that server. It sends no request to that server. Without it the addresses, the feeds and the instructions stay on the page.
+
 - `nav.js` — shared site navigation menu behavior for the "Know more" dropdown. It toggles the menu, handles outside clicks and Escape key dismissal, and closes the menu when focus leaves the nav.
 
 - `stamp.js` — genealogy stamp layout script. It bends caption text around a circular stamp or emblem by computing arc geometry, keeping the letters aligned with the icon, and re-laying out on resize or when web fonts finish loading.

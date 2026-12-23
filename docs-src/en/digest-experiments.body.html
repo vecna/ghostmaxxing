@@ -1,0 +1,77 @@
+      <section class="content-page__header-area gm-prose" aria-labelledby="page-title">
+        <span class="content-page__kicker">Develop · Fediverse</span>
+        <h1 id="page-title">Digest experiments</h1>
+        <p class="content-page__lead">Fediverse accounts that repeat or select the posts of <code>@ghostyles</code>.</p>
+        <p class="content-page__deck"><strong>The name of the account is its rule: the server reads the words of the name and selects the posts.</strong> A Ghostyle is a digital makeup pattern that you can try on your face. The four accounts that publish the posts are in <a href="/fediverse.html">Follow project updates</a>.</p>
+      </section>
+
+      <div class="docs-reader">
+        <article class="docs-article gm-prose">
+          <section id="purpose">
+            <h2>Purpose</h2>
+            <p>A person who follows <code>@ghostyles</code> gets each approved post. The experiment gives a choice of quantity: each account below has fewer posts and one public rule. No person selects the posts.</p>
+          </section>
+
+          <section id="digests">
+            <h2>Accounts that select one post</h2>
+            <p>A digest account quotes one post of <code>@ghostyles</code> for each period. The text of the quote gives the number of posts of the period and the rule. A post without a picture or a video is not in the selection.</p>
+            <table>
+              <thead><tr><th>Address</th><th>Rule</th><th>Feed</th></tr></thead>
+              <tbody>
+                <tr><td><code>@ghostyles-daily@ghostmaxxing.vecna.eu</code></td><td>One random post from the last 24 hours.</td><td><a href="/feed/ghostyles-daily.xml">RSS</a></td></tr>
+                <tr><td><code>@ghostyles-weekly@ghostmaxxing.vecna.eu</code></td><td>One random post from the last seven days.</td><td><a href="/feed/ghostyles-weekly.xml">RSS</a></td></tr>
+                <tr><td><code>@ghostyles-top-rated@ghostmaxxing.vecna.eu</code></td><td>The post of the last 24 hours with the most likes. If two posts have the same number of likes, the more recent one.</td><td><a href="/feed/ghostyles-top-rated.xml">RSS</a></td></tr>
+              </tbody>
+            </table>
+            <p>A period with no posts gives no digest. The server counts only the likes that other Fediverse servers send to it. After a stop, the server publishes one digest, not one for each period that it missed.</p>
+          </section>
+
+          <section id="filters">
+            <h2>Accounts that repeat one type of post</h2>
+            <p>A filter account repeats each approved post of its type at once.</p>
+            <table>
+              <thead><tr><th>Address</th><th>Rule</th><th>Feed</th></tr></thead>
+              <tbody>
+                <tr><td><code>@ghostyles-pictures@ghostmaxxing.vecna.eu</code></td><td>Each post of <code>@ghostyles</code> with a picture.</td><td><a href="/feed/ghostyles-pictures.xml">RSS</a></td></tr>
+                <tr><td><code>@ghostyles-video@ghostmaxxing.vecna.eu</code></td><td>Each post of <code>@ghostyles</code> with a video.</td><td><a href="/feed/ghostyles-video.xml">RSS</a></td></tr>
+              </tbody>
+            </table>
+          </section>
+
+          <section id="follow">
+            <h2>Follow one of these accounts</h2>
+            <p>Copy the address and <a href="/fediverse.html#by-hand">follow by hand</a>.</p>
+          </section>
+
+          <section id="names">
+            <h2>How a name becomes a rule</h2>
+            <p>The name starts with a source: <code>video</code>, <code>ghostyles</code>, <code>news</code> or <code>clipboard</code>. The words after it are the rule, with a hyphen between two words. They can be in any order. The server refuses a name with a word that is not in this table.</p>
+            <table>
+              <thead><tr><th>Word</th><th>Effect</th></tr></thead>
+              <tbody>
+                <tr><td><code>pictures</code>, <code>video</code></td><td>Only posts with this type of media. With no other word, the account repeats each post.</td></tr>
+                <tr><td><code>daily</code>, <code>weekly</code></td><td>The period: 24 hours or seven days. The default is 24 hours.</td></tr>
+                <tr><td><code>random</code>, <code>latest</code>, <code>top-rated</code></td><td>How the server selects the post. The default is random.</td></tr>
+                <tr><td><code>min10likes</code></td><td>Only posts with 10 likes or more. The number can change. The selection is then by likes.</td></tr>
+              </tbody>
+            </table>
+            <p>For example, <code>ghostyles-video-weekly</code> is one random video for each period of seven days. This name is an example: the account is not active.</p>
+            <p>The setting <code>GSTMXX_FILTERS</code> of the backend has the list of the active accounts. The code is in <a href="https://github.com/vecna/gstmxx-backend/blob/main/lib/digest.js"><code>lib/digest.js</code></a> in the backend repository.</p>
+          </section>
+
+          <nav class="docs-next" aria-label="Continue reading">
+            <a class="docs-link" href="/fediverse.html">&#8592; Follow project updates</a>
+          </nav>
+        </article>
+
+        <aside class="docs-toc">
+          <h2>On this page</h2>
+          <nav>
+            <a href="#purpose">Purpose</a>
+            <a href="#digests">Accounts that select</a>
+            <a href="#filters">Accounts that repeat</a>
+            <a href="#follow">Follow an account</a>
+            <a href="#names">Names and rules</a>
+          </nav>
+        </aside>
+      </div>
