@@ -31,3 +31,5 @@ These files are excluded from code2prompt because they are test implementation d
 `face-check.test.js` tests the face check of `lab-js/face-check.mjs` and `styles/face-check.css`: the approximate detection is done only when the standard detection finds no face, the state of the mark for each status, the sentence of each state in the three languages, and the rules of the style (no result colour in a square, no stripes in the circle, the result colours defined one time).
 
 `ghostyle-projector.test.js` tests the modules of the Ghostyle Projector prototype (`lab-js/ghostyle-projector/`): the homography fit and the removal of a bad pair, the grid of calibration dots, the search for a dot in two frames, and the picture of the projector with `@napi-rs/canvas` (mesh points, contours, black on the eyes, the mark of a held picture).
+
+`fediverse.test.js` tests `pages-js/fediverse.js`, the script of the Follow project updates page: the server name in the text that a person writes, the address of the Follow link, and the recent posts of an account.

@@ -21,4 +21,6 @@ camera baseline test opens the Makeup Lab to verify the shared ID and preview.
 `extension-popup.spec.js` loads the research browser extension in a real browser as an unpacked package: MediaPipe under the Manifest V3 content security policy, the capture of a tab, the selection of pictures, the request to a stand-in server and the delete request. The test copy has `<all_urls>` because a test cannot press the toolbar button that grants `activeTab`.
 `ghostyle-projector.spec.js` exercises the Ghostyle Projector prototype with the fake camera: the calibration of the simulated projector, the mesh points on the camera image, the Space key, the projector window, and a calibration that finds no dot.
 
+`fediverse.spec.js` exercises the Follow project updates page with a stand-in for `GET /api/fediverse`: the recent posts, the question for the server, the Follow links to that server, the copy of an address, and the page without the backend and without JavaScript.
+
 `tool-bar.spec.js` checks that the seven tools have the same bar and no link to a different tool.

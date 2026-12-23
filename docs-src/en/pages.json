@@ -151,6 +151,13 @@
     "section": "develop"
   },
   {
+    "source": "digest-experiments.body.html",
+    "output": "docs/develop/digest-experiments.html",
+    "title": "Digest experiments",
+    "description": "Fediverse accounts that repeat or select the posts of @ghostyles, and how the name of each account is its rule.",
+    "section": "develop"
+  },
+  {
     "source": "maintain.body.html",
     "output": "docs/maintain/index.html",
     "title": "Maintain",

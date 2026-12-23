@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Follow project updates</title>
     <meta name="description"
-      content="Follow approved Ghostmaxxing clips, documented Ghostyles and project news from a Fediverse account or by RSS." />
+      content="See the latest posts of the Ghostmaxxing accounts: new Ghostyles, approved clips and project news. Follow them from your Fediverse server or by RSS." />
     <link rel="canonical" href="https://ghostmaxxing.vecna.eu/fediverse.html" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="theme-color" content="#0a0a08" />
@@ -16,7 +16,7 @@
 
     <meta property="og:title" content="Follow project updates" />
     <meta property="og:description"
-      content="Follow approved Ghostmaxxing clips, documented Ghostyles and project news from a Fediverse account or by RSS." />
+      content="See the latest posts of the Ghostmaxxing accounts: new Ghostyles, approved clips and project news. Follow them from your Fediverse server or by RSS." />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://ghostmaxxing.vecna.eu/fediverse.html" />
     <meta property="og:image" content="https://ghostmaxxing.vecna.eu/images/social/ghostmaxxing-generic.jpg" />
@@ -27,7 +27,7 @@
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Follow project updates" />
     <meta name="twitter:description"
-      content="Follow approved Ghostmaxxing clips, documented Ghostyles and project news from a Fediverse account or by RSS." />
+      content="See the latest posts of the Ghostmaxxing accounts: new Ghostyles, approved clips and project news. Follow them from your Fediverse server or by RSS." />
     <meta name="twitter:image" content="https://ghostmaxxing.vecna.eu/images/social/ghostmaxxing-generic.jpg" />
     <meta name="twitter:image:alt" content="Ghostmaxxing: test face-recognition camouflage in your browser." />
     <script type="application/ld+json">
@@ -37,7 +37,7 @@
       "@id": "https://ghostmaxxing.vecna.eu/fediverse.html#webpage",
       "url": "https://ghostmaxxing.vecna.eu/fediverse.html",
       "name": "Follow project updates",
-      "description": "Follow approved Ghostmaxxing clips, documented Ghostyles and project news from a Fediverse account or by RSS.",
+      "description": "See the latest posts of the Ghostmaxxing accounts: new Ghostyles, approved clips and project news. Follow them from your Fediverse server or by RSS.",
       "author": {
         "@type": "Person",
         "@id": "https://me.vecna.eu/#vecna",
@@ -53,42 +53,15 @@
     <link rel="stylesheet" href="/styles/styles.css" />
     <link rel="stylesheet" href="/styles/pages.css" />
     <link rel="stylesheet" href="/styles/content-pages.css" />
-    <link rel="stylesheet" href="/styles/beta-notice.css" />
+    <link rel="stylesheet" href="/styles/fediverse.css" />
+    <link rel="alternate" type="application/rss+xml" title="Ghostmaxxing: all posts" href="/feed/all.xml" />
+    <link rel="alternate" type="application/rss+xml" title="Ghostmaxxing: Ghostyles" href="/feed/ghostyles.xml" />
+    <link rel="alternate" type="application/rss+xml" title="Ghostmaxxing: video" href="/feed/video.xml" />
+    <link rel="alternate" type="application/rss+xml" title="Ghostmaxxing: news" href="/feed/news.xml" />
+    <link rel="alternate" type="application/rss+xml" title="Ghostmaxxing: clipboard" href="/feed/clipboard.xml" />
   </head>
 
   <body>
-
-    <div class="gm-beta" id="gmBeta" role="dialog" aria-modal="true" aria-labelledby="gmBetaTitle">
-      <div class="gm-beta__tape">
-        <h1 class="gm-beta__title" id="gmBetaTitle">This page is beta
-          <small>Still in development &middot; content may change</small>
-        </h1>
-      </div>
-      <button class="gm-beta__close" type="button" aria-label="Close the beta notice and continue to the page">
-        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-          <path d="M4 4 20 20 M20 4 4 20" />
-        </svg>
-      </button>
-      <p class="gm-beta__hint" aria-hidden="true">Continue anyway</p>
-    </div>
-    <script>
-      (function () {
-        var el = document.getElementById('gmBeta');
-        var KEY = 'gm-beta:' + window.location.pathname;
-        var dismissed = false;
-        try { dismissed = sessionStorage.getItem(KEY) === '1'; } catch (e) {}
-        if (dismissed) { el.remove(); return; }
-        function close() {
-          try { sessionStorage.setItem(KEY, '1'); } catch (e) {}
-          el.remove();
-          document.removeEventListener('keydown', onKey);
-        }
-        function onKey(e) { if (e.key === 'Escape') close(); }
-        el.querySelector('.gm-beta__close').addEventListener('click', close);
-        document.addEventListener('keydown', onKey);
-        el.querySelector('.gm-beta__close').focus({ preventScroll: true });
-      })();
-    </script>
 
     <!-- Static navigation; keep generator copies in sync. -->
     <!-- NAVIGATION: intentionally duplicated in pages and generators. See /docs/maintain/#navigation (docs-src/en/maintain.body.html). -->
@@ -150,162 +123,143 @@
             <span class="content-page__kicker">project updates</span>
             <h1>Follow project updates</h1>
             <p class="content-page__lead">
-              <strong>Ghostmaxxing publishes approved clips, documented
-              Ghostyles and project news on the Fediverse.</strong> Follow
-              them from Mastodon or from another Fediverse service, or read
+              <strong>Ghostmaxxing publishes new Ghostyles, approved clips and
+              project news on the Fediverse.</strong>
+            </p>
+            <p>
+              A Ghostyle is a digital makeup pattern that you can try on your
+              face. Follow the accounts from your own Fediverse server, or read
               them by RSS.
             </p>
 
             <section id="feeds">
               <h2>Accounts to follow</h2>
               <p>
-                Each account publishes one type of post.
+                Each account publishes one type of post. You see its three most
+                recent posts here.
               </p>
-
-              <ul>
-                <li>
-                  <code>@video@ghostmaxxing.vecna.eu</code>:
-                  approved videos of real makeup from Makeup Lab.
-                  <a href="/feed/video.xml">RSS</a>
-                </li>
-                <li>
-                  <code>@ghostyles@ghostmaxxing.vecna.eu</code>:
-                  each new Ghostyle that a reviewer accepted, with a picture of the pattern and a link to try it, and approved videos from Ghostyle Editor.
-                  <a href="/feed/ghostyles.xml">RSS</a>
-                </li>
-                <li>
-                  <code>@clipboard@ghostmaxxing.vecna.eu</code>:
-                  approved still images and screenshots from the lab.
-                  <a href="/feed/clipboard.xml">RSS</a>
-                </li>
-                <li>
-                  <code>@news@ghostmaxxing.vecna.eu</code>:
-                  project news.
-                  <a href="/feed/news.xml">RSS</a>
-                </li>
-              </ul>
-
-              <h3>Accounts that select posts</h3>
-              <p>
-                These accounts repeat a part of the posts of
-                <code>@ghostyles</code>. Each account has one rule, and the
-                rule is public. Follow the account that has the quantity of
-                posts that you want.
+              <p class="fedi-server" id="fedi-server" hidden>
+                <span>Follow opens the account on <code id="fedi-server-name"></code>.</span>
+                <button class="fedi-button" type="button" id="fedi-server-change">Change server</button>
+                <button class="fedi-button" type="button" id="fedi-server-forget">Forget server</button>
               </p>
-              <ul>
-                <li>
-                  <code>@ghostyles-pictures@ghostmaxxing.vecna.eu</code>:
-                  each approved Ghostyle picture.
-                  <a href="/feed/ghostyles-pictures.xml">RSS</a>
-                </li>
-                <li>
-                  <code>@ghostyles-video@ghostmaxxing.vecna.eu</code>:
-                  each approved Ghostyle video.
-                  <a href="/feed/ghostyles-video.xml">RSS</a>
-                </li>
-                <li>
-                  <code>@ghostyles-daily@ghostmaxxing.vecna.eu</code>:
-                  one random post from the last 24 hours.
-                  <a href="/feed/ghostyles-daily.xml">RSS</a>
-                </li>
-                <li>
-                  <code>@ghostyles-weekly@ghostmaxxing.vecna.eu</code>:
-                  one random post from the last seven days.
-                  <a href="/feed/ghostyles-weekly.xml">RSS</a>
-                </li>
-                <li>
-                  <code>@ghostyles-top-rated@ghostmaxxing.vecna.eu</code>:
-                  the post with the most likes in the last 24 hours. With no
-                  likes, it is the most recent post.
-                  <a href="/feed/ghostyles-top-rated.xml">RSS</a>
-                </li>
-              </ul>
+              <p class="fedi-status" id="fedi-status" role="status"></p>
+
+              <div class="fedi-accounts">
+                <article class="fedi-account" id="ghostyles" data-handle="ghostyles">
+                  <div class="fedi-account__about">
+                    <h3>Ghostyles</h3>
+                    <p class="fedi-account__address"><code>@ghostyles@ghostmaxxing.vecna.eu</code></p>
+                    <p>Each new Ghostyle that a reviewer accepted, with a
+                      picture of the pattern and a link to try it. Also
+                      approved clips from Ghostyle Editor.</p>
+                    <div class="fedi-account__actions">
+                      <a class="gm-site-cta" href="#follow" data-follow>Follow @ghostyles</a>
+                      <button class="fedi-button" type="button" data-copy hidden>Copy address</button>
+                      <a href="/feed/ghostyles.xml">RSS</a>
+                    </div>
+                  </div>
+                  <div class="fedi-account__posts" data-posts></div>
+                </article>
+                <article class="fedi-account" id="video" data-handle="video">
+                  <div class="fedi-account__about">
+                    <h3>Video</h3>
+                    <p class="fedi-account__address"><code>@video@ghostmaxxing.vecna.eu</code></p>
+                    <p>Approved clips of real makeup from Makeup Lab.</p>
+                    <div class="fedi-account__actions">
+                      <a class="gm-site-cta" href="#follow" data-follow>Follow @video</a>
+                      <button class="fedi-button" type="button" data-copy hidden>Copy address</button>
+                      <a href="/feed/video.xml">RSS</a>
+                    </div>
+                  </div>
+                  <div class="fedi-account__posts" data-posts></div>
+                </article>
+                <article class="fedi-account" id="news" data-handle="news">
+                  <div class="fedi-account__about">
+                    <h3>News</h3>
+                    <p class="fedi-account__address"><code>@news@ghostmaxxing.vecna.eu</code></p>
+                    <p>News of the project.</p>
+                    <div class="fedi-account__actions">
+                      <a class="gm-site-cta" href="#follow" data-follow>Follow @news</a>
+                      <button class="fedi-button" type="button" data-copy hidden>Copy address</button>
+                      <a href="/feed/news.xml">RSS</a>
+                    </div>
+                  </div>
+                  <div class="fedi-account__posts" data-posts></div>
+                </article>
+                <article class="fedi-account" id="clipboard" data-handle="clipboard">
+                  <div class="fedi-account__about">
+                    <h3>Clipboard</h3>
+                    <p class="fedi-account__address"><code>@clipboard@ghostmaxxing.vecna.eu</code></p>
+                    <p>Pictures and screenshots from the tools.</p>
+                    <div class="fedi-account__actions">
+                      <a class="gm-site-cta" href="#follow" data-follow>Follow @clipboard</a>
+                      <button class="fedi-button" type="button" data-copy hidden>Copy address</button>
+                      <a href="/feed/clipboard.xml">RSS</a>
+                    </div>
+                  </div>
+                  <div class="fedi-account__posts" data-posts></div>
+                </article>
+              </div>
             </section>
 
             <section id="follow">
-              <h2>How to follow an account</h2>
+              <h2>How to follow</h2>
+              <h3>With the button</h3>
               <ol>
-                <li>Open the search field in Mastodon or in another Fediverse
-                  app.</li>
-                <li>Paste one complete address from the lists above.</li>
-                <li>
-                  Check that the account is on
-                  <code>ghostmaxxing.vecna.eu</code>. Then select Follow.
-                </li>
+                <li>Press <strong>Follow</strong> beside an account.</li>
+                <li>Write the name of the server where you have your account.
+                  The page asks for it one time.</li>
+                <li>Your server opens the Ghostmaxxing account. Press Follow
+                  there.</li>
               </ol>
-            </section>
-
-            <section id="rss">
-              <h2>Follow by RSS</h2>
               <p>
-                An RSS reader needs no account. Use the
-                <a href="/feed/all.xml">combined feed</a> or the feed of one
-                account. The address of a feed is
-                <code>/feed/&lt;handle&gt;.xml</code>.
+                The button opens a page that Mastodon, Misskey, Pixelfed and
+                Friendica servers have. If your server does not have it, follow
+                by hand.
+              </p>
+              <h3 id="by-hand">By hand</h3>
+              <ol>
+                <li>Copy the address of an account.</li>
+                <li>Paste it in the search field of your Fediverse app.</li>
+                <li>Check that the account is on
+                  <code>ghostmaxxing.vecna.eu</code>. Then press Follow.</li>
+              </ol>
+              <h3 id="rss">By RSS</h3>
+              <p>
+                An RSS reader needs no account. Each account has its feed. The
+                <a href="/feed/all.xml">combined feed</a> has the posts of the
+                four accounts.
               </p>
             </section>
 
-            <section id="control">
-              <h2>Who sends what</h2>
-              <p>
-                No person has an account on Ghostmaxxing. Three groups of
-                people have a relation with these accounts.
-              </p>
-              <h3>People who follow</h3>
-              <p>
-                A person follows from an account on another Fediverse server.
-                The Ghostmaxxing server keeps the address of that account,
-                because it sends each new post to it. An RSS reader sends no
-                account address.
-              </p>
-              <h3>People who publish a clip</h3>
-              <p>
-                A clip goes to these accounts after two steps. Its author
-                sends it for moderation with a consent box. Then a moderator
-                approves it. The post has no name and no account of its
-                author.
-                <a href="/data-protection.html#uploads">Data protection</a>
-                gives the data that the server receives and the way to
-                delete a clip.
-              </p>
-              <p>
-                A moderator approves a clip for publication. The approval
-                does not say that the makeup works. A result is true for its
-                test conditions.
-              </p>
-              <h3>People who help the research</h3>
-              <p>
-                The summaries of the Ghostyle Fuzzer and the pictures of
-                faces for the research do not go to the Fediverse.
-                <a href="/data-protection.html#fuzzer">Data protection</a>
-                describes them.
-              </p>
+            <section id="data">
+              <h2>What the servers know</h2>
+              <ul>
+                <li>Your browser keeps the name of your server. It does not send
+                  it to Ghostmaxxing.</li>
+                <li>When you follow an account, the Ghostmaxxing server keeps the
+                  address of your account, because it sends each new post to it.
+                  The list of followers is public.</li>
+                <li>An RSS reader sends no account address.</li>
+              </ul>
             </section>
 
             <section id="publish">
-              <h2>Publish a clip from the lab</h2>
-              <ol>
-                <li>
-                  Record a clip in Makeup Lab or in Ghostyle Editor. The clip
-                  stays in your browser.
-                </li>
-                <li>
-                  Look at the clip. Read the consent text and select the
-                  consent box.
-                </li>
-                <li>
-                  Press <strong>Submit to moderation</strong>.
-                </li>
-                <li>
-                  Keep the receipt that the tool gives you. It has a private
-                  delete token: use it to delete the clip, before or after
-                  publication.
-                </li>
-              </ol>
+              <h2>Send a clip or a Ghostyle</h2>
+              <ul>
+                <li>A clip: record it in <a href="/lab.html">Makeup Lab</a> or in
+                  <a href="/ghostyle-player.html">Ghostyle Editor</a>, then give
+                  your consent. A moderator approves it before publication.</li>
+                <li>A Ghostyle: make it in
+                  <a href="/ghostyle-showroom.html">Ghostyle Showroom</a> or in
+                  Ghostyle Editor. A reviewer accepts it before publication.</li>
+              </ul>
               <p>
-                A moderator looks at the clip. An approved clip becomes a
-                public post on the website, in the RSS feeds and on the
-                Fediverse.
+                The post has no name and no account of its author. The approval
+                does not say that the makeup works.
+                <a href="/data-protection.html#uploads">Data protection</a> tells
+                what the server receives and how to delete a clip.
               </p>
             </section>
 
@@ -313,10 +267,8 @@
               <h2>New to the Fediverse</h2>
               <p>
                 The Fediverse is a network of independent servers. An account
-                on one server can follow an account on another server.
-                Ghostmaxxing has its own server for its accounts. You need an
-                account on one Fediverse server, not on the Ghostmaxxing
-                server.
+                on one server can follow an account on another server. You need
+                an account on one Fediverse server, not on Ghostmaxxing.
               </p>
               <div class="resource-grid">
                 <a class="resource-card" href="https://fediverse.info/"
@@ -346,6 +298,16 @@
               </div>
             </section>
 
+            <section id="digests">
+              <h2>Digest experiments</h2>
+              <p>
+                Other accounts repeat or select the posts of
+                <code>@ghostyles</code> with a public rule. They are an
+                experiment.
+                <a href="/docs/develop/digest-experiments.html">Read about the digest experiments</a>.
+              </p>
+            </section>
+
           </article>
 
           <aside class="content-page__aside">
@@ -353,15 +315,38 @@
             <nav aria-label="Page sections">
               <a href="#feeds">Accounts to follow</a>
               <a href="#follow">How to follow</a>
-              <a href="#rss">Follow by RSS</a>
-              <a href="#control">Who sends what</a>
-              <a href="#publish">Publish a clip</a>
+              <a href="#data">What the servers know</a>
+              <a href="#publish">Send a clip or a Ghostyle</a>
               <a href="#new">New to the Fediverse</a>
+              <a href="#digests">Digest experiments</a>
             </nav>
           </aside>
         </div>
       </div>
     </main>
+
+    <dialog class="fedi-dialog" id="fedi-dialog" aria-labelledby="fedi-dialog-title">
+      <form id="fedi-form" novalidate>
+        <h2 id="fedi-dialog-title">Where is your account?</h2>
+        <p>
+          Your server opens the Ghostmaxxing account in a new tab. You confirm
+          the follow there.
+        </p>
+        <label for="fedi-input">Name of your Fediverse server</label>
+        <input id="fedi-input" name="server" type="text" inputmode="url" autocomplete="off"
+          autocapitalize="none" spellcheck="false" placeholder="mastodon.social"
+          aria-describedby="fedi-hint fedi-error" />
+        <p class="fedi-dialog__hint" id="fedi-hint">
+          You can also write your full address. This browser keeps only the name
+          of the server.
+        </p>
+        <p class="fedi-dialog__error" id="fedi-error" role="alert"></p>
+        <div class="fedi-dialog__actions">
+          <button class="gm-site-cta" type="submit" id="fedi-submit">Open my server</button>
+          <button class="fedi-button" type="button" id="fedi-cancel">Cancel</button>
+        </div>
+      </form>
+    </dialog>
 
     <!-- Static footer; keep generator copies in sync. -->
     <!-- FOOTER: intentionally duplicated; update the generator copies too. -->
@@ -411,6 +396,7 @@
 </footer>
 
     <script src="/pages-js/nav.js" defer></script>
+    <script type="module" src="/pages-js/fediverse.js"></script>
   </body>
 
 </html>

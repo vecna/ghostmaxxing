@@ -60,6 +60,9 @@ These files are linked directly by HTML pages and provide page layout or unique 
 - `content-pages.css` — shared content-page styling for long-form editorial pages and generated reference pages.
   - Included by: `report.html`, `references/index.html`, `references/templates/references.template.html`, `workshops.html`
 
+- `fediverse.css` — the accounts of the Follow project updates page: one cream panel with a row for each account, its recent posts, and the dialog that asks for the server.
+  - Included by: `fediverse.html`
+
 - `workshop.css` — Makeup Lab camera, recognition history, and face archive. Its colours are the `--gm-tool-*` tokens.
 - `ghostyle-player.css` — Player camera, editor, brush, colour buttons, and upload dialog, with shared styling used by Transfer.
 - `reading-meter.css` — the reading of Ghostyle Showroom and Ghostyle Editor: the meter, the ring of the clean reading, the directions. `lab-js/ghostmaxxing/meter.js` writes it.
