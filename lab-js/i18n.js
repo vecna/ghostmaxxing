@@ -480,9 +480,34 @@ export const messages = {
       pt: "Pincel",
    },
    player_color: {
-      en: "Color",
-      it: "Colore",
-      pt: "Cor",
+      en: "Brush colour",
+      it: "Colore del pennello",
+      pt: "Cor do pincel",
+   },
+   player_colours: {
+      en: "Ghostyle colours",
+      it: "Colori del Ghostyle",
+      pt: "Cores do Ghostyle",
+   },
+   player_colour_label: {
+      en: "Colour {n}: {colour}",
+      it: "Colore {n}: {colour}",
+      pt: "Cor {n}: {colour}",
+   },
+   player_same_shapes: {
+      en: "The shapes did not change. “generator” only tells the origin of the Ghostyle. The colours are in “fill” and “stroke”.",
+      it: "Le forme non sono cambiate. “generator” indica solo l’origine del Ghostyle. I colori sono in “fill” e “stroke”.",
+      pt: "As formas não mudaram. “generator” só indica a origem do Ghostyle. As cores estão em “fill” e “stroke”.",
+   },
+   player_new: {
+      en: "New Ghostyle: {name}. Upload it when it is ready.",
+      it: "Nuovo Ghostyle: {name}. Caricalo quando è pronto.",
+      pt: "Novo Ghostyle: {name}. Envie-o quando estiver pronto.",
+   },
+   player_id_in_use: {
+      en: "The list has a Ghostyle with the id {name}. Write another id.",
+      it: "Nell’elenco c’è già un Ghostyle con id {name}. Scrivi un altro id.",
+      pt: "A lista já tem um Ghostyle com o id {name}. Escreva outro id.",
    },
    player_size: {
       en: "Size",
@@ -510,9 +535,109 @@ export const messages = {
       pt: "Converter em JSON",
    },
    player_clips: {
-      en: "Clips",
-      it: "Clip",
-      pt: "Clipes",
+      en: "Video",
+      it: "Video",
+      pt: "Vídeo",
+   },
+   player_upload_video: {
+      en: "Upload video",
+      it: "Carica video",
+      pt: "Enviar vídeo",
+   },
+   player_discard_video: {
+      en: "Discard video",
+      it: "Cestina video",
+      pt: "Descartar vídeo",
+   },
+   player_receipts: {
+      en: "Video receipts",
+      it: "Ricevute dei video",
+      pt: "Recibos dos vídeos",
+   },
+   player_upload: {
+      en: "Upload new Ghostyle",
+      it: "Carica nuovo Ghostyle",
+      pt: "Enviar novo Ghostyle",
+   },
+   player_upload_nothing: {
+      en: "There is no new Ghostyle yet. Draw with the brush, change a colour or edit the JSON.",
+      it: "Non c’è ancora un nuovo Ghostyle. Disegna con il pennello, cambia un colore o modifica il JSON.",
+      pt: "Ainda não há um novo Ghostyle. Desenhe com o pincel, mude uma cor ou edite o JSON.",
+   },
+   player_upload_again: {
+      en: "You already sent this Ghostyle. Change it to make a new one.",
+      it: "Hai già inviato questo Ghostyle. Modificalo per farne uno nuovo.",
+      pt: "Você já enviou este Ghostyle. Mude-o para fazer um novo.",
+   },
+   player_upload_invalid: {
+      en: "The JSON has a problem. Correct it, then upload the Ghostyle.",
+      it: "Il JSON ha un problema. Correggilo, poi carica il Ghostyle.",
+      pt: "O JSON tem um problema. Corrija-o e depois envie o Ghostyle.",
+   },
+   player_upload_id: {
+      en: "Id",
+      it: "Id",
+      pt: "Id",
+   },
+   player_upload_shapes: {
+      en: "Shapes",
+      it: "Forme",
+      pt: "Formas",
+   },
+   player_upload_size: {
+      en: "Size",
+      it: "Peso",
+      pt: "Tamanho",
+   },
+   player_upload_content: {
+      en: "The server gets this Ghostyle file only: no picture and no data of your face.",
+      it: "Il server riceve solo questo file Ghostyle: nessuna immagine e nessun dato del tuo volto.",
+      pt: "O servidor recebe só este arquivo Ghostyle: nenhuma imagem e nenhum dado do seu rosto.",
+   },
+   player_upload_review: {
+      en: "A person examines it. If it is accepted, everyone can use it in Ghostyle Showroom, and @ghostyles@ghostmaxxing.vecna.eu announces it on the Fediverse. You cannot delete it from here after you send it.",
+      it: "Una persona lo esamina. Se è accettato, tutti possono usarlo in Ghostyle Showroom e @ghostyles@ghostmaxxing.vecna.eu lo annuncia sul Fediverso. Dopo l’invio non puoi cancellarlo da qui.",
+      pt: "Uma pessoa o examina. Se for aceito, todos podem usá-lo no Ghostyle Showroom e @ghostyles@ghostmaxxing.vecna.eu o anuncia no Fediverso. Depois do envio, você não pode excluí-lo daqui.",
+   },
+   player_upload_send: {
+      en: "Send for a review",
+      it: "Invia per la revisione",
+      pt: "Enviar para revisão",
+   },
+   player_upload_sent: {
+      en: "Sent for a review: {name}. It is not public yet.",
+      it: "Inviato per la revisione: {name}. Non è ancora pubblico.",
+      pt: "Enviado para revisão: {name}. Ainda não é público.",
+   },
+   player_assist: {
+      en: "Help for makeup",
+      it: "Aiuto per il trucco",
+      pt: "Ajuda para a maquiagem",
+   },
+   player_measure: {
+      en: "Start reading",
+      it: "Avvia la lettura",
+      pt: "Iniciar leitura",
+   },
+   player_measure_again: {
+      en: "New baseline",
+      it: "Nuovo riferimento",
+      pt: "Nova referência",
+   },
+   player_measure_cancel: {
+      en: "Cancel",
+      it: "Annulla",
+      pt: "Cancelar",
+   },
+   player_measure_loading: {
+      en: "Loading the recognition model…",
+      it: "Caricamento del modello di riconoscimento…",
+      pt: "Carregando o modelo de reconhecimento…",
+   },
+   player_measure_error: {
+      en: "The recognition model could not be loaded.",
+      it: "Impossibile caricare il modello di riconoscimento.",
+      pt: "Não foi possível carregar o modelo de reconhecimento.",
    },
    player_record: {
       en: "Record 2s",

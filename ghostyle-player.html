@@ -25,9 +25,10 @@
   <link rel="apple-touch-icon" href="/images/logo/favicon-180.png">
   <link rel="stylesheet" href="/styles/styles.css">
   <link rel="stylesheet" href="/styles/ghostyle-player.css">
+  <link rel="stylesheet" href="/styles/reading-meter.css">
 </head>
 <body class="gm-tool-page--lab player-page">
-  <main class="player" id="player">
+  <main class="player gm-status" id="player" data-status="empty" data-reading="off">
     <header class="tool-bar">
       <a class="tool-bar__home" href="/" aria-label="Home" data-i18n-aria-label="lab_home">
         <img src="/images/logo/mark-small-ondark.svg" width="22" height="22" alt="">
@@ -44,6 +45,19 @@
 
     <div class="player-workspace">
       <div id="viewer" class="player-stage">
+        <div class="player-reading">
+          <div id="gx-reading" class="gx-meter" data-status="empty" role="group" aria-label="Recognition reading" data-i18n-aria-label="gx_reading_label">
+            <span class="gx-meter__bar" aria-hidden="true"><span class="gx-meter__dot"></span></span>
+            <span class="gx-meter__reading"><b id="gx-reading-value">—</b> <span class="gx-meter__threshold">/ <a id="gx-threshold" href="/docs/understand/#colours">0.60</a></span></span>
+            <span id="gx-reading-state" class="gx-meter__verdict" role="status" data-i18n="gx_state_empty">No baseline yet</span>
+            <span class="gx-meter__paint" title="Part of the face with paint" data-i18n-title="gx_paint_title"><span data-i18n="gx_paint_label">Paint</span> <b id="gx-paint">—</b></span>
+          </div>
+          <div class="player-reading__actions" role="group" aria-label="Help for makeup" data-i18n-aria-label="player_assist">
+            <button id="player-measure" type="button" disabled data-i18n="player_measure">Start reading</button>
+            <button id="player-makeup" type="button" aria-pressed="false" disabled data-i18n="gx_dock_makeup">Makeup</button>
+          </div>
+          <p id="gx-mode" class="player-reading__mode" hidden data-i18n="gx_mode_makeup">Makeup mode: reading your real face</p>
+        </div>
         <div class="player-camera">
           <div class="player-picture">
             <video id="video" autoplay muted playsinline></video>
@@ -51,6 +65,27 @@
             <canvas id="landmarks-3d" aria-hidden="true" hidden></canvas>
             <canvas id="landmarks-2d" aria-hidden="true" hidden></canvas>
             <canvas id="brush-layer" aria-hidden="true"></canvas>
+          </div>
+          <div id="gx-check" class="gx-check" hidden>
+            <span id="gx-face-check" class="gm-check" role="img" aria-label="No measurement yet." data-i18n-aria-label="face_check_idle"><span class="gm-check__pass"></span><span class="gm-check__pass"></span><span class="gm-check__link"></span><span class="gm-check__result"></span></span>
+            <ol id="gx-directions" class="gx-directions" aria-label="Directions tested with this Ghostyle" data-i18n-aria-label="gx_directions_label" hidden>
+              <li class="gm-result" data-direction="up" title="Up" data-i18n-title="gx_direction_up"></li>
+              <li class="gm-result" data-direction="left" title="Left" data-i18n-title="gx_direction_left"></li>
+              <li class="gm-result" data-direction="centre" title="Centre" data-i18n-title="gx_direction_centre"></li>
+              <li class="gm-result" data-direction="right" title="Right" data-i18n-title="gx_direction_right"></li>
+              <li class="gm-result" data-direction="down" title="Down" data-i18n-title="gx_direction_down"></li>
+            </ol>
+          </div>
+          <div id="player-target" class="player-target" hidden>
+            <svg class="gx-target" viewBox="0 0 120 120" aria-hidden="true">
+              <circle class="gx-target__track" cx="60" cy="60" r="52"/>
+              <circle id="gx-target-progress" class="gx-target__progress" cx="60" cy="60" r="52" pathLength="100" stroke-dasharray="0 100"/>
+              <circle class="gx-target__point" cx="60" cy="60" r="4"/>
+            </svg>
+            <div class="player-target__text">
+              <p data-i18n="gx_invite_title">Start without makeup. Look at the point and keep your face centred.</p>
+              <p id="player-target-hint" role="status"></p>
+            </div>
           </div>
           <p id="player-status" role="status" data-i18n="placeholder_loading_webcam">Loading models and requesting the webcam…</p>
         </div>
@@ -77,35 +112,59 @@
       <div class="player-controls">
          <div class="player-brush" role="group" aria-label="Brush" data-i18n-aria-label="player_brush">
            <button id="toggle-brush" aria-pressed="false" type="button" data-i18n="player_brush">Brush</button>
-           <label><span data-i18n="player_color">Color</span> <input id="brush-color" type="color" value="#00e5ff"></label>
-           <label><span data-i18n="player_size">Size</span> <input id="brush-size" type="range" min="4" max="80" value="26"></label>
-           <label><span data-i18n="player_opacity">Opacity</span> <input id="brush-opacity" type="range" min="0.05" max="1" step="0.05" value="0.85"></label>
-           <button id="brush-undo" type="button" data-i18n="player_undo" disabled>Undo</button>
-           <button id="brush-clear" type="button" data-i18n="player_clear" disabled>Clear</button>
-           <button id="brush-bake" type="button" data-i18n="player_bake" disabled>Bake to JSON</button>
+           <span id="brush-settings" class="player-brush__settings" hidden>
+             <label><span data-i18n="player_color">Brush colour</span> <input id="brush-color" type="color" value="#00e5ff"></label>
+             <label><span data-i18n="player_size">Size</span> <input id="brush-size" type="range" min="4" max="80" value="26"></label>
+             <label><span data-i18n="player_opacity">Opacity</span> <input id="brush-opacity" type="range" min="0.05" max="1" step="0.05" value="0.85"></label>
+           </span>
+           <span id="brush-actions" class="player-brush__actions" hidden>
+             <button id="brush-undo" type="button" data-i18n="player_undo" disabled>Undo</button>
+             <button id="brush-clear" type="button" data-i18n="player_clear" disabled>Clear</button>
+             <button id="brush-bake" type="button" data-i18n="player_bake" disabled>Bake to JSON</button>
+           </span>
+         </div>
+         <div id="ghostyle-colours" class="player-colours" role="group" aria-labelledby="ghostyle-colours-label" hidden>
+           <span id="ghostyle-colours-label" data-i18n="player_colours">Ghostyle colours</span>
+           <span id="ghostyle-colour-list" class="player-colours__list"></span>
          </div>
          <div class="player-actions">
            <div class="player-overlay-actions" role="group" aria-label="Overlays" data-i18n-aria-label="lab_overlays">
              <button data-overlay="2d" type="button" aria-pressed="false" data-i18n-aria-label="view_2d_points">2D</button>
              <button data-overlay="3d" type="button" aria-pressed="false" data-i18n-aria-label="view_3d_mesh">3D</button>
-           </div>
-           <div class="player-clip-actions" role="group" aria-label="Clips" data-i18n-aria-label="player_clips">
-             <button id="recordBtn" type="button" disabled data-i18n="player_record">Record 2s</button>
              <button id="copySnapshotBtn" type="button" disabled data-i18n="lab_copy_snapshot">Copy image</button>
-             <button id="gm-nav-upload" type="button"><span data-i18n="upload_button">Upload</span> <span id="gm-upload-badge" class="workshop-count" hidden></span></button>
+           </div>
+           <div class="player-clip-actions" role="group" aria-label="Video" data-i18n-aria-label="player_clips">
+             <button id="recordBtn" type="button" disabled data-i18n="player_record">Record 2s</button>
+             <button id="gm-nav-upload" type="button" hidden data-i18n="player_upload_video">Upload video</button>
+             <button id="discard-video" type="button" hidden data-i18n="player_discard_video">Discard video</button>
+             <button id="open-receipts" type="button" hidden data-i18n="player_receipts">Video receipts</button>
            </div>
          </div>
+         <button id="upload-ghostyle" class="player-primary" type="button" data-i18n="player_upload">Upload new Ghostyle</button>
       </div>
     </div>
   </main>
 
+  <dialog id="ghostyle-upload" class="workshop-panel" aria-labelledby="ghostyle-upload-heading">
+    <button class="screen__close" type="button" data-close-panel aria-label="Close" data-i18n-aria-label="close_button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    <h1 id="ghostyle-upload-heading" data-i18n="player_upload">Upload new Ghostyle</h1>
+    <div class="ghostyle-upload">
+      <canvas id="ghostyle-upload-preview" width="360" height="360" aria-hidden="true"></canvas>
+      <div>
+        <dl id="ghostyle-upload-facts" class="ghostyle-upload__facts"></dl>
+        <p data-i18n="player_upload_content">The server gets this Ghostyle file only: no picture and no data of your face.</p>
+        <p data-i18n="player_upload_review">A person examines it. If it is accepted, everyone can use it in Ghostyle Showroom, and @ghostyles@ghostmaxxing.vecna.eu announces it on the Fediverse. You cannot delete it from here after you send it.</p>
+      </div>
+    </div>
+    <p id="ghostyle-upload-status" class="upload-status" role="status"></p>
+    <button id="ghostyle-upload-send" class="player-primary" type="button" data-i18n="player_upload_send">Send for a review</button>
+  </dialog>
+
   <dialog id="gm-screen-upload" class="workshop-panel" aria-labelledby="upload-heading">
     <button class="screen__close" type="button" data-close-panel aria-label="Close" data-i18n-aria-label="close_button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
-    <h1 id="upload-heading" data-i18n="upload_report_title">Upload &amp; report</h1>
+    <h1 id="upload-heading" data-i18n="player_upload_video">Upload video</h1>
     <div class="cardlist">
       <div class="card upload-card">
-        <h3 data-i18n="share_clip_title">Share a clip</h3>
-        <p id="gm-upload-count" data-i18n="no_clips_recorded">No clips recorded yet.</p>
         <p id="gm-upload-empty" class="upload-empty" data-i18n="lab_record_first">Record a clip to preview it here.</p>
         <div id="gm-upload-current" hidden>
           <video id="gm-upload-preview" class="upload-preview" controls playsinline preload="metadata"></video>

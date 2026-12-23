@@ -6,6 +6,7 @@ import {
    GHOSTYLE_MESH,
    ID_PATTERN,
    LIMITS,
+   LINE_WIDTH,
    MESH_POINT_COUNT,
    isCssColor,
    isPoint,
@@ -14,6 +15,7 @@ import {
    parseGhostyle,
    resolvePoint,
    stringifyGhostyle,
+   stringifyJson,
    validateGhostyle,
 } from '../../lab-js/ghostyle-format.mjs';
 
@@ -201,17 +203,52 @@ describe('Ghostyle format: check', () => {
       expect(thrown.errors).toHaveLength(2);
    });
 
-   it('writes one shape on each line and reads back the same Ghostyle', () => {
-      const value = ghostyle([{ points: [2, 8, 10], fill: 'red' }, { points: [1, [2, 4, -3]], stroke: 'blue', lineWidth: 2 }], {
-         generator: { tool: 'test', seed: 1 },
-      });
+   it('writes a short shape on one line and a long one on lines of a readable length', () => {
+      const value = ghostyle([
+         { points: [2, 8, 10], fill: 'red' },
+         { points: Array.from({ length: 12 }, (_, i) => [i, 2.5, -3]), stroke: 'blue', lineWidth: 2 },
+      ], { generator: { tool: 'test', seed: 1 } });
       const text = stringifyGhostyle(value);
-      expect(text.split('\n').filter(line => line.startsWith('    {'))).toEqual([
-         '    {"points":[2,8,10],"fill":"red"},',
-         '    {"points":[1,[2,4,-3]],"stroke":"blue","lineWidth":2}',
-      ]);
-      expect(text.endsWith('}\n')).toBe(true);
+      expect(text.slice(text.indexOf('  "generator"'))).toBe([
+         '  "generator": { "tool": "test", "seed": 1 },',
+         '  "shapes": [',
+         '    { "points": [2, 8, 10], "fill": "red" },',
+         '    {',
+         '      "points": [',
+         '        [0, 2.5, -3], [1, 2.5, -3], [2, 2.5, -3], [3, 2.5, -3],',
+         '        [4, 2.5, -3], [5, 2.5, -3], [6, 2.5, -3], [7, 2.5, -3],',
+         '        [8, 2.5, -3], [9, 2.5, -3], [10, 2.5, -3], [11, 2.5, -3]',
+         '      ],',
+         '      "stroke": "blue",',
+         '      "lineWidth": 2',
+         '    }',
+         '  ]',
+         '}',
+         '',
+      ].join('\n'));
       expect(parseGhostyle(text)).toEqual(value);
+   });
+
+   it('writes each Ghostyle of the site without a long line, and does not change it', () => {
+      const folder = path.resolve(__dirname, '../../ghostyles');
+      for (const name of fs.readdirSync(folder).filter(file => file.endsWith('.json'))) {
+         const value = JSON.parse(fs.readFileSync(path.join(folder, name), 'utf8'));
+         const text = stringifyGhostyle(value);
+         expect(JSON.stringify(JSON.parse(text)), name).toBe(JSON.stringify(value));
+         // JSON has no way to write one text on two lines.
+         const long = text.split('\n').filter(line => line.length > LINE_WIDTH && !line.includes('"note": '));
+         expect(long, name).toEqual([]);
+      }
+   });
+
+   it('writes any JSON value as JSON.stringify does, with another layout', () => {
+      const values = [null, 'a "b" \u2028', -1.5e-7, [], {}, [null, true, []], { a: undefined, b: { c: [[], {}] } },
+         { long: 'x'.repeat(100), list: ['y'.repeat(100), [1, 2]] }, Array.from({ length: 60 }, (_, i) => ({ i }))];
+      for (const value of values) {
+         const text = stringifyJson(value);
+         expect(JSON.stringify(JSON.parse(text))).toBe(JSON.stringify(value));
+         expect(text.endsWith('\n')).toBe(true);
+      }
    });
 });
 

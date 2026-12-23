@@ -2,6 +2,32 @@
 
 ## Unreleased
 
+- Ghostyle Editor: **Upload new Ghostyle** sends the Ghostyle to the review
+  queue of the backend, with the brush lines, also on a phone. Before, the
+  button **Upload** was for clips only. The dialog shows the pattern, the id
+  and what the server gets. When a reviewer accepts a Ghostyle, `@ghostyles`
+  announces it on the Fediverse: this needs the new version of the backend.
+- Ghostyle Editor: a recorded clip replaces **Record 2s** with **Upload video**
+  and **Discard video**. **Video receipts** opens the receipts.
+- Ghostyle Editor: **Ghostyle colours** has a button for each colour of the
+  pattern, and changes it on the camera and in the JSON. A change in
+  `generator.palette` of a Fuzzer file did nothing, because that list is a
+  record of the Fuzzer. Now it changes the shapes with that colour.
+- Ghostyle Editor: the first change of a Ghostyle of the list makes a new one
+  with its own id (`editor-` or `brush-`) and `generator.parent`. Before, the
+  changed text kept the id and the origin of the first Ghostyle.
+- Ghostyle Editor: help for makeup from the Showroom. The paint share is always
+  visible. **Start reading** takes a clean reading, then the meter shows the
+  distance while the person draws. **Makeup** uses the Ghostyle as a guide. The
+  recognition model loads only after **Start reading**.
+- Ghostyle files have lines of at most 72 characters: the points of a long
+  shape are on many lines. Before, each shape was one line, up to 1900
+  characters. The Editor wraps a longer text. The format `ghostyle/1` does not
+  change. Copy `lab-js/ghostyle-format.mjs` to the backend.
+- The clean reading, the meter, the paint share and the makeup guide of the
+  Showroom are modules that the two tools use (`lab-js/ghostmaxxing/baseline.js`,
+  `meter.js`, `coverage.js`, `occlusion.js`, `styles/reading-meter.css`).
+- Data protection: a section about the people who send a Ghostyle.
 - New Ghostyles have ids that a person can read: `showroom-quiet-falcon-42`,
   not `showroom-k3x9q2ab`. The origin stays. The list of words and its rules
   are in `lab-js/ghostyle-id.mjs`. The format `ghostyle/1`, the existing ids,

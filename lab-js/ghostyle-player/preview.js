@@ -30,6 +30,8 @@ export async function loadLandmarks2d(api) {
  */
 export function createPreview(layers, { atlas } = {}) {
    const uv = createUvRenderer(atlas ? { atlas } : { uvPath: UV_MAP_URL });
+   /** Opacity of each layer on the screen, in preview order. The makeup guide changes it. */
+   const opacities = () => Object.values(layers).map(layer => Number(getComputedStyle(layer).opacity));
 
    return {
       /** The renderer, for tools that need its texture. */
@@ -60,9 +62,11 @@ export function createPreview(layers, { atlas } = {}) {
          }
       },
 
-      /** Composites the camera, the Ghostyle, the diagnostics and the brush in preview order. */
+      opacities,
+
+      /** Composites the camera, the Ghostyle, the diagnostics and the brush as the screen shows them. */
       capture(video, canvas) {
-         drawCameraLayers(video, canvas, Object.values(layers));
+         drawCameraLayers(video, canvas, Object.values(layers), opacities());
       },
    };
 }

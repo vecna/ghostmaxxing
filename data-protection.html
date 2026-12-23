@@ -108,12 +108,13 @@
               tools.</strong>
             </p>
             <p>
-              Four groups of people send different data to the Ghostmaxxing
+              Five groups of people send different data to the Ghostmaxxing
               server.
             </p>
             <ul>
               <li><a href="#local">People who use the tools</a>: no image, no video and no measurement.</li>
               <li><a href="#uploads">People who publish a clip</a>: one clip. It becomes public after moderation.</li>
+              <li><a href="#ghostyles">People who send a Ghostyle</a>: one file with shapes and colours. It becomes public after a review and has no face in it.</li>
               <li><a href="#fuzzer">People who help the research with numbers</a>: a summary of a Ghostyle Fuzzer job. It becomes public and has no face in it.</li>
               <li><a href="#face-sets">People who help the research with pictures of their face</a>: 9 pictures at most. They stay private.</li>
             </ul>
@@ -189,8 +190,9 @@
 
               <h3>How to delete a clip</h3>
               <p>
-                Open the upload panel of the tool in the same browser, or open
-                your private receipt link. Then press the delete control of
+                Open <strong>Upload</strong> in the Makeup Lab or
+                <strong>Video receipts</strong> in the Ghostyle Editor, in the
+                same browser, or open your private receipt link. Then press the delete control of
                 the receipt. The server deletes the clip, before or after
                 publication, and sends a delete message to the Fediverse
                 servers of the followers.
@@ -204,6 +206,38 @@
               <p>
                 There is no time limit for published clips. They stay public
                 until you delete them.
+              </p>
+            </section>
+
+            <section id="ghostyles">
+              <h2>People who send a Ghostyle</h2>
+              <p>
+                <strong>Publish</strong> in Ghostyle Showroom and
+                <strong>Upload new Ghostyle</strong> in Ghostyle Editor send
+                one Ghostyle file to the server:
+              </p>
+              <ul>
+                <li>the shapes and the colours of the pattern;</li>
+                <li>its id, its date, the tool that made it and the Ghostyle that it comes from;</li>
+                <li>from the Showroom, its result on your start images: the part that the model did not match, and the part of the face with paint;</li>
+                <li>an author, only if you wrote one in the JSON text.</li>
+              </ul>
+              <p>
+                The file has no image, no descriptor of your face and no name
+                of the sender. The server keeps it with the time of arrival
+                only.
+              </p>
+              <p>
+                A reviewer looks at each Ghostyle. The server deletes a
+                rejected Ghostyle. An accepted one is public in the list of
+                Ghostyles, and <code>@ghostyles</code> announces it on the
+                <a href="/fediverse.html">Fediverse</a>. There is no time limit.
+              </p>
+              <p>
+                There is no receipt and no delete button, because the record of
+                a Ghostyle does not tell who sent it. To ask for a removal, write
+                to the address in <a href="#contact">Contact</a> with the id of
+                the Ghostyle.
               </p>
             </section>
 
@@ -328,6 +362,7 @@
             <nav aria-labelledby="pageContentsTitle">
               <a href="#local">People who use the tools</a>
               <a href="#uploads">People who publish a clip</a>
+              <a href="#ghostyles">People who send a Ghostyle</a>
               <a href="#fuzzer">Research with numbers</a>
               <a href="#face-sets">Research with pictures of a face</a>
               <a href="#contact">Contact</a>

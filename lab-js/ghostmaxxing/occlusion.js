@@ -220,3 +220,60 @@ export function createGuideFade({
       },
    };
 }
+
+/**
+ * Creates the makeup guide of a live camera: it tells when the Ghostyle must
+ * fade, because a hand or a brush covers a part of the face.
+ * @param {HTMLVideoElement} video Camera.
+ * @returns {object} Guide.
+ */
+export function createMakeupGuide(video) {
+   const canvas = document.createElement('canvas');
+   const context = canvas.getContext('2d', { willReadFrequently: true });
+   const fade = createGuideFade();
+   let indices = null;
+   let reference = null;
+   let fraction = 0;
+   let updatedAt = 0;
+
+   return {
+      /** Covered share of the last frame, from 0 to 1. */
+      get fraction() { return fraction; },
+      /**
+       * Chooses the points to sample when the mesh model is ready.
+       * @param {object} topology MediaPipe FaceLandmarker class with its connection lists.
+       */
+      setTopology(topology) { indices = samplePoints(unstablePoints(topology)); },
+      /** Forgets the reference, for the start of the makeup. */
+      reset() {
+         reference = null;
+         fraction = 0;
+         updatedAt = 0;
+         fade.reset();
+      },
+      /**
+       * Takes one camera frame.
+       * @param {?Array<{x: number, y: number}>} mesh Mesh of the frame, or null without a face.
+       * @param {number} now Time in milliseconds.
+       * @returns {boolean} Whether the Ghostyle is visible.
+       */
+      update(mesh, now) {
+         let current = null;
+         if (mesh && indices) {
+            const width = SAMPLE_WIDTH;
+            const height = Math.max(1, Math.round(width * video.videoHeight / video.videoWidth));
+            if (canvas.width !== width) canvas.width = width;
+            if (canvas.height !== height) canvas.height = height;
+            context.drawImage(video, 0, 0, width, height);
+            current = sampleFace(context.getImageData(0, 0, width, height), mesh, indices);
+         }
+         fraction = estimateOcclusion(reference, current).fraction;
+         const visible = fade.update(fraction);
+         if (current) {
+            reference = blendReference(reference, current, updatedAt ? now - updatedAt : 0);
+            updatedAt = now;
+         }
+         return visible;
+      },
+   };
+}

@@ -36,7 +36,7 @@ Licence: AGPL-3.0-or-later. Main author: Claudio Agosti (https://me.vecna.eu). S
 
 - [Makeup Inspector](https://ghostmaxxing.vecna.eu/realtime.html): Measure the change after each makeup step.
 - [Video Analyser](https://ghostmaxxing.vecna.eu/loader.html): Compare moments of a recorded makeup video.
-- [Ghostyle Editor](https://ghostmaxxing.vecna.eu/ghostyle-player.html): Try a Ghostyle on your face, draw one or edit its JSON file.
+- [Ghostyle Editor](https://ghostmaxxing.vecna.eu/ghostyle-player.html): Draw a Ghostyle or change one, read the result on your face and upload it.
 - [Ghostyle Transfer](https://ghostmaxxing.vecna.eu/ghostyle-transfer.html): Make a Ghostyle from two photos of the same face.
 
 ## For developers

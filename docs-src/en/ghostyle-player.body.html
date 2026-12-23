@@ -1,7 +1,7 @@
       <section class="content-page__header-area gm-prose" aria-labelledby="player-guide-title">
         <span class="content-page__kicker"><a href="/docs/#advanced">Secondary tools</a></span>
         <h1 id="player-guide-title">Use the Ghostyle Editor</h1>
-        <p class="content-page__lead">Draw a Ghostyle, a digital makeup pattern, or edit its JSON file. Preview the changes on your face.</p>
+        <p class="content-page__lead">Make a Ghostyle, a digital makeup pattern: draw it, change its colours or edit its JSON file. Read the result on your face, then upload it.</p>
         <div class="content-page__actions">
           <a class="docs-link docs-link--primary" href="/ghostyle-player.html">Open Ghostyle Editor →</a>
         </div>
@@ -12,9 +12,32 @@
           <ol>
             <li>Allow access to the camera.</li>
             <li>Select a Ghostyle by its id. The editor draws it on your face.</li>
-            <li>To see the landmarks, select <strong>2D</strong> or <strong>3D</strong>. A Ghostyle uses the points of the <strong>3D</strong> mesh.</li>
+            <li>Change it with the <a href="#brush">brush</a>, the <a href="#colours">colour buttons</a> or the <a href="#source">JSON text</a>.</li>
+            <li>Read the effect of the change on the <a href="#reading">meter</a>.</li>
+            <li>Select <a href="#upload"><strong>Upload new Ghostyle</strong></a>.</li>
           </ol>
-          <p><strong>The editor previews the pattern without measuring a distance.</strong> To compare existing patterns on your face, use <a href="/docs/guides/ghostyle-showroom.html">Ghostyle Showroom</a>.</p>
+          <p><strong>Your first change makes a new Ghostyle with its own id.</strong> The Ghostyle that you started from does not change: select it again to compare the two. The new one records its id. Your next changes stay in the new Ghostyle.</p>
+          <p>The new id is <code>brush-</code> for a drawing or <code>editor-</code> for another change, then two English words and a number, such as <code>brush-crisp-cabin-23</code>. You can change the id in the JSON text.</p>
+          <p>To see the landmarks, select <strong>2D</strong> or <strong>3D</strong>. A Ghostyle uses the points of the <strong>3D</strong> mesh.</p>
+        </section>
+        <section id="reading">
+          <h2>Read the result while you draw</h2>
+          <p><strong>Paint</strong>, over the camera image, is the part of your face that the Ghostyle covers, in percent. It does not count the eyes and the mouth.</p>
+          <p>To see if the model matches your face with the pattern on it:</p>
+          <ol>
+            <li>Remove your makeup. Select <strong>Start reading</strong>.</li>
+            <li>Look at the point and hold still for two seconds. The editor hides the Ghostyle for this step.</li>
+            <li>Draw, or change the Ghostyle. The meter shows the new distance after each change.</li>
+            <li>Turn your head slowly to test the other directions.</li>
+          </ol>
+          <p>The meter, the border of the camera image, the face check and the marks of the directions are the same as in Ghostyle Showroom: read <a href="/docs/guides/ghostyle-showroom.html#reading">Read the result</a>. Your reference stays in the page, and the editor deletes it when you close the page. Select <strong>New baseline</strong> to take it again.</p>
+          <p>Select <strong>Makeup</strong> to use the Ghostyle as a guide for real makeup. The pattern becomes lighter, and it goes away while your hand covers your face. The meter now measures the camera image without the pattern.</p>
+          <p>To compare the existing patterns on your face, or to look for a version with less paint, use <a href="/docs/guides/ghostyle-showroom.html">Ghostyle Showroom</a>.</p>
+        </section>
+        <section id="colours">
+          <h2>Change the colours</h2>
+          <p><strong>Ghostyle colours</strong> has one button for each colour of the pattern. Select a colour and choose another one. The camera image shows it at once. The change is made in each shape with that colour, and its opacity stays the same.</p>
+          <p>In the JSON text, the colours are in <code>fill</code> and <code>stroke</code> of each shape. A Ghostyle from the Ghostyle Fuzzer also has a list in <code>generator.palette</code>: the colours that the fuzzer could use. The tools do not paint from that list. If you change a colour there and select <strong>Reload</strong>, the editor changes the shapes that have the old colour.</p>
         </section>
         <section id="source">
           <h2>Edit the JSON file</h2>
@@ -25,8 +48,8 @@
             <li>Select <strong>Reload</strong>. The editor checks the file and applies it. If the file has a problem, the editor shows the first problems and keeps the previous Ghostyle on the camera.</li>
             <li>Select <strong>Download .json</strong> to save the file.</li>
           </ol>
-          <p><strong>Format</strong> puts one shape on each line. Your changes stay open while you select other Ghostyles in the same tab.</p>
-          <p>To load a Ghostyle file from <a href="/docs/guides/ghostyle-transfer.html">Ghostyle Transfer</a> or from the Ghostyle Fuzzer, replace the text in the editor with the text of the file. Then select <strong>Reload</strong>.</p>
+          <p><strong>Format</strong> puts a short shape on one line, and the points of a long shape on lines of at most 72 characters. Your changes stay open while you select other Ghostyles in the same tab. They are lost when you close the page.</p>
+          <p>To load a Ghostyle file from <a href="/docs/guides/ghostyle-transfer.html">Ghostyle Transfer</a> or from the Ghostyle Fuzzer, replace the text in the editor with the text of the file. Then select <strong>Reload</strong>. The file keeps its own id.</p>
           <figure class="docs-figure">
             <div class="docs-figure__frame"><img src="/docs/assets/screenshots/en/desktop/player-01-source.png" width="1440" height="1000" alt="Ghostyle Editor with the camera image next to the JSON editor" /></div>
             <figcaption>The JSON panel on a desktop.</figcaption>
@@ -36,13 +59,25 @@
           <h2>Draw with the brush</h2>
           <ol>
             <li>Select <strong>Brush</strong>.</li>
-            <li>Select the colour, the size and the opacity.</li>
+            <li>Select the brush colour, the size and the opacity.</li>
             <li>Draw on the face in the camera image. A click makes a dot. The brush paints only on the face, and not in the eyes and the mouth.</li>
           </ol>
-          <p>Each point of a line is attached to the nearest point of the face mesh, so the lines stay on the face when you move. <strong>Undo</strong> removes the last line. <strong>Clear</strong> removes all lines. On a desktop, <strong>Bake to JSON</strong> makes a new Ghostyle with the shapes of the Ghostyle on the camera and your lines. It opens the new Ghostyle in the editor. Its id is <code>brush-</code>, two English words and a number, such as <code>brush-crisp-cabin-23</code>. You can change the id in the JSON text.</p>
+          <p>Each point of a line is attached to the nearest point of the face mesh, so the lines stay on the face when you move. <strong>Undo</strong> removes the last line. <strong>Clear</strong> removes all lines. On a desktop, <strong>Bake to JSON</strong> writes your lines in the JSON text of the Ghostyle. After that, <strong>Undo</strong> cannot remove them.</p>
+        </section>
+        <section id="upload">
+          <h2>Upload your Ghostyle</h2>
+          <ol>
+            <li>Select <strong>Upload new Ghostyle</strong>. The lines of the brush are included.</li>
+            <li>Look at the pattern, the id and the size of the file.</li>
+            <li>Select <strong>Send for a review</strong>.</li>
+          </ol>
+          <p>The editor sends the Ghostyle file only: the shapes, the colours, the id and the origin. It does not send an image or a descriptor of your face. The file has a name only if you wrote an <code>author</code> in the JSON text.</p>
+          <p>A person examines the Ghostyle. If it is accepted, everyone can use it in Ghostyle Showroom, and <code>@ghostyles@ghostmaxxing.vecna.eu</code> announces it on the <a href="/fediverse.html">Fediverse</a>. The record of a Ghostyle does not tell who sent it, thus there is no receipt and no delete button: read <a href="/data-protection.html#ghostyles">Data protection</a>.</p>
+          <p>If another Ghostyle has the same id, the editor changes the number of your id and sends the Ghostyle again. A message shows the new id. If you downloaded the file before, download it again.</p>
         </section>
         <section id="share">
-          <h2>Copy, record and upload</h2>
-          <p><strong>Copy image</strong> and <strong>Upload</strong> work as in the <a href="/docs/guides/lab.html#share">Makeup Lab</a>. <strong>Record 2s</strong> makes a clip of two seconds with the Ghostyle on it.</p>
+          <h2>Copy an image, record a video</h2>
+          <p><strong>Copy image</strong> works as in the <a href="/docs/guides/lab.html#share">Makeup Lab</a>. <strong>Record 2s</strong> makes a video of two seconds with the Ghostyle on your face. The video stays in the browser. Then the button changes: select <strong>Upload video</strong> to look at the video, give your consent and send it, or <strong>Discard video</strong> to delete it.</p>
+          <p>A video shows your face. After you send one, <strong>Video receipts</strong> has your receipts. Use a receipt to delete the video from the server.</p>
         </section>
       </article>

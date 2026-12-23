@@ -61,7 +61,9 @@ These files are linked directly by HTML pages and provide page layout or unique 
   - Included by: `report.html`, `references/index.html`, `references/templates/references.template.html`, `workshops.html`
 
 - `workshop.css` — Makeup Lab camera, recognition history, and face archive. Its colours are the `--gm-tool-*` tokens.
-- `ghostyle-player.css` — Player camera, editor, and brush, with shared styling used by Transfer.
+- `ghostyle-player.css` — Player camera, editor, brush, colour buttons, and upload dialog, with shared styling used by Transfer.
+- `reading-meter.css` — the reading of Ghostyle Showroom and Ghostyle Editor: the meter, the ring of the clean reading, the directions. `lab-js/ghostmaxxing/meter.js` writes it.
+  - Included by: `ghostyle-player.html`, and imported by `ghostmaxxing.css`
 - `ghostyle-transfer.css` — Ghostyle Transfer: the four views (two photos, preview, flat face shape), the colour buttons, and the sensitivity control.
 - `ghostyle-projector.css` — Ghostyle Projector prototype: the camera view and the four steps (webcam, projector, calibration, guide).
 

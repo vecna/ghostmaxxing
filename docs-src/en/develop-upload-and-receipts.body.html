@@ -18,6 +18,7 @@ posts the clip to the backend moderation queue.</p>
           <li>the private delete token needed to revoke the upload;</li>
           <li>a copyable private receipt URL that can restore the receipt on this browser.</li>
           </ul>
+          <p>This page is about clips. A Ghostyle that a person sends from Ghostyle Showroom or Ghostyle Editor is a JSON file with no picture and no name of the sender. It goes to <code>POST /api/ghostyle-submissions</code>, without a consent box and without a receipt.</p>
           <p>Makeup Lab records one second of the camera stream. Ghostyle Editor records two seconds of the composited camera and visible layers. The browser chooses the supported recording format.</p>
           <h2 id="browser-sequence">Browser sequence</h2>
 <pre class="docs-pre"><code>Record button

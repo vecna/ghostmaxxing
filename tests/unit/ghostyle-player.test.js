@@ -1,8 +1,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { createCanvas } from '@napi-rs/canvas';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { containedFrame, createBrush, locateOnMesh } from '../../lab-js/ghostyle-player/brush.js';
 import { loadCatalog, loadGhostyle } from '../../lab-js/ghostyle-player/catalog.js';
+import { changedColours, listColours, readColour, replaceColours } from '../../lab-js/ghostyle-player/colours.js';
+import { forkGhostyle, isDraft, isSameGhostyle, updateGhostyle } from '../../lab-js/ghostyle-player/draft.js';
 import { downloadGhostyle, formatJson, readJson } from '../../lab-js/ghostyle-player/editor.js';
 import { paintableTriangles } from '../../lab-js/face-paint-mesh.mjs';
 import {
@@ -59,9 +62,9 @@ describe('Ghostyle Editor JSON text', () => {
       expect(readJson('"a \\" b": 1').map(token => token.style)).toEqual(['keyword', 'number']);
    });
 
-   it('formats a Ghostyle with one shape on each line, other JSON with two spaces, and leaves broken text', () => {
+   it('formats a Ghostyle as the tools write it, other JSON in the same way, and leaves broken text', () => {
       expect(formatJson(JSON.stringify(TRIANGLE))).toBe(stringifyGhostyle(TRIANGLE));
-      expect(formatJson('{"a":[1,2]}')).toBe('{\n  "a": [\n    1,\n    2\n  ]\n}\n');
+      expect(formatJson('{"a":[1,2]}')).toBe('{ "a": [1, 2] }\n');
       expect(formatJson('{"a":')).toBe('{"a":');
    });
 
@@ -80,6 +83,87 @@ describe('Ghostyle Editor JSON text', () => {
       expect(blobs[0].type).toBe('application/json');
       expect(await blobs[0].text()).toBe('{"id":"x"}');
       vi.restoreAllMocks();
+   });
+});
+
+describe('Ghostyle Editor colours', () => {
+   const ctx = createCanvas(1, 1).getContext('2d');
+   const SHAPES = [
+      { points: [1, 2, 3], fill: '#F00', globalAlpha: 0.5 },
+      { points: [1, 2], stroke: 'rgba(255, 0, 0, 0.5)', shadowColor: 'black' },
+      { points: [1, 2, 3], fill: { createLinearGradient: [1, 2], addColorStop: [[0, 'red'], [0.5, '#00ff00'], [1, 'transparent']] } },
+   ];
+
+   it('reads the forms of a CSS colour', () => {
+      expect(readColour('#0F8', ctx)).toEqual({ hex: '#00ff88', alpha: 1 });
+      expect(readColour('hsl(240 100% 50%)', ctx)).toEqual({ hex: '#0000ff', alpha: 1 });
+      expect(readColour('#11223300', ctx)).toEqual({ hex: '#112233', alpha: 0 });
+      expect(readColour('rgba(17, 34, 51, 0.5)', ctx).alpha).toBeCloseTo(0.5, 2);
+   });
+
+   it('lists each colour of the shapes one time, without its opacity', () => {
+      expect(listColours(SHAPES, ctx)).toEqual(['#ff0000', '#000000', '#00ff00']);
+      expect(listColours([], ctx)).toEqual([]);
+   });
+
+   it('changes a colour in all the shapes, keeps its opacity and does not change the first shapes', () => {
+      const before = JSON.stringify(SHAPES);
+      const next = replaceColours(SHAPES, new Map([['#ff0000', '#0044ff'], ['#00ff00', '#ff0000']]), ctx);
+      expect(next[0]).toEqual({ points: [1, 2, 3], fill: '#0044ff', globalAlpha: 0.5 });
+      expect(next[1]).toEqual({ points: [1, 2], stroke: '#0044ff80', shadowColor: 'black' });
+      expect(next[2].fill).toEqual({ createLinearGradient: [1, 2], addColorStop: [[0, '#0044ff'], [0.5, '#ff0000'], [1, 'transparent']] });
+      expect(JSON.stringify(SHAPES)).toBe(before);
+      expect(validateGhostyle({ ...TRIANGLE, shapes: next })).toEqual({ ok: true, errors: [] });
+   });
+
+   it('finds the colours that a person changed in generator.palette', () => {
+      const withPalette = palette => ({ ...TRIANGLE, generator: { tool: 'ghostyle-fuzz', palette } });
+      const base = withPalette(['#00ff00', '#ffd7d7']);
+      expect([...changedColours(base, withPalette(['#00ff00', 'navy']), ctx)]).toEqual([['#ffd7d7', '#000080']]);
+      expect(changedColours(base, withPalette(['lime', '#FFD7D7']), ctx).size).toBe(0);
+      expect(changedColours(base, withPalette(['#00ff00']), ctx).size).toBe(0);
+      expect(changedColours(base, TRIANGLE, ctx).size).toBe(0);
+      expect(() => changedColours(base, withPalette(['#00ff00', 'navyy']), ctx))
+         .toThrow('generator.palette[1]: "navyy" is not a supported CSS colour');
+   });
+});
+
+describe('Ghostyle Editor drafts', () => {
+   const FUZZ = {
+      ...TRIANGLE, id: 'fuzz-1', author: 'Ghostyle Fuzzer', created: '2026-10-31',
+      generator: { tool: 'ghostyle-fuzz', seed: 1, palette: ['#00ff00'] }, measured: { escape_rate: 1 },
+   };
+   const shapes = [{ points: [1, 2, 3], fill: 'blue' }];
+
+   it('makes a new Ghostyle that names its parent and does not copy the facts of the parent', () => {
+      const made = forkGhostyle(FUZZ, { ...FUZZ, shapes }, { id: 'editor-quiet-falcon-42', method: 'colours', created: '2026-12-23' });
+      expect(made).toEqual({
+         format: GHOSTYLE_FORMAT, id: 'editor-quiet-falcon-42', mesh: GHOSTYLE_MESH, created: '2026-12-23',
+         generator: { tool: 'ghostyle-editor', method: 'colours', parent: 'fuzz-1' }, shapes,
+      });
+      expect(validateGhostyle(made).ok).toBe(true);
+      // An author that the person wrote stays. A drawing without a Ghostyle has no parent.
+      expect(forkGhostyle(FUZZ, { ...FUZZ, author: 'Anna', shapes }, { id: 'x-1', method: 'json' }).author).toBe('Anna');
+      expect(forkGhostyle(null, { shapes }, { id: 'x-1', method: 'brush' }).generator).toEqual({ tool: 'ghostyle-editor', method: 'brush' });
+   });
+
+   it('keeps the id of a draft and records each kind of change', () => {
+      const draft = forkGhostyle(FUZZ, { shapes }, { id: 'x-1', method: 'json' });
+      const next = updateGhostyle(updateGhostyle(draft, TRIANGLE.shapes, 'brush'), shapes, 'brush');
+      expect(next.id).toBe('x-1');
+      expect(next.generator).toEqual({ tool: 'ghostyle-editor', method: 'brush-json', parent: 'fuzz-1' });
+      expect(validateGhostyle(updateGhostyle(next, shapes, 'colours')).ok).toBe(true);
+      expect(isSameGhostyle(draft, { ...draft })).toBe(true);
+      expect(isSameGhostyle(draft, next)).toBe(false);
+   });
+
+   it('changes only a Ghostyle that the Editor made and that was not sent', () => {
+      const draft = forkGhostyle(null, { shapes }, { id: 'x-1', method: 'brush' });
+      expect(isDraft({ own: true, ghostyle: draft })).toBe(true);
+      expect(isDraft({ own: true, sent: true, ghostyle: draft })).toBe(false);
+      expect(isDraft({ own: true, ghostyle: FUZZ })).toBe(false);
+      expect(isDraft({ ghostyle: draft })).toBe(false);
+      expect(isDraft(undefined)).toBe(false);
    });
 });
 
@@ -145,6 +229,18 @@ describe('Ghostyle Editor brush', () => {
       expect(noAtlas.unavailable).toHaveBeenCalledOnce();
       expect(canvas.setPointerCapture).not.toHaveBeenCalled();
       expect(changed).not.toHaveBeenCalled();
+   });
+
+   it('changes the finished strokes', () => {
+      const { brush, pointer, changed } = mountBrush();
+      brush.update(mesh());
+      pointer('pointerdown', 720, 624);
+      pointer('pointerup', 720, 624);
+      const { version } = brush;
+      brush.edit(strokes => strokes.map(stroke => ({ ...stroke, stroke: '#00ff00' })));
+      expect(brush.shapes().map(shape => shape.stroke)).toEqual(['#00ff00']);
+      expect(brush.version).toBeGreaterThan(version);
+      expect(changed).toHaveBeenLastCalledWith(1);
    });
 
    it('turns a click into a dot at the mirrored point of the face, as wide as the brush', () => {

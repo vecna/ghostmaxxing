@@ -180,6 +180,15 @@ export function createBrush(canvas, { settings, getAtlas, unavailable, changed }
          }
          return cached.shapes;
       },
+      /**
+       * Changes the finished strokes, for example their colour.
+       * @param {function(object[]): object[]} change Takes the strokes and returns the new ones.
+       */
+      edit(change) {
+         strokes.splice(0, strokes.length, ...change(strokes));
+         version += 1;
+         changed(strokes.length);
+      },
       /** Ends an active gesture when Brush is switched off. */
       finish,
       /** Removes the most recent stroke. */

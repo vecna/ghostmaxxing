@@ -25,10 +25,45 @@
 .player-workspace { display: grid; grid-template-columns: minmax(0, 1fr); min-height: 0; }
 .player[data-source-open] .player-workspace { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .player-stage {
-  display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+  display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
   min-width: 0; min-height: 0; background: var(--gm-tool-ground);
 }
-.player-camera { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
+/* The reading, over the camera: the meter of reading-meter.css and its buttons. */
+.player-reading {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 6px 10px;
+  border-bottom: 1px solid var(--gm-tool-line);
+}
+.player-reading__actions { display: flex; gap: 4px; --action-color: var(--gm-tool-green); }
+.player-reading__mode { flex-basis: 100%; margin: 0; color: var(--gm-tool-muted); font-weight: 400; }
+/* The border of the camera has the colour of the reading. */
+.player-camera::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  border: 5px solid var(--gm-status); opacity: 0; transition: opacity .2s linear;
+}
+.player[data-reading="on"]:is([data-status="matched"], [data-status="near"], [data-status="far"]) .player-camera::after { opacity: 1; }
+.player[data-reading="on"][data-status="absent"] .player-camera::after {
+  opacity: 1; border-color: transparent; border-image: var(--gm-no-face) 5;
+}
+.player-camera .gx-check { inset: 10px 10px auto auto; }
+/* The clean reading needs a face without paint. */
+.player:is([data-reading="loading"], [data-reading="baseline"]) #ghostyle-3d { opacity: 0; }
+.player-target {
+  position: absolute; inset: 0; display: grid; justify-items: center; align-content: center;
+  background: color-mix(in srgb, var(--gm-tool-ground) 45%, transparent);
+}
+.player-target .gx-target { width: min(60%, 260px); max-height: 100%; }
+.player-target__text {
+  position: absolute; inset: auto 10px 10px; margin-inline: auto; max-width: 30rem; padding: 8px 12px;
+  background: color-mix(in srgb, var(--gm-tool-ground) 90%, transparent); border: 1px solid var(--gm-tool-line); border-radius: 6px;
+  text-align: center;
+}
+.player-target__text p { margin: 0; }
+#player-target-hint { min-height: 1.3em; color: var(--gm-tool-green); }
+/* Makeup mode: the Ghostyle is a guide, and it fades while a hand covers the face. */
+.player #ghostyle-3d { transition: opacity .25s linear; }
+.player[data-makeup] #ghostyle-3d { opacity: .6; }
+.player[data-makeup][data-guide="hidden"] #ghostyle-3d { opacity: 0; }
+.player-camera { grid-row: 2; position: relative; min-width: 0; min-height: 0; overflow: hidden; }
 .player-picture, .player-picture video, .player-picture canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .player-picture video, .player-picture canvas { object-fit: contain; transform: scaleX(-1); }
 .player-picture canvas { pointer-events: none; }
@@ -56,16 +91,16 @@
   position: absolute; inset: 0; width: 100%; height: 100%; margin: 0;
   border: 0; border-radius: 0; padding: 10px;
   font: 400 var(--editor-font-size)/1.45 var(--mono); tab-size: 3;
-  letter-spacing: normal; white-space: pre; overflow-wrap: normal; word-break: normal;
+  letter-spacing: normal; white-space: pre-wrap; overflow-wrap: anywhere; word-break: normal;
 }
 .player-highlight { overflow: hidden; pointer-events: none; color: var(--gm-tool-text); }
-.player-highlight code { display: block; width: max-content; padding: 0; font: inherit; color: inherit; background: transparent; }
+.player-highlight code { display: block; padding: 0; font: inherit; color: inherit; background: transparent; }
 .player-highlight .source-keyword { color: var(--gm-yellow); }
 .player-highlight .source-string { color: var(--gm-tool-green); }
 .player-highlight .source-number { color: var(--gm-tool-red); }
 .player-highlight .source-comment { color: var(--gm-tool-muted); }
 .player-code textarea {
-  display: block; resize: none; overflow: auto;
+  display: block; resize: none; overflow: hidden auto;
   background: transparent; color: transparent; caret-color: var(--gm-tool-text);
   -webkit-text-fill-color: transparent;
 }
@@ -84,9 +119,13 @@
 .player-brush, .player-actions, .player-actions div {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px;
 }
+.player-brush__settings, .player-brush__actions, .player-colours, .player-colours__list { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.player-brush__settings { justify-content: center; gap: 4px 10px; }
 .player-brush label { display: inline-flex; align-items: center; gap: 4px; }
 .player-brush input[type="range"] { width: clamp(39px, 5vw, 90px); accent-color: var(--gm-tool-text); }
-.player-brush input[type="color"] { width: 32px; height: 30px; padding: 1px; }
+.player-brush input[type="color"], .player-colours input[type="color"] { width: 32px; height: 30px; padding: 1px; cursor: pointer; }
+/* A Ghostyle from Ghostyle Transfer can have 64 colours. */
+.player-colours__list { max-height: 66px; overflow-y: auto; justify-content: center; }
 .player-actions { gap: 5px 12px; }
 .player-brush { --action-color: var(--gm-yellow); }
 .player-overlay-actions { --action-color: var(--gm-tool-green); }
@@ -96,7 +135,26 @@
   --action-surface: color-mix(in srgb, var(--action-color) 9%, var(--gm-tool-panel));
 }
 #recordBtn[data-recording] { color: var(--gm-tool-red); }
+/* The primary action of the tool. */
+.player .player-primary, .workshop-panel .player-primary {
+  min-height: 38px; padding: 5px 16px; border: 2px solid var(--gm-ink); border-radius: 999px;
+  background: var(--gm-pink); color: var(--gm-ink); font-weight: 700;
+}
+.ghostyle-upload { display: grid; grid-template-columns: minmax(0, 180px) minmax(0, 1fr); gap: 8px 16px; margin-block: 12px; }
+.ghostyle-upload canvas { width: 100%; height: auto; border: 1px solid var(--gm-tool-line); border-radius: 6px; }
+.ghostyle-upload p { margin: 8px 0 0; }
+.ghostyle-upload__facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 3px 12px; margin: 0; font: 400 .8rem var(--mono); }
+.ghostyle-upload__facts dt { color: var(--gm-tool-muted); }
+.ghostyle-upload__facts dd { margin: 0; overflow-wrap: anywhere; }
+.upload-status[data-kind="ok"] { color: var(--gm-tool-green); }
 
 @media (max-width: 850px) {
   .player-controls { font-size: .78rem; }
+}
+@media (max-width: 480px) {
+  .ghostyle-upload { grid-template-columns: minmax(0, 1fr); }
+  .ghostyle-upload canvas { max-width: 160px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .player-camera::after, .player #ghostyle-3d { transition: none; }
 }

@@ -41,7 +41,7 @@ To write one, read [Write a Ghostyle](https://ghostmaxxing.vecna.eu/docs/develop
 
 - [Makeup Inspector](https://ghostmaxxing.vecna.eu/realtime.html): measure the change after each makeup step.
 - [Video Analyser](https://ghostmaxxing.vecna.eu/loader.html): compare moments of a recorded makeup video.
-- [Ghostyle Editor](https://ghostmaxxing.vecna.eu/ghostyle-player.html): try a Ghostyle on your face, draw one or edit its code.
+- [Ghostyle Editor](https://ghostmaxxing.vecna.eu/ghostyle-player.html): draw a Ghostyle or change one, read the result on your face and upload it.
 - [Ghostyle Transfer](https://ghostmaxxing.vecna.eu/ghostyle-transfer.html): make a Ghostyle from two photos of the same face.
 
 Each tool has a guide in the [documentation](https://ghostmaxxing.vecna.eu/docs/).
@@ -73,7 +73,7 @@ The interface strings for English, Italian and Portuguese are in `lab-js/i18n.js
 - The camera image, the face detection and the face comparison stay in the browser.
 - The models and the libraries are in `lab-js/vendor/`. The tools do not load them from a CDN.
 - Saved faces and upload receipts are in the browser `localStorage`. The captures of the Makeup Inspector are in IndexedDB.
-- The Makeup Lab and the Ghostyle Editor can upload a clip to the server after consent. The Ghostyle Fuzzer can publish a summary or send selected face pictures for research after separate consent.
+- The Makeup Lab and the Ghostyle Editor can upload a clip to the server after consent. Ghostyle Showroom and the Ghostyle Editor can send a Ghostyle file, which has no picture. The Ghostyle Fuzzer can publish a summary or send selected face pictures for research after separate consent.
 
 [Data protection](https://ghostmaxxing.vecna.eu/data-protection.html) lists what the server receives.
 

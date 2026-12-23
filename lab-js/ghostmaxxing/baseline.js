@@ -1,0 +1,69 @@
+/**
+ * @module ghostmaxxing/baseline
+ * @description
+ * The clean reading of the face that Ghostyle Showroom and Ghostyle Editor
+ * compare with. It takes about two seconds: the quality gate and the
+ * collector of the Makeup Inspector accept five frames of a face without
+ * makeup. The descriptor stays in the memory of the page.
+ */
+import { createBaselineCollector, createQualityGate } from '../realtime/realtime-capture.js';
+
+const TARGET_SAMPLES = 5;
+const MIN_MS = 2000;
+const TIMEOUT_MS = 20000;
+const MAX_SPREAD = 0.25;
+/**
+ * Looser than Realtime's gate. Realtime compares a session against its
+ * baseline for an hour. Here the person only needs to be roughly centred.
+ */
+const GATE = {
+   minScore: 0.6,
+   minBoxWidthRatio: 0.14,
+   maxRollDegrees: 15,
+   maxYawOffset: 0.25,
+   minLuma: 0.1,
+   maxLuma: 0.92,
+   maxClippedRatio: 0.12,
+};
+const HINTS = {
+   detection: 'gx_hint_detection',
+   confidence: 'gx_hint_detection',
+   landmarks: 'gx_hint_detection',
+   scale: 'gx_hint_scale',
+   framing: 'gx_hint_framing',
+   roll: 'gx_hint_roll',
+   yaw: 'gx_hint_yaw',
+   underexposed: 'gx_hint_dark',
+   overexposed: 'gx_hint_bright',
+};
+
+/**
+ * Creates the collector of the clean reading.
+ * @param {HTMLVideoElement} video Camera.
+ * @returns {{start: function(): void, cancel: function(): void, offer: function(?object): object}} Collector.
+ */
+export function createFaceBaseline(video) {
+   const gate = createQualityGate(video, GATE);
+   const collector = createBaselineCollector({
+      targetSamples: TARGET_SAMPLES, minDurationMs: MIN_MS, timeoutMs: TIMEOUT_MS, maxSpread: MAX_SPREAD,
+   });
+   return {
+      start: () => collector.start(),
+      cancel: () => collector.cancel(),
+      /**
+       * Offers the detection of one camera frame.
+       * @param {?object} result face-api result of the frame, or null when no face was found.
+       * @returns {{status: string, accepted: number, share: number, hint: string, baseline: (object|undefined)}}
+       *   `status` is `done` with a `baseline`, `failed` when the time is over, `blocked` when the
+       *   frame is not good. `share` is the progress from 0 to 1. `hint` is a key of i18n.js.
+       */
+      offer(result) {
+         const verdict = gate.evaluate(result);
+         const progress = collector.offer(verdict, result?.descriptor ?? []);
+         let hint = 'gx_hint_hold';
+         if (progress.status === 'failed') hint = 'gx_hint_retry';
+         else if (progress.status === 'blocked') hint = HINTS[verdict.code] ?? 'gx_hint_detection';
+         return { ...progress, share: progress.accepted / progress.target, hint };
+      },
+   };
+}

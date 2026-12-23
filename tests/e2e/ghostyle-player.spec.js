@@ -2,13 +2,12 @@ import { expect, test } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { RIGHT_EYE } from '../../lab-js/face-paint-mesh.mjs';
-import { stringifyGhostyle } from '../../lab-js/ghostyle-format.mjs';
+import { LINE_WIDTH, stringifyGhostyle } from '../../lab-js/ghostyle-format.mjs';
+import { FACE, mockModels } from './helpers/reading-models.js';
 import { captureClipboardImages } from './helpers/workshop.js';
 
 const atlas = JSON.parse(readFileSync('data/face_canonical_uv.json', 'utf8'));
 
-// The mocked face: the UV map as a photograph, scaled into the frame.
-const FACE = { offset: 0.1, scale: 0.8 };
 const FACE_OVAL = [10, 338, 297, 332, 284, 251, 389, 356, 454, 323, 361, 288, 397, 365, 379, 378, 400, 377, 152, 148, 176, 149, 150, 136, 172, 58, 132, 93, 234, 127, 162, 21, 54, 103, 67, 109];
 const centre = indices => [0, 1].map(axis => indices.reduce((sum, i) => sum + atlas.uv[i][axis], 0) / indices.length);
 const CHEEK = centre([123, 101, 206, 187]);
@@ -16,12 +15,12 @@ const EYE = centre(RIGHT_EYE);
 const NOSE_BRIDGE = [0.5, 0.5];
 
 /** A Ghostyle that fills the face oval with one colour. */
-function faceFill(id, fill) {
+function faceFill(id, fill, generator = { tool: 'ghostyle-fuzz' }) {
    return stringifyGhostyle({
       format: 'ghostyle/1',
       id,
       mesh: 'mediapipe-face-468',
-      generator: { tool: 'ghostyle-editor' },
+      generator,
       shapes: [{ points: FACE_OVAL, fill }],
    });
 }
@@ -133,8 +132,13 @@ test('opens Ghostyles from the list and applies an edited JSON file to the deskt
    await expect(status).toHaveText('Reload to apply your changes.');
    expect(await cheek(page)).toEqual([255, 0, 0, 255]);
    await reload.click();
-   await expect(status).toHaveText('Ghostyle applied');
+   // A Ghostyle of the list does not change: the change makes a new one, with its own id.
+   await expect(selector).toHaveValue(/^editor-[a-z]{3,8}-[a-z]{3,8}-\d{2}$/);
+   const id = await selector.inputValue();
+   await expect(status).toHaveText(`New Ghostyle: ${id}. Upload it when it is ready.`);
    await expect.poll(() => cheek(page)).toEqual([0, 68, 255, 255]);
+   const made = await editor.inputValue();
+   expect(JSON.parse(made)).toMatchObject({ id, generator: { tool: 'ghostyle-editor', method: 'json', parent: 'test-red' } });
 
    await editor.fill('{ "format": "ghostyle/1",');
    await reload.click();
@@ -142,7 +146,8 @@ test('opens Ghostyles from the list and applies an edited JSON file to the deskt
    await expect(status).toContainText('The Ghostyle is not valid JSON');
    expect(await cheek(page)).toEqual([0, 68, 255, 255]);
 
-   await editor.fill(changed.replace('#0044ff', 'redd'));
+   const broken = made.replace('#0044ff', 'redd');
+   await editor.fill(broken);
    await reload.click();
    await expect(status).toContainText('shapes[0].fill: "redd" is not a supported CSS colour');
    expect(await cheek(page)).toEqual([0, 68, 255, 255]);
@@ -150,10 +155,42 @@ test('opens Ghostyles from the list and applies an edited JSON file to the deskt
    await selector.selectOption('');
    await expect(editor).toBeDisabled();
    await expect.poll(() => cheek(page)).toEqual([0, 0, 0, 0]);
-   await selector.selectOption('test-red');
-   await expect(editor).toHaveValue(changed.replace('#0044ff', 'redd'));
+   await selector.selectOption(id);
+   await expect(editor).toHaveValue(broken);
    await expect(status).toHaveAttribute('data-error', '');
    await expect.poll(() => cheek(page)).toEqual([0, 68, 255, 255]);
+   // The next changes stay in the new Ghostyle. The person can give it another id, but not one that is in use.
+   await editor.fill(made.replace('#0044ff', '#ffff00').replace(id, 'test-green'));
+   await reload.click();
+   await expect(status).toContainText('The list has a Ghostyle with the id test-green');
+   await editor.fill(made.replace('#0044ff', '#ffff00').replace(id, 'my-yellow'));
+   await reload.click();
+   await expect(status).toHaveText('Ghostyle applied');
+   await expect(selector).toHaveValue('my-yellow');
+   await expect(selector.locator(`option[value="${id}"]`)).toHaveCount(0);
+   await expect.poll(() => cheek(page)).toEqual([255, 255, 0, 255]);
+
+   await selector.selectOption('test-red');
+   await expect(editor).toHaveValue(original);
+   await expect.poll(() => cheek(page)).toEqual([255, 0, 0, 255]);
+   // A file from another tool keeps its id and its origin.
+   const imported = faceFill('transfer-early-koala-77', '#ff00ff', { tool: 'ghostyle-transfer' });
+   await editor.fill(imported);
+   await reload.click();
+   await expect(selector).toHaveValue('transfer-early-koala-77');
+   await expect(editor).toHaveValue(imported);
+   await expect.poll(() => cheek(page)).toEqual([255, 0, 255, 255]);
+   // An author is not a change of the pattern. Another shape is one.
+   const signed = imported.replace('"generator"', '"author": "Anna",\n  "generator"');
+   await editor.fill(signed);
+   await reload.click();
+   await expect(status).toHaveText('Ghostyle applied');
+   await expect(selector).toHaveValue('transfer-early-koala-77');
+   expect(JSON.parse(await editor.inputValue())).toEqual(JSON.parse(signed));
+   await editor.fill(signed.replace('#ff00ff', '#00ffff'));
+   await reload.click();
+   await expect(selector).toHaveValue(/^editor-/);
+   expect(JSON.parse(await editor.inputValue()).generator.parent).toBe('transfer-early-koala-77');
    await selector.selectOption('test-green');
    await expect.poll(() => cheek(page)).toEqual([0, 255, 0, 255]);
    await expect(status).not.toHaveAttribute('data-error');
@@ -178,6 +215,9 @@ test('opens each Ghostyle of the repository list without a problem', async ({ pa
       await selector.selectOption(id);
       await expect(editor).toHaveValue(new RegExp(`"id": "${id}"`));
       await expect(page.locator('#player-editor-status')).not.toHaveAttribute('data-error');
+      // No line is longer than the editor, also a line that the format cannot split.
+      expect((await editor.inputValue()).split('\n').filter(line => line.length > LINE_WIDTH && !line.includes('"note": '))).toEqual([]);
+      expect(await editor.evaluate(control => control.scrollWidth - control.clientWidth), id).toBeLessThanOrEqual(0);
       await expect.poll(() => page.locator('#ghostyle-3d').evaluate(canvas => {
          const data = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
          let painted = 0;
@@ -270,13 +310,24 @@ test('records the composited output for about two seconds and requires upload co
    });
    await page.goto('/ghostyle-player.html');
    await expect.poll(() => cheek(page)).toEqual([255, 0, 0, 255]);
+   const record = page.getByRole('button', { name: 'Record 2s' });
+   const uploadVideo = page.getByRole('button', { name: 'Upload video' });
+   const discardVideo = page.getByRole('button', { name: 'Discard video' });
+   await expect(uploadVideo).toBeHidden();
    const recordingStarted = Date.now();
-   await page.getByRole('button', { name: 'Record 2s' }).click();
-   await page.locator('#gm-nav-upload').click();
-   const dialog = page.getByRole('dialog', { name: 'Upload & report' });
-   const copy = dialog.getByRole('button', { name: 'Copy clip' });
-   await expect(copy).toBeEnabled({ timeout: 10000 });
+   await record.click();
+   // The clip replaces the Record button. Discard brings it back.
+   await expect(discardVideo).toBeVisible({ timeout: 10000 });
    expect(Date.now() - recordingStarted).toBeGreaterThanOrEqual(1800);
+   await expect(record).toBeHidden();
+   await discardVideo.click();
+   await expect(uploadVideo).toBeHidden();
+   await expect(page.getByRole('button', { name: 'Video receipts' })).toBeHidden();
+   await record.click();
+   await uploadVideo.click({ timeout: 10000 });
+   const dialog = page.getByRole('dialog', { name: 'Upload video' });
+   const copy = dialog.getByRole('button', { name: 'Copy clip' });
+   await expect(copy).toBeEnabled();
    const download = page.waitForEvent('download');
    await copy.click();
    expect((await download).suggestedFilename()).toMatch(/\.(webm|mp4)$/);
@@ -308,6 +359,140 @@ test('records the composited output for about two seconds and requires upload co
    expect(uploaded.toString()).toContain('name="channel"\r\n\r\nghostyles');
    expect(uploaded.toString()).toContain('name="ghostyle_id"');
    expect(uploaded.toString()).toContain('test-red');
+   await dialog.getByRole('button', { name: 'Close' }).click();
+   await expect(record).toBeVisible();
+   await page.getByRole('button', { name: 'Video receipts' }).click();
+   await expect(dialog.locator('.receipt-card')).toHaveCount(1);
+});
+
+test('changes the colours on the camera and in the JSON with the colour buttons, and with the palette of a Fuzzer file', async ({ page }) => {
+   const generator = { tool: 'ghostyle-fuzz', seed: 7, palette: ['#ff0000', '#00ff00'] };
+   await mockCatalog(page);
+   await page.route('/ghostyles/test-red.json', route => route.fulfill({
+      contentType: 'application/json', body: faceFill('test-red', '#ff0000cc', generator),
+   }));
+   await page.setViewportSize({ width: 1280, height: 820 });
+   await page.goto('/ghostyle-player.html');
+   const editor = page.getByRole('textbox', { name: 'Ghostyle JSON' });
+   const selector = page.getByRole('combobox', { name: 'Ghostyle' });
+   const status = page.locator('#player-editor-status');
+   const colours = page.getByRole('group', { name: 'Ghostyle colours' }).locator('input');
+   const read = async () => JSON.parse(await editor.inputValue());
+   await expect(colours).toHaveCount(1);
+   await expect(colours).toHaveValue('#ff0000');
+
+   // While the picker is open the camera shows the colour and the text stays.
+   await colours.evaluate(input => {
+      input.value = '#0000ff';
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+   });
+   await expect.poll(async () => (await cheek(page)).slice(0, 3)).toEqual([0, 0, 255]);
+   expect((await read()).shapes[0].fill).toBe('#ff0000cc');
+   await colours.evaluate(input => input.dispatchEvent(new Event('change', { bubbles: true })));
+   await expect(selector).toHaveValue(/^editor-/);
+   const id = await selector.inputValue();
+   await expect(status).toHaveText(`New Ghostyle: ${id}. Upload it when it is ready.`);
+   expect(await read()).toMatchObject({
+      id, generator: { tool: 'ghostyle-editor', method: 'colours', parent: 'test-red' }, shapes: [{ fill: '#0000ffcc' }],
+   });
+   // The next colour stays in the same Ghostyle.
+   await colours.fill('#00ffff');
+   await expect.poll(async () => (await cheek(page)).slice(0, 3)).toEqual([0, 255, 255]);
+   await expect(selector).toHaveValue(id);
+
+   // A change of generator.palette changes the shapes with that colour.
+   await selector.selectOption('test-red');
+   const text = await editor.inputValue();
+   await editor.fill(text.replace('["#ff0000", ', '["#ffff00", '));
+   await page.getByRole('button', { name: 'Reload' }).click();
+   await expect.poll(async () => (await cheek(page)).slice(0, 3)).toEqual([255, 255, 0]);
+   expect((await read()).shapes[0].fill).toBe('#ffff00cc');
+   expect((await read()).generator).toEqual({ tool: 'ghostyle-editor', method: 'colours', parent: 'test-red' });
+   // No shape has this one: the Editor says where the colours are.
+   await selector.selectOption('test-red');
+   await editor.fill(text.replace('"#00ff00"]', '"#ff00ff"]'));
+   await page.getByRole('button', { name: 'Reload' }).click();
+   await expect(status).toContainText('The shapes did not change. “generator” only tells the origin of the Ghostyle.');
+   await expect(selector).toHaveValue('test-red');
+   await editor.fill(text.replace('"#00ff00"]', '"pinkk"]'));
+   await page.getByRole('button', { name: 'Reload' }).click();
+   await expect(status).toHaveText('generator.palette[1]: "pinkk" is not a supported CSS colour');
+
+   // The colour of a new brush stroke is in the list too.
+   await selector.selectOption('');
+   await expect(colours).toHaveCount(0);
+   await page.getByRole('button', { name: 'Brush', exact: true }).click();
+   const layer = await page.locator('#brush-layer').boundingBox();
+   await page.mouse.click(layer.x + layer.width / 2, layer.y + layer.height / 2);
+   await expect(colours).toHaveValue('#00e5ff');
+   await colours.fill('#ff0000');
+   await expect.poll(async () => (await facePixel(page, '#ghostyle-3d', NOSE_BRIDGE)).slice(0, 3)).toEqual([255, 0, 0]);
+   await expect(selector).toHaveValue('');
+});
+
+test('uploads a new Ghostyle to the review queue, with another number when its id is in use', async ({ page }) => {
+   await mockCatalog(page);
+   const sent = [];
+   const answers = [
+      { status: 500, json: { ok: false, error: 'internal' } },
+      { status: 409, json: { ok: false, error: 'id_in_use' } },
+      { status: 202, json: { ok: true, submissionId: 'a'.repeat(24), status: 'pending' } },
+   ];
+   await page.route('**/api/ghostyle-submissions', route => {
+      if (route.request().method() === 'OPTIONS') return route.fallback();
+      sent.push(route.request().postDataJSON());
+      return route.fulfill({ ...answers[sent.length - 1], headers: { 'access-control-allow-origin': '*' } });
+   });
+   // A phone has no JSON editor. The brush and the upload do not need it.
+   await page.setViewportSize({ width: 390, height: 844 });
+   await page.goto('/ghostyle-player.html');
+   const selector = page.getByRole('combobox', { name: 'Ghostyle' });
+   const notice = page.locator('#player-status');
+   const upload = page.getByRole('button', { name: 'Upload new Ghostyle' });
+   await expect.poll(() => cheek(page)).toEqual([255, 0, 0, 255]);
+   await upload.click();
+   await expect(notice).toHaveText('There is no new Ghostyle yet. Draw with the brush, change a colour or edit the JSON.');
+
+   await page.getByRole('button', { name: 'Brush', exact: true }).click();
+   const layer = await page.locator('#brush-layer').boundingBox();
+   await page.mouse.click(layer.x + layer.width / 2, layer.y + layer.height / 2);
+   await upload.click();
+   const dialog = page.getByRole('dialog', { name: 'Upload new Ghostyle' });
+   await expect(dialog).toContainText('The server gets this Ghostyle file only: no picture and no data of your face.');
+   await expect(dialog).toContainText('@ghostyles@ghostmaxxing.vecna.eu announces it on the Fediverse');
+   const facts = dialog.locator('#ghostyle-upload-facts');
+   await expect(facts).toContainText(/Idbrush-[a-z]+-[a-z]+-\d{2}Made fromtest-redShapes2Size1 KB/);
+   expect(sent).toEqual([]);
+   // The strokes can still change after the person closes the dialog.
+   await dialog.getByRole('button', { name: 'Close' }).click();
+   await expect(page.getByRole('button', { name: 'Undo' })).toBeEnabled();
+   await expect(selector).toHaveValue('test-red');
+
+   await upload.click();
+   const send = dialog.getByRole('button', { name: 'Send for a review' });
+   await send.click();
+   await expect(dialog.getByRole('status')).toHaveText('The Ghostyle could not be sent. Try again later.');
+   await send.click();
+   await expect(dialog.getByRole('status')).toHaveText(/^Sent for a review\. The id was in use: the new id is brush-/);
+   await expect(send).toBeHidden();
+   expect(sent).toHaveLength(3);
+   const [first, refused, accepted] = sent;
+   expect(refused).toEqual(first);
+   expect(accepted.id).not.toBe(first.id);
+   expect(accepted).toEqual({ ...first, id: accepted.id });
+   expect(Object.keys(accepted).sort()).toEqual(['created', 'format', 'generator', 'id', 'mesh', 'shapes']);
+   expect(accepted.generator).toEqual({ tool: 'ghostyle-editor', method: 'brush', parent: 'test-red' });
+   await expect(selector).toHaveValue(accepted.id);
+   await expect(selector.locator('option')).toHaveCount(4);
+
+   await dialog.getByRole('button', { name: 'Close' }).click();
+   await upload.click();
+   await expect(notice).toHaveText('You already sent this Ghostyle. Change it to make a new one.');
+   // A change after the upload makes a new Ghostyle: the first one waits for its review.
+   await page.getByRole('group', { name: 'Ghostyle colours' }).locator('input').first().fill('#00ff00');
+   await expect(selector).toHaveValue(/^editor-/);
+   await upload.click();
+   await expect(facts).toContainText('Made from' + accepted.id);
 });
 
 test('swaps the JSON label, colours and formats the draft, and downloads the JSON file', async ({ page }) => {
@@ -329,8 +514,11 @@ test('swaps the JSON label, colours and formats the draft, and downloads the JSO
 
    const manyLines = Array.from({ length: 95 }, (_, index) => '"line ' + index + '",').join('\n');
    await editor.fill('[\n' + manyLines + '\n"' + ' long'.repeat(120) + '"]');
-   await editor.evaluate(control => { control.scrollTop = 75; control.scrollLeft = 60; });
-   await expect(highlight).toHaveCSS('transform', 'matrix(1, 0, 0, 1, -60, -75)');
+   await editor.evaluate(control => { control.scrollTop = 75; });
+   // A long line wraps, in the text and in its colours at the same place.
+   await expect(highlight).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, -75)');
+   const heights = await editor.evaluate((control, code) => [control.scrollHeight, document.querySelector(code).scrollHeight + 20], '#source-highlight');
+   expect(heights[0]).toBe(heights[1]);
 
    await editor.fill(JSON.stringify(JSON.parse(changed)));
    await page.getByRole('button', { name: 'Format' }).click();
@@ -367,4 +555,80 @@ test('copies the live composite with the active Ghostyle id and the project URL'
    const plain = await page.evaluate(() => window.copiedImages[1]);
    expect(plain.text).toBe('Ghostmaxxing · https://ghostmaxxing.vecna.eu/');
    expect(plain.height).toBeLessThan(styled.height);
+});
+
+test.describe('help for makeup', () => {
+   test('reads the distance after a clean reading, and guides real makeup', async ({ page }) => {
+      const requests = [];
+      page.on('request', request => requests.push(request.method() + ' ' + new URL(request.url()).pathname));
+      await mockModels(page);
+      await mockCatalog(page);
+      await page.setViewportSize({ width: 1280, height: 820 });
+      await page.goto('/ghostyle-player.html');
+      const player = page.locator('#player');
+      const reading = page.locator('#gx-reading');
+      const measure = page.locator('#player-measure');
+      const opacity = () => page.locator('#ghostyle-3d').evaluate(canvas => getComputedStyle(canvas).opacity);
+      const state = () => page.evaluate(() => window.gstmxxTool.getState());
+      await expect.poll(() => cheek(page)).toEqual([255, 0, 0, 255]);
+
+      // The paint share needs no reading.
+      await expect(page.locator('#gx-paint')).toHaveText(/^(9\d|100)%$/);
+      await expect(page.locator('#gx-reading-state')).toHaveText('No baseline yet');
+      await expect(page.locator('#gx-check')).toBeHidden();
+
+      // The clean reading hides the Ghostyle. The same button stops it.
+      await expect(measure).toHaveText('Start reading');
+      await measure.click();
+      await expect(player).toHaveAttribute('data-reading', 'baseline');
+      await expect(page.locator('#player-target')).toContainText('Start without makeup.');
+      await expect.poll(opacity).toBe('0');
+      await expect(measure).toHaveText('Cancel');
+      await measure.click();
+      await expect(player).toHaveAttribute('data-reading', 'off');
+      await expect(page.locator('#player-target')).toBeHidden();
+
+      await measure.click();
+      await expect(player).toHaveAttribute('data-reading', 'on', { timeout: 15000 });
+      await expect(measure).toHaveText('New baseline');
+      await expect.poll(opacity).toBe('1');
+      await expect(reading).toHaveAttribute('data-status', 'matched');
+      await expect(page.locator('#gx-reading-value')).toHaveText('0.30');
+      await expect(page.locator('#gx-face-check')).toHaveAttribute('data-detection', 'standard');
+      await expect(page.locator('#gx-directions [data-direction="centre"]')).toHaveAttribute('data-status', 'matched');
+
+      await page.evaluate(() => { window.gxComposite = 0.9; });
+      await expect(reading).toHaveAttribute('data-status', 'far');
+      await expect(page.locator('#player-status')).toHaveText('Good result. Turn your head slowly to test other directions.');
+      const border = await page.locator('.player-camera').evaluate(element => getComputedStyle(element, '::after').borderTopColor);
+      expect(border).toBe('rgb(134, 226, 178)');
+      // The directions keep the worst result, for this Ghostyle only: a changed Ghostyle starts again.
+      expect((await state()).directions).toEqual(['centre']);
+      await expect(page.locator('#gx-directions [data-direction="centre"]')).toHaveAttribute('data-status', 'matched');
+      await page.getByRole('group', { name: 'Ghostyle colours' }).locator('input').fill('#00ff00');
+      await expect(page.locator('#gx-directions [data-direction="centre"]')).toHaveAttribute('data-status', 'far');
+      await page.evaluate(() => { window.gxComposite = null; });
+      await expect(reading).toHaveAttribute('data-status', 'absent');
+
+      // Makeup mode reads the real face. The Ghostyle is a guide.
+      const makeup = page.locator('#player-makeup');
+      await makeup.click();
+      await expect(makeup).toHaveAttribute('aria-pressed', 'true');
+      await expect(page.locator('#gx-mode')).toBeVisible();
+      await expect(reading).toHaveAttribute('data-status', 'matched');
+      await expect(page.locator('#gx-reading-value')).toHaveText('0.00');
+      await expect(player).toHaveAttribute('data-guide', 'visible');
+      await expect.poll(opacity).toBe('0.6');
+      await page.evaluate(() => { window.gxRaw = null; });
+      await expect(reading).toHaveAttribute('data-status', 'noface');
+      await expect(player).toHaveAttribute('data-guide', 'hidden');
+      await expect.poll(opacity).toBe('0');
+      await page.evaluate(() => { window.gxRaw = 0; });
+      await expect(player).toHaveAttribute('data-guide', 'visible');
+      await makeup.click();
+      await expect(player).not.toHaveAttribute('data-guide');
+
+      // The reading stays in the page.
+      expect(requests.filter(request => !request.startsWith('GET '))).toEqual([]);
+   });
 });

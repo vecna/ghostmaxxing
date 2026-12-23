@@ -259,6 +259,19 @@ describe('upload-consent flow and helpers', () => {
       expect(document.getElementById('gm-upload-status').textContent).toBe('upload_clip_discarded_status');
     });
 
+    it('tells the page how many clips and receipts there are, and gives it the discard action', () => {
+      persistUploadReceipts([{ uploadId: 'old-clip', deleteToken: 'token', status: 'pending' }]);
+      const seen = [];
+      events.addEventListener('uploadQueueChanged', event => seen.push(event.detail));
+      const { discard } = initUploadConsentFlow({ events, log });
+      discard();
+      events.dispatchEvent(new CustomEvent('clipRecorded', {
+        detail: { id: 'clip123', blob: new Blob(['x'], { type: 'video/mp4' }), filename: 'test.mp4', size: 1, recordedAt: Date.now() }
+      }));
+      discard();
+      expect(seen).toEqual([{ count: 0, receipts: 1 }, { count: 1, receipts: 1 }, { count: 0, receipts: 1 }]);
+    });
+
     it('submits a recorded clip successfully', async () => {
       initUploadConsentFlow({ events, log });
 

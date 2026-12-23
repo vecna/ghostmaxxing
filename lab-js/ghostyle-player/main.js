@@ -1,21 +1,28 @@
 /**
  * @module ghostyle-player/main
  * @description
- * Entry point of the Ghostyle Editor: shows a Ghostyle on the live camera,
- * with its JSON text beside the picture and a brush that adds shapes.
+ * Entry point of the Ghostyle Editor: a person makes a Ghostyle on the live
+ * camera and sends it for a review. There are three ways to change a Ghostyle:
+ * the brush, the colour buttons and the JSON text. The first change of a
+ * Ghostyle that the Editor did not make gives a new Ghostyle (`draft.js`).
+ * The reading and the makeup guide are in `assist.js`.
  */
 import { initI18n, t } from '../i18n.js';
 import { initUploadConsentFlow } from '../upload-consent.js';
-import {
-   GHOSTYLE_FORMAT, GHOSTYLE_MESH, parseGhostyle, stringifyGhostyle, validateGhostyle,
-} from '../ghostyle-format.mjs';
+import { createGhostyleApi } from '../ghostmaxxing/api.js';
+import { publishGhostyle } from '../ghostmaxxing/publish.js';
+import { parseGhostyle, stringifyGhostyle, validateGhostyle } from '../ghostyle-format.mjs';
 import { readableGhostyleId } from '../ghostyle-id.mjs';
 import { loadFaceMesh, openCamera, recordClip } from '../workshop/media.js';
 import { copySnapshot } from '../workshop/snapshot.js';
+import { createAssist } from './assist.js';
 import { createBrush } from './brush.js';
 import { loadCatalog, loadSource } from './catalog.js';
+import { changedColours, listColours, replaceColours } from './colours.js';
+import { forkGhostyle, isDraft, isSameGhostyle, updateGhostyle } from './draft.js';
 import { createSourceHighlight, downloadGhostyle, formatJson } from './editor.js';
 import { createPreview, loadLandmarks2d } from './preview.js';
+import { createSubmitDialog } from './submit.js';
 
 const CATALOG = new URL('../../ghostyles.json', import.meta.url);
 const CAPTURE_MS = 2000;
@@ -23,7 +30,7 @@ const CAPTURE_MS = 2000;
 const SHOWN_ERRORS = 3;
 
 /**
- * Starts the Editor with the list, the JSON text, the geometry preview and the brush.
+ * Starts the Editor.
  * @param {Console} [logger] Diagnostic logger.
  * @returns {void}
  */
@@ -44,6 +51,8 @@ export function initGhostylePlayer(logger = console) {
    const showCode = byId('toggle-source');
    const desktopEditor = matchMedia('(min-width: 851px) and (pointer: fine)');
    const brushToggle = byId('toggle-brush');
+   const colourBox = byId('ghostyle-colours');
+   const colourList = byId('ghostyle-colour-list');
    const recordButton = byId('recordBtn');
    const copyButton = byId('copySnapshotBtn');
    const layers = {
@@ -54,6 +63,10 @@ export function initGhostylePlayer(logger = console) {
    };
    const brushActions = [byId('brush-undo'), byId('brush-clear'), byId('brush-bake')];
    const events = new EventTarget();
+   const api = createGhostyleApi();
+   /** Reads the CSS colours of a Ghostyle. */
+   const paint = document.createElement('canvas').getContext('2d');
+   /** Ghostyles by id. `own` marks one that is not in the list of the site, `sent` one that waits for a review. */
    const entries = new Map();
    let active = null;
    let detection = null;
@@ -65,6 +78,8 @@ export function initGhostylePlayer(logger = console) {
    let lastFrame = -1;
    let renderedBrush = -1;
    let brushPreview = null;
+   /** Colours that the person selects now, before the colour picker closes. */
+   let colourPreview = null;
    let generation = 0;
    let sampleTimer;
    let animation;
@@ -81,8 +96,14 @@ export function initGhostylePlayer(logger = console) {
       }),
       getAtlas: () => preview.renderer.atlas(),
       unavailable: () => notice(t('no_face_in_frame_status')),
-      changed: count => { for (const action of brushActions) action.disabled = !count; },
+      changed: count => {
+         for (const action of brushActions) action.disabled = !count;
+         showBrushTools();
+         showColours();
+         assist.changed();
+      },
    });
+   const assist = createAssist({ root: player, video, layer: layers.uv, notice, logger });
 
    /** Read-only state for diagnostics, browser tests and scripts-dev/lab-capture.cjs. */
    window.gstmxxTool = {
@@ -93,6 +114,7 @@ export function initGhostylePlayer(logger = console) {
          ghostyle: active?.id ?? null,
          brushStrokes: brush.shapes().length,
          hasMesh: Boolean(meshPoints),
+         ...assist.state(),
       }),
    };
 
@@ -121,11 +143,16 @@ export function initGhostylePlayer(logger = console) {
       if (open) highlight.update();
    }
 
+   /** The entry that the list of Ghostyles shows. */
+   const current = () => entries.get(selector.value);
+
    /** Makes a Ghostyle the one on the camera. */
    function activate(entry, ghostyle) {
       active = ghostyle ? { id: entry.id, ghostyle } : null;
       player.dataset.activeGhostyle = active?.id ?? '';
       renderEffects();
+      showColours();
+      assist.changed();
    }
 
    /** Writes the first problems of a failed check. */
@@ -134,75 +161,203 @@ export function initGhostylePlayer(logger = console) {
       return [error.message, ...more].join('\n');
    }
 
-   /** Loads the named entry with its original text or its draft in memory. */
-   async function selectGhostyle(id) {
-      const token = ++selection;
-      const entry = entries.get(id);
-      editor.disabled = true;
-      editor.value = '';
+   /** Writes a text in the JSON editor. Without a text the editor is empty and disabled. */
+   function showSource(text) {
+      editor.value = text ?? '';
       highlight.update();
-      reload.disabled = true;
-      indent.disabled = true;
-      download.disabled = true;
+      for (const control of [editor, indent, download, reload]) control.disabled = text == null;
+   }
+
+   /** Tells if the JSON text has changes that are not on the camera. */
+   const hasPendingText = () => editor.value !== (current()?.appliedText ?? '');
+
+   /** Shows an entry with its text, or with its draft in memory. */
+   function showEntry(entry) {
+      showSource(entry?.text);
       if (!entry) {
          activate(null, null);
          report('');
          return;
       }
-      try {
-         if (entry.text == null) entry.appliedText = entry.text = await loadSource(entry.url);
-         if (token !== selection) return;
-         editor.value = entry.text;
-         editor.scrollTop = 0;
-         editor.scrollLeft = 0;
-         highlight.update();
-         editor.disabled = false;
-         indent.disabled = false;
-         download.disabled = false;
-         if (!entry.ghostyle && !entry.error) {
-            try {
-               entry.ghostyle = parseGhostyle(entry.appliedText);
-            } catch (error) {
-               entry.error = describeError(error);
-            }
+      if (!entry.ghostyle && !entry.error) {
+         try {
+            entry.ghostyle = parseGhostyle(entry.appliedText);
+         } catch (error) {
+            entry.error = describeError(error);
          }
-         activate(entry, entry.ghostyle ?? null);
-         const message = entry.error ?? (entry.text !== entry.appliedText ? t('player_pending') : '');
-         report(message, Boolean(entry.error));
-      } catch (error) {
-         if (token === selection) report(error.message, true);
-      } finally {
-         if (token === selection) reload.disabled = editor.disabled;
       }
+      activate(entry, entry.ghostyle ?? null);
+      report(entry.error ?? (hasPendingText() ? t('player_pending') : ''), Boolean(entry.error));
    }
 
-   /** Checks and applies the current draft. An invalid draft leaves the previous Ghostyle on the camera. */
+   /** Selects an entry. A Ghostyle of the list loads the first time. */
+   async function selectGhostyle(id) {
+      const token = ++selection;
+      const entry = entries.get(id);
+      if (entry && entry.text == null) {
+         showSource(null);
+         try {
+            // A file from another tool can have very long lines.
+            entry.appliedText = entry.text = formatJson(await loadSource(entry.url));
+         } catch (error) {
+            if (token === selection) report(error.message, true);
+            return;
+         }
+         if (token !== selection) return;
+      }
+      showEntry(entry);
+      editor.scrollTop = 0;
+   }
+
+   /** Puts a Ghostyle that the Editor made or changed in the list, and shows it. */
+   function keep(ghostyle) {
+      const { id } = ghostyle;
+      const { scrollTop } = editor;
+      if (!entries.has(id)) {
+         entries.set(id, { id, own: true });
+         selector.add(new Option(id, id));
+      }
+      const text = stringifyGhostyle(ghostyle);
+      Object.assign(entries.get(id), { ghostyle, text, appliedText: text, error: null });
+      selection += 1;
+      selector.value = id;
+      showEntry(entries.get(id));
+      editor.scrollTop = scrollTop;
+   }
+
+   /** Gives an entry another id: in the list, in its file and in the Ghostyles made from it. */
+   function rename(entry, id) {
+      const old = entry.id;
+      entries.delete(old);
+      entries.set(id, entry);
+      const option = [...selector.options].find(item => item.value === old);
+      option.value = option.textContent = id;
+      for (const item of entries.values()) {
+         const { ghostyle } = item;
+         if (item === entry) item.ghostyle = { ...ghostyle, id };
+         else if (item.own && ghostyle.generator.parent === old) item.ghostyle = { ...ghostyle, generator: { ...ghostyle.generator, parent: id } };
+         else continue;
+         item.text = item.appliedText = stringifyGhostyle(item.ghostyle);
+      }
+      entry.id = id;
+      if (current() === entry) showEntry(entry);
+      return entry.ghostyle;
+   }
+
+   /** The Ghostyle that a change of the shapes gives: the same one if it is a draft, else a new one. */
+   function withShapes(shapes, method) {
+      const base = active?.ghostyle ?? null;
+      if (isDraft(current())) return updateGhostyle(base, shapes, method);
+      return forkGhostyle(base, { shapes }, { id: newId(method), method });
+   }
+
+   function newId(method) {
+      return readableGhostyleId(method === 'brush' ? 'brush' : 'editor', id => entries.has(id));
+   }
+
+   /** Reports the problems of a Ghostyle that a change made. */
+   function isValid(ghostyle) {
+      const check = validateGhostyle(ghostyle);
+      if (!check.ok) report(check.errors.slice(0, SHOWN_ERRORS).join('\n'), true);
+      return check.ok;
+   }
+
+   /**
+    * Checks and applies the JSON text. An invalid text leaves the previous Ghostyle on the camera.
+    * @returns {boolean} Whether the text is on the camera.
+    */
    function applySource() {
-      const entry = entries.get(selector.value);
-      if (!entry) return;
-      const text = editor.value;
+      const entry = current();
+      if (!entry) return true;
+      const before = entry.ghostyle ?? null;
+      let ghostyle;
+      let colours;
       try {
-         const ghostyle = parseGhostyle(text);
-         entry.ghostyle = ghostyle;
-         entry.appliedText = text;
-         entry.error = null;
-         activate(entry, ghostyle);
-         report(t('player_applied'));
+         ghostyle = parseGhostyle(editor.value);
+         colours = before ? changedColours(before, ghostyle, paint) : new Map();
+         if (ghostyle.id !== entry.id && entries.has(ghostyle.id)) throw new Error(t('player_id_in_use', { name: ghostyle.id }));
       } catch (error) {
          entry.error = describeError(error);
          report(entry.error, true);
+         return false;
       }
+      const shapes = replaceColours(ghostyle.shapes, colours, paint);
+      const renamed = ghostyle.id !== entry.id;
+      const method = colours.size ? 'colours' : 'json';
+      const sameShapes = isSameGhostyle(shapes, before?.shapes);
+      if (isDraft(entry) || (entry.own && !entry.sent && sameShapes)) {
+         // A new id or a new author is not a change of the pattern.
+         if (renamed) rename(entry, ghostyle.id);
+         keep(sameShapes ? ghostyle : updateGhostyle(ghostyle, shapes, method));
+      } else if (!renamed && sameShapes) {
+         report(t(isSameGhostyle(before, ghostyle) ? 'player_applied' : 'player_same_shapes'));
+         return true;
+      } else {
+         // The text can be a file from another tool: it keeps its own origin.
+         const imported = renamed && !colours.size && !isSameGhostyle(ghostyle.generator, before?.generator);
+         // The changes are in the new Ghostyle. The one of the list has its first text again.
+         entry.text = entry.appliedText;
+         entry.error = null;
+         keep(imported ? ghostyle : forkGhostyle(before, { ...ghostyle, shapes }, { id: renamed ? ghostyle.id : newId(method), method }));
+      }
+      report(entry === current() ? t('player_applied') : t('player_new', { name: active.id }));
+      return true;
    }
 
-   /** The Ghostyle on the camera with the brush strokes added. */
+   // --- Colours ------------------------------------------------------------
+
+   /** Shows one button for each colour of the shapes and of the brush strokes. */
+   function showColours() {
+      const colours = listColours([...(active?.ghostyle?.shapes ?? []), ...brush.shapes()], paint);
+      const focused = [...colourList.children].indexOf(document.activeElement);
+      colourBox.hidden = !colours.length;
+      colourList.replaceChildren(...colours.map((colour, i) => {
+         const input = document.createElement('input');
+         input.type = 'color';
+         input.value = colour;
+         input.setAttribute('aria-label', t('player_colour_label', { n: i + 1, colour }));
+         input.title = colour;
+         // The camera shows each colour while the picker is open. The text changes when it closes.
+         input.addEventListener('input', () => {
+            colourPreview = new Map([[colour, input.value]]);
+            renderEffects();
+         });
+         input.addEventListener('change', () => changeColour(colour, input.value));
+         return input;
+      }));
+      colourList.children[focused]?.focus();
+   }
+
+   /** Changes a colour in the shapes and in the brush strokes. */
+   function changeColour(from, to) {
+      colourPreview = null;
+      const changes = new Map([[from, to]]);
+      // The text can have changes that are not on the camera.
+      if (from === to || (hasPendingText() && !applySource())) {
+         renderEffects();
+         showColours();
+         return;
+      }
+      if (listColours(brush.shapes(), paint).includes(from)) brush.edit(strokes => replaceColours(strokes, changes, paint));
+      const shapes = active?.ghostyle?.shapes ?? [];
+      if (!listColours(shapes, paint).includes(from)) return;
+      const fresh = !isDraft(current());
+      keep(withShapes(replaceColours(shapes, changes, paint), 'colours'));
+      report(fresh ? t('player_new', { name: active.id }) : t('player_applied'));
+   }
+
+   /** The Ghostyle on the camera, with the brush strokes and the colour that the person selects now. */
    function previewGhostyle() {
       const strokes = brush.shapes();
-      if (!strokes.length) return active?.ghostyle ?? null;
-      if (!brushPreview || brushPreview.base !== active?.ghostyle || brushPreview.version !== brush.version) {
+      const base = active?.ghostyle;
+      if (!strokes.length && !colourPreview) return base ?? null;
+      if (!brushPreview || brushPreview.base !== base || brushPreview.version !== brush.version || brushPreview.colours !== colourPreview) {
+         const shapes = [...(base?.shapes ?? []), ...strokes];
          brushPreview = {
-            base: active?.ghostyle,
+            base,
             version: brush.version,
-            ghostyle: { shapes: [...(active?.ghostyle?.shapes ?? []), ...strokes] },
+            colours: colourPreview,
+            ghostyle: { shapes: colourPreview ? replaceColours(shapes, colourPreview, paint) : shapes },
          };
       }
       return brushPreview.ghostyle;
@@ -246,6 +401,7 @@ export function initGhostylePlayer(logger = console) {
          }
          preview.annotate(video, detection, meshPoints);
          renderEffects();
+         await assist.frame(meshPoints, Boolean(meshPoints || detection));
       }
       if (run === generation) sampleTimer = setTimeout(sample, 90);
    }
@@ -292,7 +448,7 @@ export function initGhostylePlayer(logger = console) {
       try {
          const name = active && !active.faulted ? active.ghostyle.id : null;
          const detail = name ? t('player_snapshot_ghostyle', { name }) : '';
-         const outcome = await copySnapshot(video, Object.values(layers), detail);
+         const outcome = await copySnapshot(video, Object.values(layers), detail, preview.opacities());
          if (outcome !== 'cancelled') notice(t('lab_snapshot_' + outcome));
       } catch (error) {
          logger.warn('Could not deliver Ghostyle Editor snapshot', error);
@@ -300,38 +456,79 @@ export function initGhostylePlayer(logger = console) {
       }
    }
 
-   /**
-    * Writes the brush strokes in a new Ghostyle: the shapes of the Ghostyle on
-    * the camera, then the strokes. The new Ghostyle has its own id.
-    */
+   /** The brush tools: the settings while the brush is on, and the actions while there are strokes. */
+   function showBrushTools() {
+      const on = brushToggle.getAttribute('aria-pressed') === 'true';
+      byId('brush-settings').hidden = !on;
+      byId('brush-actions').hidden = !on && !brush.shapes().length;
+   }
+
+   /** The Ghostyle on the camera with the brush strokes in it, or null when it is not valid. */
+   function withStrokes() {
+      const ghostyle = withShapes([...(active?.ghostyle?.shapes ?? []), ...brush.shapes()], 'brush');
+      return isValid(ghostyle) ? ghostyle : null;
+   }
+
+   /** Writes the brush strokes in the JSON text, and shows it. */
    function bake() {
-      const strokes = brush.shapes();
-      if (!strokes.length) return;
+      if (!brush.shapes().length) return;
       if (!desktopEditor.matches) {
          notice(t('player_desktop_code'));
          return;
       }
-      const base = active?.ghostyle ?? null;
-      const ghostyle = {
-         format: GHOSTYLE_FORMAT,
-         id: readableGhostyleId('brush', id => entries.has(id)),
-         mesh: GHOSTYLE_MESH,
-         created: new Date().toISOString().slice(0, 10),
-         generator: { tool: 'ghostyle-editor', method: 'brush', ...(base && { parent: base.id }) },
-         shapes: [...(base?.shapes ?? []), ...strokes],
-      };
-      const check = validateGhostyle(ghostyle);
-      if (!check.ok) {
-         report(check.errors.slice(0, SHOWN_ERRORS).join('\n'), true);
-         return;
-      }
-      const text = stringifyGhostyle(ghostyle);
-      entries.set(ghostyle.id, { id: ghostyle.id, text, appliedText: text, ghostyle });
-      selector.add(new Option(ghostyle.id, ghostyle.id));
-      selector.value = ghostyle.id;
+      if (hasPendingText() && !applySource()) return;
+      const ghostyle = withStrokes();
+      if (!ghostyle) return;
       brush.clear();
       setEditorVisible(true);
-      void selectGhostyle(ghostyle.id);
+      keep(ghostyle);
+   }
+
+   // --- Upload -------------------------------------------------------------
+
+   /** The Ghostyle that the dialog shows. New brush strokes are in the list only after the person sends them. */
+   let toSend = null;
+   const submitDialog = createSubmitDialog(byId('ghostyle-upload'), {
+      getAtlas: () => preview.renderer.atlas(),
+      logger,
+      send: async () => {
+         if (entries.get(toSend.id)?.ghostyle !== toSend) {
+            brush.clear();
+            keep(toSend);
+         }
+         const entry = entries.get(toSend.id);
+         try {
+            const sent = await publishGhostyle(entry.ghostyle, {
+               submit: api.submit,
+               rename: id => rename(entry, id),
+               taken: id => entries.has(id),
+            });
+            entry.sent = true;
+            return sent;
+         } finally {
+            // The id is a different one if the backend refused the first.
+            toSend = entry.ghostyle;
+         }
+      },
+   });
+
+   /** Opens the dialog for the Ghostyle on the camera. It must be a new one. */
+   function openUpload() {
+      if (hasPendingText() && !applySource()) {
+         notice(t('player_upload_invalid'));
+         return;
+      }
+      const entry = current();
+      if (brush.shapes().length) {
+         toSend = withStrokes();
+         if (!toSend) return;
+      } else if (entry?.own && !entry.sent) {
+         toSend = entry.ghostyle;
+      } else {
+         notice(t(entry?.sent ? 'player_upload_again' : 'player_upload_nothing'));
+         return;
+      }
+      submitDialog.open(toSend);
    }
 
    /** Loads the named Ghostyles before opening the default preview. */
@@ -364,8 +561,12 @@ export function initGhostylePlayer(logger = console) {
       }
       if (!faceMesh) {
          loadFaceMesh(logger).then(mesh => {
-            if (run === generation) faceMesh = mesh;
-            else mesh.detector.close?.();
+            if (run === generation) {
+               faceMesh = mesh;
+               assist.setTopology(mesh.topology);
+            } else {
+               mesh.detector.close?.();
+            }
          }).catch(error => {
             logger.warn('Ghostyle Editor 3D tracking unavailable', error);
             if (run === generation) notice(t('lab_mesh_error'));
@@ -380,6 +581,7 @@ export function initGhostylePlayer(logger = console) {
          stream = nextStream;
          recordButton.disabled = false;
          copyButton.disabled = false;
+         assist.setCamera(true);
          if (status.textContent === t('placeholder_loading_webcam')) notice('');
          lastFrame = -1;
          void sample();
@@ -429,6 +631,7 @@ export function initGhostylePlayer(logger = console) {
       brushToggle.setAttribute('aria-pressed', String(enabled));
       layers.brush.toggleAttribute('data-painting', enabled);
       if (!enabled) brush.finish();
+      showBrushTools();
    });
    byId('brush-undo').addEventListener('click', brush.undo);
    byId('brush-clear').addEventListener('click', brush.clear);
@@ -443,15 +646,22 @@ export function initGhostylePlayer(logger = console) {
    }
    recordButton.addEventListener('click', record);
    copyButton.addEventListener('click', copy);
-   const upload = byId('gm-screen-upload');
-   byId('gm-nav-upload').addEventListener('click', () => upload.showModal());
-   upload.querySelector('[data-close-panel]').addEventListener('click', () => upload.close());
-   events.addEventListener('uploadQueueChanged', event => {
-      const badge = byId('gm-upload-badge');
-      badge.hidden = !event.detail.count;
-      badge.textContent = event.detail.count;
+   byId('upload-ghostyle').addEventListener('click', openUpload);
+   const videoDialog = byId('gm-screen-upload');
+   const uploadVideo = byId('gm-nav-upload');
+   const discardVideo = byId('discard-video');
+   const receipts = byId('open-receipts');
+   for (const button of [uploadVideo, receipts]) button.addEventListener('click', () => videoDialog.showModal());
+   videoDialog.querySelector('[data-close-panel]').addEventListener('click', () => videoDialog.close());
+   // A recorded clip replaces the Record button: the person sends the clip or discards it.
+   events.addEventListener('uploadQueueChanged', ({ detail }) => {
+      const hasClip = detail.count > 0;
+      recordButton.hidden = hasClip;
+      uploadVideo.hidden = discardVideo.hidden = !hasClip;
+      receipts.hidden = !detail.receipts;
    });
-   initUploadConsentFlow({ events, channel: 'ghostyles', log: message => logger.info(message) });
+   const clips = initUploadConsentFlow({ events, channel: 'ghostyles', log: message => logger.info(message) });
+   discardVideo.addEventListener('click', clips.discard);
    window.addEventListener('pagehide', () => {
       generation++;
       clearTimeout(sampleTimer);
@@ -462,6 +672,8 @@ export function initGhostylePlayer(logger = console) {
       copyButton.disabled = true;
       detection = null;
       meshPoints = null;
+      assist.setCamera(false);
+      assist.stop();
    });
    window.addEventListener('pageshow', event => { if (event.persisted) void connect(); });
    void startCatalog();

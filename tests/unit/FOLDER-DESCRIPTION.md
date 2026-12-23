@@ -20,7 +20,9 @@ These files are excluded from code2prompt because they are test implementation d
 
 `ghostyle-format.test.js` tests the JSON Ghostyle format of `lab-js/ghostyle-format.mjs`: the check with its messages, the points with offsets, the nearest point, the text layout, and the calls that painting a Ghostyle makes on a recording 2D context. `ghostyle3d-uv-renderer.test.js` paints Ghostyles with the real UV atlas and checks that the eyes and the mouth stay clear. `ghostyle-format-backend-copy.test.js` checks that `../gstmxx-backend/lib/ghostyle-format.mjs` is the same file as the frontend module; it is skipped when the backend is not beside this repository.
 
-`ghostyle-id.test.js` tests the ids of new Ghostyles (`lab-js/ghostyle-id.mjs`) and the list of words: the sizes, the form of the words, words that differ by one letter, and words that must not be in the list. `ghostmaxxing-publish.test.js` tests how the Showroom sends a Ghostyle again with another number when its id is in use.
+`ghostyle-id.test.js` tests the ids of new Ghostyles (`lab-js/ghostyle-id.mjs`) and the list of words: the sizes, the form of the words, words that differ by one letter, and words that must not be in the list. `ghostmaxxing-publish.test.js` tests how the Showroom and the Editor send a Ghostyle again with another number when its id is in use.
+
+`ghostyle-player.test.js` tests the modules of the Ghostyle Editor (`lab-js/ghostyle-player/`): the list, the JSON text and its colours, the colours of the shapes and of `generator.palette` with `@napi-rs/canvas`, the new Ghostyle that a change makes, and the brush.
 
 `ghostmaxxing-coverage-pose.test.js` tests the paint share and the head direction of the Showroom on drawn layers and on the canonical face. `ghostmaxxing-search.test.js` tests the statuses, the scores, the variants and the two searches with a fake measurement, the Ghostyle that a search makes, and the order of the ranking. `ghostmaxxing-images.test.js` tests the start images and the bench with `@napi-rs/canvas`.
 

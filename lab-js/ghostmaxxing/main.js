@@ -33,18 +33,17 @@ import { DETECTOR_OPTIONS } from '../config.js';
 import { ID_PATTERN, stringifyGhostyle, validateGhostyle } from '../ghostyle-format.mjs';
 import { renumberGhostyleId } from '../ghostyle-id.mjs';
 import { createApproximateDetector, createFaceDetector, loadFaceMesh, openCamera } from '../workshop/media.js';
-import { detectInTwoPasses, updateFaceCheck } from '../face-check.mjs';
+import { detectInTwoPasses } from '../face-check.mjs';
 import { copySnapshot } from '../workshop/snapshot.js';
 import { loadCatalog, loadGhostyle } from '../ghostyle-player/catalog.js';
 import { createPreview } from '../ghostyle-player/preview.js';
-import { createBaselineCollector, createQualityGate } from '../realtime/realtime-capture.js';
 import { createGhostyleApi, fetchRemoteGhostyle } from './api.js';
-import { paintShare } from './coverage.js';
+import { createFaceBaseline } from './baseline.js';
+import { createPaintMeter } from './coverage.js';
 import { COACH_KEY, LAST_KEY, createDeck, readStored, writeStored } from './deck.js';
 import { createBench, createStartImages } from './images.js';
-import {
-   blendReference, createGuideFade, estimateOcclusion, sampleFace, samplePoints, unstablePoints, SAMPLE_WIDTH,
-} from './occlusion.js';
+import { createMeter } from './meter.js';
+import { createMakeupGuide } from './occlusion.js';
 import { directionOf, headPose, meanPose } from './pose.js';
 import { compositeFrame, createReadingSmoother, classifyReading, statusForDistance, MATCH_THRESHOLD } from './reading.js';
 import { publishGhostyle } from './publish.js';
@@ -55,35 +54,7 @@ import { bindSwipe } from './swipe.js';
 
 const CATALOG = new URL('../../ghostyles.json', import.meta.url);
 
-const BASELINE_TARGET_SAMPLES = 5;
-const BASELINE_MIN_MS = 2000;
-const BASELINE_TIMEOUT_MS = 20000;
-const BASELINE_MAX_SPREAD = 0.25;
 const BASELINE_SKIP_AFTER_MS = 9000;
-/**
- * Looser than Realtime's gate. Realtime compares a session against its
- * baseline for an hour. Here the person only needs to be roughly centred.
- */
-const BASELINE_GATE = {
-   minScore: 0.6,
-   minBoxWidthRatio: 0.14,
-   maxRollDegrees: 15,
-   maxYawOffset: 0.25,
-   minLuma: 0.1,
-   maxLuma: 0.92,
-   maxClippedRatio: 0.12,
-};
-const GATE_HINTS = {
-   detection: 'gx_hint_detection',
-   confidence: 'gx_hint_detection',
-   landmarks: 'gx_hint_detection',
-   scale: 'gx_hint_scale',
-   framing: 'gx_hint_framing',
-   roll: 'gx_hint_roll',
-   yaw: 'gx_hint_yaw',
-   underexposed: 'gx_hint_dark',
-   overexposed: 'gx_hint_bright',
-};
 
 const TICK_MS = 60;
 const MEASURE_MS = 450;
@@ -92,18 +63,6 @@ const PREFETCH_REMAINING = 2;
 const AUTO_MEASURE_MS = 1500;
 /** Painting and measuring a start image costs a little more than one detection. */
 const BENCH_OVERHEAD = 1.25;
-/** Width of the reduced Ghostyle layer that the paint share is read from. */
-const PAINT_SAMPLE_WIDTH = 160;
-const STATE_LABELS = {
-   matched: 'lab_match_recognised',
-   near: 'lab_match_near',
-   far: 'lab_match_far',
-   absent: 'gx_state_lost',
-   noface: 'no_face_in_frame_status',
-   empty: 'gx_state_empty',
-   waiting: 'measuring_status',
-   busy: 'gx_state_busy',
-};
 
 /**
  * Starts the tool on the current page.
@@ -123,14 +82,8 @@ export function initGhostmaxxing(logger = console) {
    const startButton = byId('gx-start');
    const skipButton = byId('gx-skip-baseline');
    const progressRing = byId('gx-target-progress');
-   const reading = byId('gx-reading');
-   const readingValue = byId('gx-reading-value');
-   const readingState = byId('gx-reading-state');
+   const meter = createMeter(root);
    const checkBox = byId('gx-check');
-   const faceCheck = byId('gx-face-check');
-   let lastCheck = { detection: null, status: null };
-   const paintValue = byId('gx-paint');
-   const directionsBox = byId('gx-directions');
    const previousButton = byId('gx-previous');
    const findButton = byId('gx-find');
    const nameButton = byId('gx-name-button');
@@ -164,22 +117,15 @@ export function initGhostmaxxing(logger = console) {
    const api = createGhostyleApi();
    const link = readShareLink();
    const smoother = createReadingSmoother();
-   const fade = createGuideFade();
+   const guide = createMakeupGuide(video);
    const results = createResults();
    const startImages = createStartImages();
-   const gate = createQualityGate(video, BASELINE_GATE);
-   const collector = createBaselineCollector({
-      targetSamples: BASELINE_TARGET_SAMPLES,
-      minDurationMs: BASELINE_MIN_MS,
-      timeoutMs: BASELINE_TIMEOUT_MS,
-      maxSpread: BASELINE_MAX_SPREAD,
-   });
+   const collector = createFaceBaseline(video);
    const preview = createPreview(layers);
    const measureCanvas = document.createElement('canvas');
    // The recognition model reads the pixels of this canvas at each measurement.
    measureCanvas.getContext('2d', { willReadFrequently: true });
-   const sampleCanvas = document.createElement('canvas');
-   const paintCanvas = document.createElement('canvas');
+   const currentPaintShare = createPaintMeter(layers.uv);
 
    let phase = 'invite';
    let stream = null;
@@ -205,9 +151,6 @@ export function initGhostmaxxing(logger = console) {
    let skipTimer;
    let lastFrame = -1;
    let lastMeasure = 0;
-   let lastStatus = 'empty';
-   let lastDistance = null;
-   let lastCoverage = null;
    let lastDirection = null;
    let shownAt = 0;
    let apiFailed = false;
@@ -224,7 +167,6 @@ export function initGhostmaxxing(logger = console) {
    const published = new Set();
    /** True while a Ghostyle is sent. Its id can change. */
    let publishing = false;
-   let occlusion = { reference: null, fraction: 0, at: 0, indices: null };
 
    const bench = createBench({
       images: () => startImages.usable(),
@@ -242,17 +184,17 @@ export function initGhostmaxxing(logger = console) {
          deckSize: deck.size,
          index: deck.index,
          makeup,
-         status: lastStatus,
-         detection: lastCheck.detection,
-         distance: lastDistance,
-         coverage: lastCoverage,
+         status: meter.last.status,
+         detection: meter.last.detection,
+         distance: meter.last.distance,
+         coverage: meter.last.coverage,
          direction: lastDirection,
          directions: active ? results.get(active.id)?.directions ?? [] : [],
          startImages: startImages.usable().length,
          job: job?.kind ?? null,
          ranking: results.ranking().map(row => row.id),
          published: [...published],
-         occlusion: occlusion.fraction,
+         occlusion: guide.fraction,
          guideVisible: card.dataset.guide !== 'hidden',
          apiExhausted: api.exhausted,
          apiFailed,
@@ -279,28 +221,10 @@ export function initGhostmaxxing(logger = console) {
       return seconds < 120 ? t('gx_time_seconds', { n: seconds }) : t('gx_time_minutes', { n: Math.round(seconds / 60) });
    }
 
-   /**
-    * Writes the meter and the face check: the dot, the number, the word for the status, the
-    * border colour, and which of the two detections found the face.
-    */
+   /** Writes a reading on the meter. The face check is hidden without a baseline. */
    function showReading(status, distance = null, found = null) {
-      lastStatus = status;
-      lastDistance = Number.isFinite(distance) ? distance : null;
-      reading.dataset.status = status;
-      root.dataset.status = status;
-      reading.style.setProperty('--reading', String(Math.max(0, Math.min(1, lastDistance ?? 0))));
-      readingValue.textContent = lastDistance === null ? '—' : lastDistance.toFixed(2);
-      const label = STATE_LABELS[status];
-      readingState.dataset.i18n = label;
-      readingState.textContent = t(label);
       checkBox.hidden = !baseline;
-      lastCheck = updateFaceCheck(faceCheck, { status, detection: found, distance: lastDistance }, t, t(label));
-   }
-
-   /** Writes the paint share next to the meter. */
-   function showPaint(share) {
-      lastCoverage = Number.isFinite(share) ? share : null;
-      paintValue.textContent = lastCoverage === null ? '—' : Math.round(lastCoverage * 100) + '%';
+      meter.show(status, distance, found);
    }
 
    // --- 1. Invite and baseline ------------------------------------------------
@@ -339,7 +263,7 @@ export function initGhostmaxxing(logger = console) {
          loadFaceMesh(logger).then(mesh => {
             if (run === generation) {
                faceMesh = mesh;
-               occlusion.indices = samplePoints(unstablePoints(mesh.topology));
+               guide.setTopology(mesh.topology);
             } else {
                mesh.detector.close?.();
             }
@@ -403,28 +327,23 @@ export function initGhostmaxxing(logger = console) {
          }
          detectTimes.push(performance.now() - started);
          if (run !== generation || phase !== 'baseline') return;
-         const verdict = gate.evaluate(result);
-         const progress = collector.offer(verdict, result?.descriptor ?? []);
+         const progress = collector.offer(result);
          // An accepted frame is also a start image.
          if (progress.accepted > acceptedFrames) startImages.add(video, meshOf(video));
          acceptedFrames = progress.accepted;
-         setProgress(progress.accepted / progress.target);
+         setProgress(progress.share);
+         hint.textContent = t(progress.hint);
          if (progress.status === 'done') {
             baseline = progress.baseline;
             void enterDeck(run);
             return;
          }
          if (progress.status === 'failed') {
-            hint.textContent = t('gx_hint_retry');
             skipButton.hidden = false;
             setProgress(0);
             startImages.clear();
             acceptedFrames = 0;
             collector.start();
-         } else if (progress.status === 'blocked') {
-            hint.textContent = t(GATE_HINTS[verdict.code] ?? 'gx_hint_detection');
-         } else {
-            hint.textContent = t('gx_hint_hold');
          }
       }
       timer = setTimeout(() => void baselineTick(run), TICK_MS);
@@ -605,50 +524,15 @@ export function initGhostmaxxing(logger = console) {
       }
    }
 
-   /** Share of the face that the layer on the camera paints. */
-   function currentPaintShare() {
-      if (!meshPoints || !layers.uv.width) return null;
-      const width = PAINT_SAMPLE_WIDTH;
-      const height = Math.max(1, Math.round(width * layers.uv.height / layers.uv.width));
-      if (paintCanvas.width !== width) paintCanvas.width = width;
-      if (paintCanvas.height !== height) paintCanvas.height = height;
-      const context = paintCanvas.getContext('2d', { willReadFrequently: true });
-      context.clearRect(0, 0, width, height);
-      context.drawImage(layers.uv, 0, 0, width, height);
-      return paintShare(context.getImageData(0, 0, width, height), meshPoints, { step: 2 });
-   }
-
    /** Updates the makeup guide: it fades while part of the face is covered. */
    function updateGuide(now) {
-      if (!makeup) return;
-      let current = null;
-      if (meshPoints && occlusion.indices) {
-         const width = SAMPLE_WIDTH;
-         const height = Math.max(1, Math.round(width * video.videoHeight / video.videoWidth));
-         if (sampleCanvas.width !== width) sampleCanvas.width = width;
-         if (sampleCanvas.height !== height) sampleCanvas.height = height;
-         const context = sampleCanvas.getContext('2d', { willReadFrequently: true });
-         context.drawImage(video, 0, 0, width, height);
-         current = sampleFace(context.getImageData(0, 0, width, height), meshPoints, occlusion.indices);
-      }
-      occlusion.fraction = estimateOcclusion(occlusion.reference, current).fraction;
-      card.dataset.guide = fade.update(occlusion.fraction) ? 'visible' : 'hidden';
-      if (current) {
-         occlusion.reference = blendReference(occlusion.reference, current, occlusion.at ? now - occlusion.at : 0);
-         occlusion.at = now;
-      }
+      if (makeup) card.dataset.guide = guide.update(meshPoints, now) ? 'visible' : 'hidden';
    }
 
    /** Colours the directions in which the active Ghostyle was seen, and marks the current one. */
    function showDirections() {
-      const live = active ? results.get(active.id)?.live ?? {} : {};
-      directionsBox.hidden = !baseline || makeup || !active;
-      for (const item of directionsBox.children) {
-         const direction = item.dataset.direction;
-         if (live[direction]) item.dataset.status = live[direction].status;
-         else delete item.dataset.status;
-         item.toggleAttribute('data-current', direction === lastDirection);
-      }
+      const live = active ? results.get(active.id)?.live ?? {} : null;
+      meter.showDirections(baseline && !makeup ? live : null, lastDirection);
    }
 
    /** Measures the distance from the baseline and updates the meter, the directions and the ranking. */
@@ -685,7 +569,7 @@ export function initGhostmaxxing(logger = console) {
       const status = statusForDistance(distance, true);
       showReading(status, distance, lastDetection);
       if (!active || makeup || searchPreview) return;
-      results.addLive(active.id, lastDirection, distance, lastCoverage);
+      results.addLive(active.id, lastDirection, distance, meter.last.coverage);
       showDirections();
       const seen = results.get(active.id)?.directions.length ?? 0;
       if ((status === 'far' || status === 'absent') && seen < 3 && !noticeKept && !turnHintShown.has(active.id)) {
@@ -734,7 +618,7 @@ export function initGhostmaxxing(logger = console) {
          updateGuide(now);
          if (now - lastMeasure >= MEASURE_MS) {
             lastMeasure = now;
-            showPaint(currentPaintShare());
+            meter.showPaint(currentPaintShare(meshPoints));
             await measure(run);
             maybeMeasureOnImages(now);
          }
@@ -1091,8 +975,7 @@ export function initGhostmaxxing(logger = console) {
       makeupButton.setAttribute('aria-pressed', String(enabled));
       root.toggleAttribute('data-makeup', enabled);
       byId('gx-mode').hidden = !enabled;
-      occlusion = { ...occlusion, reference: null, fraction: 0, at: 0 };
-      fade.reset();
+      guide.reset();
       if (enabled) card.dataset.guide = 'visible';
       else delete card.dataset.guide;
       smoother.reset();
@@ -1225,11 +1108,6 @@ export function initGhostmaxxing(logger = console) {
       startButton.disabled = false;
       skipButton.hidden = true;
    });
-
-   byId('gx-threshold').textContent = MATCH_THRESHOLD.toFixed(2);
-   reading.style.setProperty('--threshold', String(MATCH_THRESHOLD));
-   showReading('empty');
-   showPaint(null);
 }
 
 initGhostmaxxing();

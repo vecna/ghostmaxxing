@@ -5,7 +5,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Ghostmaxxing 1.5.0\n"
-"POT-Creation-Date: 2026-12-22\n"
+"POT-Creation-Date: 2026-12-23\n"
 "Language-Team: NotYetExisting <translators at vecna dot eu>\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 
@@ -556,9 +556,39 @@ msgid "Brush"
 msgstr ""
 
 #. key: player_color
-#. it: Colore
+#. it: Colore del pennello
 #: lab-js/i18n.js
-msgid "Color"
+msgid "Brush colour"
+msgstr ""
+
+#. key: player_colours
+#. it: Colori del Ghostyle
+#: lab-js/i18n.js
+msgid "Ghostyle colours"
+msgstr ""
+
+#. key: player_colour_label
+#. it: Colore {n}: {colour}
+#: lab-js/i18n.js
+msgid "Colour {n}: {colour}"
+msgstr ""
+
+#. key: player_same_shapes
+#. it: Le forme non sono cambiate. “generator” indica solo l’origine del Ghostyle. I colori sono in “fill” e “stroke”.
+#: lab-js/i18n.js
+msgid "The shapes did not change. “generator” only tells the origin of the Ghostyle. The colours are in “fill” and “stroke”."
+msgstr ""
+
+#. key: player_new
+#. it: Nuovo Ghostyle: {name}. Caricalo quando è pronto.
+#: lab-js/i18n.js
+msgid "New Ghostyle: {name}. Upload it when it is ready."
+msgstr ""
+
+#. key: player_id_in_use
+#. it: Nell’elenco c’è già un Ghostyle con id {name}. Scrivi un altro id.
+#: lab-js/i18n.js
+msgid "The list has a Ghostyle with the id {name}. Write another id."
 msgstr ""
 
 #. key: player_size
@@ -592,9 +622,129 @@ msgid "Bake to JSON"
 msgstr ""
 
 #. key: player_clips
-#. it: Clip
+#. it: Video
 #: lab-js/i18n.js
-msgid "Clips"
+msgid "Video"
+msgstr ""
+
+#. key: player_upload_video
+#. it: Carica video
+#: lab-js/i18n.js
+msgid "Upload video"
+msgstr ""
+
+#. key: player_discard_video
+#. it: Cestina video
+#: lab-js/i18n.js
+msgid "Discard video"
+msgstr ""
+
+#. key: player_receipts
+#. it: Ricevute dei video
+#: lab-js/i18n.js
+msgid "Video receipts"
+msgstr ""
+
+#. key: player_upload
+#. it: Carica nuovo Ghostyle
+#: lab-js/i18n.js
+msgid "Upload new Ghostyle"
+msgstr ""
+
+#. key: player_upload_nothing
+#. it: Non c’è ancora un nuovo Ghostyle. Disegna con il pennello, cambia un colore o modifica il JSON.
+#: lab-js/i18n.js
+msgid "There is no new Ghostyle yet. Draw with the brush, change a colour or edit the JSON."
+msgstr ""
+
+#. key: player_upload_again
+#. it: Hai già inviato questo Ghostyle. Modificalo per farne uno nuovo.
+#: lab-js/i18n.js
+msgid "You already sent this Ghostyle. Change it to make a new one."
+msgstr ""
+
+#. key: player_upload_invalid
+#. it: Il JSON ha un problema. Correggilo, poi carica il Ghostyle.
+#: lab-js/i18n.js
+msgid "The JSON has a problem. Correct it, then upload the Ghostyle."
+msgstr ""
+
+#. key: player_upload_id
+#. it: Id
+#: lab-js/i18n.js
+msgid "Id"
+msgstr ""
+
+#. key: player_upload_shapes
+#. it: Forme
+#: lab-js/i18n.js
+msgid "Shapes"
+msgstr ""
+
+#. key: player_upload_size
+#. it: Peso
+#: lab-js/i18n.js
+msgid "Size"
+msgstr ""
+
+#. key: player_upload_content
+#. it: Il server riceve solo questo file Ghostyle: nessuna immagine e nessun dato del tuo volto.
+#: lab-js/i18n.js
+msgid "The server gets this Ghostyle file only: no picture and no data of your face."
+msgstr ""
+
+#. key: player_upload_review
+#. it: Una persona lo esamina. Se è accettato, tutti possono usarlo in Ghostyle Showroom e @ghostyles@ghostmaxxing.vecna.eu lo annuncia sul Fediverso. Dopo l’invio non puoi cancellarlo da qui.
+#: lab-js/i18n.js
+msgid "A person examines it. If it is accepted, everyone can use it in Ghostyle Showroom, and @ghostyles@ghostmaxxing.vecna.eu announces it on the Fediverse. You cannot delete it from here after you send it."
+msgstr ""
+
+#. key: player_upload_send
+#. it: Invia per la revisione
+#: lab-js/i18n.js
+msgid "Send for a review"
+msgstr ""
+
+#. key: player_upload_sent
+#. it: Inviato per la revisione: {name}. Non è ancora pubblico.
+#: lab-js/i18n.js
+msgid "Sent for a review: {name}. It is not public yet."
+msgstr ""
+
+#. key: player_assist
+#. it: Aiuto per il trucco
+#: lab-js/i18n.js
+msgid "Help for makeup"
+msgstr ""
+
+#. key: player_measure
+#. it: Avvia la lettura
+#: lab-js/i18n.js
+msgid "Start reading"
+msgstr ""
+
+#. key: player_measure_again
+#. it: Nuovo riferimento
+#: lab-js/i18n.js
+msgid "New baseline"
+msgstr ""
+
+#. key: player_measure_cancel
+#. it: Annulla
+#: lab-js/i18n.js
+msgid "Cancel"
+msgstr ""
+
+#. key: player_measure_loading
+#. it: Caricamento del modello di riconoscimento…
+#: lab-js/i18n.js
+msgid "Loading the recognition model…"
+msgstr ""
+
+#. key: player_measure_error
+#. it: Impossibile caricare il modello di riconoscimento.
+#: lab-js/i18n.js
+msgid "The recognition model could not be loaded."
 msgstr ""
 
 #. key: player_record

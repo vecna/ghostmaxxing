@@ -33,6 +33,7 @@ These things do not come through a pull request:
 - A security problem: read [SECURITY.md](SECURITY.md).
 - A result of the Ghostyle Fuzzer: publish the summary from the fuzzer page to [Public Research](https://ghostmaxxing.vecna.eu/research.html).
 - A clip of your makeup: upload it from the Makeup Lab or the Ghostyle Editor.
+- A Ghostyle for the public list, without a change to this repository: select **Upload new Ghostyle** in the Ghostyle Editor.
 - Information about a face-recognition system in use: [Make a Confidential Disclosure](https://raccontaci.nina.watch/#/submission?context=9c38a82e-5575-4083-8de5-f7cc132350d4). Read the [NINA safety check-up](https://sindacato.nina.watch/en/ghostati/report/) first.
 
 ## Add a Ghostyle
@@ -68,7 +69,7 @@ Rules for a Ghostyle:
 - Add or change a test with the code. `npm run test:unit` runs the unit tests. `npm run prepare:e2e` installs the browser one time, then `npm run test:e2e` runs the browser tests.
 - Put each new interface string in `lab-js/i18n.js` with `en`, `it` and `pt`. Then run `npm run i18n:extract`.
 - Do not add a dependency or a file from a CDN without an issue first. The models and the libraries are in `lab-js/vendor/`.
-- The camera image and face descriptors stay in the browser. The Makeup Lab and Ghostyle Editor upload clips through `lab-js/upload-consent.js` after consent. The Ghostyle Fuzzer can send a summary or selected face pictures after separate consent.
+- The camera image and face descriptors stay in the browser. The Makeup Lab and Ghostyle Editor upload clips through `lab-js/upload-consent.js` after consent. Ghostyle Showroom and Ghostyle Editor send a Ghostyle file, without a picture, through `lab-js/ghostmaxxing/api.js`. The Ghostyle Fuzzer can send a summary or selected face pictures after separate consent.
 - The match threshold is 0.60 in all the tools. A distance at or below 0.60 is a match. [Develop](https://ghostmaxxing.vecna.eu/docs/develop/#lab-runtime) lists the four places.
 - If you change what a tool does, change its guide in the same pull request.
 

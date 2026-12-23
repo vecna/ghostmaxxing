@@ -338,17 +338,73 @@ export function parseGhostyle(text) {
    return ghostyle;
 }
 
+/** Longest line of a Ghostyle file, in characters. Only a text that is longer makes a longer line. */
+export const LINE_WIDTH = 72;
+
+/** Writes a JSON value on one line, with a space after each comma. */
+function writeInline(value) {
+   if (Array.isArray(value)) return `[${value.map(writeInline).join(', ')}]`;
+   if (!isObject(value)) return JSON.stringify(value) ?? 'null';
+   const fields = Object.keys(value).filter(key => value[key] !== undefined)
+      .map(key => `${JSON.stringify(key)}: ${writeInline(value[key])}`);
+   return fields.length ? `{ ${fields.join(', ')} }` : '{}';
+}
+
+/** Tells if a value is a text, a number or a list of them, such as a point or a colour stop. */
+const isSimple = value => (Array.isArray(value) ? value.every(item => item === null || typeof item !== 'object')
+   : value === null || typeof value !== 'object');
+
+/** Writes a JSON value after `used` characters of its line. The lines that follow start with `indent`. */
+function writeValue(value, indent, used) {
+   const inline = writeInline(value);
+   // One character is for the comma after the value.
+   const fits = (text, start) => start + text.length < LINE_WIDTH;
+   if (value === null || typeof value !== 'object' || fits(inline, used)) return inline;
+   const inner = `${indent}  `;
+   if (!Array.isArray(value)) {
+      const fields = Object.keys(value).filter(key => value[key] !== undefined).map(key => {
+         const name = `${inner}${JSON.stringify(key)}: `;
+         return name + writeValue(value[key], inner, name.length);
+      });
+      return `{\n${fields.join(',\n')}\n${indent}}`;
+   }
+   const items = value.map(writeInline);
+   if (!value.every(isSimple) || !items.every(item => fits(item, inner.length))) {
+      return `[\n${value.map(item => inner + writeValue(item, inner, inner.length)).join(',\n')}\n${indent}]`;
+   }
+   // A list of points or of numbers: as many on each line as the line can have.
+   const lines = [];
+   let line = inner + items[0];
+   for (const item of items.slice(1)) {
+      if (fits(item, line.length + 2)) {
+         line += `, ${item}`;
+      } else {
+         lines.push(line);
+         line = inner + item;
+      }
+   }
+   return `[\n${[...lines, line].join(',\n')}\n${indent}]`;
+}
+
 /**
- * Writes a Ghostyle as the text of a file, with one shape on each line.
+ * Writes a JSON value as text that a person can read and edit: a short value
+ * is on one line, and a long one has lines of at most `LINE_WIDTH` characters.
+ *
+ * @param {*} value - A JSON value.
+ * @returns {string} JSON text that ends with a new line.
+ */
+export function stringifyJson(value) {
+   return `${writeValue(value, '', 0)}\n`;
+}
+
+/**
+ * Writes a Ghostyle as the text of a file.
  *
  * @param {object} ghostyle - A valid Ghostyle.
  * @returns {string} JSON text that ends with a new line.
  */
 export function stringifyGhostyle(ghostyle) {
-   const { shapes, ...head } = ghostyle;
-   const top = JSON.stringify(head, null, 2).replace(/\n}$/, '');
-   const lines = (shapes || []).map(shape => `    ${JSON.stringify(shape)}`);
-   return `${top},\n  "shapes": [\n${lines.join(',\n')}\n  ]\n}\n`;
+   return stringifyJson(ghostyle);
 }
 
 /**

@@ -4,7 +4,7 @@
  * Text helpers of the Ghostyle Editor: colours for the JSON text, a
  * formatter and the download of a Ghostyle file.
  */
-import { stringifyGhostyle, validateGhostyle } from '../ghostyle-format.mjs';
+import { stringifyJson } from '../ghostyle-format.mjs';
 
 const TOKEN = /("(?:[^"\\\n]|\\.)*")(\s*:)?|(-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)|\b(true|false|null)\b/g;
 
@@ -31,32 +31,38 @@ export function readJson(source) {
 }
 
 /**
- * Formats a JSON draft. A valid Ghostyle gets one shape on each line; other
- * valid JSON gets an indentation of two spaces. Text that is not JSON does
- * not change.
+ * Formats a JSON draft: short values on one line, and lines of a readable
+ * length. Text that is not JSON does not change.
  * @param {string} source JSON draft.
  * @returns {string} Formatted draft.
  */
 export function formatJson(source) {
-   let value;
    try {
-      value = JSON.parse(source);
+      return stringifyJson(JSON.parse(source));
    } catch {
       return source;
    }
-   return validateGhostyle(value).ok ? stringifyGhostyle(value) : JSON.stringify(value, null, 2) + '\n';
 }
 
 /**
  * Mirrors the editable textarea with a decorative, scroll-synced token layer.
+ * The two wrap a long line at the same place: the layer has the width of the
+ * text in the control, without its scroll bar.
  * @param {HTMLTextAreaElement} input Native editable control.
  * @param {HTMLElement} code Highlighted layer excluded from the accessibility tree.
  * @returns {{update:Function}} Updates highlighting after programmatic edits.
  */
 export function createSourceHighlight(input, code) {
-   /** Aligns rendered token positions with the textarea in both axes. */
+   /** Aligns rendered token positions with the textarea. */
    function syncScroll() {
-      code.style.transform = 'translate(' + -input.scrollLeft + 'px,' + -input.scrollTop + 'px)';
+      code.style.transform = 'translateY(' + -input.scrollTop + 'px)';
+   }
+
+   /** Gives the layer the width of the text in the textarea. */
+   function syncWidth() {
+      const { paddingLeft, paddingRight } = getComputedStyle(input);
+      code.style.width = input.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight) + 'px';
+      syncScroll();
    }
 
    /** Rebuilds the decorative token spans using plain text nodes. */
@@ -75,11 +81,13 @@ export function createSourceHighlight(input, code) {
       content.append(source.slice(past));
       if (source.endsWith('\n')) content.append('\n');
       code.replaceChildren(content);
-      syncScroll();
+      // A text that needs a scroll bar has less space.
+      syncWidth();
    }
 
    input.addEventListener('scroll', syncScroll);
    input.addEventListener('input', update);
+   if (globalThis.ResizeObserver) new ResizeObserver(syncWidth).observe(input);
    return { update };
 }
 

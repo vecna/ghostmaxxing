@@ -9,7 +9,7 @@
  * The id is the name of the file, here and in the backend, thus it is unique.
  * This module has 128 x 256 x 88 ids for each origin, so two equal ids are
  * probable after some thousands of Ghostyles. The backend refuses an id that
- * is in use, and the Showroom then takes another number
+ * is in use, and the Showroom or the Editor then takes another number
  * (`ghostmaxxing/publish.js`).
  *
  * The words are short and common. They are in groups of 128 and 256. Before
@@ -88,7 +88,7 @@ function firstFree(make, taken) {
 /**
  * Makes an id for a new Ghostyle.
  *
- * @param {string} origin - Start of the id: `showroom`, `brush` or `transfer`.
+ * @param {string} origin - Start of the id: `showroom`, `brush`, `editor` or `transfer`.
  * @param {function(string): boolean} [taken] - Tells if an id is in use.
  * @returns {string} The origin, two words and a number, with hyphens.
  */

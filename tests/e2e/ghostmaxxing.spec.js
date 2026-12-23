@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { stringifyGhostyle, validateGhostyle } from '../../lab-js/ghostyle-format.mjs';
+import { FACE, mockModels } from './helpers/reading-models.js';
 import { captureClipboardImages } from './helpers/workshop.js';
 
 const API = 'http://localhost:4040';
@@ -8,8 +9,6 @@ const CORS = { 'access-control-allow-origin': '*' };
 const atlas = JSON.parse(readFileSync('data/face_canonical_uv.json', 'utf8'));
 const bundled = JSON.parse(readFileSync('ghostyles.json', 'utf8')).map(entry => entry.id);
 
-// The mocked face: the UV map as a photograph, scaled into the frame.
-const FACE = { offset: 0.1, scale: 0.8 };
 const FACE_OVAL = [10, 338, 297, 332, 284, 251, 389, 356, 454, 323, 361, 288, 397, 365, 379, 378, 400, 377, 152, 148, 176, 149, 150, 136, 172, 58, 132, 93, 234, 127, 162, 21, 54, 103, 67, 109];
 const CHEEK = [0, 1].map(axis => [123, 101, 206, 187].reduce((sum, i) => sum + atlas.uv[i][axis], 0) / 4);
 
@@ -56,78 +55,6 @@ async function redCheekModel(page) {
 
 /** A list entry of the test API. */
 const remote = (id, extra = {}) => ({ id, url: `/api/ghostyles/${id}/ghostyle.json`, ...extra });
-
-/**
- * Replaces the models with controlled observations. A frame taken from the
- * camera gets `gxRaw`, a composited canvas gets `gxComposite`, as the first
- * descriptor value. `null` means no face.
- */
-async function mockModels(page) {
-   await page.addInitScript(() => {
-      window.gxRaw = 0;
-      window.gxComposite = 0.3;
-      window.gxCameraRequests = 0;
-      const original = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
-      navigator.mediaDevices.getUserMedia = constraints => {
-         window.gxCameraRequests += 1;
-         return original(constraints);
-      };
-   });
-   await page.route('/lab-js/vendor/face-api.js', route => route.fulfill({
-      contentType: 'application/javascript',
-      body: `
-         const net = { loadFromUri: async () => {} };
-         function observe(frame) {
-            const composite = frame instanceof HTMLCanvasElement;
-            const value = !composite ? window.gxRaw : window.gxCompositeFn ? window.gxCompositeFn(frame) : window.gxComposite;
-            if (value === null) return null;
-            const width = frame.videoWidth || frame.width;
-            const height = frame.videoHeight || frame.height;
-            const positions = Array.from({ length: 68 }, (_, index) => ({
-               x: width * (0.4 + 0.003 * index), y: height * 0.5,
-            }));
-            positions[36] = { x: width * 0.42, y: height * 0.45 };
-            positions[45] = { x: width * 0.58, y: height * 0.45 };
-            positions[30] = { x: width * 0.5, y: height * 0.52 };
-            const descriptor = new Float32Array(128);
-            descriptor[0] = value;
-            return {
-               descriptor,
-               landmarks: { positions },
-               detection: { score: 0.99, box: { x: width * 0.3, y: height * 0.2, width: width * 0.4, height: height * 0.6 } },
-            };
-         }
-         window.faceapi = {
-            TinyFaceDetectorOptions: class { constructor(options = {}) { Object.assign(this, options); } },
-            nets: { tinyFaceDetector: net, faceLandmark68Net: net, faceRecognitionNet: net },
-            // With gxOnlyApproximate, only the detection with the score threshold of 0.1 finds the face.
-            detectSingleFace: (frame, options) => ({
-               withFaceLandmarks: () => {
-                  const found = () => (window.gxOnlyApproximate && !(options?.scoreThreshold < 0.5) ? undefined : observe(frame));
-                  const result = Promise.resolve(found());
-                  result.withFaceDescriptor = () => Promise.resolve(found());
-                  return result;
-               },
-            }),
-         };
-      `,
-   }));
-   const mesh = atlas.uv.map(([u, v]) => ({ x: FACE.offset + FACE.scale * u, y: FACE.offset + FACE.scale * (1 - v), z: 0 }));
-   await page.route('/lab-js/vendor/tasks-vision@0.10.35.js', route => route.fulfill({
-      contentType: 'application/javascript',
-      body: `
-         const MESH = ${JSON.stringify(mesh)};
-         export class FilesetResolver { static async forVisionTasks() { return {}; } }
-         export class FaceLandmarker {
-            static async createFromOptions() {
-               return { detectForVideo: () => ({
-                  faceLandmarks: window.gxRaw === null ? [] : [MESH.map(point => ({ ...point }))],
-               }) };
-            }
-         }
-      `,
-   }));
-}
 
 /** Answers the Ghostyle list API. Without `pages` every API request fails. */
 async function mockApi(page, pages = null) {

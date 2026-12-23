@@ -146,11 +146,12 @@ function addLabelRow(parent, label, value) {
 /**
  * Binds the upload queue and receipt panel to a recording event source.
  * @param {object} options Flow dependencies.
- * @param {EventTarget} options.events Clip and queue events.
+ * @param {EventTarget} options.events Clip and queue events. `uploadQueueChanged` has the number of
+ *   clips that wait (`count`) and of receipts (`receipts`).
  * @param {("makeup"|"ghostyles")} [options.channel] Video publication channel.
  * @param {function(string): void} [options.log] Success logger.
  * @param {boolean} [options.showGhostyle] Whether the source uses Ghostyles.
- * @returns {void}
+ * @returns {{discard: function(): void}|undefined} `discard` removes the clip that the panel shows.
  */
 export function initUploadConsentFlow({
    events,
@@ -320,7 +321,9 @@ export function initUploadConsentFlow({
       renderClipList();
       renderCurrentClip();
       renderReceipts();
-      events.dispatchEvent(new CustomEvent('uploadQueueChanged', { detail: { count: clips.length } }));
+      events.dispatchEvent(new CustomEvent('uploadQueueChanged', {
+         detail: { count: clips.length, receipts: receipts.length },
+      }));
    }
 
    function importReceiptFromHash() {
@@ -365,14 +368,16 @@ export function initUploadConsentFlow({
 
    consentInput?.addEventListener('change', renderCurrentClip);
 
-   discardBtn?.addEventListener('click', () => {
+   function discard() {
       const clip = selectedClip();
       if (!clip) return;
       clips = clips.filter((item) => item.id !== clip.id);
       selectedClipId = clips[0]?.id || null;
       setStatus(t('upload_clip_discarded_status'), 'ok');
       render();
-   });
+   }
+
+   discardBtn?.addEventListener('click', discard);
 
    submitBtn?.addEventListener('click', async () => {
       const clip = selectedClip();
@@ -413,4 +418,5 @@ export function initUploadConsentFlow({
 
    importReceiptFromHash();
    render();
+   return { discard };
 }

@@ -1,0 +1,81 @@
+/* The reading of Ghostyle Showroom and Ghostyle Editor. lab-js/ghostmaxxing/meter.js
+   writes it. The meter has the shape of the homepage meter (a bar, the
+   threshold tick and the reading dot) and the colours of
+   /docs/understand/#colours: red, yellow, green, and the no-face stripes.
+
+   The page needs an element with the class .gm-status (face-check.css) around
+   these elements: it gives --gm-status, the colour of the reading.
+
+   Layer: COMPONENT. */
+.gx-meter {
+  --reading: 0; --threshold: 0.6;
+  flex: 1 1 16rem; min-width: 0;
+  display: grid; grid-template-columns: auto 1fr auto; grid-template-areas: "bar bar bar" "reading verdict paint";
+  align-items: baseline; gap: 3px 10px;
+  font: 550 clamp(.78rem, 3.1vw, .9rem)/1.2 var(--mono); font-variant-numeric: tabular-nums;
+}
+.gx-meter__bar {
+  grid-area: bar; position: relative; display: block; height: 6px; margin: 5px 0 1px;
+  background: color-mix(in srgb, var(--gm-tool-text) 26%, transparent);
+}
+/* The threshold tick. */
+.gx-meter__bar::before {
+  content: ""; position: absolute; top: -4px; bottom: -4px; left: calc(var(--threshold) * 100%);
+  width: 2px; margin-left: -1px; background: var(--gm-tool-text);
+}
+/* The reading dot, in the colour of the status. */
+.gx-meter__dot {
+  position: absolute; top: 50%; left: calc(var(--reading) * 100%);
+  width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--gm-tool-ground);
+  transform: translate(-50%, -50%); background: var(--gm-status);
+  transition: left .25s ease-out;
+}
+.gx-meter:not([data-status="matched"], [data-status="near"], [data-status="far"]) .gx-meter__dot { display: none; }
+/* No face, no reading: the bar is striped. */
+.gx-meter[data-status="absent"] .gx-meter__bar { background: var(--gm-no-face); }
+.gx-meter[data-status="absent"] .gx-meter__bar::before { content: none; }
+.gx-meter__reading { grid-area: reading; white-space: nowrap; }
+.gx-meter__reading b { color: var(--gm-status); }
+.gx-meter__threshold { color: var(--gm-tool-muted); font-weight: 400; }
+.gx-meter__verdict {
+  grid-area: verdict; color: var(--gm-status); font-family: var(--sans); text-transform: uppercase; letter-spacing: .04em;
+  overflow-wrap: anywhere;
+}
+.gx-meter[data-status="absent"] .gx-meter__verdict { color: var(--gm-tool-text); }
+.gx-meter__paint { grid-area: paint; justify-self: end; white-space: nowrap; color: var(--gm-tool-muted); font-weight: 400; }
+.gx-meter__paint b { color: var(--gm-tool-text); font-weight: 700; }
+
+/* The ring of the clean reading, around the point to look at. */
+.gx-target {
+  grid-area: 1 / 1; width: min(62vw, 46vh, 320px); height: auto; fill: none;
+}
+.gx-target__track { stroke: color-mix(in srgb, var(--gm-tool-text) 33%, transparent); stroke-width: 2; stroke-dasharray: 3 5; }
+.gx-target__progress {
+  stroke: var(--gm-tool-green); stroke-width: 4;
+  transform: rotate(-90deg); transform-origin: 50% 50%; transition: stroke-dasharray .2s linear;
+}
+.gx-target__point { fill: var(--gm-tool-text); }
+
+/* The face check of the reading, and at its right the directions. The marks are .gm-result. */
+.gx-check {
+  position: absolute; right: 10px; bottom: 10px; z-index: 2; padding: 5px;
+  display: flex; align-items: center; gap: 10px;
+  background: color-mix(in srgb, var(--gm-tool-ground) 80%, transparent); border-radius: 6px; pointer-events: none;
+}
+.gx-check[hidden] { display: none; }
+.gx-directions {
+  margin: 0; padding: 0; list-style: none;
+  display: grid; grid-template: repeat(3, 12px) / repeat(3, 12px); gap: 3px;
+}
+.gx-directions li { width: 12px; height: 12px; border: 1.5px solid var(--gm-tool-muted); }
+.gx-directions li:not([data-status]) { background: transparent; }
+.gx-directions [data-direction="up"] { grid-area: 1 / 2; }
+.gx-directions [data-direction="left"] { grid-area: 2 / 1; }
+.gx-directions [data-direction="centre"] { grid-area: 2 / 2; }
+.gx-directions [data-direction="right"] { grid-area: 2 / 3; }
+.gx-directions [data-direction="down"] { grid-area: 3 / 2; }
+.gx-directions [data-status] { border: 0; }
+.gx-directions [data-current] { outline: 2px solid var(--gm-tool-text); outline-offset: 1px; }
+@media (prefers-reduced-motion: reduce) {
+  .gx-target__progress, .gx-meter__dot { transition: none; }
+}

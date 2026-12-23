@@ -96,3 +96,28 @@ export function paintShare(layer, mesh, { step = SAMPLE_STEP, alpha = PAINTED_AL
    }
    return face ? painted / face : null;
 }
+
+/** Width of the reduced Ghostyle layer that the paint share is read from. */
+const LAYER_WIDTH = 160;
+
+/**
+ * Creates a function that reads the paint share of a live Ghostyle layer. It
+ * reads a reduced copy of the layer.
+ * @param {HTMLCanvasElement} layer Ghostyle layer, with the camera dimensions.
+ * @returns {function(?Array<{x: number, y: number}>): ?number} Takes the mesh of the frame.
+ *   Returns the share from 0 to 1, or null without a face.
+ */
+export function createPaintMeter(layer) {
+   const canvas = document.createElement('canvas');
+   const context = canvas.getContext('2d', { willReadFrequently: true });
+   return mesh => {
+      if (!mesh || !layer.width) return null;
+      const width = LAYER_WIDTH;
+      const height = Math.max(1, Math.round(width * layer.height / layer.width));
+      if (canvas.width !== width) canvas.width = width;
+      if (canvas.height !== height) canvas.height = height;
+      context.clearRect(0, 0, width, height);
+      context.drawImage(layer, 0, 0, width, height);
+      return paintShare(context.getImageData(0, 0, width, height), mesh, { step: 2 });
+   };
+}
