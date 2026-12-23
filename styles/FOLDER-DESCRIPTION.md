@@ -42,7 +42,7 @@ The architecture is described in the header comment of `styles/styles.css`: ever
 
 These files are linked directly by HTML pages and provide page layout or unique presentation.
 
-- `editorial.css` — shared typography, links and layout for the homepage and About.
+- `editorial.css` — shared typography, links and layout for the homepage and About. It has the Confidential Disclosure band of the two pages (`.home-report`, and `.home-report--node` for About).
   - Included by: `index.html`, `about.html`
 
 - `index.css` — homepage-specific styling for the landing page. It places the face check section (`.home-checks`); the mark itself is in `face-check.css`.

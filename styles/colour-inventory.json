@@ -2658,13 +2658,13 @@
         "--gm-bg-deep": 2,
         "--gm-border": 1,
         "--gm-border-strong": 6,
-        "--gm-cream": 64,
+        "--gm-cream": 67,
         "--gm-focus-ring": 2,
         "--gm-green": 13,
-        "--gm-green-deep": 27,
+        "--gm-green-deep": 29,
         "--gm-green-night": 1,
-        "--gm-green-soft": 3,
-        "--gm-ink": 123,
+        "--gm-green-soft": 4,
+        "--gm-ink": 125,
         "--gm-muted": 17,
         "--gm-no-face": 1,
         "--gm-no-face-fine": 1,
@@ -2686,7 +2686,7 @@
         "--gm-tool-red": 2,
         "--gm-tool-text": 2,
         "--gm-tool-yellow": 2,
-        "--gm-yellow": 13
+        "--gm-yellow": 15
       },
       "otherCustomProperties": {
         "--accent-live": 3,
@@ -2733,7 +2733,7 @@
       "notDefinedForThisGroup": [],
       "notDefinedInTheRepository": [],
       "keywords": {
-        "currentcolor": 4,
+        "currentcolor": 5,
         "transparent": 35
       },
       "otherFunctions": {
@@ -2762,8 +2762,15 @@
             "#f26a1b": 1
           },
           "defines": {},
-          "uses": {},
-          "keywords": {},
+          "uses": {
+            "--gm-cream": 1,
+            "--gm-green-deep": 2,
+            "--gm-green-soft": 1,
+            "--gm-yellow": 2
+          },
+          "keywords": {
+            "currentcolor": 1
+          },
           "otherFunctions": {}
         },
         "data-protection.html": {
@@ -2916,8 +2923,10 @@
           "literals": {},
           "defines": {},
           "uses": {
-            "--gm-cream": 1,
-            "--gm-ink": 1,
+            "--gm-cream": 4,
+            "--gm-green-deep": 1,
+            "--gm-ink": 3,
+            "--gm-pink": 1,
             "--serif": 1,
             "--t-h2": 1,
             "--t-small": 2
@@ -3020,13 +3029,12 @@
             "--accent-spent": 3,
             "--gm-bg": 1,
             "--gm-border-strong": 1,
-            "--gm-cream": 22,
+            "--gm-cream": 21,
             "--gm-green": 2,
-            "--gm-green-deep": 5,
+            "--gm-green-deep": 4,
             "--gm-ink": 23,
             "--gm-no-face": 1,
             "--gm-no-face-fine": 1,
-            "--gm-pink": 1,
             "--gm-soil": 1,
             "--gm-text": 1,
             "--gm-yellow": 4,
@@ -4417,7 +4425,7 @@
         "#ff8b82": 3,
         "#ffaaccee": 1,
         "#ffd7d7": 3,
-        "#fff1cf": 1,
+        "#fff1cf": 2,
         "#fff1cf1f": 2,
         "#fff1cf66": 1,
         "#ffff00": 3,
@@ -4652,7 +4660,7 @@
             "#00000000": 1,
             "#86e2b2": 1,
             "#ff8b82": 1,
-            "#fff1cf": 1
+            "#fff1cf": 2
           },
           "defines": {},
           "uses": {},

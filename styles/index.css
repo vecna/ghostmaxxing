@@ -517,7 +517,7 @@ body {
 
 
 
-.editorial-wrap .gm-site-cta, .editorial-wrap .home-report-link {
+.editorial-wrap .gm-site-cta {
     display: inline-block;
     padding: .8rem 1.35rem;
     font-size: 1rem;
@@ -526,16 +526,11 @@ body {
     border: 2px solid var(--gm-ink);
     border-radius: 2rem;
 }
-.editorial-wrap .home-report-link {
-    color: var(--gm-cream);
-    background: var(--gm-green-deep);
-    white-space: normal;
-}
-.editorial-wrap :is(.gm-site-cta, .home-report-link):is(:hover, :focus-visible) {
+.editorial-wrap .gm-site-cta:is(:hover, :focus-visible) {
     background: var(--gm-cream);
     color: var(--gm-ink);
 }
-.home-row, .home-case, .home-report .editorial-wrap {
+.home-row, .home-case {
     display: grid;
     align-items: center;
     gap: clamp(1.25rem, 4vw, 3.5rem);
@@ -573,7 +568,7 @@ body {
 .home-comparison-block { margin: 0; min-width: 0; }
 .home-comparison-note { margin: .75rem 0 0; font-size: var(--t-small); line-height: 1.45; }
 .home-case { grid-template-columns: 1fr 28%; }
-.home-case img, .home-letter { width: 100%; height: auto; }
+.home-case img { width: 100%; height: auto; }
 /* The face check, below the story: a cream band as wide as the page. The
    mark is .gm-check of face-check.css; this stylesheet only places it between
    the two groups of choices. The choices are radio buttons, thus the keyboard
@@ -673,11 +668,6 @@ body {
     .home-checks__grid { grid-template-columns: 1fr; }
     .home-checks__figure { order: -1; }
 }
-.home-report {
-    background: var(--gm-pink);
-    border-block: 2px solid;
-}
-.home-report .editorial-wrap { grid-template-columns: 26% 1fr; }
 .home-tools .home-row {
     grid-template-columns: minmax(8rem, 17%) 1fr;
     padding-block: 1.6rem;
@@ -715,11 +705,11 @@ body {
     .home-comparison { max-width: 34rem; }
 }
 @media (max-width: 38rem) {
-    .home-case, .home-report .editorial-wrap, .home-tools .home-row {
+    .home-case, .home-tools .home-row {
         display: block;
     }
     .home-case img { display: block; width: 47%; margin: 1.25rem auto 0; }
-    .home-letter, .home-tools .home-row img {
+    .home-tools .home-row img {
         display: block;
         width: 35%;
         margin-bottom: 1rem;

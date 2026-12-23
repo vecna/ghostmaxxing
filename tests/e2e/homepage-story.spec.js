@@ -541,6 +541,30 @@ test.describe('About and the visual styleguide', () => {
     }
   });
 
+  test('About describes the Confidential Disclosure node on a cream band', async ({ page }) => {
+    await page.goto('/index.html');
+    const button = locator => locator.evaluate(element => {
+      const { backgroundColor, color, padding, borderRadius } = getComputedStyle(element);
+      return { backgroundColor, color, padding, borderRadius };
+    });
+    const homepageButton = await button(page.locator('.home-report-link'));
+    await page.goto('/about.html');
+    const node = page.locator('#confidential-disclosure');
+    await expect(node).toHaveCSS('background-color', 'rgb(255, 241, 207)');
+    await expect(node).toContainText('NINA’s Universal Union operates this node');
+    await expect(node).toContainText('Ghostmaxxing does not receive the disclosures.');
+    expect(await button(node.locator('.home-report-link'))).toEqual(homepageButton);
+    await expect(node.getByRole('link', { name: 'Safety check-up first' })).toHaveAttribute(
+      'href',
+      'https://sindacato.nina.watch/en/ghostati/report/',
+    );
+    // The letter is a small picture beside the text, or above it on a phone.
+    for (const [width, share] of [[1280, 0.3], [390, 0.4]]) {
+      await page.setViewportSize({ width, height: 800 });
+      expect((await node.locator('svg').boundingBox()).width).toBeLessThan(width * share);
+    }
+  });
+
   test('the camera example shows facts, archive links and a working reset', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     const data = page.waitForResponse(response => response.url().endsWith('/data/camera-facts.json'));

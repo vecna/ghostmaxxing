@@ -70,12 +70,45 @@ body { color: var(--gm-ink); }
     margin-top: 1.5rem;
     padding-top: 1.5rem;
 }
+/* Confidential Disclosure: a band with the letter at the left. It is pink on
+   the homepage, where it asks for a disclosure, and cream on About, where it
+   describes the node. */
+.home-report {
+    background: var(--gm-pink);
+    border-block: 2px solid;
+}
+.home-report--node { background: var(--gm-cream); }
+.home-report--node .home-report-link { margin: 0 .75rem .75rem 0; }
+.home-report .editorial-wrap {
+    display: grid;
+    grid-template-columns: 26% 1fr;
+    align-items: center;
+    gap: clamp(1.25rem, 4vw, 3.5rem);
+}
+.home-letter { width: 100%; height: auto; }
+.editorial-wrap .home-report-link {
+    display: inline-block;
+    padding: .8rem 1.35rem;
+    font-size: 1rem;
+    line-height: 1.3;
+    text-decoration: none;
+    border: 2px solid var(--gm-ink);
+    border-radius: 2rem;
+    color: var(--gm-cream);
+    background: var(--gm-green-deep);
+}
+.editorial-wrap .home-report-link:is(:hover, :focus-visible) {
+    background: var(--gm-cream);
+    color: var(--gm-ink);
+}
 @media (max-width: 50rem) {
     .editorial-split, .editorial-columns { grid-template-columns: 1fr; }
     .editorial-steps { max-width: 30rem; }
     .editorial-columns > section { border-bottom: 2px solid; padding-bottom: 1.75rem; }
 }
 @media (max-width: 38rem) {
+    .home-report .editorial-wrap { display: block; }
+    .home-letter { display: block; width: 35%; margin-bottom: 1rem; }
     .editorial-split:has(h1) { grid-template-columns: 1fr; }
     .editorial-split figure { width: min(65%, 12rem); }
     .editorial-steps { gap: .5rem; }

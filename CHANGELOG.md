@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- About: a new section describes the Confidential Disclosure node of NINA. It
+  has the band of the homepage on a cream ground. The style of the band moved
+  from `styles/index.css` to `styles/editorial.css`, because About does not
+  load the style of the homepage.
 - Follow project updates (`fediverse.html`) is not a beta page now. Each account
   shows its three most recent posts, from `GET /api/fediverse`: **update the
   backend**. Without it the page says that the posts did not load, and the rest
