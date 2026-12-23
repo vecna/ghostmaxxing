@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+- Ghostyle Editor: with **3D** on, the point near the pointer shows its number,
+  and a click copies it for the JSON text. The points behind a turned face are
+  ignored. The mesh does not show the points of the iris, which a Ghostyle
+  cannot use.
+- Ghostyle Editor: **Eraser** removes the paint of the Ghostyle and of the
+  brush. A stroke of the eraser is a shape with `globalCompositeOperation:
+  "destination-out"`, a new value of `ghostyle/1`. **Update the backend first**:
+  copy `lab-js/ghostyle-format.mjs` to it, or it refuses these Ghostyles. The
+  flat preview of a Ghostyle, in the upload dialog and in Ghostyle Transfer,
+  now paints the face shape under the Ghostyle. The search of the Showroom does
+  not change an eraser.
+- Ghostyle Editor: zoom up to eight times with the wheel, two fingers or
+  buttons, and **Hold (Space)** for a still picture, as in Ghostyle Projector.
+  The reading continues on the held picture. A ring shows the size of the brush
+  and of the eraser, which can now be 1 pixel.
 - Ghostyle Editor: **Upload new Ghostyle** sends the Ghostyle to the review
   queue of the backend, with the brush lines, also on a phone. Before, the
   button **Upload** was for clips only. The dialog shows the pattern, the id

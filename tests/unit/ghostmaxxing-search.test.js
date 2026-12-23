@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import { APP_VERSION } from '../../lab-js/version.mjs';
-import { resolvePoint, validateGhostyle } from '../../lab-js/ghostyle-format.mjs';
+import { ERASE, resolvePoint, validateGhostyle } from '../../lab-js/ghostyle-format.mjs';
 import {
    colourVariant, createRng, deriveGhostyle, estimateMs, isBetter, keepsEffect, lessPaintVariant,
    randomColour, runSearch, scoreResults, statusOf,
@@ -81,6 +81,19 @@ describe('changes of a Ghostyle', () => {
       expect(stop.shapes[1].fill.addColorStop[1][0]).toBe(1);
       expect(randomColour(createRng(3))).toMatch(/^#[0-9a-f]{6}$/);
       expect(createRng(7)()).toBe(createRng(7)());
+   });
+
+   it('does not change an eraser: that gives more paint, or no other colour', () => {
+      const eraser = { points: [101, 187], stroke: '#000000', lineWidth: 4, globalCompositeOperation: ERASE };
+      const erased = { ...GHOSTYLE, shapes: [GHOSTYLE.shapes[0], eraser] };
+      const rng = createRng(1);
+      for (let attempt = 0; attempt < 20; attempt += 1) {
+         // The one shape with paint can become smaller, but it stays.
+         expect(lessPaintVariant(erased, UV, rng).change).toBe('shrink 0');
+         expect(colourVariant(erased, rng).change).toMatch(/^fill 0 /);
+      }
+      expect(lessPaintVariant({ shapes: [eraser] }, UV, rng).change).toBe('none');
+      expect(colourVariant({ shapes: [eraser] }, rng).change).toBe('none');
    });
 });
 

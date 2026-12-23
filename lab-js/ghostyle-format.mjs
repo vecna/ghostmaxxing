@@ -63,11 +63,23 @@ const TOP_KEYS = new Set(['format', 'id', 'mesh', 'author', 'created', 'generato
 /** Pattern of `generator.tool` and `generator.method`: lower case letters, digits and hyphens. */
 export const GENERATOR_NAME_PATTERN = /^[a-z0-9][a-z0-9-]{0,39}$/;
 
+/** The `globalCompositeOperation` of an eraser: the shape removes the paint of the shapes before it. */
+export const ERASE = 'destination-out';
+
 /** Values of `globalCompositeOperation` that a shape can use. */
 export const COMPOSITE_OPERATIONS = Object.freeze([
    'source-over', 'multiply', 'screen', 'overlay', 'darken', 'lighten', 'color-dodge', 'color-burn',
-   'hard-light', 'soft-light', 'difference', 'exclusion', 'hue', 'saturation', 'color', 'luminosity',
+   'hard-light', 'soft-light', 'difference', 'exclusion', 'hue', 'saturation', 'color', 'luminosity', ERASE,
 ]);
+
+/**
+ * Tells if a shape puts paint on the face. An eraser does not, and its colour has no effect.
+ * @param {object} shape Shape of a Ghostyle.
+ * @returns {boolean} False for an eraser.
+ */
+export function hasPaint(shape) {
+   return shape.globalCompositeOperation !== ERASE;
+}
 
 const ENUMS = {
    fillRule: ['nonzero', 'evenodd'],
@@ -524,6 +536,8 @@ function paintShape(ctx, shape, uv, size) {
 /**
  * Paints the shapes of a Ghostyle on a UV texture, in the order of the file.
  * The texture pixel `(u * size, v * size)` is the UV coordinate `(u, v)`.
+ * An eraser removes all that is on the canvas, so paint on a clear canvas. A
+ * background goes under the paint after that, with `destination-over`.
  *
  * @param {CanvasRenderingContext2D} ctx - Context of the texture canvas.
  * @param {object} ghostyle - A valid Ghostyle.

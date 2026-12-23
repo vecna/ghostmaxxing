@@ -18,7 +18,7 @@
           </ol>
           <p><strong>Your first change makes a new Ghostyle with its own id.</strong> The Ghostyle that you started from does not change: select it again to compare the two. The new one records its id. Your next changes stay in the new Ghostyle.</p>
           <p>The new id is <code>brush-</code> for a drawing or <code>editor-</code> for another change, then two English words and a number, such as <code>brush-crisp-cabin-23</code>. You can change the id in the JSON text.</p>
-          <p>To see the landmarks, select <strong>2D</strong> or <strong>3D</strong>. A Ghostyle uses the points of the <strong>3D</strong> mesh.</p>
+          <p>To see the landmarks, select <strong>2D</strong> or <strong>3D</strong>. A Ghostyle uses the points of the <strong>3D</strong> mesh: you can <a href="#points">copy their numbers</a>.</p>
         </section>
         <section id="reading">
           <h2>Read the result while you draw</h2>
@@ -55,14 +55,38 @@
             <figcaption>The JSON panel on a desktop.</figcaption>
           </figure>
         </section>
+        <section id="points">
+          <h2>Copy the number of a point</h2>
+          <p>The points of a shape in the JSON text are numbers of the 3D mesh. To find a number on the face:</p>
+          <ol>
+            <li>Select <strong>3D</strong>. Switch off <strong>Brush</strong> and <strong>Eraser</strong>.</li>
+            <li>Move the pointer near a point. The editor puts a ring around the nearest point and shows its number.</li>
+            <li>Click. The number is in the clipboard: paste it in <code>points</code>.</li>
+          </ol>
+          <p>If the cursor is in the JSON text, it stays there when you click on the face. When you turn your head, the editor ignores the points behind the face. <a href="#zoom">Hold and enlarge the picture</a> where the points are close to each other, such as on the lips.</p>
+        </section>
         <section id="brush">
-          <h2>Draw with the brush</h2>
+          <h2>Draw and erase</h2>
           <ol>
             <li>Select <strong>Brush</strong>.</li>
             <li>Select the brush colour, the size and the opacity.</li>
             <li>Draw on the face in the camera image. A click makes a dot. The brush paints only on the face, and not in the eyes and the mouth.</li>
           </ol>
-          <p>Each point of a line is attached to the nearest point of the face mesh, so the lines stay on the face when you move. <strong>Undo</strong> removes the last line. <strong>Clear</strong> removes all lines. On a desktop, <strong>Bake to JSON</strong> writes your lines in the JSON text of the Ghostyle. After that, <strong>Undo</strong> cannot remove them.</p>
+          <p>Each point of a line is attached to the nearest point of the face mesh, so the lines stay on the face when you move. <strong>Undo</strong> removes the last line. <strong>Clear</strong> removes all lines. The size of the brush is in pixels of the camera, and a ring shows it at the pointer.</p>
+          <p><strong>Eraser</strong> removes the paint under the ring: the paint of the Ghostyle and the lines of the brush. It does not change the shapes in the file. It adds a line that takes paint away, thus <strong>Undo</strong> brings the paint back. You can paint again on a place that you erased.</p>
+          <p>On a desktop, <strong>Bake to JSON</strong> writes your lines in the JSON text of the Ghostyle. After that, <strong>Undo</strong> cannot remove them.</p>
+        </section>
+        <section id="zoom">
+          <h2>Enlarge and hold the picture</h2>
+          <p>For work on a small part of the face, hold the picture first. A large picture also makes each movement of your head larger.</p>
+          <ol>
+            <li>Select <strong>Hold (Space)</strong>, or press the Space key. The camera image stops. Press Space again to follow the face.</li>
+            <li>Turn the mouse wheel to enlarge the picture at the pointer, up to eight times. On a phone, use two fingers. The buttons <strong>−</strong> and <strong>+</strong> do the same.</li>
+            <li>Drag to move the picture. While <strong>Brush</strong> or <strong>Eraser</strong> is on, press Shift and drag, or use two fingers.</li>
+            <li>Select the percentage to show the whole picture again.</li>
+          </ol>
+          <p>The meter continues while the picture is held. The image does not change, so a new distance comes only from the change that you made. Measure again with a moving face before you upload: one image is one direction and one light.</p>
+          <p><strong>Start reading</strong> and <strong>Makeup</strong> show the whole picture and the moving face again. <strong>Copy image</strong> and <strong>Record 2s</strong> always use the whole picture.</p>
         </section>
         <section id="upload">
           <h2>Upload your Ghostyle</h2>

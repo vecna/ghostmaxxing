@@ -1,5 +1,6 @@
 /** @module ghostyle-player/preview */
 import { DETECTOR_OPTIONS, MODEL_URLS } from '../config.js';
+import { MESH_POINT_COUNT } from '../ghostyle-format.mjs';
 import { createUvRenderer } from '../ghostyle3d-uv-renderer.js';
 import { paintLandmarks } from '../workshop/overlays.js';
 import { drawCameraLayers } from '../workshop/media.js';
@@ -52,10 +53,10 @@ export function createPreview(layers, { atlas } = {}) {
          if (ghostyle && mesh) uv.render(ghostyle, ctx, mesh);
       },
 
-      /** Renders the optional geometry annotations over the current camera image. */
+      /** Renders the optional geometry over the current camera image. The mesh shows the points that a Ghostyle can use. */
       annotate(video, detection, mesh) {
          if (layers.points && !layers.points.hidden) paintLandmarks(layers.points, detection?.landmarks.positions, video);
-         if (layers.mesh && !layers.mesh.hidden) paintLandmarks(layers.mesh, mesh, video, true);
+         if (layers.mesh && !layers.mesh.hidden) paintLandmarks(layers.mesh, mesh?.slice(0, MESH_POINT_COUNT), video, true);
          if (layers.brush) {
             if (layers.brush.width !== video.videoWidth) layers.brush.width = video.videoWidth;
             if (layers.brush.height !== video.videoHeight) layers.brush.height = video.videoHeight;

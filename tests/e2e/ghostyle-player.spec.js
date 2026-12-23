@@ -632,3 +632,160 @@ test.describe('help for makeup', () => {
       expect(requests.filter(request => !request.startsWith('GET '))).toEqual([]);
    });
 });
+
+/** Screen position of a UV position of the mocked face. The camera image is mirrored. */
+async function onScreen(page, [u, v]) {
+   return page.locator('#brush-layer').evaluate((canvas, { u, v, face }) => {
+      const box = canvas.getBoundingClientRect();
+      const scale = Math.min(box.width / canvas.width, box.height / canvas.height);
+      return {
+         x: box.left + box.width / 2 + (0.5 - face.offset - face.scale * u) * canvas.width * scale,
+         y: box.top + box.height / 2 + (face.offset + face.scale * (1 - v) - 0.5) * canvas.height * scale,
+      };
+   }, { u, v, face: FACE });
+}
+
+test('copies the number of the 3D point near the pointer, ready to paste in the JSON text', async ({ page }) => {
+   await mockCatalog(page);
+   await page.addInitScript(() => {
+      window.copied = [];
+      Object.defineProperty(navigator, 'clipboard', { value: {
+         writeText: async text => {
+            if (window.refuseCopy) throw new Error('refused');
+            window.copied.push(text);
+         },
+      } });
+   });
+   await page.setViewportSize({ width: 1280, height: 820 });
+   await page.goto('/ghostyle-player.html');
+   await expect.poll(() => cheek(page)).toEqual([255, 0, 0, 255]);
+   const notice = page.locator('#player-status');
+   const number = page.locator('#mesh-point');
+   const threeD = page.getByRole('button', { name: '3D mesh' });
+   const place = await onScreen(page, atlas.uv[205]);
+   await page.mouse.click(place.x, place.y);
+   await expect(number).toBeHidden();
+   expect(await page.evaluate(() => window.copied)).toEqual([]);
+
+   await threeD.click();
+   await expect(notice).toHaveText('Click near a point to copy its number.');
+   await page.mouse.move(place.x + 1, place.y);
+   await expect(number).toHaveText('205');
+   await page.locator('#ghostyle-source').focus();
+   await page.mouse.click(place.x + 1, place.y);
+   await expect(notice).toHaveText('Point 205: number copied');
+   expect(await page.evaluate(() => window.copied)).toEqual(['205']);
+   // The JSON text keeps the focus.
+   await expect(page.locator('#ghostyle-source')).toBeFocused();
+   await page.evaluate(() => { window.refuseCopy = true; });
+   await page.mouse.click(place.x + 1, place.y);
+   await expect(notice).toHaveText('Point 205. The browser did not copy the number.');
+
+   // With a tool, a click draws. The ring shows the width of the line.
+   await page.getByRole('button', { name: 'Brush', exact: true }).click();
+   await page.mouse.move(place.x, place.y);
+   await expect(number).toBeHidden();
+   await expect(page.locator('#tool-ring')).not.toHaveAttribute('hidden');
+   await page.mouse.click(place.x, place.y);
+   await expect(page.getByRole('button', { name: 'Undo' })).toBeEnabled();
+   await expect(notice).not.toHaveText(/^Point/);
+});
+
+test('erases the paint of the Ghostyle and of the brush, with Undo and in the JSON text', async ({ page }) => {
+   await mockCatalog(page);
+   await page.setViewportSize({ width: 1280, height: 820 });
+   await page.goto('/ghostyle-player.html');
+   const eraser = page.getByRole('button', { name: 'Eraser' });
+   const brush = page.getByRole('button', { name: 'Brush', exact: true });
+   const undo = page.getByRole('button', { name: 'Undo' });
+   const selector = page.getByRole('combobox', { name: 'Ghostyle' });
+   await expect.poll(() => cheek(page)).toEqual([255, 0, 0, 255]);
+   const { x, y } = await onScreen(page, CHEEK);
+   const settings = page.locator('#brush-settings');
+
+   await eraser.click();
+   await expect(settings).toHaveText(/^\s*Size\s*$/, { useInnerText: true });
+   await page.mouse.click(x, y);
+   await expect.poll(() => cheek(page)).toEqual([0, 0, 0, 0]);
+   // Only the place under the ring is clear.
+   expect(await facePixel(page, '#ghostyle-3d', NOSE_BRIDGE)).toEqual([255, 0, 0, 255]);
+   await undo.click();
+   await expect.poll(() => cheek(page)).toEqual([255, 0, 0, 255]);
+
+   await brush.click();
+   await expect(eraser).toHaveAttribute('aria-pressed', 'false');
+   await expect(settings).toContainText('Opacity', { useInnerText: true });
+   await page.mouse.click(x, y);
+   await expect.poll(async () => (await cheek(page))[2]).toBeGreaterThan(150);
+   await eraser.click();
+   await page.mouse.click(x, y);
+   await expect.poll(() => cheek(page)).toEqual([0, 0, 0, 0]);
+   // An eraser has no colour to change.
+   await expect(page.getByRole('group', { name: 'Ghostyle colours' }).locator('input')).toHaveCount(2);
+   await page.getByRole('button', { name: 'Bake to JSON' }).click();
+   await expect(selector).toHaveValue(/^brush-/);
+   const { shapes } = JSON.parse(await page.locator('#ghostyle-source').inputValue());
+   expect(shapes.map(shape => shape.globalCompositeOperation)).toEqual([undefined, undefined, 'destination-out']);
+   await page.getByRole('button', { name: 'Reload' }).click();
+   await expect(page.locator('#player-editor-status')).toHaveText('Ghostyle applied');
+   await expect.poll(() => cheek(page)).toEqual([0, 0, 0, 0]);
+
+   await selector.selectOption('');
+   await page.mouse.click(x, y);
+   await expect(page.locator('#player-status')).toHaveText('There is no paint to erase.');
+   await expect(undo).toBeDisabled();
+});
+
+test('enlarges and holds the picture for fine work, and shows the moving face again for a reading', async ({ page }) => {
+   await mockCatalog(page);
+   await page.setViewportSize({ width: 1280, height: 820 });
+   await page.goto('/ghostyle-player.html');
+   const state = () => page.evaluate(() => window.gstmxxTool.getState());
+   const hold = page.getByRole('button', { name: 'Hold (Space)' });
+   const whole = page.locator('#zoom-reset');
+   await page.getByRole('combobox', { name: 'Ghostyle' }).selectOption('');
+   await expect.poll(async () => (await state()).hasMesh).toBe(true);
+   const before = await onScreen(page, CHEEK);
+   await page.mouse.move(before.x, before.y);
+   for (let i = 0; i < 6; i += 1) await page.mouse.wheel(0, -100);
+   await expect(whole).toHaveText('332%');
+   // The place under the pointer stays there, so the brush paints it. A wheel event has whole pixels.
+   const after = await onScreen(page, CHEEK);
+   expect(Math.hypot(after.x - before.x, after.y - before.y)).toBeLessThan(4);
+   await page.getByRole('button', { name: 'Brush', exact: true }).click();
+   await page.locator('#brush-size').fill('2');
+   await page.mouse.click(after.x, after.y);
+   await expect.poll(async () => (await facePixel(page, '#ghostyle-3d', CHEEK, 1))[3]).toBeGreaterThan(100);
+   // Shift and a drag move the picture and do not draw.
+   await page.keyboard.down('Shift');
+   await page.mouse.down();
+   await page.mouse.move(after.x + 60, after.y + 20, { steps: 4 });
+   await page.mouse.up();
+   await page.keyboard.up('Shift');
+   expect(Math.abs((await onScreen(page, CHEEK)).x - after.x - 60)).toBeLessThan(2);
+   expect((await state()).brushStrokes).toBe(1);
+
+   // Space holds the picture also when a button has the focus. The paint still changes.
+   await page.keyboard.press('Space');
+   await expect(hold).toHaveAttribute('aria-pressed', 'true');
+   expect(await state()).toMatchObject({ held: true, tool: 'brush' });
+   expect(await page.locator('#video').evaluate(video => video.paused)).toBe(true);
+   const paint = page.locator('#gx-paint');
+   const share = await paint.textContent();
+   await page.locator('#brush-size').fill('80');
+   const nose = await onScreen(page, NOSE_BRIDGE);
+   await page.mouse.click(nose.x, nose.y);
+   await expect.poll(async () => (await facePixel(page, '#ghostyle-3d', NOSE_BRIDGE))[3]).toBeGreaterThan(150);
+   await expect(paint).not.toHaveText(share);
+   // Space is a character in the JSON text.
+   await page.getByRole('button', { name: 'Bake to JSON' }).click();
+   await page.locator('#ghostyle-source').press('End');
+   await page.locator('#ghostyle-source').press('Space');
+   await expect(hold).toHaveAttribute('aria-pressed', 'true');
+
+   await page.getByRole('button', { name: 'Makeup' }).click();
+   await expect(hold).toHaveAttribute('aria-pressed', 'false');
+   await expect(whole).toHaveText('100%');
+   await expect(whole).toBeDisabled();
+   expect(await page.locator('#video').evaluate(video => video.paused)).toBe(false);
+});

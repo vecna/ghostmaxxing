@@ -59,12 +59,20 @@
           <p id="gx-mode" class="player-reading__mode" hidden data-i18n="gx_mode_makeup">Makeup mode: reading your real face</p>
         </div>
         <div class="player-camera">
-          <div class="player-picture">
+          <div id="player-picture" class="player-picture">
             <video id="video" autoplay muted playsinline></video>
             <canvas id="ghostyle-3d" aria-hidden="true"></canvas>
             <canvas id="landmarks-3d" aria-hidden="true" hidden></canvas>
             <canvas id="landmarks-2d" aria-hidden="true" hidden></canvas>
             <canvas id="brush-layer" aria-hidden="true"></canvas>
+          </div>
+          <span id="tool-ring" class="player-ring" aria-hidden="true" hidden></span>
+          <span id="mesh-point" class="player-point" aria-hidden="true" hidden><b></b></span>
+          <div class="player-view" role="group" aria-label="View" data-i18n-aria-label="player_view">
+            <button id="zoom-out" type="button" disabled aria-label="Zoom out" title="Zoom out" data-i18n-aria-label="player_zoom_out" data-i18n-title="player_zoom_out">−</button>
+            <button id="zoom-reset" type="button" disabled title="Show the whole picture" data-i18n-title="player_zoom_reset">100%</button>
+            <button id="zoom-in" type="button" aria-label="Zoom in" title="Zoom in" data-i18n-aria-label="player_zoom_in" data-i18n-title="player_zoom_in">+</button>
+            <button id="hold-picture" type="button" aria-pressed="false" disabled data-i18n="projector_hold">Hold (Space)</button>
           </div>
           <div id="gx-check" class="gx-check" hidden>
             <span id="gx-face-check" class="gm-check" role="img" aria-label="No measurement yet." data-i18n-aria-label="face_check_idle"><span class="gm-check__pass"></span><span class="gm-check__pass"></span><span class="gm-check__link"></span><span class="gm-check__result"></span></span>
@@ -112,9 +120,10 @@
       <div class="player-controls">
          <div class="player-brush" role="group" aria-label="Brush" data-i18n-aria-label="player_brush">
            <button id="toggle-brush" aria-pressed="false" type="button" data-i18n="player_brush">Brush</button>
+           <button id="toggle-erase" aria-pressed="false" type="button" data-i18n="player_erase">Eraser</button>
            <span id="brush-settings" class="player-brush__settings" hidden>
              <label><span data-i18n="player_color">Brush colour</span> <input id="brush-color" type="color" value="#00e5ff"></label>
-             <label><span data-i18n="player_size">Size</span> <input id="brush-size" type="range" min="4" max="80" value="26"></label>
+             <label><span data-i18n="player_size">Size</span> <input id="brush-size" type="range" min="1" max="80" value="26"></label>
              <label><span data-i18n="player_opacity">Opacity</span> <input id="brush-opacity" type="range" min="0.05" max="1" step="0.05" value="0.85"></label>
            </span>
            <span id="brush-actions" class="player-brush__actions" hidden>

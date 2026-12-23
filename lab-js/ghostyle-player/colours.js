@@ -3,6 +3,7 @@
  * @description
  * The colours of a Ghostyle, for the colour buttons of the Editor. A colour is
  * in the shapes: `fill`, `stroke`, `shadowColor` and the stops of a gradient.
+ * The colour of an eraser has no effect, so it is not in the list.
  *
  * A Ghostyle of the Fuzzer also has a list of colours in `generator.palette`.
  * That list is a record: the colours that the Fuzzer could use. The renderer
@@ -12,7 +13,7 @@
  *
  * The browser reads the CSS colours: each function takes a Canvas 2D context.
  */
-import { isCssColor } from '../ghostyle-format.mjs';
+import { hasPaint, isCssColor } from '../ghostyle-format.mjs';
 
 const PAINTS = ['fill', 'stroke', 'shadowColor'];
 
@@ -37,6 +38,7 @@ function hexPair(value) {
 
 /** Gives each colour of a shape to `change`, and returns the shape with the results. */
 function mapShape(shape, change) {
+   if (!hasPaint(shape)) return shape;
    const next = { ...shape };
    for (const key of PAINTS) {
       const paint = shape[key];

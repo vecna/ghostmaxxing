@@ -9,7 +9,7 @@ import { forkGhostyle, isDraft, isSameGhostyle, updateGhostyle } from '../../lab
 import { downloadGhostyle, formatJson, readJson } from '../../lab-js/ghostyle-player/editor.js';
 import { paintableTriangles } from '../../lab-js/face-paint-mesh.mjs';
 import {
-   GHOSTYLE_FORMAT, GHOSTYLE_MESH, nearestPoint, stringifyGhostyle, validateGhostyle,
+   ERASE, GHOSTYLE_FORMAT, GHOSTYLE_MESH, nearestPoint, stringifyGhostyle, validateGhostyle,
 } from '../../lab-js/ghostyle-format.mjs';
 
 const ATLAS = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../data/face_canonical_uv.json'), 'utf8'));
@@ -114,6 +114,12 @@ describe('Ghostyle Editor colours', () => {
       expect(next[2].fill).toEqual({ createLinearGradient: [1, 2], addColorStop: [[0, '#0044ff'], [0.5, '#ff0000'], [1, 'transparent']] });
       expect(JSON.stringify(SHAPES)).toBe(before);
       expect(validateGhostyle({ ...TRIANGLE, shapes: next })).toEqual({ ok: true, errors: [] });
+   });
+
+   it('does not list or change the colour of an eraser', () => {
+      const eraser = { points: [1, 2], stroke: '#000000', globalCompositeOperation: ERASE };
+      expect(listColours([SHAPES[0], eraser], ctx)).toEqual(['#ff0000']);
+      expect(replaceColours([eraser], new Map([['#000000', '#ffffff']]), ctx)).toEqual([eraser]);
    });
 
    it('finds the colours that a person changed in generator.palette', () => {
@@ -341,6 +347,54 @@ describe('Ghostyle Editor brush', () => {
       expect(changed.mock.calls.at(-1)).toEqual([0]);
       expect(changed).toHaveBeenCalledTimes(4);
       expect(brush.shapes()).toEqual([]);
+   });
+
+   it('erases with a line as wide as the eraser in each place, and undoes it in one step', () => {
+      const { brush, pointer, settings, changed } = mountBrush();
+      settings.mockReturnValue({ size: 10, erase: true });
+      // The lower half of the face is two times larger on the camera.
+      const stretched = mesh().map(({ x, y }) => ({ x, y: y > 0.5 ? 0.5 + (y - 0.5) * 2 : y }));
+      brush.update(stretched);
+      pointer('pointerdown', 700, 300);
+      for (let y = 310; y <= 800; y += 10) pointer('pointermove', 700, y);
+      pointer('pointerup', 700, 800);
+      const shapes = brush.shapes();
+      expect(shapes.length).toBeGreaterThan(1);
+      expect(shapes[0]).toMatchObject({ stroke: '#000000', lineWidth: 10, globalCompositeOperation: ERASE });
+      expect(shapes[0]).not.toHaveProperty('globalAlpha');
+      expect(shapes.at(-1).lineWidth).toBeCloseTo(10 / Math.sqrt(2), 1);
+      // The line has no gap: each part starts where the one before it ends.
+      shapes.slice(1).forEach((shape, i) => expect(shape.points[0]).toEqual(shapes[i].points.at(-1)));
+      expect(validateGhostyle({ ...TRIANGLE, shapes: [...TRIANGLE.shapes, ...shapes] })).toEqual({ ok: true, errors: [] });
+      expect(changed).toHaveBeenLastCalledWith(1);
+      brush.undo();
+      expect(brush.shapes()).toEqual([]);
+   });
+
+   it('makes no stroke without settings, with Shift, or when a second finger starts a pinch', () => {
+      const { brush, canvas, pointer, settings, changed } = mountBrush();
+      brush.update(mesh());
+      pointer('pointerdown', 500, 300, { shiftKey: true });
+      expect(settings).not.toHaveBeenCalled();
+      settings.mockReturnValueOnce(null);
+      expect(pointer('pointerdown', 500, 300).defaultPrevented).toBe(false);
+      expect(canvas.setPointerCapture).not.toHaveBeenCalled();
+      pointer('pointerdown', 500, 300);
+      expect(brush.shapes()).toHaveLength(1);
+      brush.cancel();
+      pointer('pointermove', 520, 300);
+      pointer('pointerup', 520, 300);
+      expect(brush.shapes()).toEqual([]);
+      expect(changed).not.toHaveBeenCalled();
+   });
+
+   it('adds more points on an enlarged picture', () => {
+      const { brush, pointer } = mountBrush({ left: 0, top: 0, width: 4000, height: 4000 });
+      brush.update(mesh());
+      pointer('pointerdown', 2000, 1200);
+      pointer('pointermove', 2001, 1200);
+      pointer('pointermove', 2002, 1200);
+      expect(brush.shapes()[0].points).toHaveLength(2);
    });
 
    it('makes strokes that are valid shapes of a Ghostyle', () => {

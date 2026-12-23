@@ -479,6 +479,51 @@ export const messages = {
       it: "Pennello",
       pt: "Pincel",
    },
+   player_erase: {
+      en: "Eraser",
+      it: "Gomma",
+      pt: "Borracha",
+   },
+   player_erase_nothing: {
+      en: "There is no paint to erase.",
+      it: "Non c’è trucco da cancellare.",
+      pt: "Não há maquiagem para apagar.",
+   },
+   player_view: {
+      en: "View",
+      it: "Vista",
+      pt: "Vista",
+   },
+   player_zoom_out: {
+      en: "Zoom out",
+      it: "Riduci lo zoom",
+      pt: "Diminuir o zoom",
+   },
+   player_zoom_in: {
+      en: "Zoom in",
+      it: "Aumenta lo zoom",
+      pt: "Aumentar o zoom",
+   },
+   player_zoom_reset: {
+      en: "Show the whole picture",
+      it: "Mostra tutta l’immagine",
+      pt: "Mostrar a imagem inteira",
+   },
+   player_point_hint: {
+      en: "Click near a point to copy its number.",
+      it: "Clicca vicino a un punto per copiarne il numero.",
+      pt: "Clique perto de um ponto para copiar o número dele.",
+   },
+   player_point_copied: {
+      en: "Point {n}: number copied",
+      it: "Punto {n}: numero copiato",
+      pt: "Ponto {n}: número copiado",
+   },
+   player_point_not_copied: {
+      en: "Point {n}. The browser did not copy the number.",
+      it: "Punto {n}. Il browser non ha copiato il numero.",
+      pt: "Ponto {n}. O navegador não copiou o número.",
+   },
    player_color: {
       en: "Brush colour",
       it: "Colore del pennello",

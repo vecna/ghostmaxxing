@@ -22,8 +22,9 @@ const NOSE = [[168, 6, 197, 195, 5, 4], [98, 97, 2, 326, 327]];
  */
 
 /**
- * Paints the face shape, then the Ghostyle, then the guide lines. The eyes
- * and the mouth stay clear, as on a face.
+ * Paints the Ghostyle on a face shape, then the guide lines. The eyes and the
+ * mouth stay clear, as on a face. The face shape goes under the paint, so an
+ * eraser of the Ghostyle and its blend modes do not change it.
  * @param {CanvasRenderingContext2D} ctx Context of a square canvas.
  * @param {?object} ghostyle A valid Ghostyle, or null for the empty face shape.
  * @param {number[][]} uv UV coordinates of the mesh vertices.
@@ -53,13 +54,7 @@ export function drawFlatGhostyle(ctx, ghostyle, uv, { ground, face, line }) {
    };
 
    ctx.save();
-   ctx.fillStyle = ground;
-   ctx.fillRect(0, 0, size, size);
-   ctx.beginPath();
-   trace(FACE_OVAL, true);
-   ctx.fillStyle = face;
-   ctx.fill();
-
+   ctx.clearRect(0, 0, size, size);
    if (ghostyle) {
       ctx.save();
       ctx.translate(0, size);
@@ -67,6 +62,14 @@ export function drawFlatGhostyle(ctx, ghostyle, uv, { ground, face, line }) {
       paintGhostyle(ctx, ghostyle, uv, size);
       ctx.restore();
    }
+   ctx.globalCompositeOperation = 'destination-over';
+   ctx.beginPath();
+   trace(FACE_OVAL, true);
+   ctx.fillStyle = face;
+   ctx.fill();
+   ctx.fillStyle = ground;
+   ctx.fillRect(0, 0, size, size);
+   ctx.globalCompositeOperation = 'source-over';
 
    ctx.beginPath();
    traceOpenings();

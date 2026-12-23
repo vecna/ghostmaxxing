@@ -19,7 +19,7 @@
  * `absent` (no face found). `far` and `absent` are equally good: in both
  * cases the model does not match the face.
  */
-import { GHOSTYLE_FORMAT, GHOSTYLE_MESH, nearestPoint, resolvePoint, validateGhostyle } from '../ghostyle-format.mjs';
+import { GHOSTYLE_FORMAT, GHOSTYLE_MESH, hasPaint, nearestPoint, resolvePoint, validateGhostyle } from '../ghostyle-format.mjs';
 import { readableGhostyleId } from '../ghostyle-id.mjs';
 import { APP_VERSION } from '../version.mjs';
 import { MATCH_THRESHOLD, NEAR_MARGIN } from './reading.js';
@@ -114,6 +114,11 @@ export function keepsEffect(next, original) {
 const clone = value => JSON.parse(JSON.stringify(value));
 const pick = (list, rng) => list[Math.floor(rng() * list.length)];
 
+/** A random shape with paint, as its place in the list. A change of an eraser gives more paint, or no other colour. */
+function pickPainted(shapes, rng) {
+   return pick(shapes.flatMap((shape, index) => (hasPaint(shape) ? [index] : [])), rng);
+}
+
 /** Makes the outlines of a shape smaller around their common centre, in UV. */
 function shrinkShape(shape, uv, factor) {
    const outlines = shape.paths ?? [shape.points];
@@ -139,9 +144,10 @@ function shrinkShape(shape, uv, factor) {
  */
 export function lessPaintVariant(ghostyle, uv, rng) {
    const shapes = clone(ghostyle.shapes);
-   const index = Math.floor(rng() * shapes.length);
+   const index = pickPainted(shapes, rng);
+   if (index === undefined) return { shapes, change: 'none' };
    const shape = shapes[index];
-   const canRemove = shapes.length > 1;
+   const canRemove = shapes.filter(hasPaint).length > 1;
    if (canRemove && rng() < 0.4) {
       shapes.splice(index, 1);
       return { shapes, change: `remove ${index}` };
@@ -185,7 +191,8 @@ export function randomColour(rng) {
  */
 export function colourVariant(ghostyle, rng) {
    const shapes = clone(ghostyle.shapes);
-   const index = Math.floor(rng() * shapes.length);
+   const index = pickPainted(shapes, rng);
+   if (index === undefined) return { shapes, change: 'none' };
    const shape = shapes[index];
    const key = pick(['fill', 'stroke'].filter(name => shape[name] !== undefined), rng);
    const colour = randomColour(rng);

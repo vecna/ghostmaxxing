@@ -1,17 +1,31 @@
 /**
  * @module ghostyle-player/brush
  * @description
- * Brush of the Ghostyle Editor. The brush places each pointer sample on the
+ * Brush and eraser of the Ghostyle Editor. The tool places each pointer sample on the
  * triangle of the MediaPipe mesh under the pointer, and writes it as a
  * Ghostyle point: the nearest mesh vertex and an offset in thousandths of
  * the UV map. A drag becomes a line, a click becomes a dot. The strokes are
- * Ghostyle shapes, so the UV renderer paints them on the face.
+ * Ghostyle shapes, so the UV renderer paints them on the face. A stroke of the
+ * eraser is a shape too: it removes the paint of the shapes before it.
  */
 import { paintableTriangles } from '../face-paint-mesh.mjs';
-import { LIMITS, MAP_UNITS, MESH_POINT_COUNT, nearestPoint } from '../ghostyle-format.mjs';
+import { ERASE, LIMITS, MAP_UNITS, MESH_POINT_COUNT, nearestPoint } from '../ghostyle-format.mjs';
 
-/** Shortest pointer movement, in camera pixels, that adds a point to a line. */
+/** Shortest pointer movement that adds a point to a line: in camera pixels, or in screen pixels on an enlarged picture. */
 export const SAMPLE_SPACING_PX = 2;
+
+/**
+ * A line has one width on the UV map, so its width on the face changes a
+ * little from place to place. The eraser must not remove more than its ring
+ * shows: when the difference is larger than this factor, its line continues
+ * as another shape with the correct width.
+ */
+const WIDTH_TOLERANCE = 1.25;
+
+/** Line width in thousandths of the UV map, at a place that `locateOnMesh` found. */
+function widthAt(found, size) {
+   return Math.round(Math.min(LIMITS.length, Math.max(0.1, size * found.scale)) * 10) / 10;
+}
 
 /**
  * Finds the visible camera image inside a centered object-fit: contain layer.
@@ -78,14 +92,15 @@ export function locateOnMesh(position, mesh, width, height, uv, triangles) {
  * the camera mirrored.
  * @param {HTMLCanvasElement} canvas Brush layer, with the camera dimensions.
  * @param {object} options Brush settings and callbacks.
- * @param {function(): {color: string, size: number, opacity: number}} options.settings
- *   Colour, line width in camera pixels and opacity of a new stroke.
+ * @param {function(): ?{size: number, erase: (boolean|undefined), color: (string|undefined), opacity: (number|undefined)}} options.settings
+ *   Line width in camera pixels of a new stroke, then `erase`, or its colour and opacity. Null for no stroke.
  * @param {function(): ?object} options.getAtlas Returns the UV map, or null before it is loaded.
  * @param {function(): void} options.unavailable Called when there is no face to paint on.
  * @param {function(number): void} options.changed Called with the number of strokes after a change.
  * @returns {object} Brush operations.
  */
 export function createBrush(canvas, { settings, getAtlas, unavailable, changed }) {
+   /** Finished strokes. Each one is a list of shapes: Undo removes all of them. */
    const strokes = [];
    let gesture = null;
    let mesh = null;
@@ -99,7 +114,7 @@ export function createBrush(canvas, { settings, getAtlas, unavailable, changed }
       const x = (event.clientX - frame.left) / frame.scale;
       const y = (event.clientY - frame.top) / frame.scale;
       if (x < 0 || x > canvas.width || y < 0 || y > canvas.height) return null;
-      return { x: canvas.width - x, y };
+      return { x: canvas.width - x, y, spacing: SAMPLE_SPACING_PX / Math.max(1, frame.scale) };
    }
 
    /** Places a camera position on the face. */
@@ -114,34 +129,39 @@ export function createBrush(canvas, { settings, getAtlas, unavailable, changed }
    /** Commits the active stroke when its gesture ends. */
    function finish(event) {
       if (!gesture || (event && gesture.pointerId !== event.pointerId)) return;
-      strokes.push(gesture.shape);
+      strokes.push(gesture.shapes);
       gesture = null;
       version += 1;
       changed(strokes.length);
    }
 
    canvas.addEventListener('pointerdown', event => {
-      if (gesture || event.button !== 0) return;
+      // Shift and a drag move the picture (view.js).
+      if (gesture || event.button !== 0 || event.shiftKey) return;
       if (!mesh || !getAtlas()) return unavailable();
       const position = point(event);
       if (!position) return;
       const found = locate(position);
       if (!found) return;
+      const chosen = settings();
+      if (!chosen) return;
+      const { size, erase = false, color, opacity } = chosen;
       event.preventDefault();
       canvas.setPointerCapture(event.pointerId);
-      const { color, size, opacity } = settings();
-      const lineWidth = Math.round(Math.min(LIMITS.length, Math.max(0.1, size * found.scale)) * 10) / 10;
       gesture = {
          pointerId: event.pointerId,
          last: position,
-         shape: {
+         size,
+         erase,
+         shapes: [{
             points: [found.point],
-            stroke: color,
-            lineWidth,
+            // A shape must have a colour. The colour of an eraser has no effect.
+            stroke: erase ? '#000000' : color,
+            lineWidth: widthAt(found, size),
             lineCap: 'round',
             lineJoin: 'round',
-            ...(opacity < 1 && { globalAlpha: opacity }),
-         },
+            ...(erase ? { globalCompositeOperation: ERASE } : opacity < 1 && { globalAlpha: opacity }),
+         }],
       };
       version += 1;
    });
@@ -149,10 +169,16 @@ export function createBrush(canvas, { settings, getAtlas, unavailable, changed }
       if (gesture?.pointerId !== event.pointerId) return;
       const position = point(event);
       if (!position) return;
-      if (Math.hypot(position.x - gesture.last.x, position.y - gesture.last.y) < SAMPLE_SPACING_PX) return;
+      if (Math.hypot(position.x - gesture.last.x, position.y - gesture.last.y) < position.spacing) return;
       const found = locate(position);
       if (!found) return;
-      gesture.shape.points.push(found.point);
+      const shape = gesture.shapes.at(-1);
+      const lineWidth = widthAt(found, gesture.size);
+      if (gesture.erase && Math.max(lineWidth / shape.lineWidth, shape.lineWidth / lineWidth) > WIDTH_TOLERANCE) {
+         gesture.shapes.push({ ...shape, points: [shape.points.at(-1), found.point], lineWidth });
+      } else {
+         shape.points.push(found.point);
+      }
       gesture.last = position;
       version += 1;
    });
@@ -176,21 +202,27 @@ export function createBrush(canvas, { settings, getAtlas, unavailable, changed }
        */
       shapes() {
          if (cached.version !== version) {
-            cached = { version, shapes: gesture ? [...strokes, gesture.shape] : strokes.slice() };
+            cached = { version, shapes: (gesture ? [...strokes, gesture.shapes] : strokes).flat() };
          }
          return cached.shapes;
       },
       /**
        * Changes the finished strokes, for example their colour.
-       * @param {function(object[]): object[]} change Takes the strokes and returns the new ones.
+       * @param {function(object[]): object[]} change Takes the shapes of a stroke and returns the new ones.
        */
       edit(change) {
-         strokes.splice(0, strokes.length, ...change(strokes));
+         strokes.splice(0, strokes.length, ...strokes.map(change));
          version += 1;
          changed(strokes.length);
       },
-      /** Ends an active gesture when Brush is switched off. */
+      /** Ends an active gesture when the tool changes. */
       finish,
+      /** Drops an active gesture: the pointer does something else now. */
+      cancel() {
+         if (!gesture) return;
+         gesture = null;
+         version += 1;
+      },
       /** Removes the most recent stroke. */
       undo() {
          strokes.pop();

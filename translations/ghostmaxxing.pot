@@ -555,6 +555,60 @@ msgstr ""
 msgid "Brush"
 msgstr ""
 
+#. key: player_erase
+#. it: Gomma
+#: lab-js/i18n.js
+msgid "Eraser"
+msgstr ""
+
+#. key: player_erase_nothing
+#. it: Non c’è trucco da cancellare.
+#: lab-js/i18n.js
+msgid "There is no paint to erase."
+msgstr ""
+
+#. key: player_view
+#. it: Vista
+#: lab-js/i18n.js
+msgid "View"
+msgstr ""
+
+#. key: player_zoom_out
+#. it: Riduci lo zoom
+#: lab-js/i18n.js
+msgid "Zoom out"
+msgstr ""
+
+#. key: player_zoom_in
+#. it: Aumenta lo zoom
+#: lab-js/i18n.js
+msgid "Zoom in"
+msgstr ""
+
+#. key: player_zoom_reset
+#. it: Mostra tutta l’immagine
+#: lab-js/i18n.js
+msgid "Show the whole picture"
+msgstr ""
+
+#. key: player_point_hint
+#. it: Clicca vicino a un punto per copiarne il numero.
+#: lab-js/i18n.js
+msgid "Click near a point to copy its number."
+msgstr ""
+
+#. key: player_point_copied
+#. it: Punto {n}: numero copiato
+#: lab-js/i18n.js
+msgid "Point {n}: number copied"
+msgstr ""
+
+#. key: player_point_not_copied
+#. it: Punto {n}. Il browser non ha copiato il numero.
+#: lab-js/i18n.js
+msgid "Point {n}. The browser did not copy the number."
+msgstr ""
+
 #. key: player_color
 #. it: Colore del pennello
 #: lab-js/i18n.js

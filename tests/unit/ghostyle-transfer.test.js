@@ -302,7 +302,13 @@ describe('the Ghostyle without a face', () => {
       const eye = [33, 133].map(index => realAtlas.uv[index]);
       expect(pixel(ctx, (eye[0][0] + eye[1][0]) / 2, 1 - (eye[0][1] + eye[1][1]) / 2)).toEqual([0, 0, 0]);
 
-      drawFlatGhostyle(ctx, null, realAtlas.uv, colours);
+      // An eraser removes the paint and not the face shape under it.
+      const eraser = { points: [[10, 0, -80]], stroke: '#000000', lineWidth: 40, globalCompositeOperation: 'destination-out' };
+      drawFlatGhostyle(ctx, { ...ghostyle, shapes: [...ghostyle.shapes, eraser] }, realAtlas.uv, colours);
       expect(pixel(ctx, u, 1 - (v - 0.08))).toEqual([128, 128, 128]);
+      expect(pixel(ctx, u + 0.04, 1 - (v - 0.08))).toEqual([255, 0, 0]);
+
+      drawFlatGhostyle(ctx, null, realAtlas.uv, colours);
+      expect(pixel(ctx, u + 0.04, 1 - (v - 0.08))).toEqual([128, 128, 128]);
    });
 });

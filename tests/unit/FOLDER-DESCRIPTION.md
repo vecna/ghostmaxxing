@@ -22,7 +22,7 @@ These files are excluded from code2prompt because they are test implementation d
 
 `ghostyle-id.test.js` tests the ids of new Ghostyles (`lab-js/ghostyle-id.mjs`) and the list of words: the sizes, the form of the words, words that differ by one letter, and words that must not be in the list. `ghostmaxxing-publish.test.js` tests how the Showroom and the Editor send a Ghostyle again with another number when its id is in use.
 
-`ghostyle-player.test.js` tests the modules of the Ghostyle Editor (`lab-js/ghostyle-player/`): the list, the JSON text and its colours, the colours of the shapes and of `generator.palette` with `@napi-rs/canvas`, the new Ghostyle that a change makes, and the brush.
+`ghostyle-player.test.js` tests the modules of the Ghostyle Editor (`lab-js/ghostyle-player/`): the list, the JSON text and its colours, the colours of the shapes and of `generator.palette` with `@napi-rs/canvas`, the new Ghostyle that a change makes, the brush and the eraser. `ghostyle-player-view.test.js` tests the zoom of the picture and the number of the mesh point near the pointer.
 
 `ghostmaxxing-coverage-pose.test.js` tests the paint share and the head direction of the Showroom on drawn layers and on the canonical face. `ghostmaxxing-search.test.js` tests the statuses, the scores, the variants and the two searches with a fake measurement, the Ghostyle that a search makes, and the order of the ranking. `ghostmaxxing-images.test.js` tests the start images and the bench with `@napi-rs/canvas`.
 

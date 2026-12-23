@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import {
+   ERASE,
    GHOSTYLE_FORMAT,
    GHOSTYLE_MESH,
    ID_PATTERN,
@@ -134,10 +135,11 @@ describe('Ghostyle format: check', () => {
          globalCompositeOperation: 'multiply', lineWidth: 6, lineCap: 'round', lineJoin: 'bevel', miterLimit: 4,
          setLineDash: [4, 2], lineDashOffset: -3, shadowBlur: 10, shadowColor: 'rgba(0, 0, 0, 0.5)', shadowOffsetX: 2, shadowOffsetY: -2,
       })).toEqual([]);
-      expect(shapeErrors({ points: [1, 2, 3], fill: 'red', font: '10px serif', globalCompositeOperation: 'destination-out' })).toEqual([
+      expect(shapeErrors({ points: [1, 2, 3], fill: 'red', font: '10px serif', globalCompositeOperation: 'destination-in' })).toEqual([
          'shapes[0]: unknown key "font"',
-         'shapes[0].globalCompositeOperation: must be one of source-over, multiply, screen, overlay, darken, lighten, color-dodge, color-burn, hard-light, soft-light, difference, exclusion, hue, saturation, color, luminosity',
+         'shapes[0].globalCompositeOperation: must be one of source-over, multiply, screen, overlay, darken, lighten, color-dodge, color-burn, hard-light, soft-light, difference, exclusion, hue, saturation, color, luminosity, destination-out',
       ]);
+      expect(shapeErrors({ points: [1, 2], stroke: '#000000', globalCompositeOperation: ERASE })).toEqual([]);
       expect(shapeErrors({ points: [1, 2, 3], fill: 'red', globalAlpha: 2, lineWidth: 0, closePath: 'yes', setLineDash: [4, 300] })).toEqual([
          'shapes[0].closePath: must be true or false',
          'shapes[0].globalAlpha: must be a number from 0 to 1',

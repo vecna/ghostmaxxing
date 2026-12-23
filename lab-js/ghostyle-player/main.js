@@ -3,15 +3,17 @@
  * @description
  * Entry point of the Ghostyle Editor: a person makes a Ghostyle on the live
  * camera and sends it for a review. There are three ways to change a Ghostyle:
- * the brush, the colour buttons and the JSON text. The first change of a
- * Ghostyle that the Editor did not make gives a new Ghostyle (`draft.js`).
- * The reading and the makeup guide are in `assist.js`.
+ * the brush with its eraser, the colour buttons and the JSON text. The first
+ * change of a Ghostyle that the Editor did not make gives a new Ghostyle
+ * (`draft.js`). The reading and the makeup guide are in `assist.js`. For fine
+ * work the picture can be enlarged (`view.js`) and held, and the 3D points
+ * give their numbers (`pointer.js`).
  */
 import { initI18n, t } from '../i18n.js';
 import { initUploadConsentFlow } from '../upload-consent.js';
 import { createGhostyleApi } from '../ghostmaxxing/api.js';
 import { publishGhostyle } from '../ghostmaxxing/publish.js';
-import { parseGhostyle, stringifyGhostyle, validateGhostyle } from '../ghostyle-format.mjs';
+import { hasPaint, parseGhostyle, stringifyGhostyle, validateGhostyle } from '../ghostyle-format.mjs';
 import { readableGhostyleId } from '../ghostyle-id.mjs';
 import { loadFaceMesh, openCamera, recordClip } from '../workshop/media.js';
 import { copySnapshot } from '../workshop/snapshot.js';
@@ -21,8 +23,10 @@ import { loadCatalog, loadSource } from './catalog.js';
 import { changedColours, listColours, replaceColours } from './colours.js';
 import { forkGhostyle, isDraft, isSameGhostyle, updateGhostyle } from './draft.js';
 import { createSourceHighlight, downloadGhostyle, formatJson } from './editor.js';
+import { createPointer } from './pointer.js';
 import { createPreview, loadLandmarks2d } from './preview.js';
 import { createSubmitDialog } from './submit.js';
+import { MAX_ZOOM, createView } from './view.js';
 
 const CATALOG = new URL('../../ghostyles.json', import.meta.url);
 const CAPTURE_MS = 2000;
@@ -50,7 +54,9 @@ export function initGhostylePlayer(logger = console) {
    const sourcePanel = byId('player-source-panel');
    const showCode = byId('toggle-source');
    const desktopEditor = matchMedia('(min-width: 851px) and (pointer: fine)');
-   const brushToggle = byId('toggle-brush');
+   const picture = byId('player-picture');
+   const holdButton = byId('hold-picture');
+   const toolButtons = { brush: byId('toggle-brush'), erase: byId('toggle-erase') };
    const colourBox = byId('ghostyle-colours');
    const colourList = byId('ghostyle-colour-list');
    const recordButton = byId('recordBtn');
@@ -69,6 +75,9 @@ export function initGhostylePlayer(logger = console) {
    /** Ghostyles by id. `own` marks one that is not in the list of the site, `sent` one that waits for a review. */
    const entries = new Map();
    let active = null;
+   /** What a drag on the picture does: `brush`, `erase`, or null to move the picture. */
+   let tool = null;
+   let held = false;
    let detection = null;
    let meshPoints = null;
    let faceMesh = null;
@@ -89,11 +98,13 @@ export function initGhostylePlayer(logger = console) {
    const preview = createPreview(layers);
    void preview.renderer.ensureLoaded();
    const brush = createBrush(layers.brush, {
-      settings: () => ({
-         color: byId('brush-color').value,
-         size: Number(byId('brush-size').value),
-         opacity: Number(byId('brush-opacity').value),
-      }),
+      settings: () => {
+         const size = toolSize();
+         if (tool === 'brush') return { size, color: byId('brush-color').value, opacity: Number(byId('brush-opacity').value) };
+         if (allShapes().some(hasPaint)) return { size, erase: true };
+         notice(t('player_erase_nothing'));
+         return null;
+      },
       getAtlas: () => preview.renderer.atlas(),
       unavailable: () => notice(t('no_face_in_frame_status')),
       changed: count => {
@@ -103,7 +114,25 @@ export function initGhostylePlayer(logger = console) {
          assist.changed();
       },
    });
-   const assist = createAssist({ root: player, video, layer: layers.uv, notice, logger });
+   const assist = createAssist({ root: player, video, layer: layers.uv, notice, live: showLive, logger });
+   const view = createView(picture, {
+      drawing: () => Boolean(tool),
+      interrupt: brush.cancel,
+      changed: ({ scale }) => {
+         byId('zoom-reset').textContent = Math.round(scale * 100) + '%';
+         byId('zoom-reset').disabled = byId('zoom-out').disabled = scale === 1;
+         byId('zoom-in').disabled = scale === MAX_ZOOM;
+      },
+   });
+   const pointer = createPointer({
+      picture,
+      layer: layers.brush,
+      ring: byId('tool-ring'),
+      point: byId('mesh-point'),
+      getAtlas: () => preview.renderer.atlas(),
+      look: () => ({ size: tool && toolSize(), mesh: tool || layers.mesh.hidden ? null : meshPoints }),
+      picked: copyPoint,
+   });
 
    /** Read-only state for diagnostics, browser tests and scripts-dev/lab-capture.cjs. */
    window.gstmxxTool = {
@@ -114,6 +143,10 @@ export function initGhostylePlayer(logger = console) {
          ghostyle: active?.id ?? null,
          brushStrokes: brush.shapes().length,
          hasMesh: Boolean(meshPoints),
+         tool,
+         held,
+         zoom: view.scale,
+         meshPoint: pointer.vertex,
          ...assist.state(),
       }),
    };
@@ -308,7 +341,7 @@ export function initGhostylePlayer(logger = console) {
 
    /** Shows one button for each colour of the shapes and of the brush strokes. */
    function showColours() {
-      const colours = listColours([...(active?.ghostyle?.shapes ?? []), ...brush.shapes()], paint);
+      const colours = listColours(allShapes(), paint);
       const focused = [...colourList.children].indexOf(document.activeElement);
       colourBox.hidden = !colours.length;
       colourList.replaceChildren(...colours.map((colour, i) => {
@@ -346,13 +379,16 @@ export function initGhostylePlayer(logger = console) {
       report(fresh ? t('player_new', { name: active.id }) : t('player_applied'));
    }
 
+   /** The shapes on the camera: those of the Ghostyle, then the brush strokes. */
+   const allShapes = () => [...(active?.ghostyle?.shapes ?? []), ...brush.shapes()];
+
    /** The Ghostyle on the camera, with the brush strokes and the colour that the person selects now. */
    function previewGhostyle() {
       const strokes = brush.shapes();
       const base = active?.ghostyle;
       if (!strokes.length && !colourPreview) return base ?? null;
       if (!brushPreview || brushPreview.base !== base || brushPreview.version !== brush.version || brushPreview.colours !== colourPreview) {
-         const shapes = [...(base?.shapes ?? []), ...strokes];
+         const shapes = allShapes();
          brushPreview = {
             base,
             version: brush.version,
@@ -377,10 +413,11 @@ export function initGhostylePlayer(logger = console) {
       }
    }
 
-   /** Samples 2D and 3D layout data once per new camera frame. */
+   /** Samples 2D and 3D layout data once per new camera frame. A held picture has no new frame, only new paint. */
    async function sample() {
       const run = generation;
-      if (video.readyState >= 2 && video.currentTime !== lastFrame && !document.hidden) {
+      const ready = video.readyState >= 2 && !document.hidden;
+      if (ready && video.currentTime !== lastFrame) {
          lastFrame = video.currentTime;
          try {
             meshPoints = faceMesh?.detector.detectForVideo(video, performance.now()).faceLandmarks[0] ?? null;
@@ -402,6 +439,8 @@ export function initGhostylePlayer(logger = console) {
          preview.annotate(video, detection, meshPoints);
          renderEffects();
          await assist.frame(meshPoints, Boolean(meshPoints || detection));
+      } else if (ready && held) {
+         await assist.frame(meshPoints, Boolean(meshPoints || detection));
       }
       if (run === generation) sampleTimer = setTimeout(sample, 90);
    }
@@ -410,13 +449,46 @@ export function initGhostylePlayer(logger = console) {
    function animate() {
       brush.update(meshPoints);
       if (brush.version !== renderedBrush) renderEffects();
+      pointer.update();
       if (recordingCanvas && video.readyState >= 2) preview.capture(video, recordingCanvas);
       animation = requestAnimationFrame(animate);
+   }
+
+   /** Stops the camera picture for fine work, or lets it follow the face again. */
+   function setHold(next) {
+      // The clean reading needs the moving face.
+      if (held === next || (next && ['loading', 'baseline'].includes(player.dataset.reading))) return;
+      held = next;
+      holdButton.setAttribute('aria-pressed', String(held));
+      if (held) {
+         video.pause();
+         notice(t('projector_holding'));
+      } else {
+         video.play().catch(error => logger.warn('Could not start the camera picture again', error));
+      }
+   }
+
+   /** Shows the whole picture of the moving face. */
+   function showLive() {
+      setHold(false);
+      view.reset();
+   }
+
+   /** Copies the number of a mesh point, for the JSON text. */
+   async function copyPoint(vertex) {
+      try {
+         await navigator.clipboard.writeText(String(vertex));
+         notice(t('player_point_copied', { n: vertex }));
+      } catch (error) {
+         logger.warn('Could not copy the number of a mesh point', error);
+         notice(t('player_point_not_copied', { n: vertex }));
+      }
    }
 
    /** Queues a two-second recording of the composited camera for copy and review. */
    async function record() {
       if (!stream || recordingCanvas || video.readyState < 2) return;
+      setHold(false);
       const canvas = document.createElement('canvas');
       canvas.width = video.videoWidth;
       canvas.height = video.videoHeight;
@@ -456,16 +528,33 @@ export function initGhostylePlayer(logger = console) {
       }
    }
 
-   /** The brush tools: the settings while the brush is on, and the actions while there are strokes. */
-   function showBrushTools() {
-      const on = brushToggle.getAttribute('aria-pressed') === 'true';
-      byId('brush-settings').hidden = !on;
-      byId('brush-actions').hidden = !on && !brush.shapes().length;
+   /** Width of the brush and of the eraser, in camera pixels. */
+   const toolSize = () => Number(byId('brush-size').value);
+
+   /** Selects the brush, the eraser or, with null, no tool. */
+   function setTool(next) {
+      brush.finish();
+      tool = next;
+      for (const [name, button] of Object.entries(toolButtons)) button.setAttribute('aria-pressed', String(name === tool));
+      layers.brush.toggleAttribute('data-painting', Boolean(tool));
+      showBrushTools();
    }
 
-   /** The Ghostyle on the camera with the brush strokes in it, or null when it is not valid. */
+   /** The brush tools: the settings of the tool that is on, and the actions while there are strokes. */
+   function showBrushTools() {
+      byId('brush-settings').hidden = !tool;
+      for (const setting of [byId('brush-color'), byId('brush-opacity')]) setting.parentElement.hidden = tool === 'erase';
+      byId('brush-actions').hidden = !tool && !brush.shapes().length;
+   }
+
+   /** The Ghostyle on the camera with the brush strokes in it, or null when it has no paint or is not valid. */
    function withStrokes() {
-      const ghostyle = withShapes([...(active?.ghostyle?.shapes ?? []), ...brush.shapes()], 'brush');
+      const shapes = allShapes();
+      if (!shapes.some(hasPaint)) {
+         notice(t('player_upload_nothing'));
+         return null;
+      }
+      const ghostyle = withShapes(shapes, 'brush');
       return isValid(ghostyle) ? ghostyle : null;
    }
 
@@ -581,6 +670,7 @@ export function initGhostylePlayer(logger = console) {
          stream = nextStream;
          recordButton.disabled = false;
          copyButton.disabled = false;
+         holdButton.disabled = false;
          assist.setCamera(true);
          if (status.textContent === t('placeholder_loading_webcam')) notice('');
          lastFrame = -1;
@@ -626,13 +716,28 @@ export function initGhostylePlayer(logger = console) {
       }
       downloadGhostyle(editor.value, String(id));
    });
-   brushToggle.addEventListener('click', () => {
-      const enabled = brushToggle.getAttribute('aria-pressed') !== 'true';
-      brushToggle.setAttribute('aria-pressed', String(enabled));
-      layers.brush.toggleAttribute('data-painting', enabled);
-      if (!enabled) brush.finish();
-      showBrushTools();
+   for (const [name, button] of Object.entries(toolButtons)) {
+      button.addEventListener('click', () => setTool(tool === name ? null : name));
+   }
+   // The JSON text keeps the focus and its cursor: the person can paste the number of a point at once.
+   picture.addEventListener('mousedown', event => {
+      if (!tool && !layers.mesh.hidden) event.preventDefault();
    });
+   byId('zoom-out').addEventListener('click', () => view.zoomBy(-1));
+   byId('zoom-in').addEventListener('click', () => view.zoomBy(1));
+   byId('zoom-reset').addEventListener('click', view.reset);
+   holdButton.addEventListener('click', () => setHold(!held));
+   /**
+    * Space holds the picture, as in Ghostyle Projector. It does not press the
+    * button that has the focus: Enter does.
+    */
+   function onSpace(event) {
+      if (event.code !== 'Space' || holdButton.disabled) return;
+      if (event.target.closest('textarea, select') || document.querySelector('dialog[open]')) return;
+      event.preventDefault();
+      if (event.type === 'keydown' && !event.repeat) setHold(!held);
+   }
+   for (const type of ['keydown', 'keyup']) document.addEventListener(type, onSpace);
    byId('brush-undo').addEventListener('click', brush.undo);
    byId('brush-clear').addEventListener('click', brush.clear);
    byId('brush-bake').addEventListener('click', bake);
@@ -641,7 +746,9 @@ export function initGhostylePlayer(logger = console) {
       button.addEventListener('click', () => {
          layer.hidden = !layer.hidden;
          button.setAttribute('aria-pressed', String(!layer.hidden));
+         picture.toggleAttribute('data-points', !layers.mesh.hidden);
          if (video.videoWidth) preview.annotate(video, detection, meshPoints);
+         if (layer === layers.mesh && !layer.hidden && !tool) notice(t('player_point_hint'));
       });
    }
    recordButton.addEventListener('click', record);
@@ -670,6 +777,8 @@ export function initGhostylePlayer(logger = console) {
       stream = null;
       recordButton.disabled = true;
       copyButton.disabled = true;
+      setHold(false);
+      holdButton.disabled = true;
       detection = null;
       meshPoints = null;
       assist.setCamera(false);

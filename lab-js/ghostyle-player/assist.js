@@ -37,10 +37,11 @@ const SHOWN = 'shown';
  * @param {HTMLVideoElement} page.video Camera.
  * @param {HTMLCanvasElement} page.layer Ghostyle layer, with the camera dimensions.
  * @param {function(string): void} page.notice Shows a short message over the camera.
+ * @param {function(): void} page.live Called before a step that needs the moving face and the whole picture.
  * @param {Console} page.logger Diagnostic logger.
  * @returns {object} Operations of the help.
  */
-export function createAssist({ root, video, layer, notice, logger }) {
+export function createAssist({ root, video, layer, notice, live, logger }) {
    const byId = id => root.querySelector('#' + id);
    const measureButton = byId('player-measure');
    const makeupButton = byId('player-makeup');
@@ -118,6 +119,7 @@ export function createAssist({ root, video, layer, notice, logger }) {
          restart();
          return;
       }
+      live();
       setPhase('loading');
       setProgress(0);
       hint.textContent = t('player_measure_loading');
@@ -190,6 +192,7 @@ export function createAssist({ root, video, layer, notice, logger }) {
    }
 
    function setMakeup(enabled) {
+      if (enabled) live();
       makeup = enabled;
       makeupButton.setAttribute('aria-pressed', String(enabled));
       root.toggleAttribute('data-makeup', enabled);
