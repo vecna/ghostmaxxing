@@ -181,7 +181,7 @@
 "share_clip_title"|"lab.html:174"|"Condividi una clip"|"Share a clip"|"Compartilhar um clipe"
 "no_clips_recorded"|"lab.html:174; lab-js/lab-ui.js:142"|"Nessuna clip registrata."|"No clips recorded yet."|"Nenhum clipe gravado ainda."
 "upload_clip_list_label"|"lab.html:183"|"Clip registrate"|"Recorded clips"|"Clipes gravados"
-"upload_note_label"|"lab.html:186"|"Nota per i moderatori"|"Note for moderators"|"Nota para moderadores"
+"upload_note_label"|"lab.html:132; ghostyle-player.html:183"|"Descrivi il video (facoltativo). Se il video viene approvato, la descrizione apparirà nel post pubblico."|"Describe your clip (optional). If approved, your description will appear in the public post."|"Descreva o vídeo (opcional). Se o vídeo for aprovado, a descrição aparecerá no post público."
 "upload_note_placeholder"|"lab.html:187"|"Cosa mostra questa clip?"|"What is this clip showing?"|"O que este clipe mostra?"
 "upload_submit_button"|"lab.html:194"|"Invia in moderazione"|"Submit to moderation"|"Enviar para moderação"
 "upload_discard_button"|"lab.html:195"|"Scarta clip"|"Discard clip"|"Descartar clipe"

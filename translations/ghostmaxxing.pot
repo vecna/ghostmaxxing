@@ -1117,9 +1117,10 @@ msgid "Recorded clips"
 msgstr ""
 
 #. key: upload_note_label
-#. it: Nota per i moderatori
-#: lab.html:186
-msgid "Note for moderators"
+#. it: Descrivi il video (facoltativo). Se il video viene approvato, la descrizione apparirà nel post pubblico.
+#: lab.html:132
+#: ghostyle-player.html:183
+msgid "Describe your clip (optional). If approved, your description will appear in the public post."
 msgstr ""
 
 #. key: upload_note_placeholder

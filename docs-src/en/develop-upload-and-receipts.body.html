@@ -27,7 +27,7 @@ posts the clip to the backend moderation queue.</p>
   -&gt; chunks become a video Blob
   -&gt; the tool dispatches &quot;clipRecorded&quot; on its local EventTarget
   -&gt; upload-consent.js stores the Blob in the in-memory queue
-  -&gt; upload panel shows preview, metadata, note, and consent checkbox
+  -&gt; upload panel shows preview, metadata, public description, and consent checkbox
   -&gt; explicit consent enables &quot;Submit to moderation&quot;
   -&gt; FormData POST /api/uploads
   -&gt; backend returns { ok, uploadId, deleteToken }
@@ -57,7 +57,7 @@ consent_version  &quot;2026-07-v1&quot;
 app_version      current client version
 channel          makeup for Lab, ghostyles for Player
 ghostyle_id      optional active Ghostyle id
-user_note        optional moderator note
+user_note        optional public description. A moderator can edit it before publication.
 metrics_json     optional compact local match metrics
           </code></pre>
           <p><code>consent_version</code> is a hard gate. The backend rejects uploads that omit it. The
@@ -133,7 +133,7 @@ receipt storage, private receipt import, and revocation.</li>
           <li>recording emits a local clip and does not upload automatically;</li>
           <li>submit is disabled until consent is checked;</li>
           <li>upload sends <code>video</code>, <code>kind</code>, <code>consent_version</code>, <code>app_version</code>, optional
-          <code>ghostyle_id</code>, channel, and note;</li>
+          <code>ghostyle_id</code>, channel, and description;</li>
           <li>successful upload creates a durable receipt;</li>
           <li>private receipt hash imports a missing receipt;</li>
           <li>revoke calls <code>DELETE /api/uploads/:id</code> with <code>X-Delete-Token</code>;</li>

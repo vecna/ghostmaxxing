@@ -949,10 +949,10 @@ export const messages = {
       pt: 'Clipes gravados',
    },
    upload_note_label: {
-      context: 'lab.html:186',
-      it: 'Nota per i moderatori',
-      en: 'Note for moderators',
-      pt: 'Nota para moderadores',
+      context: 'lab.html:132; ghostyle-player.html:183',
+      it: 'Descrivi il video (facoltativo). Se il video viene approvato, la descrizione apparirà nel post pubblico.',
+      en: 'Describe your clip (optional). If approved, your description will appear in the public post.',
+      pt: 'Descreva o vídeo (opcional). Se o vídeo for aprovado, a descrição aparecerá no post público.',
    },
    upload_note_placeholder: {
       context: 'lab.html:187',
