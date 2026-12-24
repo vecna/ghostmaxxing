@@ -6,6 +6,8 @@ This folder contains social-profile media that does not fit the root social-card
 
 The PNG file is excluded from code2prompt because it is a visual asset. This description keeps the relationship between profile headers and root social-card metadata clear.
 
+`face-check.gif` (1200 × 675) and `face-check-square.gif` (1080 × 1080) are the animated face check: the two steps of face recognition, detection and matching, as a loop to share on a social network. They are generated: edit `scripts-dev/face-check-gif.html`, then run `node scripts-dev/build-face-check-gif.cjs`. No page of the site uses them.
+
 <!-- ghostmaxxing-social-cards:start -->
 The `ghostmaxxing-{glasses,pole,canopy,generic,gallery}` JPEG/PNG files are generated social-preview cards. Edit `scripts-dev/social-cards.html`, then run `node scripts-dev/build-social-cards.cjs`. Landscape outputs are 1200 × 630, `-square` outputs are 1200 × 1200, and `-wide` outputs are 1500 × 500; the capture manifest records selected exports. Public metadata must be switched to an absolute URL for one of the raster images separately.
 <!-- ghostmaxxing-social-cards:end -->

@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow"><title>Ghostmaxxing face check animation</title>
+<link rel="stylesheet" href="../styles/tokens.css"><link rel="stylesheet" href="../styles/face-check.css">
+<style>
+/* The frames of images/social/face-check.gif and face-check-square.gif.
+   scripts-dev/build-face-check-gif.cjs opens this page, calls showFrame() for
+   each entry of window.FRAMES and takes a picture of #card.
+   The page has no distance and no measurement: it shows the steps.
+   To look at a frame: /scripts-dev/face-check-gif.html?frame=5&variant=square */
+*{box-sizing:border-box}body{margin:0;background:var(--gm-green-night);color:var(--gm-ink)}
+.card{position:relative;width:1200px;height:675px;overflow:hidden;background:var(--gm-cream);padding:44px 56px 0;display:grid;grid-template-rows:auto 1fr auto;font-family:var(--sans)}
+.title{margin:0;font:700 58px/1.05 var(--serif);letter-spacing:0}
+.stage{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:40px}
+.phase{border:6px solid var(--gm-ink);padding:22px 24px 20px;height:330px;display:grid;align-content:start;gap:8px}
+.phase__number{font:700 64px/1 var(--mono)}
+.phase__name{font:700 62px/1 var(--serif)}
+.phase__task{font:700 30px/1.1 var(--sans)}
+.phase__now{margin-top:14px;min-height:58px;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:14px;font:400 23px/1.2 var(--sans)}
+.phase__now:empty{visibility:hidden}
+/* The phase that the system does now. */
+.phase.is-active{background:var(--gm-ink);color:var(--gm-cream)}
+.phase.is-off{opacity:.3}
+.mark{--s:92px;--g:28px;--w:68px;--b:7px}
+.mark .gm-check__result{font-size:0}
+/* Steps of one reading, before the matching has a result. */
+.mark.is-first-try .gm-check__pass:nth-child(2){background:none;border:var(--b) dashed var(--quiet)}
+.mark.is-first-try .gm-check__pass:nth-child(2)::after{content:none}
+.mark.is-detecting{--result:transparent}
+.mark.is-detecting .gm-check__link::before,.mark.is-detecting .gm-check__link::after{content:none}
+.mark.is-detecting .gm-check__result{border:var(--b) dashed var(--quiet)}
+/* The small picture of a result: two squares, or one circle. */
+.pair{display:grid;gap:4px}.pair i{display:block;width:22px;height:22px;border:3px dashed currentColor}
+.pair i.found{background:currentColor;border-style:solid}
+.pair i.none{background:var(--gm-no-face-fine);border:3px solid var(--gm-ink);outline:2px solid var(--gm-cream)}
+.dot{width:40px;height:40px;border:4px solid var(--gm-ink);outline:2px solid var(--gm-cream)}
+.dot[data-status="none"]{background:none;border-style:dashed;border-color:currentColor;outline:0}
+.footer{display:flex;justify-content:space-between;align-items:center;gap:24px;border-top:3px solid var(--gm-ink);padding:16px 0 20px;min-height:76px}
+.verdict{font:700 26px/1 var(--mono);letter-spacing:.05em;text-transform:uppercase}
+.domain{font:700 24px/1 var(--serif)}
+/* Square: the two phases above and below the mark. */
+.card--square{width:1080px;height:1080px;padding:48px 56px 0}
+.card--square .title{font-size:64px}
+.card--square .stage{grid-template-columns:1fr;grid-template-rows:auto auto auto;justify-items:center;gap:30px;align-content:center}
+.card--square .phase{width:100%;height:auto;grid-template-columns:auto 1fr;column-gap:22px;row-gap:6px;padding:20px 26px}
+.card--square .phase__number{grid-row:1/3;font-size:104px;align-self:center}
+.card--square .phase__name{font-size:64px}
+.card--square .phase__now{grid-column:1/-1;margin-top:8px;min-height:50px}
+.card--square .mark{--s:96px;--g:30px;--w:70px}
+</style></head>
+<body>
+<main>
+<section class="card" id="card">
+  <h1 class="title">Face recognition has two weak points</h1>
+  <div class="stage">
+    <div class="phase" id="phaseDetection"><span class="phase__number">1</span><span class="phase__name">Detection</span><span class="phase__task">find a face</span><span class="phase__now" id="nowDetection"></span></div>
+    <span class="gm-check gm-check--on-light mark" id="mark"><span class="gm-check__pass"></span><span class="gm-check__pass"></span><span class="gm-check__link"></span><span class="gm-check__result"></span></span>
+    <div class="phase" id="phaseMatching"><span class="phase__number">2</span><span class="phase__name">Matching</span><span class="phase__task">compare the face</span><span class="phase__now" id="nowMatching"></span></div>
+  </div>
+  <div class="footer"><span class="verdict" id="verdict"></span><span class="domain">ghostmaxxing.vecna.eu</span></div>
+</section>
+</main>
+<script>
+/* Each reading is a list of steps. A step: the seconds on screen, the state of
+   the mark, the active phase, and the words below each phase. */
+var DETECTION = {
+  first: ['<span class="pair"><i class="none"></i><i></i></span>', 'Standard detection: no face found'],
+  standard: ['<span class="pair"><i class="found"></i><i></i></span>', 'Standard detection: face found'],
+  approximate: ['<span class="pair"><i class="none"></i><i class="found"></i></span>', 'Approximate detection: face found'],
+  none: ['<span class="pair"><i class="none"></i><i class="none"></i></span>', 'No face found']
+};
+var MATCHING = {
+  matched: ['<span class="gm-result dot" data-status="matched"></span>', 'Match'],
+  near: ['<span class="gm-result dot" data-status="near"></span>', 'Near the threshold'],
+  far: ['<span class="gm-result dot" data-status="far"></span>', 'No match'],
+  none: ['<span class="gm-result dot" data-status="none"></span>', 'No face, no distance']
+};
+function reading(detection, status) {
+  var steps = [];
+  if (detection !== 'standard') {
+    steps.push({ seconds: 0.9, detection: 'approximate', mark: 'is-first-try is-detecting', phase: 'detection', left: 'first' });
+  }
+  if (detection === 'none') {
+    steps.push({ seconds: 1.0, detection: 'none', mark: '', phase: 'detection', left: 'none' });
+    steps.push({ seconds: 2.0, detection: 'none', mark: '', phase: 'off', left: 'none', right: 'none', verdict: 'Weak point 1: detection' });
+    return steps;
+  }
+  steps.push({ seconds: 1.0, detection: detection, mark: 'is-detecting', phase: 'detection', left: detection });
+  steps.push({ seconds: 1.8, detection: detection, status: status, mark: '', phase: 'matching', left: detection, right: status,
+    verdict: status === 'far' ? 'Weak point 2: matching' : status === 'near' ? 'Near the threshold' : 'Face recognition works' });
+  return steps;
+}
+window.FRAMES = [].concat(
+  reading('standard', 'matched'), reading('standard', 'far'), reading('approximate', 'matched'), reading('none'));
+
+function words(node, entry) {
+  node.innerHTML = entry ? entry[0] + '<span>' + entry[1] + '</span>' : '';
+}
+window.showFrame = function (index) {
+  var frame = window.FRAMES[index];
+  var mark = document.getElementById('mark');
+  mark.className = 'gm-check gm-check--on-light mark ' + frame.mark;
+  mark.setAttribute('data-detection', frame.detection);
+  if (frame.status) mark.setAttribute('data-status', frame.status); else mark.removeAttribute('data-status');
+  document.getElementById('phaseDetection').className = 'phase' + (frame.phase === 'detection' ? ' is-active' : '');
+  document.getElementById('phaseMatching').className = 'phase' + (frame.phase === 'matching' ? ' is-active' : frame.phase === 'off' ? ' is-off' : '');
+  words(document.getElementById('nowDetection'), DETECTION[frame.left]);
+  words(document.getElementById('nowMatching'), MATCHING[frame.right]);
+  document.getElementById('verdict').textContent = frame.verdict || '';
+};
+var query = new URLSearchParams(location.search);
+if (query.get('variant') === 'square') document.getElementById('card').classList.add('card--square');
+window.showFrame(Math.min(window.FRAMES.length - 1, Math.max(0, Number(query.get('frame')) || 0)));
+</script>
+</body></html>

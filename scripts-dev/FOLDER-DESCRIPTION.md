@@ -60,3 +60,5 @@ This folder supports the repo's operational lifecycle:
 - and prepare outputs for backend/client deployment.
 
 In short, `scripts-dev/` is the operational support layer behind the app: it turns source files, translations, and generated assets into maintainable, reviewable, and deployable outputs.
+
+`face-check-gif.html` has the frames of the animated face check for social networks: the two steps, detection and matching, with the mark of `styles/face-check.css`. `build-face-check-gif.cjs` takes one picture of each frame with Playwright and makes `images/social/face-check.gif` and `face-check-square.gif` with ffmpeg. The animation has no distance and no measurement.

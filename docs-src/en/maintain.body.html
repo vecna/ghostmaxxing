@@ -211,6 +211,15 @@
                 <p>The source of the cards is <code>scripts-dev/social-cards.html</code>. To see it, start <code>npm run serve</code> and open <code>/scripts-dev/social-cards.html?card=generic&amp;variant=wide</code>. Needs <code>npm run prepare:e2e</code>.</p>
                 <p>Changes: the selected images and <code>cards-manifest.json</code> in the output folder. A page uses a card only if its <code>og:image</code> and <code>twitter:image</code> tags name the file.</p></article>
 
+              <article class="docs-maintenance-item" id="build-face-check-gif"><h3>build-face-check-gif.cjs</h3>
+                <p><code>node scripts-dev/build-face-check-gif.cjs [options]</code></p>
+                <ul>
+                  <li><code>--variants &lt;layouts&gt;</code>: <code>landscape</code> (1200 × 675), <code>square</code> (1080 × 1080). Default: the two.</li>
+                  <li><code>--output &lt;folder&gt;</code>: default <code>images/social</code>.</li>
+                </ul>
+                <p>Makes the animated <a href="/docs/understand/#checks">face check</a> for social networks: a GIF that plays in a loop and shows the two steps, detection and matching, without a click. The source of the frames is <code>scripts-dev/face-check-gif.html</code>: the list <code>FRAMES</code> has the state and the seconds of each frame. To see a frame, start <code>npm run serve</code> and open <code>/scripts-dev/face-check-gif.html?frame=5&amp;variant=square</code>. The animation has no distance and no measurement. Needs ffmpeg and <code>npm run prepare:e2e</code>.</p>
+                <p>Changes: <code>face-check.gif</code> and <code>face-check-square.gif</code> in the output folder.</p></article>
+
               <article class="docs-maintenance-item" id="build-logo"><h3>build-logo.cjs</h3>
                 <p><code>node scripts-dev/build-logo.cjs [--check]</code>, or <code>npm run update:logo</code> and <code>npm run validate:logo</code>.</p>
                 <ul>

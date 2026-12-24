@@ -35,3 +35,5 @@ These files are excluded from code2prompt because they are test implementation d
 `ghostyle-projector.test.js` tests the modules of the Ghostyle Projector prototype (`lab-js/ghostyle-projector/`): the homography fit and the removal of a bad pair, the grid of calibration dots, the search for a dot in two frames, and the picture of the projector with `@napi-rs/canvas` (mesh points, contours, black on the eyes, the mark of a held picture).
 
 `fediverse.test.js` tests `pages-js/fediverse.js`, the script of the Follow project updates page: the server name in the text that a person writes, the address of the Follow link, and the recent posts of an account.
+
+`face-check-gif.test.js` tests the animated face check of `images/social/`: each file is a GIF of the documented size that plays in a loop, and the source page `scripts-dev/face-check-gif.html` has the two steps and no distance.
