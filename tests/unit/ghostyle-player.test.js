@@ -397,6 +397,26 @@ describe('Ghostyle Editor brush', () => {
       expect(brush.shapes()[0].points).toHaveLength(2);
    });
 
+   it('gives its strokes and takes others, for another Ghostyle', () => {
+      const { brush, pointer, changed } = mountBrush();
+      brush.update(mesh());
+      pointer('pointerdown', 500, 300);
+      pointer('pointerup', 500, 300);
+      const [first] = brush.shapes();
+      // The stroke in progress is a part of the drawing.
+      pointer('pointerdown', 520, 320);
+      const { version } = brush;
+      const drawing = brush.replace([]);
+      expect(brush.version).toBeGreaterThan(version);
+      expect(brush.shapes()).toEqual([]);
+      expect(changed).toHaveBeenLastCalledWith(0);
+      expect(drawing).toHaveLength(2);
+      expect(brush.replace(drawing)).toEqual([]);
+      expect(brush.shapes()[0]).toBe(first);
+      brush.undo();
+      expect(brush.shapes()).toEqual([first]);
+   });
+
    it('makes strokes that are valid shapes of a Ghostyle', () => {
       const { brush, pointer } = mountBrush();
       brush.update(mesh());

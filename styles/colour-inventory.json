@@ -4531,7 +4531,7 @@
         "#fff1cf": 2,
         "#fff1cf1f": 2,
         "#fff1cf66": 1,
-        "#ffff00": 3,
+        "#ffff00": 4,
         "#ffff00cc": 1,
         "#ffffff": 28,
         "#ffffff80": 1
@@ -4725,7 +4725,7 @@
             "#ff0000": 6,
             "#ff0000cc": 2,
             "#ff00ff": 3,
-            "#ffff00": 3,
+            "#ffff00": 4,
             "#ffff00cc": 1
           },
           "defines": {},

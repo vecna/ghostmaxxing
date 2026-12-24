@@ -359,3 +359,17 @@ describe('Ghostyle format: painting', () => {
       expect(vi.isMockFunction(ctx.fill)).toBe(false);
    });
 });
+
+describe('the Ghostyles of the site', () => {
+   it('name a project of the list in generator.inspiredBy, and tell its background', () => {
+      const read = file => JSON.parse(fs.readFileSync(path.resolve(__dirname, '../..', file), 'utf8'));
+      const slugs = read('projects/PROJECTS.json').projects.map(project => project.slug);
+      const inspired = read('ghostyles.json').map(({ url }) => read(url).generator).filter(generator => generator.inspiredBy);
+      expect(inspired.length).toBeGreaterThan(0);
+      for (const { inspiredBy, background } of inspired) {
+         expect(slugs).toContain(inspiredBy);
+         expect(background.length).toBeGreaterThan(0);
+         expect(background.every(line => typeof line === 'string')).toBe(true);
+      }
+   });
+});
