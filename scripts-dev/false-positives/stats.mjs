@@ -20,14 +20,21 @@
  * `normaliseDataset` gives the two kinds one shape. The pictures and the
  * descriptors of real persons are private. `publicResults` makes the file
  * that can be published: sums and rates only.
+ *
+ * The thresholds and the scale of the histograms are rules of the recognition
+ * engine (`scripts-dev/recognition-models/engines.mjs`). Without an engine they
+ * are the rules of face-api. A distance of one engine is not a distance of
+ * another engine: to compare two engines, use `calibration`, which has the
+ * threshold with the same false match rate for each one, on the same face set.
  */
 
 import { APP_VERSION } from '../../lab-js/version.mjs';
 import { MATCH_THRESHOLD, euclidean, mulberry32 } from '../ghostyle-fuzz/fuzz-core.mjs';
+import { getEngine } from '../recognition-models/engines.mjs';
 
-export const THRESHOLDS = [0.6, 0.55, 0.5, 0.45, 0.4];
+/** The false match rate of the calibrated threshold: 1 in 1000 comparisons between clean faces. */
+export const CALIBRATION_FMR = 0.001;
 export const GALLERY_SIZES = [100, 1000, 10000, 100000, 1000000];
-export const HISTOGRAM = { min: 0, max: 1.4, step: 0.02 };
 const BOOTSTRAP_RESAMPLES = 1000;
 const BOOTSTRAP_SEED = 20261219;
 
@@ -147,7 +154,7 @@ export function summary(values) {
    };
 }
 
-export function histogram(values, spec = HISTOGRAM) {
+export function histogram(values, spec = getEngine().histogram) {
    const bins = new Array(Math.round((spec.max - spec.min) / spec.step)).fill(0);
    for (const v of values) {
       if (v === null || !Number.isFinite(v)) continue;
@@ -179,6 +186,43 @@ export function fpir(fmr, gallerySize) {
 /** Upper limit of a rate at 95 % confidence when no event is seen in n independent trials ("rule of three"). */
 export function ruleOfThree(n) {
    return n > 0 ? 3 / n : null;
+}
+
+/**
+ * The largest threshold, with four decimals, where the false match rate is not
+ * above `rate`.
+ *
+ * @param {number[]} sorted Distances between different persons, in ascending order.
+ * @returns {?number} null when there are not enough comparisons to see one false match at this rate.
+ */
+export function thresholdAtFmr(sorted, rate = CALIBRATION_FMR) {
+   const allowed = Math.floor(sorted.length * rate + 1e-9);
+   if (allowed < 1) return null;
+   const next = allowed < sorted.length ? sorted[allowed] : Infinity;
+   const up = Math.ceil(sorted[allowed - 1] * 1e4) / 1e4;
+   if (up < next) return up;
+   let down = Math.floor(sorted[allowed - 1] * 1e4) / 1e4;
+   while (down >= next) down = Math.round(down * 1e4 - 1) / 1e4;
+   return down;
+}
+
+/**
+ * What can be compared between engines, for one set of probes. The shares are
+ * of all the probes, and a probe with no face counts as not found, not first
+ * and not matched.
+ *
+ * @param {{search: object, detection: string}[]} probes
+ * @param {?number} threshold The calibrated threshold of the engine.
+ */
+function comparableShares(probes, threshold) {
+   const share = (test) => (probes.length ? round(probes.filter(test).length / probes.length) : null);
+   return {
+      probes: probes.length,
+      detected: share((p) => p.search.own !== null),
+      detectedStandard: share((p) => p.detection === 'ok'),
+      first: share((p) => p.search.nearer === 0),
+      matched: threshold === null ? null : share((p) => p.search.own !== null && p.search.own <= threshold),
+   };
 }
 
 /**
@@ -244,8 +288,10 @@ function bootstrap(groups, statistic, rng) {
  *
  * @param {{identity: number, pose: string, search: object, detection: string}[]} probes
  * @param {number} galleryOthers Number of other identities in the gallery.
+ * @param {string[]} poseKeys
+ * @param {import('../recognition-models/engines.mjs').EngineRules} [rules] The rules of the engine. Default: face-api.
  */
-export function probeSetStats(probes, galleryOthers, poseKeys) {
+export function probeSetStats(probes, galleryOthers, poseKeys, rules = getEngine()) {
    const found = probes.filter((p) => p.search.own !== null);
    const ownValues = found.map((p) => p.search.own);
    const otherValues = found.flatMap((p) => p.search.others);
@@ -260,7 +306,7 @@ export function probeSetStats(probes, galleryOthers, poseKeys) {
    }
    const groups = [...byIdentity.values()];
    const rate = (test) => (list) => (list.length ? list.filter(test).length / list.length : null);
-   const thresholds = THRESHOLDS.map((t) => {
+   const thresholds = rules.thresholds.map((t) => {
       const outcomes = { correct: 0, wrongPerson: 0, noMatch: 0, noFace: 0 };
       for (const p of probes) outcomes[outcome(p.search.own, p.search.nearestOther, t)] += 1;
       const falseMatches = otherValues.filter((d) => d <= t).length;
@@ -302,16 +348,16 @@ export function probeSetStats(probes, galleryOthers, poseKeys) {
       byPose: Object.fromEntries(poseKeys.map((key) => {
          const list = probes.filter((p) => p.pose === key);
          const f = list.filter((p) => p.search.own !== null);
-         return [key, { probes: list.length, noFace: list.length - f.length, own: summary(f.map((p) => p.search.own)), matched: share(list, (p) => p.search.own !== null && p.search.own <= MATCH_THRESHOLD) }];
+         return [key, { probes: list.length, noFace: list.length - f.length, own: summary(f.map((p) => p.search.own)), matched: share(list, (p) => p.search.own !== null && p.search.own <= rules.matchThreshold) }];
       })),
       // The same, by the head turn between the probe and its template.
       byTurn: TURN_BINS.map((from, k) => {
          const to = k + 1 < TURN_BINS.length ? TURN_BINS[k + 1] : null;
          const list = probes.filter((p) => Number.isFinite(p.turn) && p.turn >= from && (to === null || p.turn < to));
          const f = list.filter((p) => p.search.own !== null);
-         return { from, to, probes: list.length, noFace: list.length - f.length, own: summary(f.map((p) => p.search.own)), matched: share(list, (p) => p.search.own !== null && p.search.own <= MATCH_THRESHOLD) };
+         return { from, to, probes: list.length, noFace: list.length - f.length, own: summary(f.map((p) => p.search.own)), matched: share(list, (p) => p.search.own !== null && p.search.own <= rules.matchThreshold) };
       }),
-      histogram: { own: histogram(ownValues), other: histogram(otherValues), nearestOther: histogram(found.map((p) => p.search.nearestOther)) },
+      histogram: { own: histogram(ownValues, rules.histogram), other: histogram(otherValues, rules.histogram), nearestOther: histogram(found.map((p) => p.search.nearestOther), rules.histogram) },
    };
 }
 
@@ -352,10 +398,12 @@ export function pca2(rows) {
  * All the statistics of one measurement file.
  *
  * @param {object} dataset dataset.json
- * @param {object} measurements measurements.json
+ * @param {object} measurements measurements.json, or measurements.<engine>.json.
+ *   The file says its engine. A file with no engine is from face-api.
  * @param {{tool: string}} meta
  */
 export function analyse(dataset, measurements, meta = {}) {
+   const rules = getEngine(measurements.engine ? measurements.engine.id : undefined);
    const data = normaliseDataset(dataset);
    const ids = data.identities.map((i) => i.id);
    const image = new Map(measurements.images.map((row) => [`${row.identity}/${row.pose}`, row]));
@@ -382,19 +430,21 @@ export function analyse(dataset, measurements, meta = {}) {
    }) : []));
 
    const cleanProbes = makeProbes((row) => row.clean);
-   const clean = probeSetStats(cleanProbes, others, probeKeys);
+   const clean = probeSetStats(cleanProbes, others, probeKeys, rules);
 
    // Clean false match rate for each threshold, and the same rate from a normal curve fitted to the `other` distances.
    const otherAll = cleanProbes.filter((p) => p.search.own !== null).flatMap((p) => p.search.others).sort((a, b) => a - b);
    const identityPairs = (enrolled * (enrolled - 1)) / 2;
-   const curve = [];
-   for (let t = 0.3; t <= 0.9001; t += 0.01) {
+   const curvePoint = (t, threshold) => {
       let count = 0;
       while (count < otherAll.length && otherAll[count] <= t + 1e-9) count += 1;
-      curve.push({ threshold: round(t, 2), fmr: otherAll.length ? count / otherAll.length : null, model: normalCdf((t - clean.other.mean) / clean.other.sd) });
-   }
-   const fmrAt = (t) => curve.find((c) => Math.abs(c.threshold - t) < 1e-6);
-   const extrapolation = THRESHOLDS.map((t) => {
+      return { threshold, fmr: otherAll.length ? count / otherAll.length : null, model: normalCdf((t - clean.other.mean) / clean.other.sd) };
+   };
+   const curve = [];
+   for (let t = rules.curve.from; t <= rules.curve.to + 0.0001; t += rules.curve.step) curve.push(curvePoint(t, round(t, 2)));
+   // A threshold with three decimals is not a point of the curve.
+   const fmrAt = (t) => curve.find((c) => Math.abs(c.threshold - t) < 1e-6) || curvePoint(t, t);
+   const extrapolation = rules.thresholds.map((t) => {
       const point = fmrAt(t);
       return {
          threshold: t,
@@ -406,6 +456,8 @@ export function analyse(dataset, measurements, meta = {}) {
       };
    });
 
+   const calibrated = thresholdAtFmr(otherAll);
+
    // Head turn alone: every pair of clean images of the same identity.
    const intra = [];
    for (const identity of data.identities) {
@@ -413,9 +465,11 @@ export function analyse(dataset, measurements, meta = {}) {
       for (let a = 0; a < list.length; a += 1) for (let b = a + 1; b < list.length; b += 1) intra.push(euclidean(list[a], list[b]));
    }
 
+   const comparable = [];
    const ghostyles = measurements.ghostyles.map((ghostyle) => {
       const probes = makeProbes((row) => row.ghostyles[ghostyle.id]);
-      const stats = probeSetStats(probes, others, probeKeys);
+      const stats = probeSetStats(probes, others, probeKeys, rules);
+      comparable.push({ id: ghostyle.id, ...comparableShares(probes, calibrated) });
       // Paired with the clean image of the same identity and pose.
       const shiftOwn = [];
       const samePose = [];
@@ -451,8 +505,8 @@ export function analyse(dataset, measurements, meta = {}) {
          wearers: {
             own: summary(wearersOwn),
             other: summary(wearers),
-            thresholds: THRESHOLDS.map((t) => ({ threshold: t, falseMatches: wearers.filter((d) => d <= t).length, comparisons: wearers.length, fmr: wearers.length ? wearers.filter((d) => d <= t).length / wearers.length : null })),
-            histogram: histogram(wearers),
+            thresholds: rules.thresholds.map((t) => ({ threshold: t, falseMatches: wearers.filter((d) => d <= t).length, comparisons: wearers.length, fmr: wearers.length ? wearers.filter((d) => d <= t).length / wearers.length : null })),
+            histogram: histogram(wearers, rules.histogram),
          },
       };
    });
@@ -497,11 +551,15 @@ export function analyse(dataset, measurements, meta = {}) {
       statsVersion: APP_VERSION,
       date: measurements.date,
       measuredWith: measurements.tool,
+      engine: {
+         id: rules.id, name: rules.name, models: (measurements.engine && measurements.engine.models) || [],
+         publishedThreshold: rules.publishedThreshold, matchThresholdFrom: rules.matchThresholdFrom,
+      },
       dataset: { version: data.version, synthetic: data.synthetic, ...(data.format === 2 ? { format: 2, exportedAt: data.exportedAt } : {}) },
       environment: measurements.environment,
       compositesFor: measurements.compositesFor || [],
-      matchThreshold: MATCH_THRESHOLD,
-      histogramSpec: HISTOGRAM,
+      matchThreshold: rules.matchThreshold,
+      histogramSpec: rules.histogram,
       counts: {
          identities: ids.length, enrolled, images: sizes.reduce((s, v) => s + v, 0), posesPerIdentity: data.format === 1 ? data.poses.length : null,
          cleanProbes: cleanProbes.length, identityPairs, otherComparisons: otherAll.length,
@@ -510,10 +568,19 @@ export function analyse(dataset, measurements, meta = {}) {
          imagesPerIdentity: { min: sizes[0], median: quantileSorted(sizes, 0.5), max: sizes[sizes.length - 1] },
       },
       poses,
-      clean: { ...clean, intra: summary(intra), intraHistogram: histogram(intra) },
+      clean: { ...clean, intra: summary(intra), intraHistogram: histogram(intra, rules.histogram) },
       fmrCurve: curve.map((c) => ({ threshold: c.threshold, fmr: round(c.fmr, 7), model: round(c.model, 9) })),
       smallestMeasurableFmr: otherAll.length ? 1 / otherAll.length : null,
       extrapolation,
+      // The threshold depends on the faces that gave it: `on` always says which ones.
+      calibration: {
+         fmr: CALIBRATION_FMR,
+         threshold: calibrated,
+         falseMatches: calibrated === null ? null : otherAll.filter((d) => d <= calibrated).length,
+         on: { faceSet: data.version, synthetic: data.synthetic, identities: enrolled, comparisons: otherAll.length },
+         clean: comparableShares(cleanProbes, calibrated),
+         ghostyles: comparable,
+      },
       ghostyles,
       perIdentity,
       map,
@@ -548,6 +615,7 @@ export function publicResults(results, { map = false } = {}) {
       public: true,
       date: results.date,
       measuredWith: results.measuredWith,
+      engine: results.engine,
       dataset: { version: results.dataset.version, synthetic: results.dataset.synthetic, format: results.dataset.format || 1 },
       environment: { backend: results.environment && results.environment.backend, detector: results.environment && results.environment.detector },
       matchThreshold: results.matchThreshold,
@@ -603,9 +671,15 @@ export function summaryLines(results) {
       `clean: own distance median ${results.clean.own.median} (95th percentile ${results.clean.own.p95}); other distance median ${results.clean.other.median}, smallest ${results.clean.other.min}`,
       `clean at ${t.threshold}: ${t.falseMatches} false matches in ${t.comparisons} comparisons (FMR ${pct(t.fmr, 3)}); correct ${pct(t.outcomeShare.correct)}, wrong person ${pct(t.outcomeShare.wrongPerson)}, no match ${pct(t.outcomeShare.noMatch)}`,
    ];
+   const c = results.calibration;
+   const rates = (row) => `face found ${pct(row.detected)}, nearest template is the same person ${pct(row.first)}, match ${pct(row.matched)}`;
+   lines.push(c.threshold === null
+      ? `no calibrated threshold: ${c.on.comparisons} comparisons are too few for a false match rate of ${pct(c.fmr)}`
+      : `calibrated threshold ${c.threshold}: ${c.falseMatches} false matches in ${c.on.comparisons} comparisons of face set ${c.on.faceSet} (${c.on.synthetic ? 'synthetic' : 'real persons'}). It is valid for this face set. Clean: ${rates(c.clean)}`);
    for (const g of results.ghostyles) {
       const o = g.thresholds[0].outcomeShare;
       lines.push(`${g.id}: own median ${g.own.median}, no face ${pct(g.noFaceRate)}; correct ${pct(o.correct)}, wrong person ${pct(o.wrongPerson)}, no match ${pct(o.noMatch)}; rank 1 ${pct(g.rank1)}; moved nearer to another person ${pct(g.paired.movedNearerToAnother)}`);
+      if (c.threshold !== null) lines.push(`${g.id} at the calibrated threshold: ${rates(c.ghostyles.find((row) => row.id === g.id))}`);
    }
    return lines;
 }

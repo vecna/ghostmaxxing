@@ -44,3 +44,7 @@ scratch/
 # Browser extension: the copied third-party release files and the packages
 /extension/vendor/
 /build/
+
+# Recognition models for the maintenance scripts: scripts-dev/recognition-models/setup.mjs
+# downloads them. Do not commit them: the licence of two of them is for research only.
+/scripts-dev/recognition-models/assets/

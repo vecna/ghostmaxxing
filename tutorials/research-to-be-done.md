@@ -55,6 +55,55 @@ Publish measurements before quoting estimates on the homepage.
 
 **Questions to answer:** does a Ghostyle make false positives or missed persons? Are two persons with the same Ghostyle matched with each other?
 
+## Transfer to other models
+
+**Statement on the homepage:** a pattern that works on your face is a guide for real makeup against face recognition.
+
+**Status:** measured on the synthetic face set 0.1 only, on 24 December 2026: 98 generated faces, 784 searches for each row. Not measured with real persons or with real makeup. The tools measure one recognition model, face-api. `scripts-dev/false-positives.cjs --engine` measures two others: YuNet with SFace, and SCRFD with ArcFace. They are small and open: they do not represent a commercial system. Do not put these numbers on a public page: the generated faces are more alike than real faces.
+
+All the numbers are percentages. "Painted" is the painted part of the face oval, the median of the 98 frontal images. "Found" is a face found; for face-api, the standard detection and then the two detections together. "First" is a search where the nearest of the 98 templates is the same person. "Match" is a distance at or below the calibrated threshold: 0.472 for face-api, 0.967 for SFace, 1.093 for ArcFace. Each threshold gives 1 false match in 1000 comparisons between the clean faces of this face set.
+
+| Pattern | Painted | face-api found | first | match | SFace found | first | match | ArcFace found | first | match |
+|---|---|---|---|---|---|---|---|---|---|---|
+| clean face |  | 100.0 / 100.0 | 96.6 | 81.5 | 100.0 | 99.7 | 92.5 | 100.0 | 99.9 | 99.0 |
+| `fuzz-three-bands-opaque-1044` | 18 | 7.9 / 40.9 | 0.3 | 0.0 | 100.0 | 98.0 | 62.0 | 100.0 | 99.5 | 84.6 |
+| `fuzz-six-thin-lines-1068` | 16 | 3.7 / 46.7 | 4.2 | 0.9 | 100.0 | 96.3 | 59.7 | 100.0 | 99.4 | 81.0 |
+| `fuzz-six-thin-lines-1058` | 13 | 39.7 / 88.5 | 62.8 | 17.9 | 100.0 | 97.6 | 59.6 | 100.0 | 99.1 | 82.4 |
+| `little-mouse` | 30 | 54.7 / 93.2 | 20.7 | 0.1 | 100.0 | 82.4 | 6.4 | 100.0 | 90.2 | 11.7 |
+| `dazzle-split-lines` | 38 | 1.0 / 32.8 | 0.3 | 0.0 | 77.4 | 37.5 | 0.3 | 99.9 | 94.4 | 6.3 |
+| `dazzle-broken-bridge` | 54 | 0.3 / 18.6 | 0.5 | 0.0 | 67.1 | 7.7 | 0.0 | 96.7 | 73.9 | 1.4 |
+| `tiger` | 73 | 34.9 / 91.8 | 3.6 | 0.0 | 88.1 | 20.5 | 0.0 | 100.0 | 31.5 | 0.0 |
+| `panda` | 85 | 15.3 / 78.1 | 1.8 | 0.0 | 97.8 | 36.0 | 0.0 | 100.0 | 29.6 | 0.0 |
+| `dazzle-false-jaw` | 97 | 0.8 / 31.8 | 0.0 | 0.0 | 32.4 | 7.5 | 0.0 | 98.2 | 25.9 | 0.0 |
+| `control-random-bands-1` | 13 | 5.6 / 35.1 | 11.6 | 1.7 | 100.0 | 96.2 | 43.8 | 100.0 | 99.1 | 77.2 |
+| `control-random-bands-2` | 14 | 90.8 / 99.7 | 74.0 | 16.1 | 100.0 | 97.3 | 49.6 | 100.0 | 99.1 | 77.8 |
+| `control-random-lines-1` | 14 | 34.3 / 82.3 | 48.6 | 13.1 | 100.0 | 94.6 | 35.5 | 100.0 | 99.7 | 76.0 |
+| `control-random-lines-2` | 15 | 93.0 / 99.7 | 66.3 | 14.4 | 100.0 | 96.2 | 41.2 | 100.0 | 99.0 | 73.7 |
+| `control-opaque-patch` | 64 | 1.0 / 26.1 | 0.6 | 0.0 | 53.2 | 8.3 | 0.0 | 99.1 | 65.3 | 0.0 |
+
+What the measurement shows:
+
+- The control works. With the opaque patch no model has a match, thus the two other models can fail too.
+- The three Ghostyles of the Ghostyle Fuzzer have a small effect on the two other models. The four random patterns with the same recipes have a larger effect on SFace and on ArcFace. The search with face-api only did not give patterns that are better than random paint for these models. Four random patterns are few: this does not show that random paint is better.
+- With face-api, `fuzz-six-thin-lines-1058` is not better than the random patterns on this face set.
+- The Ghostyles that paint 38% of the face or more have a match in 6.3% of the searches or less, on each model. The opaque patch has the same result, thus this measurement does not separate the effect of the shapes from the effect of the area. `little-mouse` paints 30% of the face and has a match in 0.1%, 6.4% and 11.7% of the searches.
+- No match is not the end of a search. For ArcFace, the nearest template with `dazzle-split-lines` is the same person in 94.4% of the searches, and with the opaque patch in 65.3%.
+- The threshold decides much. At the threshold that OpenCV Zoo publishes for SFace (1.128, with 5.6% false matches on this face set), the three Ghostyles of the Ghostyle Fuzzer have a match in 95.8% to 98.3% of the searches, and `little-mouse` in 73.6%.
+
+**To do it again:** work in a copy of the face set folder, because the method page uses `results.json` of version 0.1.
+
+1. Download the models: `node scripts-dev/recognition-models/setup.mjs yunet-sface scrfd-arcface`. Read the licences that the command shows.
+2. For each engine, run `measure --ghostyles all,controls` and `analyse`. The controls are in `scripts-dev/false-positives/controls/`.
+3. Compare the models with `calibration` in the results, not with their distances.
+
+**Experiment to do:**
+
+1. Measure the best patterns of a Ghostyle Fuzzer run with the two other models. This tells if a run already has a pattern that has an effect on the three models.
+2. Measure more random patterns, 20 or more for each recipe.
+3. Do the measurement again with real persons, when 10 or more gave their pictures and the backend on line deletes the files of each engine.
+
+**Questions to answer:** does a search with three models give a small pattern that has an effect on each of them? How much of the effect comes from the painted area alone?
+
 ## Least makeup
 
 **Statement on the homepage (first screen):** the aim is the least invasive makeup that works for each person.

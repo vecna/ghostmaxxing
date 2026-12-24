@@ -15,3 +15,5 @@
 !docker/
 **/node_modules
 **/.DS_Store
+# Downloaded recognition models: they are not part of the image.
+scripts-dev/recognition-models/assets/
