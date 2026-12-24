@@ -55,6 +55,23 @@ Publish measurements before quoting estimates on the homepage.
 
 **Questions to answer:** does a Ghostyle make false positives or missed persons? Are two persons with the same Ghostyle matched with each other?
 
+## Necessary improvement: no descriptors of real persons on the disk
+
+**Rule to obtain:** the research on false positives keeps the pictures that a volunteer sent, and nothing else that identifies the face.
+
+**Status:** not done. No tool sends a face descriptor to the backend. A volunteer sends 9 pictures at most, with consent. Then a developer runs `false-positives.cjs measure` on the export, and the script calculates a descriptor for each picture, clean and with each Ghostyle. It writes them in `measurements.json`, or in `measurements.<engine>.json` for another model. A descriptor is biometric data. `analyse` reads that file and writes `results.json`, which has a row for each person. The backend deletes these files when a person deletes a face set, but only in the export folder on the server.
+
+**Why the file exists:** to calculate the descriptors takes hours and to calculate the statistics takes seconds. With the file, a developer can change the statistics and run only `analyse` again.
+
+**Change to make:**
+
+1. For real persons, `measure` and `analyse` become one command. The descriptors stay in memory, and the memory is released at the end.
+2. The command writes `results.public.json` only: sums and rates, no person. Below 10 persons it writes no file and shows the numbers in the terminal.
+3. Synthetic face sets keep `measurements.json` and `results.json`, because they have no person.
+4. Remove `ENGINES_FOR_REAL_PERSONS` from the script: with no private file, each model can measure real persons. Keep the deletion rule of the backend (`isDerivedPrivate`) for the exports that are already there.
+
+**Cost:** a change in the statistics for real persons makes a new measurement necessary.
+
 ## Transfer to other models
 
 **Statement on the homepage:** a pattern that works on your face is a guide for real makeup against face recognition.

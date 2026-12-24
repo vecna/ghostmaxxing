@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+- `false-positives.cjs --engine`: the script can measure a face set with two
+  other recognition models, YuNet with SFace and SCRFD with ArcFace. It tells if
+  a Ghostyle has an effect on more than face-api. Without the option the numbers
+  are the same as before. `scripts-dev/recognition-models/setup.mjs` downloads
+  the model files, which are not in the repository, on the site or in the Docker
+  image. The script refuses real persons with these two models: an older backend
+  does not delete the files of these models when a person deletes a face set.
+- `false-positives.cjs analyse` writes `calibration` in the results: the
+  threshold with not more than 1 false match in 1000 comparisons, and the face
+  set that gave it. Each model has its own threshold.
+- `false-positives.cjs measure --ghostyles all,controls` measures all the
+  Ghostyles and five controls: a large opaque patch and four random patterns
+  with the recipes of the Ghostyle Fuzzer. The first results with three models
+  are in `tutorials/research-to-be-done.md`, section "Transfer to other models".
+- `onnxruntime-web` is a new development dependency, for `scripts-dev/` only.
 - Makeup Lab has the face check on the camera image, with the result in words.
   If the standard detection finds no face, the lab does the approximate
   detection. Before, it did only the standard detection. **Save** still uses
