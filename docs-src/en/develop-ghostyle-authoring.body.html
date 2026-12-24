@@ -68,6 +68,8 @@
               <tr><td><code>tool</code></td><td>Yes</td><td>The tool that made the file, for example <code>ghostyle-editor</code>, <code>ghostyle-transfer</code>, <code>ghostyle-fuzz</code> or <code>ghostyle-showroom</code>. A person who writes the file by hand can write <code>hand</code>. 1 to 40 lower case letters, digits and hyphens.</td></tr>
               <tr><td><code>parent</code></td><td>No</td><td>The id of the Ghostyle that this Ghostyle comes from.</td></tr>
               <tr><td><code>method</code></td><td>No</td><td>How the tool made it, for example <code>brush</code>, <code>less-paint</code> or <code>colours</code>. The Ghostyle Editor writes each kind of change, such as <code>brush-colours</code>. Same characters as <code>tool</code>.</td></tr>
+              <tr><td><code>inspiredBy</code></td><td>No</td><td>The project that gave the idea, as its <code>slug</code> in <code>projects/PROJECTS.json</code>. <code>/projects/#</code> with the slug opens its entry, for example <a href="/projects/#cv-dazzle"><code>cv-dazzle</code></a>.</td></tr>
+              <tr><td><code>background</code></td><td>No</td><td>The history of that project and what this pattern takes from it, as a list of short lines. The tools do not show it outside the JSON text.</td></tr>
             </tbody>
           </table>
           <p>A tool can add other fields with its settings. The Ghostyle Fuzzer writes its recipe, its seed and the command that makes the file again. The Ghostyle Showroom writes the number of tests, the number of start images and the seed of its search.</p>

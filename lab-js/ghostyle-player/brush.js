@@ -215,6 +215,18 @@ export function createBrush(canvas, { settings, getAtlas, unavailable, changed }
          version += 1;
          changed(strokes.length);
       },
+      /**
+       * Puts other strokes in the place of the current ones.
+       * @param {object[][]} others Strokes that this function returned before, or an empty list.
+       * @returns {object[][]} The strokes that were there, the one in progress included.
+       */
+      replace(others) {
+         finish();
+         const before = strokes.splice(0, strokes.length, ...others);
+         version += 1;
+         changed(strokes.length);
+         return before;
+      },
       /** Ends an active gesture when the tool changes. */
       finish,
       /** Drops an active gesture: the pointer does something else now. */

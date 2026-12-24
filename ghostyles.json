@@ -4,5 +4,8 @@
   {"id": "fuzz-six-thin-lines-1068", "url": "ghostyles/fuzz-six-thin-lines-1068.json"},
   {"id": "little-mouse", "url": "ghostyles/little-mouse.json"},
   {"id": "panda", "url": "ghostyles/panda.json"},
-  {"id": "tiger", "url": "ghostyles/tiger.json"}
+  {"id": "tiger", "url": "ghostyles/tiger.json"},
+  {"id": "dazzle-broken-bridge", "url": "ghostyles/dazzle-broken-bridge.json"},
+  {"id": "dazzle-false-jaw", "url": "ghostyles/dazzle-false-jaw.json"},
+  {"id": "dazzle-split-lines", "url": "ghostyles/dazzle-split-lines.json"}
 ]

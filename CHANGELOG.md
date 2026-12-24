@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Ghostyle Editor: the lines of the brush and of the eraser stay with the
+  Ghostyle on which the person drew them. Before, they were also on the next
+  Ghostyle that the person selected. They are there again when the person
+  selects the first one again.
+- Three new Ghostyles from the history of dazzle makeup: `dazzle-broken-bridge`
+  (CV Dazzle), `dazzle-false-jaw` (Juggalo makeup) and `dazzle-split-lines`
+  (Pussy Riot makeup tutorial). `generator.inspiredBy` names the project and
+  `generator.background` tells its history. The two fields are optional.
 - Ghostyle Editor: a recorded video and a copied image have only the part of
   the camera picture that is in the frame. Before, with a zoom they had all of
   it, also the parts that the person did not see.

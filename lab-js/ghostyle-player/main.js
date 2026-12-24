@@ -77,6 +77,10 @@ export function initGhostylePlayer(logger = console) {
    const paint = document.createElement('canvas').getContext('2d');
    /** Ghostyles by id. `own` marks one that is not in the list of the site, `sent` one that waits for a review. */
    const entries = new Map();
+   /** The choice without a Ghostyle: a person can draw on it too. */
+   const blank = {};
+   /** The entry that the brush strokes belong to. The other entries keep theirs in `strokes`. */
+   let drawn = blank;
    let active = null;
    /** What a drag on the picture does: `brush`, `erase`, or null to move the picture. */
    let tool = null;
@@ -226,10 +230,18 @@ export function initGhostylePlayer(logger = console) {
       report(entry.error ?? (hasPendingText() ? t('player_pending') : ''), Boolean(entry.error));
    }
 
+   /** Shows the brush strokes of an entry. Those of the entry before wait until the person selects it again. */
+   function showStrokes(entry) {
+      if (entry === drawn) return;
+      drawn.strokes = brush.replace(entry.strokes ?? []);
+      drawn = entry;
+   }
+
    /** Selects an entry. A Ghostyle of the list loads the first time. */
    async function selectGhostyle(id) {
       const token = ++selection;
       const entry = entries.get(id);
+      showStrokes(entry ?? blank);
       if (entry && entry.text == null) {
          showSource(null);
          try {
@@ -255,6 +267,9 @@ export function initGhostylePlayer(logger = console) {
       }
       const text = stringifyGhostyle(ghostyle);
       Object.assign(entries.get(id), { ghostyle, text, appliedText: text, error: null });
+      // A new Ghostyle continues the work: it takes the strokes that are not in the JSON text.
+      if (drawn !== entries.get(id)) drawn.strokes = [];
+      drawn = entries.get(id);
       selection += 1;
       selector.value = id;
       showEntry(entries.get(id));

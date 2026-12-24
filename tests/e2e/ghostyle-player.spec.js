@@ -846,6 +846,50 @@ test('erases the paint of the Ghostyle and of the brush, with Undo and in the JS
    await expect(undo).toBeDisabled();
 });
 
+test('keeps the brush and eraser strokes with the Ghostyle on which the person drew them', async ({ page }) => {
+   await mockCatalog(page);
+   await page.setViewportSize({ width: 1280, height: 820 });
+   await page.goto('/ghostyle-player.html');
+   const selector = page.getByRole('combobox', { name: 'Ghostyle' });
+   const undo = page.locator('#brush-undo');
+   const strokes = () => page.evaluate(() => window.gstmxxTool.getState().brushStrokes);
+   await expect.poll(() => cheek(page)).toEqual([255, 0, 0, 255]);
+   const { x, y } = await onScreen(page, CHEEK);
+   const nose = await onScreen(page, NOSE_BRIDGE);
+   const bridge = () => facePixel(page, '#ghostyle-3d', NOSE_BRIDGE);
+   await page.getByRole('button', { name: 'Eraser' }).click();
+   await page.mouse.click(x, y);
+   await expect.poll(() => cheek(page)).toEqual([0, 0, 0, 0]);
+   await page.getByRole('button', { name: 'Brush', exact: true }).click();
+   await page.mouse.click(nose.x, nose.y);
+   await expect.poll(async () => (await bridge())[2]).toBeGreaterThan(50);
+
+   // Another Ghostyle has no strokes, and neither has the choice without a Ghostyle.
+   await selector.selectOption('test-green');
+   await expect.poll(() => cheek(page)).toEqual([0, 255, 0, 255]);
+   expect(await bridge()).toEqual([0, 255, 0, 255]);
+   expect(await strokes()).toBe(0);
+   await expect(undo).toBeDisabled();
+   await selector.selectOption('');
+   await expect.poll(() => cheek(page)).toEqual([0, 0, 0, 0]);
+   await page.mouse.click(x, y);
+   await expect.poll(async () => (await cheek(page))[2]).toBeGreaterThan(150);
+
+   // The first Ghostyle has its strokes again. A colour change makes a new Ghostyle, and they go with it.
+   await selector.selectOption('test-red');
+   await expect.poll(() => cheek(page)).toEqual([0, 0, 0, 0]);
+   expect((await bridge())[2]).toBeGreaterThan(50);
+   await expect(undo).toBeEnabled();
+   await page.getByRole('group', { name: 'Ghostyle colours' }).locator('input').first().fill('#ffff00');
+   await expect(selector).toHaveValue(/^editor-/);
+   expect(await strokes()).toBe(2);
+   await selector.selectOption('test-red');
+   await expect.poll(() => cheek(page)).toEqual([255, 0, 0, 255]);
+   expect(await strokes()).toBe(0);
+   await selector.selectOption('');
+   await expect.poll(strokes).toBe(1);
+});
+
 test('enlarges and holds the picture for fine work, and shows the moving face again for a reading', async ({ page }) => {
    await mockCatalog(page);
    await page.setViewportSize({ width: 1280, height: 820 });
