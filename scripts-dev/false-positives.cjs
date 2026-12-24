@@ -13,9 +13,14 @@
  * (scripts-dev/false-positives/harness.html) with the vendored face-api and
  * MediaPipe builds. No image and no descriptor leaves the computer.
  *
+ * `--engine` measures with another recognition model: YuNet with SFace, or SCRFD
+ * with ArcFace (scripts-dev/recognition-models). It tells if a Ghostyle has an
+ * effect on more than one model. Each engine has its own files, and the files of
+ * face-api keep their names.
+ *
  * Usage:
- *   node scripts-dev/false-positives.cjs measure [--dataset <folder>]
- *   node scripts-dev/false-positives.cjs analyse [--dataset <folder>]
+ *   node scripts-dev/false-positives.cjs measure [--dataset <folder>] [--engine <id>]
+ *   node scripts-dev/false-positives.cjs analyse [--dataset <folder>] [--engine <id>]
  *   node scripts-dev/false-positives.cjs page    [--dataset <folder>]
  *   node scripts-dev/false-positives.cjs probe   --dir <folder of images> --output <file.json> [--age]
  *
@@ -36,8 +41,8 @@
  *   these numbers on the method page. The page never shows a real face.
  *
  * Documentation: /docs/maintain/ (section scripts) and the method page
- * /research-false-positives.html. The results describe face-api in this lab
- * and the face set that is measured. They do not describe other systems.
+ * /research-false-positives.html. The results describe the engine and the face
+ * set that are measured. They do not describe other systems.
  *
  * History:
  *   0.1.0  2026-12-19  First version: probe, measure, analyse, page. The face
@@ -58,9 +63,19 @@ const ROOT = path.resolve(__dirname, '..');
 const HARNESS_PATH = '/scripts-dev/false-positives/harness.html';
 const DEFAULT_DATASET = path.resolve(ROOT, '..', 'gstmxx-backend', 'storage', 'research', 'false-positives', 'v0.1');
 const DEFAULT_PAGE = path.join(ROOT, 'research-false-positives.html');
+const CONTROLS = path.join(__dirname, 'false-positives', 'controls');
 const DEFAULT_GHOSTYLES = ['fuzz-three-bands-opaque-1044', 'fuzz-six-thin-lines-1068', 'fuzz-six-thin-lines-1058'];
 const COMMANDS = ['probe', 'measure', 'analyse', 'page'];
 const PUBLIC_RESULTS = 'results.public.json';
+const DEFAULT_ENGINE = 'face-api';
+/**
+ * The engines that can measure real persons. When a person deletes a face set,
+ * the backend must delete the descriptors of each engine. The version of the
+ * backend that is on line deletes `measurements.json` only. Add the other
+ * engines here when the backend on line deletes each `measurements*.json`
+ * (gstmxx-backend, services/faceSetExport.js, isDerivedPrivate).
+ */
+const ENGINES_FOR_REAL_PERSONS = [DEFAULT_ENGINE];
 /** The public numbers of the real persons, when they are in the repository. `page` uses this file if it is there. */
 const DEFAULT_REAL = path.join(ROOT, 'data', 'false-positives', PUBLIC_RESULTS);
 
@@ -97,18 +112,25 @@ ${TOOL}
 Measure how near different faces are under face-api, clean and with a Ghostyle.
 
 Usage:
-  node scripts-dev/false-positives.cjs measure [--dataset <folder>] [--ghostyles <id,id>] [--composites <n>]
-  node scripts-dev/false-positives.cjs analyse [--dataset <folder>] [--public-map]
+  node scripts-dev/false-positives.cjs measure [--dataset <folder>] [--engine <id>] [--ghostyles <id,id>] [--composites <n>]
+  node scripts-dev/false-positives.cjs analyse [--dataset <folder>] [--engine <id>] [--public-map]
   node scripts-dev/false-positives.cjs page    [--dataset <folder>] [--real <results.public.json>|none] [--output <file.html>] [--images-url <url>]
   node scripts-dev/false-positives.cjs probe   --dir <folder> --output <file.json> [--age]
 
 Options:
   --dataset <folder>    Face set with dataset.json. Default: ${displayPath(DEFAULT_DATASET)}
-  --ghostyles <id,id>   Ghostyle ids from ghostyles.json.
+  --engine <id>         measure, analyse: the recognition model. face-api (default), yunet-sface or
+                        scrfd-arcface. The last two need their model files, one time:
+                        node scripts-dev/recognition-models/setup.mjs <id>
+                        They write measurements.<id>.json and results.<id>.json.
+  --ghostyles <id,id>   Ghostyle ids from ghostyles.json, or "all" for each of them. "controls" adds
+                        the patterns that check the measurement: a large opaque patch, and random
+                        patterns with the painted area of the Ghostyle Fuzzer.
                         "none" measures the clean images only.
                         Default: ${DEFAULT_GHOSTYLES.join(',')}
   --composites <n>      measure: also save the painted images of the first n identities. Default: 6
                         Synthetic face sets only: for real persons no painted picture is saved.
+                        face-api only: the painted images are the same for each engine.
   --public-map          analyse, real persons: also put the points of the descriptor map in the
                         public file (two numbers for each picture, identities in a random order).
   --real <file>         page: the public numbers of the real persons (${PUBLIC_RESULTS} from analyse).
@@ -125,7 +147,7 @@ Options:
 }
 
 function parseArgs(argv) {
-   const options = { command: argv[0], composites: 6, age: false };
+   const options = { command: argv[0], composites: 6, age: false, engine: DEFAULT_ENGINE };
    for (let i = 1; i < argv.length; i += 1) {
       const arg = argv[i];
       const value = () => {
@@ -134,6 +156,7 @@ function parseArgs(argv) {
          return argv[i];
       };
       if (arg === '--dataset') options.dataset = path.resolve(value());
+      else if (arg === '--engine') options.engine = value();
       else if (arg === '--ghostyles') options.ghostyles = value().split(',').map((s) => s.trim()).filter(Boolean);
       else if (arg === '--composites') { options.composites = Number(value()); options.compositesGiven = true; }
       else if (arg === '--public-map') options.publicMap = true;
@@ -215,7 +238,7 @@ async function openHarness(baseUrl, init) {
       }
    };
    const info = await call('init', init);
-   progress(`harness ready: face-api backend ${info.backend}`);
+   progress(`harness ready: ${init.engine || DEFAULT_ENGINE}, backend ${info.backend}`);
    return { call, info, close: () => browser.close() };
 }
 
@@ -229,6 +252,8 @@ function writeJson(file, value, pretty = true) {
    fs.writeFileSync(file, `${pretty ? JSON.stringify(value, null, 1) : JSON.stringify(value)}\n`);
 }
 
+const loadEngines = () => import(pathToFileURL(path.join(__dirname, 'recognition-models', 'engines.mjs')).href);
+const loadModels = () => import(pathToFileURL(path.join(__dirname, 'recognition-models', 'models.mjs')).href);
 const loadStats = () => import(pathToFileURL(path.join(__dirname, 'false-positives', 'stats.mjs')).href);
 
 /**
@@ -255,13 +280,24 @@ function writeResult(file, value, { pretty = true, isPrivate = false } = {}) {
    if (isPrivate) { try { fs.chmodSync(file, 0o600); } catch { /* a file system without modes */ } }
 }
 
+/**
+ * The Ghostyles to paint. `all` is each Ghostyle of ghostyles.json. `controls`
+ * is each pattern of scripts-dev/false-positives/controls/: they are not in
+ * the gallery, because they are there to check the measurement.
+ */
 function resolveGhostyles(ids) {
-   const list = readJson(path.join(ROOT, 'ghostyles.json'));
-   return ids.map((id) => {
-      const entry = list.find((g) => g.id === id);
-      if (!entry) throw new Error(`Ghostyle ${id} is not in ghostyles.json`);
-      return { id, name: id, file: entry.url, url: `/${entry.url}` };
+   const list = readJson(path.join(ROOT, 'ghostyles.json')).map(({ id, url }) => ({ id, file: url }));
+   const controls = fs.readdirSync(CONTROLS).filter((name) => name.endsWith('.json')).sort()
+      .map((name) => ({ id: name.slice(0, -5), file: path.relative(ROOT, path.join(CONTROLS, name)).split(path.sep).join('/') }));
+   const groups = { all: list, controls };
+   const chosen = ids.flatMap((id) => {
+      if (Object.hasOwn(groups, id)) return groups[id];
+      const entry = [...list, ...controls].find((g) => g.id === id);
+      if (!entry) throw new Error(`Ghostyle ${id} is not in ghostyles.json and is not a control`);
+      return [entry];
    });
+   const unique = new Map(chosen.map((entry) => [entry.id, entry]));
+   return [...unique.values()].map(({ id, file }) => ({ id, name: id, file, url: `/${file}` }));
 }
 
 // ---------------------------------------------------------------------------
@@ -295,13 +331,22 @@ async function measure(options) {
    const folder = options.dataset || DEFAULT_DATASET;
    const { data } = await loadDataset(folder);
    const real = !data.synthetic;
+   const { engineFiles, getEngine } = await loadEngines();
+   const engine = getEngine(options.engine);
+   const faceApi = engine.id === DEFAULT_ENGINE;
+   if (real && !ENGINES_FOR_REAL_PERSONS.includes(engine.id)) {
+      throw new Error(`--engine ${engine.id} is for synthetic face sets only. The backend must first delete measurements.${engine.id}.json when a person deletes a face set: read ENGINES_FOR_REAL_PERSONS in scripts-dev/false-positives.cjs`);
+   }
+   if (!faceApi && options.compositesGiven && options.composites > 0) throw new Error('--composites is for face-api only: the painted images are the same for each engine');
+   if (!faceApi) options.composites = 0;
+   const models = faceApi ? [] : (await loadModels()).checkModels(engine.id);
    // A painted picture of a real person is a new picture of that person: it is not saved.
    if (real && options.compositesGiven && options.composites > 0) throw new Error('--composites is for synthetic face sets only: no painted picture of a real person is saved');
    if (real) options.composites = 0;
    const wanted = options.ghostyles || DEFAULT_GHOSTYLES;
    const ghostyles = resolveGhostyles(wanted.length === 1 && wanted[0] === 'none' ? [] : wanted);
    const server = await startServer({ '/__faces/': folder });
-   const harness = await openHarness(server.baseUrl, { ghostyles, age: false });
+   const harness = await openHarness(server.baseUrl, { ghostyles, age: false, engine: engine.id });
    const images = [];
    const compositeDir = path.join(folder, 'composites');
    const total = data.identities.reduce((sum, identity) => sum + identity.images.length, 0);
@@ -335,12 +380,14 @@ async function measure(options) {
       tool: TOOL,
       date: new Date().toISOString().slice(0, 10),
       dataset: { version: data.version, synthetic: data.synthetic, format: data.format, exportedAt: data.exportedAt, identities: data.identities.length },
+      // The file of face-api has no engine: it is the format that the tools and the page know.
+      ...(faceApi ? {} : { engine: { id: engine.id, models } }),
       environment: harness.info,
       ghostyles: ghostyles.map(({ id, name, file }) => ({ id, name, file })),
       compositesFor: data.identities.slice(0, options.composites).map((identity) => identity.id),
       images,
    };
-   const target = path.join(folder, 'measurements.json');
+   const target = path.join(folder, engineFiles(engine.id).measurements);
    writeResult(target, result, { pretty: false, isPrivate: real });
    const lost = images.filter((image) => image.clean.detection === 'lost').length;
    out(`measure: ${images.length} images, ${ghostyles.length} Ghostyles, ${lost} clean images with no face -> ${displayPath(target)}`);
@@ -354,19 +401,23 @@ async function measure(options) {
 async function analyse(options) {
    const folder = options.dataset || DEFAULT_DATASET;
    const { dataset, data } = await loadDataset(folder);
-   const measurementsFile = path.join(folder, 'measurements.json');
+   const { engineFiles } = await loadEngines();
+   const files = engineFiles(options.engine);
+   const measurementsFile = path.join(folder, files.measurements);
    if (!fs.existsSync(measurementsFile)) throw new Error(`${displayPath(measurementsFile)} not found. Run measure first. If a person deleted a face set after the last measurement, the backend removed this file: run measure again`);
    const measurements = readJson(measurementsFile);
+   const measuredEngine = measurements.engine ? measurements.engine.id : DEFAULT_ENGINE;
+   if (measuredEngine !== options.engine) throw new Error(`${displayPath(measurementsFile)} is from the engine ${measuredEngine}, not ${options.engine}`);
    const stats = await loadStats();
    const results = stats.analyse(dataset, measurements, { tool: TOOL });
    const real = !data.synthetic;
-   const target = path.join(folder, 'results.json');
+   const target = path.join(folder, files.results);
    writeResult(target, results, { isPrivate: real });
    out(`analyse: ${results.counts.identities} identities, ${results.counts.images} images -> ${displayPath(target)}`);
    for (const line of stats.summaryLines(results)) out(`  ${line}`);
    if (!real) return;
    // Real persons: results.json has a row for each person and stays private. Only the sums can be published.
-   const publicTarget = path.join(folder, PUBLIC_RESULTS);
+   const publicTarget = path.join(folder, files.publicResults);
    out(`  ${displayPath(target)} is private: it has numbers for each person.`);
    try {
       writeJson(publicTarget, stats.publicResults(results, { map: options.publicMap }));
@@ -390,7 +441,9 @@ async function page(options) {
    if (realFile) {
       const relative = path.relative(path.join(ROOT, 'data'), realFile).split(path.sep).join('/');
       // The site publishes the data folder: a file in it has a public address.
-      real = { results: stats.assertPublicResults(readJson(realFile)), url: relative.startsWith('..') ? null : `/data/${relative}` };
+      const publicFile = stats.assertPublicResults(readJson(realFile));
+      if (publicFile.engine && publicFile.engine.id !== DEFAULT_ENGINE) throw new Error(`${displayPath(realFile)} is from the engine ${publicFile.engine.id}: the method page describes face-api only`);
+      real = { results: publicFile, url: relative.startsWith('..') ? null : `/data/${relative}` };
    }
    const rules = { minIdentities: stats.MIN_PUBLIC_IDENTITIES, minCell: stats.MIN_PUBLIC_CELL, deadZone: stats.POSE_DEAD_ZONE, turnBins: stats.TURN_BINS };
    const { buildPage } = require('./false-positives/page.cjs');
@@ -407,6 +460,7 @@ async function main() {
    if (!COMMANDS.includes(argv[0])) throw new Error(`unknown command ${argv[0]}. Commands: ${COMMANDS.join(', ')}`);
    const options = parseArgs(argv);
    if (options.help) { out(usage()); return; }
+   if (options.engine !== DEFAULT_ENGINE && !['measure', 'analyse'].includes(options.command)) throw new Error(`--engine is for measure and analyse. ${options.command} works with face-api only`);
    if (options.command === 'probe') await probe(options);
    if (options.command === 'measure') await measure(options);
    if (options.command === 'analyse') await analyse(options);

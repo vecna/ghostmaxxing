@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-   analyse, dPrime, fpir, histogram, normalCdf, outcome, pca2, quantileSorted, ruleOfThree, searchProbe, summary,
+   CALIBRATION_FMR, analyse, dPrime, fpir, histogram, normalCdf, outcome, pca2, quantileSorted, ruleOfThree, searchProbe, summary, thresholdAtFmr,
 } from '../../scripts-dev/false-positives/stats.mjs';
 
 /** A 4-number descriptor: the identity on one axis, the pose as a small shift. */
@@ -121,6 +121,78 @@ describe('false-positives stats: analyse', () => {
       expect(hide.noFace).toBe(2);
       expect(hide.thresholds[0].outcomes).toEqual({ correct: 4, wrongPerson: 0, noMatch: 0, noFace: 2 });
       expect(hide.thresholds[0].missRate).toBeCloseTo(2 / 6, 4);
+   });
+});
+
+describe('false-positives stats: rules of the engine', () => {
+   const { dataset, measurements } = fixture();
+   /** The same faces as the output of an ONNX engine: templates of length 1, turned away from the axis of the identity by `angle`. */
+   const unit = (angle) => {
+      const copy = structuredClone(measurements);
+      copy.engine = { id: 'yunet-sface', models: [{ file: 'sface.onnx', sha256: 'abc' }] };
+      copy.images.forEach((row) => {
+         const i = ['a', 'b', 'c'].indexOf(row.identity);
+         const turned = descriptor(i).map((v) => v * Math.cos(angle));
+         turned[3] = Math.sin(angle);
+         if (row.pose !== 'front') row.clean.descriptor = turned;
+      });
+      return copy;
+   };
+
+   it('uses the rules of face-api for a file with no engine', () => {
+      const plain = analyse(dataset, measurements, {});
+      expect(plain.engine.id).toBe('face-api');
+      expect(plain.matchThreshold).toBe(0.6);
+      expect(plain.histogramSpec).toEqual({ min: 0, max: 1.4, step: 0.02 });
+      expect(plain.clean.thresholds.map((row) => row.threshold)).toEqual([0.6, 0.55, 0.5, 0.45, 0.4]);
+      expect(plain.fmrCurve[0].threshold).toBe(0.3);
+      expect(plain.fmrCurve).toHaveLength(61);
+   });
+
+   it('gives another result for the same distance when the threshold is not 0.60', () => {
+      // An angle of 50 degrees is a distance of 0.845: above 0.60 and below 1.128.
+      const file = unit((50 * Math.PI) / 180);
+      const sface = analyse(dataset, file, {});
+      const { engine, ...noEngine } = file;
+      const faceApi = analyse(dataset, noEngine, {});
+      expect(sface.clean.own.median).toBeCloseTo(0.8452, 3);
+      expect(sface.clean.own).toEqual(faceApi.clean.own);
+      expect(sface.matchThreshold).toBe(1.128);
+      expect(sface.clean.thresholds[0]).toMatchObject({ threshold: 1.128, outcomes: { correct: 6, wrongPerson: 0, noMatch: 0, noFace: 0 } });
+      expect(faceApi.clean.thresholds[0]).toMatchObject({ threshold: 0.6, outcomes: { correct: 0, wrongPerson: 0, noMatch: 6, noFace: 0 } });
+      expect(sface.clean.byPose.left.matched).toBe(1);
+      expect(faceApi.clean.byPose.left.matched).toBe(0);
+      // The threshold has three decimals: it is not a point of the curve, and it has a false match rate too.
+      expect(sface.extrapolation[0]).toMatchObject({ threshold: 1.128, fmr: 0 });
+      expect(sface.engine.models).toEqual([{ file: 'sface.onnx', sha256: 'abc' }]);
+   });
+
+   it('refuses an engine that it does not know', () => {
+      expect(() => analyse(dataset, { ...measurements, engine: { id: 'pico' } }, {})).toThrow(/unknown engine pico/);
+   });
+});
+
+describe('false-positives stats: calibrated threshold', () => {
+   it('is the largest threshold with not more than 1 false match in 1000', () => {
+      const sorted = Array.from({ length: 3000 }, (_, i) => 0.5 + i * 0.0003);
+      const threshold = thresholdAtFmr(sorted);
+      const falseMatches = (t) => sorted.filter((d) => d <= t).length;
+      expect(falseMatches(threshold)).toBe(3);
+      expect(falseMatches(threshold + 0.0003) / sorted.length).toBeGreaterThan(CALIBRATION_FMR);
+      // Two persons with the same distance at the limit: both are out.
+      const equal = sorted.map((d, i) => (i === 2 || i === 3 ? 0.51234567 : d)).sort((a, b) => a - b);
+      expect(equal.filter((d) => d <= thresholdAtFmr(equal)).length / equal.length).toBeLessThanOrEqual(CALIBRATION_FMR);
+   });
+
+   it('is not there when the comparisons are too few to see 1 in 1000', () => {
+      expect(thresholdAtFmr(Array.from({ length: 999 }, (_, i) => i))).toBeNull();
+      const { dataset, measurements } = fixture();
+      const { calibration } = analyse(dataset, measurements, {});
+      expect(calibration).toMatchObject({ threshold: null, falseMatches: null, on: { faceSet: 'test', synthetic: true, identities: 3, comparisons: 12 } });
+      expect(calibration.clean).toEqual({ probes: 6, detected: 1, detectedStandard: 1, first: 1, matched: null });
+      // A probe with no face is not first and not matched: "hide" loses the two probes of one person of three.
+      expect(calibration.ghostyles.find((row) => row.id === 'hide')).toMatchObject({ probes: 6, detected: 0.6667, first: 0.6667 });
+      expect(calibration.ghostyles.find((row) => row.id === 'swap')).toMatchObject({ detected: 1, first: 0 });
    });
 });
 
@@ -260,7 +332,8 @@ describe('false-positives stats: face sets of real persons (format 2)', () => {
       expect(open.clean.thresholds[0].outcomes.correct).toBe(62);
       expect(open.ghostyles[0].noFaceRate).toBe(results.ghostyles[0].noFaceRate);
       expect(open.fmrCurve).toEqual(results.fmrCurve);
-      for (const key of ['perIdentity', 'map', 'compositesFor']) expect(open).not.toHaveProperty(key);
+      expect(open.engine.id).toBe('face-api');
+      for (const key of ['perIdentity', 'map', 'compositesFor', 'calibration']) expect(open).not.toHaveProperty(key);
       const text = JSON.stringify(open);
       for (const secret of ['frame-0', 'faceSetId', 'linkedResultId', '00000000-0000-4000', 'a1295f48', 'nearestTemplateId', 'descriptor', 'researcher-laptop', 'faces/']) expect(text).not.toContain(secret);
       // No list in the public file has one entry for each person or each picture.
