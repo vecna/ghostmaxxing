@@ -62,7 +62,7 @@ export function moveBy(view, dx, dy) {
  * @param {View} view Zoom and place of the picture.
  * @param {{width: number, height: number}} frame Dimensions of the frame on the screen.
  * @param {{width: number, height: number}} camera Dimensions of the camera image. All of it is in the frame without a zoom.
- * @returns {?import('../workshop/media.js').PicturePart} The part, or null if the picture is outside the frame.
+ * @returns {?module:workshop/media~PicturePart} The part, or null if the picture is outside the frame.
  */
 export function visiblePart({ scale, x, y }, frame, camera) {
    const picture = containedFrame({ left: 0, top: 0, ...frame }, camera.width, camera.height);

@@ -10,7 +10,7 @@ const CREDIT = 'Ghostmaxxing · https://ghostmaxxing.vecna.eu/';
  * @param {HTMLCanvasElement[]} layers Visible layers in compositing order.
  * @param {string} [detail] Available match or Ghostyle information.
  * @param {number[]} [opacities] Optional visible opacity for each layer.
- * @param {import('./media.js').PicturePart} [part] Part of the picture to copy. The default is the whole picture.
+ * @param {module:workshop/media~PicturePart} [part] Part of the picture to copy. The default is the whole picture.
  * @returns {Promise<'copied'|'shared'|'downloaded'|'cancelled'>} Delivery outcome.
  */
 export function copySnapshot(video, layers, detail, opacities, part = { x: 0, y: 0, width: video.videoWidth, height: video.videoHeight }) {
