@@ -137,6 +137,7 @@ export function initGhostmaxxing(logger = console) {
    let lastDetection = null;
    let detectLandmarks = null;
    let faceMesh = null;
+   let lastMeshTimestamp = -1;
    let baseline = null;
    let active = null;
    let detection = null;
@@ -303,10 +304,20 @@ export function initGhostmaxxing(logger = console) {
       progressRing.setAttribute('stroke-dasharray', filled + ' ' + (100 - filled));
    }
 
-   /** The face mesh of a frame, or null while the mesh model is not ready. */
+   /**
+    * Tracks a frame using the same clock for start images and the live camera.
+    * MediaPipe needs a strictly increasing timestamp, even with a rounded clock.
+    */
+   function detectMesh(frame) {
+      if (!faceMesh) return null;
+      lastMeshTimestamp = Math.max(performance.now(), lastMeshTimestamp + 1);
+      return faceMesh.detector.detectForVideo(frame, lastMeshTimestamp).faceLandmarks[0] ?? null;
+   }
+
+   /** The face mesh of a start image, or null while the mesh model is not ready. */
    function meshOf(frame) {
       try {
-         return faceMesh?.detector.detectForVideo(frame, performance.now()).faceLandmarks[0] ?? null;
+         return detectMesh(frame);
       } catch (error) {
          logger.warn('Ghostmaxxing mesh tracking failed', error);
          return null;
@@ -593,7 +604,7 @@ export function initGhostmaxxing(logger = console) {
          const now = performance.now();
          prepareStartImages();
          try {
-            meshPoints = faceMesh?.detector.detectForVideo(video, now).faceLandmarks[0] ?? null;
+            meshPoints = detectMesh(video);
          } catch (error) {
             logger.warn('Ghostmaxxing mesh tracking failed', error);
             meshPoints = null;

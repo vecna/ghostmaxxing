@@ -468,6 +468,34 @@ test.describe('Ghostmaxxing tool', () => {
       await expect.poll(async () => (await state(page)).index).toBe(0);
    });
 
+   for (const { source, path, id } of [
+      { source: 'bundled', path: '/ghostyle-showroom.html', id: bundled[0] },
+      { source: 'shared', path: '/ghostyle-showroom.html?ghostyle=remote-red', id: 'remote-red' },
+   ]) {
+      test(`renders a ${source} Ghostyle when the mesh model loads after the baseline`, async ({ page }) => {
+         await page.addInitScript(() => {
+            localStorage.setItem('ghostmaxxing-swipe-coach-seen', 'true');
+            window.gxMeshLoadGate = new Promise(resolve => { window.gxReleaseMesh = resolve; });
+         });
+         await mockApi(page, [{ items: [remote('remote-red')] }]);
+         await startDeck(page, path);
+         expect(await state(page)).toMatchObject({ ghostyle: id, hasBaseline: true, startImages: 0 });
+
+         // The next live tick must recover the missing start-image meshes before
+         // tracking the camera. The clock may also have reduced precision.
+         await page.evaluate(() => {
+            const now = performance.now.bind(performance);
+            performance.now = () => Math.floor(now() / 100) * 100;
+            window.gxReleaseMesh();
+         });
+         await expect.poll(async () => (await state(page)).startImages).toBe(5);
+         await expect.poll(() => page.locator('#ghostyle-3d').evaluate(canvas => {
+            const pixels = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
+            return pixels.some((value, index) => index % 4 === 3 && value > 0);
+         })).toBe(true);
+      });
+   }
+
    test('copies the current camera image and visible Ghostyle with a footer', async ({ page }) => {
       await captureClipboardImages(page);
       await page.addInitScript(() => localStorage.setItem('ghostmaxxing-swipe-coach-seen', 'true'));

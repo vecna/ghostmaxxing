@@ -68,9 +68,14 @@ export async function mockModels(page) {
          export class FilesetResolver { static async forVisionTasks() { return {}; } }
          export class FaceLandmarker {
             static async createFromOptions() {
-               return { detectForVideo: () => ({
-                  faceLandmarks: window.gxRaw === null ? [] : [MESH.map(point => ({ ...point }))],
-               }) };
+               await window.gxMeshLoadGate;
+               let lastTimestamp = -Infinity;
+               return { detectForVideo: (frame, timestamp) => {
+                  const micros = Math.trunc(timestamp * 1000);
+                  if (micros <= lastTimestamp) throw new Error('Packet timestamp mismatch');
+                  lastTimestamp = micros;
+                  return { faceLandmarks: window.gxRaw === null ? [] : [MESH.map(point => ({ ...point }))] };
+               } };
             }
          }
       `,
