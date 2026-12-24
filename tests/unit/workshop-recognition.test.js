@@ -3,7 +3,9 @@ import {
    appendReading,
    classifyRecognition,
    HISTORY_MS,
+   readDetections,
    recognitionView,
+   SAMPLE_EXPIRY_MS,
 } from '../../lab-js/workshop/recognition.js';
 
 /** Creates a descriptor with one varying coordinate for exact boundary checks. */
@@ -40,6 +42,35 @@ describe('workshop recognition', () => {
       });
    });
 
+   it('tells why a frame has no face, also without a saved face', () => {
+      for (const archive of [faces, []]) {
+         expect(readDetections({ result: null, detection: 'none', faces: archive }).status).toBe('absent');
+         expect(readDetections({ result: null, detection: 'no-subject', faces: archive }).status).toBe('noface');
+         expect(readDetections({ result: null, detection: 'standard-none', faces: archive }).status).toBe('partial');
+      }
+      const result = { descriptor: descriptor(1) };
+      expect(readDetections({ result, detection: 'approximate', faces })).toEqual({
+         status: 'far', id: 0, distance: 1, detection: 'approximate',
+      });
+      expect(readDetections({ result, detection: 'approximate', faces: [] })).toEqual({
+         status: 'empty', id: null, distance: null, detection: 'approximate',
+      });
+   });
+
+   it('shows where the standard detection found no face without a cut in the segment', () => {
+      const result = { descriptor: descriptor(1) };
+      const history = ['standard', 'approximate', 'approximate', 'standard', 'approximate', 'standard']
+         .reduce((current, detection, index) => appendReading(current, readDetections({ result, detection, faces }), index * 300), null);
+      const view = recognitionView(history, 1700);
+      expect(view.segments.map(({ status, from, to }) => [status, from, to])).toEqual([['far', 0, 1700]]);
+      expect(view.misses.map(({ detection, from, to }) => [detection, from, to])).toEqual([
+         ['approximate', 300, 900], ['approximate', 1200, 1500],
+      ]);
+      // With "No face found" the segment has the stripes itself.
+      const lost = appendReading(history, readDetections({ result: null, detection: 'none', faces }), 1800);
+      expect(recognitionView(lost, 2000).misses.at(-1).to).toBe(1500);
+   });
+
    it('preserves a same-color ID change, coalesces repeats and clips to a real eight seconds', () => {
       const readings = [
          [100, 0], [1000, 0], [1500, 2], [2800, 2], [4000, null], [5000, null],
@@ -67,7 +98,7 @@ describe('workshop recognition', () => {
       const next = appendReading(first, red, 4000);
       expect(recognitionView(first, 3000).reading).toBeNull();
       expect(recognitionView(next, 4100).segments.map(segment => [segment.from, segment.to]))
-         .toEqual([[100, 1600], [4000, 4100]]);
-      expect(recognitionView(next, 20000)).toEqual({ reading: null, segments: [] });
+         .toEqual([[100, 100 + SAMPLE_EXPIRY_MS], [4000, 4100]]);
+      expect(recognitionView(next, 20000)).toEqual({ reading: null, segments: [], misses: [] });
    });
 });

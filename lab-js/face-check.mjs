@@ -17,6 +17,7 @@ export const DETECTION = Object.freeze({
    standard: 'standard',
    approximate: 'approximate',
    none: 'none',
+   standardNone: 'standard-none',
    noSubject: 'no-subject',
 });
 
@@ -26,14 +27,23 @@ const MEASURED = new Set(['matched', 'near', 'far']);
 /**
  * Does the standard detection, then the approximate detection if the first
  * found no face.
+ *
+ * With a score threshold of 0.1 the detector can find a face in an image
+ * without a person. A tool that reads a camera gives `seesFace`: a different
+ * model that tells if there is a face. The function asks it only when the
+ * standard detection finds no face, and before the approximate detection.
  * @param {Function} standard Detector with the standard score threshold.
  * @param {Function} approximate Detector with the low score threshold.
  * @param {*} frame Image, canvas or video.
+ * @param {function(*): ?boolean} [seesFace] Tells if a face is in the frame, or null when it cannot tell.
  * @returns {Promise<{result: ?object, detection: string}>} The detection and the try that found it.
  */
-export async function detectInTwoPasses(standard, approximate, frame) {
+export async function detectInTwoPasses(standard, approximate, frame, seesFace = () => true) {
    const first = await standard(frame);
    if (first) return { result: first, detection: DETECTION.standard };
+   const seen = seesFace(frame);
+   if (seen === null) return { result: null, detection: DETECTION.standardNone };
+   if (!seen) return { result: null, detection: DETECTION.noSubject };
    const second = await approximate(frame);
    if (second) return { result: second, detection: DETECTION.approximate };
    return { result: null, detection: DETECTION.none };
@@ -42,8 +52,8 @@ export async function detectInTwoPasses(standard, approximate, frame) {
 /**
  * The state of the mark for a reading.
  * @param {object} reading Reading of a tool.
- * @param {string} reading.status matched, near, far, absent, noface or a status without a measurement.
- * @param {?string} [reading.detection] The try that found the face, for a status with a distance.
+ * @param {string} reading.status matched, near, far, absent, noface, partial, empty or a status without a measurement.
+ * @param {?string} [reading.detection] The try that found the face, for a status with a distance and for `empty`.
  * @returns {{detection: ?string, status: ?string}} Values of `data-detection` and `data-status`, or null for none.
  */
 export function faceCheckState({ status, detection = null }) {
@@ -52,6 +62,12 @@ export function faceCheckState({ status, detection = null }) {
    }
    if (status === 'absent') return { detection: DETECTION.none, status: null };
    if (status === 'noface') return { detection: DETECTION.noSubject, status: null };
+   // The standard detection found no face, and the tool did not do the approximate detection.
+   if (status === 'partial') return { detection: DETECTION.standardNone, status: null };
+   // A detection found a face, but there is no saved face to compare with: no matching.
+   if (status === 'empty' && (detection === DETECTION.standard || detection === DETECTION.approximate)) {
+      return { detection, status: null };
+   }
    return { detection: null, status: null };
 }
 
@@ -65,6 +81,7 @@ export function faceCheckLabelKey(detection) {
       [DETECTION.standard]: 'face_check_standard',
       [DETECTION.approximate]: 'face_check_approximate',
       [DETECTION.none]: 'face_check_none',
+      [DETECTION.standardNone]: 'face_check_standard_none',
       [DETECTION.noSubject]: 'face_check_no_subject',
    }[detection] ?? 'face_check_idle';
 }

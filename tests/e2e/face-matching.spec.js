@@ -38,6 +38,81 @@ test('updates the timeline when either verdict or candidate changes', async ({ p
    await expect(timeline.locator('[data-status="absent"]')).toBeVisible();
 });
 
+test('the face check shows the detection that found the face, and why there is none', async ({ page }) => {
+   await mockWorkshopDetector(page);
+   await page.addInitScript(({ key, model }) => {
+      localStorage.setItem(key, JSON.stringify({ model, nextId: 1, faces: [{
+         id: 0, savedAt: '2026-11-01T12:00:00Z', descriptor: Array(128).fill(0),
+      }] }));
+      window.workshopMeshGate = new Promise((resolve, reject) => { window.openMesh = { resolve, reject }; });
+   }, { key: FACE_ARCHIVE_KEY, model: FACE_DESCRIPTOR_MODEL });
+   await page.goto('/lab.html');
+
+   const banner = page.locator('#readout');
+   const mark = page.locator('#lab-face-check');
+   const words = page.locator('#lab-check-words');
+   const misses = page.locator('#gm-history .match-miss');
+   await expect(mark).toHaveAttribute('data-detection', 'standard');
+   await expect(mark).toHaveAttribute('data-status', 'matched');
+   await expect(mark.locator('.gm-check__result')).toHaveText('0.00');
+   await expect(misses).toHaveCount(0);
+
+   // MediaPipe is not ready: the approximate detection is not done, and the mark tells it.
+   await page.evaluate(() => { window.workshopOnlyApproximate = true; window.workshopDescriptor = 0.9; });
+   await expect(banner).toHaveAttribute('data-status', 'partial');
+   await expect(mark).toHaveAttribute('data-detection', 'standard-none');
+   await expect(mark).not.toHaveAttribute('data-status');
+
+   await page.evaluate(() => window.openMesh.resolve());
+   await expect(mark).toHaveAttribute('data-detection', 'approximate');
+   await expect(mark).toHaveAttribute('data-status', 'far');
+   await expect(words).toHaveText('No match');
+   await expect(page.locator('#gm-num')).toHaveText('0.900');
+   await expect(misses).toHaveCount(2);
+   // The stripes do not cut the segment: the face stays near the detection threshold.
+   await page.evaluate(() => { window.workshopOnlyApproximate = false; });
+   await expect(mark).toHaveAttribute('data-detection', 'standard');
+   await expect(page.locator('#gm-history [data-status="far"]')).toHaveCount(1);
+
+   // A person is there, and the two detections find no face. A late answer of MediaPipe does not change it.
+   await page.evaluate(() => { window.workshopDescriptor = null; window.workshopMeshLate = true; });
+   await expect(words).toHaveText('No face found');
+   await expect(mark).toHaveAttribute('data-detection', 'none');
+   await page.waitForTimeout(900);
+   await expect(page.locator('#gm-history [data-status="noface"]')).toHaveCount(0);
+
+   // Nobody is there: a face from the approximate detection does not count.
+   await page.evaluate(() => { window.workshopPerson = false; window.workshopOnlyApproximate = true; window.workshopDescriptor = 0; });
+   await expect(words).toHaveText('No face in frame');
+   await expect(banner).toHaveAttribute('data-status', 'noface');
+   await expect(mark).toHaveAttribute('data-detection', 'no-subject');
+});
+
+test('saves only a face that the standard detection finds', async ({ page }) => {
+   await mockWorkshopDetector(page);
+   await page.addInitScript(() => { window.workshopOnlyApproximate = true; });
+   await page.goto('/lab.html');
+   const mark = page.locator('#lab-face-check');
+   const save = page.getByRole('button', { name: 'Save', exact: true });
+   const count = page.locator('.tool-bar__faces b');
+
+   // Without a saved face, the squares have a state and the circle has none.
+   await expect(mark).toHaveAttribute('data-detection', 'approximate');
+   await expect(mark).not.toHaveAttribute('data-status');
+   await expect(page.locator('#gm-history .match-segment, #gm-history .match-miss')).toHaveCount(0);
+   await save.click();
+   await expect(page.locator('#gm-toast')).toBeVisible();
+   await expect(save).toBeEnabled();
+   await expect(count).toHaveText('0');
+
+   await page.evaluate(() => { window.workshopOnlyApproximate = false; });
+   await expect(mark).toHaveAttribute('data-detection', 'standard');
+   await expect(mark).not.toHaveAttribute('data-status');
+   await save.click();
+   await expect(count).toHaveText('1');
+   await expect(mark).toHaveAttribute('data-status', 'matched');
+});
+
 test('saves and matches two fixture faces and shows an empty frame with the real model', async ({ page }) => {
    test.setTimeout(120000);
    await page.addInitScript(() => {
@@ -83,7 +158,7 @@ test('saves and matches two fixture faces and shows an empty frame with the real
    await expect(status).toHaveText('Match · #1', { timeout: 20000 });
 
    await page.evaluate(() => window.seekWorkshopFixture(7));
-   await expect(page.locator('#readout')).toHaveAttribute('data-status', 'absent', { timeout: 20000 });
+   await expect(page.locator('#readout')).toHaveAttribute('data-status', 'noface', { timeout: 60000 });
    await page.goto('/saved-faces.html');
    await expect(page.locator('[data-face="0"] img')).toBeVisible();
    await expect(page.locator('[data-face="1"] img')).toBeVisible();

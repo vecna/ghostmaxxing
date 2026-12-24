@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+- Makeup Lab has the face check on the camera image, with the result in words.
+  If the standard detection finds no face, the lab does the approximate
+  detection. Before, it did only the standard detection. **Save** still uses
+  only the standard detection, and its message now tells when that one finds no
+  face.
+- Makeup Lab: “No face found” (a person is there, the two detections find no
+  face) and “No face in frame” (nobody is there) are two different results.
+  Before, the lab wrote “No face in frame” for the two. MediaPipe makes the
+  difference, thus the lab loads it when the page starts and not with the first
+  3D mesh.
+- Makeup Lab: in the last eight seconds, stripes on the top edge of a segment
+  show that the standard detection found no face. A grey segment shows that
+  there was no face in the frame.
+- `lab-capture.cjs measure` tells which detection found the face. A pair that
+  had no face with the standard detection can now have a distance.
 - Ghostyle Showroom: the Makeup mode is removed. **Customize Ghostyle** opens
   the two searches and has a wrench icon.
 - **Saved Faces** (`saved-faces.html`), a new page, shows the faces that the

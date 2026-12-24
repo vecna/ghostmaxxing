@@ -76,6 +76,10 @@ describe('the face check on a canvas', () => {
       expect(lost.circle()).toEqual(panel);
       const waiting = draw({ status: 'waiting', detection: null, distance: null }, 'Measuring…');
       expect([waiting.square(0), waiting.square(1), waiting.circle()]).toEqual([panel, panel, panel]);
+      const partial = draw({ status: 'partial', detection: null, distance: null });
+      expect([partial.striped(0), partial.striped(1), partial.circle()]).toEqual([true, false, panel]);
+      const unsaved = draw({ status: 'empty', detection: 'standard', distance: null });
+      expect([unsaved.square(0), unsaved.square(1), unsaved.circle()]).toEqual([CREAM, panel, panel]);
    });
 
    it('stays in the top right corner of a picture of each size, also with a long text', () => {

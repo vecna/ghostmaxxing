@@ -29,6 +29,24 @@ describe('the two detections', () => {
       approximate.mockResolvedValue(null);
       expect(await detectInTwoPasses(standard, approximate, 'frame')).toEqual({ result: null, detection: 'none' });
    });
+
+   it('ask the second model only after the standard detection, and do not search an empty frame', async () => {
+      const face = { descriptor: [1] };
+      const standard = vi.fn(async () => face);
+      const approximate = vi.fn(async () => face);
+      const seesFace = vi.fn(() => false);
+      expect((await detectInTwoPasses(standard, approximate, 'frame', seesFace)).detection).toBe('standard');
+      expect(seesFace).not.toHaveBeenCalled();
+
+      standard.mockResolvedValue(undefined);
+      expect(await detectInTwoPasses(standard, approximate, 'frame', seesFace)).toEqual({ result: null, detection: 'no-subject' });
+      seesFace.mockReturnValue(null);
+      expect(await detectInTwoPasses(standard, approximate, 'frame', seesFace)).toEqual({ result: null, detection: 'standard-none' });
+      expect(approximate).not.toHaveBeenCalled();
+
+      seesFace.mockReturnValue(true);
+      expect(await detectInTwoPasses(standard, approximate, 'frame', seesFace)).toEqual({ result: face, detection: 'approximate' });
+   });
 });
 
 describe('the state of the face check', () => {
@@ -38,6 +56,9 @@ describe('the state of the face check', () => {
       expect(faceCheckState({ status: 'near' })).toEqual({ detection: 'standard', status: 'near' });
       expect(faceCheckState({ status: 'absent', detection: 'approximate' })).toEqual({ detection: 'none', status: null });
       expect(faceCheckState({ status: 'noface' })).toEqual({ detection: 'no-subject', status: null });
+      expect(faceCheckState({ status: 'partial' })).toEqual({ detection: 'standard-none', status: null });
+      // A face without a saved face to compare with.
+      expect(faceCheckState({ status: 'empty', detection: 'approximate' })).toEqual({ detection: 'approximate', status: null });
       for (const status of ['empty', 'waiting', 'busy']) {
          expect(faceCheckState({ status })).toEqual({ detection: null, status: null });
       }
@@ -45,7 +66,7 @@ describe('the state of the face check', () => {
 
    it('has a sentence in the three languages for each state', () => {
       const keys = [...Object.values(DETECTION), null].map(faceCheckLabelKey);
-      expect(new Set(keys).size).toBe(5);
+      expect(new Set(keys).size).toBe(6);
       for (const key of keys) {
          for (const locale of ['en', 'it', 'pt']) expect(messages[key][locale]).toBeTruthy();
       }

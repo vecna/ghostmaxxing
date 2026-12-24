@@ -1,5 +1,6 @@
 /** @module workshop/ui */
 import { APP_VERSION } from '../config.js';
+import { faceCheckLabelKey, updateFaceCheck } from '../face-check.mjs';
 import { t } from '../i18n.js';
 import { HISTORY_MS, MATCH_THRESHOLD } from './recognition.js';
 
@@ -7,7 +8,9 @@ const labels = {
    matched: 'lab_match_recognised',
    near: 'lab_match_near',
    far: 'lab_match_far',
-   absent: 'no_face_in_frame_status',
+   absent: 'gx_state_lost',
+   noface: 'no_face_in_frame_status',
+   partial: 'lab_standard_none',
    empty: 'save_your_face_status',
    waiting: 'measuring_status',
 };
@@ -38,12 +41,16 @@ export function createWorkshopUi(doc, actions) {
    const faceNumber = byId('gm-face');
    const number = byId('gm-num');
    const status = byId('gm-state');
+   const check = byId('lab-check');
+   const words = byId('lab-check-words');
+   const mark = byId('lab-face-check');
    const timeline = byId('gm-history');
    const toast = byId('gm-toast');
    const overlayButtons = [...doc.querySelectorAll('[data-overlay]')];
    const aboutButtons = [...doc.querySelectorAll('[data-about]')];
    const aboutPanels = [...doc.querySelectorAll('[data-about-panel]')];
    const segmentNodes = new Map();
+   const missNodes = new Map();
    let toastTimer;
 
    byId('gm-thr').textContent = '/ ' + MATCH_THRESHOLD.toFixed(2);
@@ -72,13 +79,64 @@ export function createWorkshopUi(doc, actions) {
    }
 
    /**
-    * Writes the current reading and positions each elapsed-time interval. Segment
-    * elements are reused as they scroll so their titles remain inspectable.
+    * Positions the intervals of one track of the history. The elements are reused
+    * as they scroll so their titles remain inspectable.
+    * @param {Map<number, HTMLElement>} nodes Elements of the track, by the start of the interval.
+    * @param {object[]} intervals Visible intervals.
+    * @param {number} now Monotonic animation time in milliseconds.
+    * @param {function(object): HTMLElement} create Makes the element of a new interval.
+    * @param {function(object): string} describe The words of an interval.
+    */
+   function renderTrack(nodes, intervals, now, create, describe) {
+      const visible = new Set();
+      for (const interval of intervals) {
+         const key = interval.startedAt;
+         visible.add(key);
+         let node = nodes.get(key);
+         if (!node) {
+            node = create(interval);
+            node.setAttribute('role', 'img');
+            timeline.append(node);
+            nodes.set(key, node);
+         }
+         const name = describe(interval);
+         node.title = name;
+         node.setAttribute('aria-label', name);
+         node.style.left = ((interval.from - now + HISTORY_MS) / HISTORY_MS * 100) + '%';
+         node.style.width = ((interval.to - interval.from) / HISTORY_MS * 100) + '%';
+      }
+      for (const [key, node] of nodes) {
+         if (visible.has(key)) continue;
+         node.remove();
+         nodes.delete(key);
+      }
+   }
+
+   /** Makes a segment: the verdict as a colour, and the number of the face. */
+   function createSegment(segment) {
+      const node = doc.createElement('span');
+      node.className = 'match-segment gm-status';
+      node.dataset.status = segment.status;
+      const id = doc.createElement('span');
+      id.textContent = segment.id == null ? '' : '#' + segment.id;
+      node.append(id);
+      return node;
+   }
+
+   /** Makes the stripes on the top edge: the standard detection found no face. */
+   function createMiss() {
+      const node = doc.createElement('span');
+      node.className = 'match-miss';
+      return node;
+   }
+
+   /**
+    * Writes the current reading, the face check and the history.
     * @param {module:workshop/recognition~RecognitionView} view Recognition view model.
     * @param {number} now Monotonic animation time in milliseconds.
     * @param {boolean} hasFaces Whether the archive has any references.
     */
-   function renderRecognition({ reading, segments }, now, hasFaces) {
+   function renderRecognition({ reading, segments, misses }, now, hasFaces) {
       const state = reading?.status ?? (hasFaces ? 'waiting' : 'empty');
       const who = reading?.id == null ? '—' : '#' + reading.id;
       const label = t(labels[state]) + (who === '—' ? '' : ' · ' + who);
@@ -90,34 +148,16 @@ export function createWorkshopUi(doc, actions) {
       else delete number.dataset.distance;
       if (status.textContent !== label) status.textContent = label;
 
-      const visible = new Set();
-      for (const segment of segments) {
-         if (segment.status === 'empty') continue;
-         const key = segment.startedAt;
-         visible.add(key);
-         let node = segmentNodes.get(key);
-         if (!node) {
-            node = doc.createElement('span');
-            node.className = 'match-segment gm-status';
-            node.dataset.status = segment.status;
-            node.setAttribute('role', 'img');
-            const id = doc.createElement('span');
-            id.textContent = segment.id == null ? '' : '#' + segment.id;
-            node.append(id);
-            timeline.append(node);
-            segmentNodes.set(key, node);
-         }
-         const name = t(labels[segment.status]) + (segment.id == null ? '' : ' · #' + segment.id);
-         node.title = name;
-         node.setAttribute('aria-label', name);
-         node.style.left = ((segment.from - now + HISTORY_MS) / HISTORY_MS * 100) + '%';
-         node.style.width = ((segment.to - segment.from) / HISTORY_MS * 100) + '%';
-      }
-      for (const [key, node] of segmentNodes) {
-         if (visible.has(key)) continue;
-         node.remove();
-         segmentNodes.delete(key);
-      }
+      if (reading) check.hidden = false;
+      check.dataset.status = state;
+      words.textContent = t(labels[state]);
+      updateFaceCheck(mark, { status: state, detection: reading?.detection, distance: reading?.distance }, t, words.textContent);
+
+      // Without a saved face there is no matching, thus there is no history.
+      renderTrack(segmentNodes, hasFaces ? segments.filter(({ status: verdict }) => verdict !== 'empty') : [], now, createSegment,
+         segment => t(labels[segment.status]) + (segment.id == null ? '' : ' · #' + segment.id));
+      renderTrack(missNodes, hasFaces ? misses : [], now, createMiss,
+         miss => t(faceCheckLabelKey(miss.detection)));
    }
 
    /**
@@ -132,8 +172,8 @@ export function createWorkshopUi(doc, actions) {
    }
 
    timeline.addEventListener('click', event => {
-      const segment = event.target.closest('.match-segment');
-      if (segment) notify(segment.title);
+      const interval = event.target.closest('.match-segment, .match-miss');
+      if (interval) notify(interval.title);
    });
 
    return { renderRecognition, notify };

@@ -27,6 +27,14 @@ test('keeps home, the reading and the history on one compact row on mobile', asy
    expect(status.x + status.width).toBeLessThan(track.x);
    expect(track.x + track.width).toBeLessThanOrEqual(container.width);
    expect(Math.abs(icon.y + icon.height / 2 - track.y - track.height / 2)).toBeLessThan(2);
+   // The face check is on the camera image: under the bar, and clear of the buttons.
+   const check = page.locator('#lab-check');
+   await expect(check).toBeVisible();
+   const [mark, rail] = await Promise.all([check, page.locator('.workshop-rail')].map(element => element.boundingBox()));
+   expect(mark.y).toBeGreaterThanOrEqual(container.y + container.height);
+   expect(mark.x).toBeGreaterThanOrEqual(0);
+   expect(mark.x + mark.width).toBeLessThanOrEqual(320);
+   expect(mark.y + mark.height).toBeLessThanOrEqual(rail.y);
    expect(requests).not.toContain('/ghostyles.json');
    expect(requests.some(url => url.startsWith('/ghostyles/'))).toBe(false);
 });

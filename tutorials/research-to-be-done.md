@@ -116,9 +116,11 @@ Finally, the `deep` atlas used `bin: 10` (`10°` yaw × pitch cells) and `sample
 
 ## The approximate detection: its score threshold and its check
 
-**Statement in the guide:** if the standard detection finds no face, a tool tries again with a score threshold of 0.1 (`APPROXIMATE_DETECTOR_OPTIONS` in `lab-js/config.js`). The Ghostyle Showroom uses a face from this second try only when MediaPipe finds a face in the camera image too.
+**Statement in the guide:** if the standard detection finds no face, a tool tries again with a score threshold of 0.1 (`APPROXIMATE_DETECTOR_OPTIONS` in `lab-js/config.js`). The Ghostyle Showroom and Makeup Lab use a face from this second try only when MediaPipe finds a face in the camera image too.
 
-**Status:** the value 0.1 has no measurement behind it. It comes from the first Lab (commit `04d4d5e`). In `measurements.json` of the research on false positives, version 0.1 (882 synthetic images, 3 Ghostyles), 1146 of the 2646 painted images have a face only at the second try. Their detection score has a median of 0.23, and 486 of them have a score from 0.10 to 0.20. Thus the value decides many results. The file has no bounding box: nobody checked that a face found at 0.1 is on the face. Makeup Lab, Makeup Inspector and Video Analyser do only the standard detection.
+**Status:** the value 0.1 has no measurement behind it. It comes from the first Lab (commit `04d4d5e`). In `measurements.json` of the research on false positives, version 0.1 (882 synthetic images, 3 Ghostyles), 1146 of the 2646 painted images have a face only at the second try. Their detection score has a median of 0.23, and 486 of them have a score from 0.10 to 0.20. Thus the value decides many results. The file has no bounding box: nobody checked that a face found at 0.1 is on the face. Makeup Inspector and Video Analyser do only the standard detection.
+
+**First values, 24 December 2026:** they are too few for an answer. On 34 sample photos of OpenCV and scikit-image without a person, the second try found a face in 4 and MediaPipe in none. On the 23 painted images of `tests/fixtures/synthetic-faces/`, each one after the clean image of the same face, MediaPipe in `VIDEO` mode missed one face, `figure9-080-leopard-cracks.jpeg`. Only the second try found it. On a computer with an Intel HD Graphics GPU, in Firefox, with a still image of 1280 x 720, the median times were 91 ms for the standard detection, 88 ms for the second try and 21 ms for MediaPipe.
 
 **Experiment:**
 
