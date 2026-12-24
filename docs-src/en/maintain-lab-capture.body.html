@@ -139,6 +139,7 @@ readings, the threshold and a verdict:</p>
 dazzled  : original1-with-ghostyle.jpg
 threshold: 0.6
 readings : 0.50 (Match · #0), 0.50 (Match · #0), 0.50 (Match · #0)
+detection: standard
 distance : min 0.5  mean 0.5  max 0.5
 verdict  : still recognised: every reading is at or below the threshold 0.6
           </code></pre>
@@ -182,6 +183,10 @@ reading is above it; <code>unstable</code> means they straddle it. A face that t
 detector cannot find at all on the dazzled picture is reported as
           <code>no face found</code>: the lab has no descriptor to compare, so there is no number,
 and that is the strongest result rather than a missing one.</p>
+          <p>The line <code>detection</code> tells which detection found the face: <code>standard</code>, or
+<code>approximate</code> when the standard detection found no face. Read <a href="/docs/understand/#checks">The face check</a>.
+Before 24 December 2026 the lab did only the standard detection, thus an old
+<code>no face found</code> can now have a distance. Measure such a pair again.</p>
           <p>Two cautions. A still fed as a webcam is the easiest possible case for a
 matcher: even light, frontal pose, no motion. And a picture that <code>render</code>
 wrote is a 4:5 crop at 1024 pixels, re-padded into the 640x480 feed, so

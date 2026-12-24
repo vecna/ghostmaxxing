@@ -1,13 +1,14 @@
 /** @module workshop/main */
 import { APP_VERSION } from '../version.mjs';
 import { createFaceArchive, onFaceArchiveChange } from '../face-archive.js';
+import { detectInTwoPasses } from '../face-check.mjs';
 import { captureThumbnail } from '../face-thumbnails.js';
 import { applyI18n, initI18n, setupLocaleSelect, t } from '../i18n.js';
 import { storageText } from '../saved-faces/text.js';
 import { initUploadConsentFlow } from '../upload-consent.js';
-import { createFaceDetector, freezeFrame, loadFaceMesh, openCamera, recordClip } from './media.js';
+import { createApproximateDetector, createFaceDetector, freezeFrame, loadFaceMesh, openCamera, recordClip } from './media.js';
 import { paintLandmarks } from './overlays.js';
-import { appendReading, classifyRecognition, recognitionView } from './recognition.js';
+import { appendReading, readDetections, recognitionView } from './recognition.js';
 import { copySnapshot } from './snapshot.js';
 import { createWorkshopUi, recognitionCaption } from './ui.js';
 
@@ -45,10 +46,12 @@ export function initWorkshop({
    let history = null;
    let stream = null;
    let detect = null;
+   let detectApproximate = null;
    let pendingDetection = null;
    let last2d = null;
    let mesh = null;
    let meshLoading = null;
+   let meshTime = 0;
    let lastFrame = -1;
    let saving = false;
    let recording = false;
@@ -64,40 +67,85 @@ export function initWorkshop({
 
    /** Reads workshop references after a change of the archive, from this window or another. */
    function refreshFaces() {
+      const hadFaces = faces.length > 0;
       faces = archive.read().faces;
-      if (!faces.length) history = null;
+      if (!faces.length || !hadFaces) history = null;
       renderReading();
    }
 
    /** Adds one timestamped match decision to the workshop history. */
-   function publishSample(detection, at) {
-      history = appendReading(history, classifyRecognition({ descriptor: detection?.descriptor, faces }), at);
+   function publishSample(found, at) {
+      history = appendReading(history, readDetections({ ...found, faces }), at);
       renderReading();
+   }
+
+   /**
+    * Finds the MediaPipe points of the current frame.
+    * @returns {?object[]} Points of the first face, or null for no face.
+    */
+   function detectMesh() {
+      // MediaPipe refuses a time that does not increase.
+      meshTime = Math.max(clock.now(), meshTime + 1);
+      return mesh.detectForVideo(video, meshTime).faceLandmarks[0] ?? null;
+   }
+
+   /** Closes MediaPipe after an error. The lab continues with the standard detection. */
+   function dropMesh(error) {
+      logger.warn('Workshop MediaPipe failed', error);
+      mesh?.close?.();
+      mesh = null;
+      setOverlay('3d', false);
+      ui.notify(t('lab_mediapipe_error'));
+   }
+
+   /**
+    * Loads MediaPipe one time. It draws the 3D mesh, and it tells if there is a
+    * face when the standard detection finds none. The first call is slow, thus
+    * the lab does it now and not on the first face that the detector misses.
+    * @returns {Promise<void>} End of the load, also after an error.
+    */
+   function loadMesh() {
+      if (mesh) return Promise.resolve();
+      meshLoading ??= loadFaceMesh(logger).then(({ detector }) => {
+         mesh = detector;
+         if (video.readyState >= 2) detectMesh();
+      }).catch(dropMesh).finally(() => { meshLoading = null; });
+      return meshLoading;
    }
 
    /** Samples a new camera frame, scheduling another pass after current inference. */
    async function sample() {
       const epoch = sourceEpoch;
-      const at = clock.now();
       if (video.readyState >= 2 && lastFrame !== video.currentTime && detect && !saving && !document.hidden) {
          lastFrame = video.currentTime;
+         let points = null;
          if (mesh && !canvases['3d'].hidden) {
             try {
-               const { faceLandmarks } = mesh.detectForVideo(video, at);
-               paintLandmarks(canvases['3d'], faceLandmarks[0], video, true);
+               points = detectMesh();
+               paintLandmarks(canvases['3d'], points, video, true);
             } catch (error) {
-               logger.warn('Workshop mesh inference failed', error);
-               setOverlay('3d', false);
-               ui.notify(t('lab_mesh_error'));
+               dropMesh(error);
             }
          }
+         /** Tells if MediaPipe sees a face. Null while it loads, or after an error. */
+         const seesFace = () => {
+            if (!mesh) return null;
+            try {
+               // MediaPipe looks first where the last face was. After a movement,
+               // the first answer can be no face: the second one is reliable.
+               return Boolean(points ?? detectMesh() ?? detectMesh());
+            } catch (error) {
+               dropMesh(error);
+               return null;
+            }
+         };
          try {
-            pendingDetection = detect(video);
-            const detection = await pendingDetection;
+            pendingDetection = detectInTwoPasses(detect, detectApproximate, video, seesFace);
+            const found = await pendingDetection;
             if (epoch !== sourceEpoch) return;
-            last2d = detection?.landmarks?.positions;
+            last2d = found.result?.landmarks?.positions;
             if (!canvases['2d'].hidden) paintLandmarks(canvases['2d'], last2d, video);
-            publishSample(detection, clock.now());
+            publishSample(found, clock.now());
          } catch (error) {
             logger.warn('Workshop face recognition failed', error);
          } finally {
@@ -107,7 +155,10 @@ export function initWorkshop({
       if (epoch === sourceEpoch) sampleTimer = setTimeout(sample, SAMPLE_INTERVAL_MS);
    }
 
-   /** Saves a frozen camera frame as one numbered Workshop reference. */
+   /**
+    * Saves a frozen camera frame as one numbered Workshop reference. It does only
+    * the standard detection: a face from the approximate one is not a reference.
+    */
    async function save() {
       if (saving || !detect || video.readyState < 2) return;
       const epoch = sourceEpoch;
@@ -120,7 +171,7 @@ export function initWorkshop({
          const result = await detect(frame);
          if (epoch !== sourceEpoch) return;
          if (!result?.descriptor) {
-            ui.notify(t('no_face_in_frame_status'));
+            ui.notify(t('lab_save_no_face'));
             return;
          }
          const thumbnail = await captureThumbnail(frame, result.detection?.box).catch(() => null);
@@ -140,7 +191,7 @@ export function initWorkshop({
       }
    }
 
-   /** Applies one overlay checkbox independently, loading 3D on first use. */
+   /** Applies one overlay checkbox independently. After an error, 3D loads MediaPipe again. */
    function setOverlay(layer, enabled) {
       const button = overlayButtons.find(item => item.dataset.overlay === layer);
       const canvas = canvases[layer];
@@ -154,14 +205,7 @@ export function initWorkshop({
          paintLandmarks(canvas, last2d, video);
          return;
       }
-      if (mesh || meshLoading) return;
-      meshLoading = loadFaceMesh(logger).then(({ detector }) => {
-         mesh = detector;
-      }).catch(error => {
-         logger.warn('Could not load Workshop 3D geometry', error);
-         setOverlay('3d', false);
-         ui.notify(t('lab_mesh_error'));
-      }).finally(() => { meshLoading = null; });
+      void loadMesh();
    }
 
    /** Queues a completed local recording for copy and optional upload. */
@@ -225,6 +269,7 @@ export function initWorkshop({
          return;
       }
       detect = detectorResult.value;
+      detectApproximate = createApproximateDetector(globalThis.faceapi);
       placeholder.hidden = true;
       saveButton.disabled = false;
       lastFrame = -1;
@@ -232,6 +277,7 @@ export function initWorkshop({
       clearInterval(renderTimer);
       renderTimer = setInterval(renderReading, RENDER_INTERVAL_MS);
       void sample();
+      void loadMesh();
    }
 
    setupLocaleSelect(document.getElementById('localeSelect'), () => {

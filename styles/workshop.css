@@ -33,7 +33,7 @@
 }
 /* The colour of the reading comes from .gm-status of face-check.css. */
 .match-current, .match-segment { --observation: var(--gm-status); }
-.match-bar [data-status="absent"] { --observation: var(--gm-tool-faint); }
+.match-bar [data-status="absent"], .match-bar [data-status="noface"], .match-bar [data-status="partial"] { --observation: var(--gm-tool-faint); }
 .match-face {
   color: var(--observation); min-width: 3ch; text-align: center;
   border-inline: 1px solid var(--gm-tool-line); padding-inline: .35rem;
@@ -52,15 +52,38 @@
   position: absolute; inset-block: 0; display: block;
   background: var(--observation); color: var(--gm-tool-ground);
   overflow: hidden; white-space: nowrap; text-align: center;
-  font: 700 11px/20px var(--mono); box-shadow: inset 1px 0 var(--gm-tool-ground);
+  font: 700 11px/26px var(--mono); box-shadow: inset 1px 0 var(--gm-tool-ground);
   container-type: inline-size;
 }
 .match-segment[data-status="absent"] {
   background: var(--gm-no-face);
 }
+.match-segment[data-status="noface"] { background: color-mix(in srgb, var(--gm-tool-grey) 35%, transparent); }
+.match-segment[data-status="partial"] { background: none; }
+/* The stripes on the top edge: the standard detection found no face, as the top
+   square of the face check. The number of the face is below them. */
+.match-miss {
+  position: absolute; top: 0; z-index: 1; height: 6px;
+  background: var(--gm-no-face-fine); box-shadow: 0 1px var(--gm-tool-ground);
+}
 @container (max-width: 19px) { .match-segment span { visibility: hidden; } }
 .workshop-visually-hidden {
   position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+
+/* The face check of the reading, on the camera image. The words are at its left. */
+.lab-check {
+  position: absolute; top: calc(var(--gm-tool-bar-height) + env(safe-area-inset-top) + 10px); right: max(10px, env(safe-area-inset-right));
+  display: flex; align-items: center; gap: 10px; padding: 6px 6px 6px 10px; max-width: calc(100% - 20px);
+  background: color-mix(in srgb, var(--gm-tool-ground) 80%, transparent); border-radius: 6px; pointer-events: none;
+}
+.lab-check__words { max-width: 14ch; font: 700 .85rem/1.2 var(--sans); text-align: right; text-wrap: balance; }
+.lab-check:is([data-status="matched"], [data-status="near"], [data-status="far"]) .lab-check__words { color: var(--gm-status); }
+/* On a large screen persons read it from a distance: the measures of .gm-check--large. */
+@media (min-width: 700px) and (min-height: 480px) {
+  .lab-check { gap: 14px; padding: 10px 10px 10px 16px; }
+  .lab-check .gm-check { --s: 30px; --g: 10px; --w: 22px; --b: 3px; }
+  .lab-check__words { font-size: 1.15rem; }
 }
 
 .workshop-dock, .workshop-rail, .workshop-panel { font: 550 .85rem var(--sans); }

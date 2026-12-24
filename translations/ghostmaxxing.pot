@@ -861,6 +861,24 @@ msgstr ""
 msgid "No match"
 msgstr ""
 
+#. key: lab_standard_none
+#. it: Individuazione standard: nessun volto trovato
+#: lab-js/i18n.js
+msgid "Standard detection: no face found"
+msgstr ""
+
+#. key: lab_save_no_face
+#. it: Non salvato. L'individuazione standard non ha trovato un volto.
+#: lab-js/i18n.js
+msgid "Not saved. The standard detection found no face."
+msgstr ""
+
+#. key: lab_mediapipe_error
+#. it: MediaPipe non è disponibile: niente mesh 3D e niente individuazione approssimata.
+#: lab-js/i18n.js
+msgid "MediaPipe is not available: no 3D mesh and no approximate detection."
+msgstr ""
+
 #. key: lab_record
 #. it: Registra 1 s
 #: lab-js/i18n.js
@@ -1725,6 +1743,12 @@ msgstr ""
 #. it: Individuazione standard: nessun volto trovato. Individuazione approssimata: nessun volto trovato. Non c'è una distanza.
 #: lab-js/i18n.js
 msgid "Standard detection: no face found. Approximate detection: no face found. There is no distance."
+msgstr ""
+
+#. key: face_check_standard_none
+#. it: Individuazione standard: nessun volto trovato. Individuazione approssimata: non fatta.
+#: lab-js/i18n.js
+msgid "Standard detection: no face found. Approximate detection: not done."
 msgstr ""
 
 #. key: face_check_no_subject

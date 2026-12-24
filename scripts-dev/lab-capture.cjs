@@ -8,7 +8,8 @@
  * (--use-fake-device-for-media-stream + --use-file-for-fake-video-capture).
  * Any JPEG, PNG or video you pass is turned into that Y4M with ffmpeg, the lab
  * is opened against it, and the script then reads the page the way a
- * participant does: the overlay canvases, `#gm-num`, `#gm-thr`, `#gm-state`.
+ * participant does: the overlay canvases, `#gm-num`, `#gm-thr`, `#gm-state`,
+ * and the detection of the face check, `#lab-face-check`.
  *
  * Subcommands:
  *   render    One picture in, one picture out. Turns on the requested layers
@@ -27,6 +28,9 @@
  *   node scripts-dev/lab-capture.cjs shots   --baseline clean.jpg --dazzled painted.jpg
  *
  * History:
+ *   1.5.0  2026-12-24  measure reports which detection found the face. The lab
+ *                      now does the approximate detection too, thus "no face"
+ *                      means that the two detections found none.
  *   1.1.0  2026-11-01  Uses the repository's zero-dependency static server.
  *   1.0.0  2026-10-15  Stable release.
  *   0.8    2026-09-07  measure/shots/probe over the figureN Y4M fixtures.
@@ -82,7 +86,7 @@ const LAYER_NAMES = ['none', 'box', 'landmarks', 'mesh'];
 const STORAGE = { db: 'gstmxx.faces.v1', locale: 'ghostmaxxing-locale' };
 const LAB_CHROME = [
    '.tool-bar', '.player-dock', '.player-parameters', '#player-status', '#player-source-panel',
-   '.workshop-rail', '.workshop-dock', '.workshop-toast', '#placeholder',
+   '.workshop-rail', '.workshop-dock', '.lab-check', '.workshop-toast', '#placeholder',
 ];
 
 // ---------------------------------------------------------------------------
@@ -191,8 +195,11 @@ Notes:
 
   measure runs two browser sessions. The first loads --baseline and saves the
   identity; the second loads --dazzled with that identity already in the lab's
-  storage and reads the distance the lab reports. "No face in frame" on the
-  dazzled picture means the detector lost the face altogether, which is the
+  storage and reads the distance the lab reports. Each reading says which
+  detection found the face: "standard", or "approximate" when the standard one
+  found none. "No face found" on the dazzled picture means that the two
+  detections found no face. "No face in frame" means that MediaPipe found none
+  too, thus the lab did not do the approximate detection. The two are the
   strongest possible result, not a missing reading.
 
   A picture that render wrote is a 4:5 crop, so measuring it against the
@@ -634,10 +641,15 @@ const readout = (page) => withTimeout(page.evaluate(() => {
       distance: rawDistance === undefined ? null : Number(rawDistance),
       threshold: text('gm-thr'),
       state: text('gm-state'),
+      status: document.getElementById('readout')?.dataset.status ?? null,
+      detection: document.getElementById('lab-face-check')?.dataset.detection ?? null,
       matchThreshold: typeof api.getMatchThreshold === 'function' ? api.getMatchThreshold() : null,
       activeEffect: typeof api.getActiveEffect === 'function' ? api.getActiveEffect() : null,
    };
-}), 8000).catch(() => ({ num: null, threshold: null, state: null, matchThreshold: null, activeEffect: null }));
+}), 8000).catch(() => ({ num: null, threshold: null, state: null, status: null, detection: null, matchThreshold: null, activeEffect: null }));
+
+/** The statuses of the lab for a frame where it found no face. */
+const NO_FACE = ['absent', 'noface'];
 
 /** The readout, retried: one starved frame should not lose the number. */
 async function readoutWithRetry(page, attempts = 4) {
@@ -654,16 +666,18 @@ async function readoutWithRetry(page, attempts = 4) {
  *
  * The lab's auto-find loop ticks every two seconds, but each tick computes a
  * descriptor and under a headless browser one tick can take ten. Until the
- * first one lands the readout says "Measuring…", which is not a reading.
+ * first one lands the readout says "Measuring…", which is not a reading. The
+ * status "partial" is not a reading too: MediaPipe is not ready, thus the lab
+ * did not do the approximate detection.
  */
 async function waitForReadout(page, timeoutMs) {
    progress('waiting for the lab to report a distance');
-   const settled = await waitFor(page, () => {
+   const settled = await waitFor(page, (noFace) => {
       const text = (id) => { const el = document.getElementById(id); return el ? String(el.textContent || '').trim() : ''; };
       const num = text('gm-num');
       const state = document.getElementById('readout')?.dataset.status;
-      return state === 'absent' || (num !== '' && num !== '—' && Number.isFinite(Number.parseFloat(num)));
-   }, timeoutMs, undefined, 1500);
+      return noFace.includes(state) || (num !== '' && num !== '—' && Number.isFinite(Number.parseFloat(num)));
+   }, timeoutMs, NO_FACE, 1500);
    return settled;
 }
 
@@ -1037,13 +1051,13 @@ async function measure(options, baseUrl, workDir) {
          // at the readout is kept for the record and the sampling is skipped.
          const settled = await waitForReadout(session.page, 30000);
          if (!settled) progress('the readout did not settle');
-         detectedDazzled = (await session.page.locator('#readout').getAttribute('data-status')) !== 'absent';
+         detectedDazzled = !NO_FACE.includes(await session.page.locator('#readout').getAttribute('data-status'));
          const sampleCount = detectedDazzled ? options.samples : 1;
          for (let index = 0; index < sampleCount; index += 1) {
             if (index) await session.page.waitForTimeout(options.interval * 1000);
             const reading = await readoutWithRetry(session.page, 3);
             samples.push({ atSeconds: Number((index * options.interval).toFixed(1)), ...reading });
-            progress(`reading ${index + 1}/${options.samples}: ${reading.num} ${reading.state || ''}`);
+            progress(`reading ${index + 1}/${options.samples}: ${reading.num} ${reading.state || ''} ${reading.detection || ''}`);
          }
       } finally {
          await session.close();
@@ -1078,7 +1092,8 @@ function summarise(options, baselineReadout, samples, detectedDazzled) {
       ?? parseDistance((samples[samples.length - 1] || baselineReadout || {}).threshold);
    const distances = samples.map((sample) => Number.isFinite(sample.distance) ? sample.distance : parseDistance(sample.num)).filter((value) => value !== null);
    const states = [...new Set(samples.map((sample) => sample.state).filter(Boolean))];
-   const faceLost = detectedDazzled === false || (!distances.length && states.some((state) => /no face/i.test(state)));
+   const detections = [...new Set(samples.map((sample) => sample.detection).filter(Boolean))];
+   const faceLost = detectedDazzled === false || (!distances.length && samples.some((sample) => NO_FACE.includes(sample.status)));
 
    let verdict;
    let outcome;
@@ -1120,6 +1135,7 @@ function summarise(options, baselineReadout, samples, detectedDazzled) {
       max: distances.length ? Number(Math.max(...distances).toFixed(3)) : null,
       mean: distances.length ? Number((distances.reduce((a, b) => a + b, 0) / distances.length).toFixed(3)) : null,
       statesSeen: states,
+      detectionsSeen: detections,
       outcome,
       verdict,
       samples,
@@ -1133,6 +1149,7 @@ function printMeasure(result) {
    out(`feed     : ${result.feed}`);
    out(`threshold: ${result.threshold ?? '?'}`);
    out(`readings : ${result.samples.map((sample) => `${sample.num ?? '—'} (${sample.state || 'no state'})`).join(', ')}`);
+   out(`detection: ${result.detectionsSeen.join(', ') || '?'}`);
    if (result.min !== null) out(`distance : min ${result.min}  mean ${result.mean}  max ${result.max}`);
    out(`verdict  : ${result.verdict}`);
 }

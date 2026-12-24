@@ -1,17 +1,23 @@
 /** @module workshop/recognition */
+import { DETECTION } from '../face-check.mjs';
 import { descriptorDistance, isFaceDescriptor } from '../face-descriptor.js';
 
 export const MATCH_THRESHOLD = 0.6;
 export const NEAR_MARGIN = 0.05;
 export const HISTORY_MS = 8000;
-export const SAMPLE_EXPIRY_MS = 1500;
+/**
+ * How long a reading stays valid. A sample with the approximate detection took
+ * up to 1.6 seconds on a computer without a GPU: the next one must arrive first.
+ */
+export const SAMPLE_EXPIRY_MS = 2500;
 
 /**
  * Result of comparing the current observation with the numbered archive.
  * @typedef {object} RecognitionReading
- * @property {string} status Matched, near, far, absent or empty.
+ * @property {string} status Matched, near, far, absent, noface, partial or empty.
  * @property {?number} id The closest face ID if one can be measured.
  * @property {?number} distance Euclidean distance to that face.
+ * @property {string} [detection] The try that found the face, or why there is no face: a value of `DETECTION`.
  */
 
 /**
@@ -20,6 +26,7 @@ export const SAMPLE_EXPIRY_MS = 1500;
  * @property {RecognitionReading} reading Latest observation.
  * @property {number} at Timestamp of the latest observation in milliseconds.
  * @property {object[]} segments Intervals grouped by verdict and face ID.
+ * @property {object[]} tries Intervals grouped by detection.
  */
 
 /**
@@ -27,7 +34,18 @@ export const SAMPLE_EXPIRY_MS = 1500;
  * @typedef {object} RecognitionView
  * @property {?RecognitionReading} reading Current unexpired observation.
  * @property {object[]} segments Visible intervals.
+ * @property {object[]} misses Visible intervals where the standard detection found no face, but the verdict does not tell it.
  */
+
+/** The status of a frame without a face, for each result of the detections. */
+const NO_FACE_STATUS = Object.freeze({
+   [DETECTION.none]: 'absent',
+   [DETECTION.noSubject]: 'noface',
+   [DETECTION.standardNone]: 'partial',
+});
+
+/** The detections that `misses` shows. For the other ones, the verdict is enough. */
+const MISSES = new Set([DETECTION.approximate, DETECTION.standardNone]);
 
 /**
  * Classifies one observation against the closest saved face.
@@ -63,24 +81,59 @@ export function classifyRecognition({
 }
 
 /**
+ * Reads the result of the two detections of one frame. Without a face the
+ * status tells why, also when there is no saved face. With a face and no saved
+ * face the status is `empty`: there is nothing to compare with.
+ * @param {object} options Detections and archive.
+ * @param {?object} options.result Detection with a descriptor, or null for no face.
+ * @param {string} options.detection Value of `DETECTION`.
+ * @param {Array<{id: number, descriptor: ArrayLike<number>}>} options.faces The local archive.
+ * @returns {RecognitionReading} Verdict, candidate and detection.
+ */
+export function readDetections({ result, detection, faces }) {
+   const status = NO_FACE_STATUS[detection];
+   if (status) return { status, id: null, distance: null, detection };
+   return { ...classifyRecognition({ descriptor: result?.descriptor, faces }), detection };
+}
+
+/**
+ * Prolongs the last interval of a track, or starts a new one.
+ * @param {object[]} track Intervals in the order of time.
+ * @param {object} value What the new interval shows. An interval with the same values continues.
+ * @param {number} from End of the last interval.
+ * @param {number} at Time of the observation. After `from`, there is a gap.
+ * @returns {object[]} The track without the intervals that are too old.
+ */
+function prolong(track, value, from, at) {
+   const kept = track.filter(interval => interval.to >= at - HISTORY_MS);
+   const last = kept.at(-1);
+   if (last) kept[kept.length - 1] = { ...last, to: from };
+   if (!last || from < at || Object.keys(value).some(key => last[key] !== value[key])) {
+      kept.push({ ...value, from: at, to: at });
+   }
+   return kept;
+}
+
+/**
  * Appends a timestamped observation, retaining only the recent timeline.
  * Consecutive readings with the same verdict and ID form one segment. Long
  * breaks between observations remain gaps rather than extending the old verdict.
+ * The detections have their own track: a face near the detection threshold
+ * changes the detection often, and must not cut the segments.
  * @param {?RecognitionHistory} history Previous history.
- * @param {RecognitionReading} reading Result from classifyRecognition.
+ * @param {RecognitionReading} reading Result from readDetections.
  * @param {number} at Monotonic time in milliseconds.
  * @returns {RecognitionHistory} Updated history.
  */
 export function appendReading(history, reading, at) {
    if (history && at < history.at) return history;
-   const segments = history?.segments.filter(segment => segment.to >= at - HISTORY_MS) ?? [];
-   const last = segments.at(-1);
    const from = history ? Math.min(at, history.at + SAMPLE_EXPIRY_MS) : at;
-   if (last) segments[segments.length - 1] = { ...last, to: from };
-   if (!last || from < at || last.status !== reading.status || last.id !== reading.id) {
-      segments.push({ status: reading.status, id: reading.id, from: at, to: at });
-   }
-   return { reading, at, segments };
+   return {
+      reading,
+      at,
+      segments: prolong(history?.segments ?? [], { status: reading.status, id: reading.id }, from, at),
+      tries: prolong(history?.tries ?? [], { detection: reading.detection }, from, at),
+   };
 }
 
 /**
@@ -90,17 +143,20 @@ export function appendReading(history, reading, at) {
  * @returns {RecognitionView} Current result and visible intervals.
  */
 export function recognitionView(history, now) {
-   if (!history) return { reading: null, segments: [] };
+   if (!history) return { reading: null, segments: [], misses: [] };
    const start = now - HISTORY_MS;
-   const last = history.segments.at(-1);
    const expiresAt = history.at + SAMPLE_EXPIRY_MS;
-   const segments = history.segments
-      .map(segment => ({
-         ...segment,
-         startedAt: segment.from,
-         from: Math.max(segment.from, start),
-         to: Math.min(segment === last ? expiresAt : segment.to, now),
+   const clip = track => track
+      .map(interval => ({
+         ...interval,
+         startedAt: interval.from,
+         from: Math.max(interval.from, start),
+         to: Math.min(interval === track.at(-1) ? expiresAt : interval.to, now),
       }))
-      .filter(segment => segment.to > segment.from);
-   return { reading: now <= expiresAt ? history.reading : null, segments };
+      .filter(interval => interval.to > interval.from);
+   return {
+      reading: now <= expiresAt ? history.reading : null,
+      segments: clip(history.segments),
+      misses: clip(history.tries).filter(interval => MISSES.has(interval.detection)),
+   };
 }

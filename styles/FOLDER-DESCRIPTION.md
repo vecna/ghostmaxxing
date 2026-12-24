@@ -63,7 +63,7 @@ These files are linked directly by HTML pages and provide page layout or unique 
 - `fediverse.css` — the accounts of the Follow project updates page: one cream panel with a row for each account, its recent posts, and the dialog that asks for the server.
   - Included by: `fediverse.html`
 
-- `workshop.css` — Makeup Lab camera and recognition history. Its colours are the `--gm-tool-*` tokens.
+- `workshop.css` — Makeup Lab camera, recognition history and the place of the face check on the camera image (`.lab-check`). Its colours are the `--gm-tool-*` tokens.
 - `saved-faces.css` — Saved Faces: the grid of the faces, the details of the face in use, the bar of a deletion. Its colours are the `--gm-tool-*` tokens.
   - Included by: `saved-faces.html`
 - `ghostyle-player.css` — Player camera, editor, brush, colour buttons, and upload dialog, with shared styling used by Transfer.

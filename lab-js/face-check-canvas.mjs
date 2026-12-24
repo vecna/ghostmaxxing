@@ -76,7 +76,7 @@ export function drawFaceCheck(context, reading, words, token) {
          check.lineTo(x + side * 0.43, top + side * 0.7);
          check.lineTo(x + side * 0.75, top + side * 0.28);
          border(check, ink);
-      } else if (detection === DETECTION.none || index < found) {
+      } else if (detection === DETECTION.none || index < found || (detection === DETECTION.standardNone && index === 0)) {
          context.fillStyle = noFacePattern(context, Math.max(2, Math.round(side * 4 / 18)));
          context.fillRect(x, top, side, side);
          border(edge, ink);
@@ -92,7 +92,7 @@ export function drawFaceCheck(context, reading, words, token) {
    }
 
    const centre = { x: right - circle / 2, y: y + circle / 2 };
-   if (found >= 0) {
+   if (status) {
       const from = y + found * (side + gap) + side / 2;
       const path = new Path2D();
       path.moveTo(x + side, from);

@@ -12,6 +12,7 @@ test('independently combines and clears the 2D points and 3D mesh', async ({ pag
             export class FilesetResolver { static async forVisionTasks() { return {}; } }
             export class FaceLandmarker {
                static async createFromOptions() {
+                  if (window.failMeshLoad) throw new Error('No MediaPipe');
                   return { detectForVideo: () => ({
                      faceLandmarks: [Array.from({ length: 478 }, (_, index) => ({
                         x: 0.4 + index * 0.0002, y: 0.5,
@@ -41,7 +42,6 @@ test('independently combines and clears the 2D points and 3D mesh', async ({ pag
       await expect.poll(() => alpha(mesh)).toBe(show3d);
    };
    await expectView(false, false);
-   expect(meshRequests).toBe(0);
    await two.click();
    await expectView(true, false);
    await three.click();
@@ -50,5 +50,16 @@ test('independently combines and clears the 2D points and 3D mesh', async ({ pag
    await expectView(false, true);
    await three.click();
    await expectView(false, false);
+   // The page loads MediaPipe one time, at the start.
    expect(meshRequests).toBe(1);
+
+   // If the load fails, the 3D button loads it again.
+   await page.addInitScript(() => { window.failMeshLoad = true; });
+   await page.reload();
+   await expect(page.locator('#gm-toast')).toBeVisible();
+   await three.click();
+   await expect(three).toHaveAttribute('aria-pressed', 'false');
+   await page.evaluate(() => { window.failMeshLoad = false; });
+   await three.click();
+   await expectView(false, true);
 });

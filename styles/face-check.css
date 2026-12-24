@@ -12,16 +12,20 @@
      standard      the first try found the face. The second try is not necessary
      approximate   the first try found no face, the second try found it
      none          the two tries found no face: no face found, no distance
+     standard-none the first try found no face. The tool did not do the second try
      no-subject    no face in frame: the detector and MediaPipe find no face
      (no value)    no measurement yet
 
    data-status, only with standard or approximate: matched, near, far. They
-   are the statuses of lab-js/workshop/recognition.js.
+   are the statuses of lab-js/workshop/recognition.js. Without data-status, a
+   try found a face but the tool has no face to compare with: the circle has a
+   dashed border and there is no line.
 
    Three rules:
      1. A square never has a result colour. A circle never has stripes.
      2. A square with a dashed border is a try that the tool did not do. It is
-        not a try that found no face: that one has the no-face stripes.
+        not a try that found no face: that one has the no-face stripes. A
+        circle with a dashed border is a matching that the tool did not do.
      3. Always write the words too. The mark has an aria-label, made by
         updateFaceCheck() of lab-js/face-check.mjs.
 
@@ -84,6 +88,7 @@
 }
 /* A try that found no face: the no-face stripes. */
 .gm-check[data-detection="approximate"] .gm-check__pass:nth-child(1),
+.gm-check[data-detection="standard-none"] .gm-check__pass:nth-child(1),
 .gm-check[data-detection="none"] .gm-check__pass {
   background: var(--stripes); border: var(--b) solid var(--gm-ink);
 }
@@ -94,7 +99,7 @@
 }
 
 /* The line: from the try that found the face to the result. */
-.gm-check:is([data-detection="standard"], [data-detection="approximate"]) .gm-check__link::before {
+.gm-check:is([data-detection="standard"], [data-detection="approximate"])[data-status] .gm-check__link::before {
   content: ""; position: absolute; left: 0; width: 50%; height: calc((var(--s) + var(--g)) / 2);
   border-right: var(--b) solid var(--mark);
 }
@@ -104,7 +109,7 @@
 .gm-check[data-detection="approximate"] .gm-check__link::before {
   bottom: calc(var(--s) / 2 - var(--b) / 2); border-bottom: var(--b) solid var(--mark);
 }
-.gm-check:is([data-detection="standard"], [data-detection="approximate"]) .gm-check__link::after {
+.gm-check:is([data-detection="standard"], [data-detection="approximate"])[data-status] .gm-check__link::after {
   content: ""; position: absolute; left: 50%; right: 0; top: calc(50% - var(--b) / 2);
   height: var(--b); background: var(--mark);
 }
@@ -113,7 +118,7 @@
 .gm-check:is([data-detection="standard"], [data-detection="approximate"])[data-status="matched"] { --result: var(--gm-tool-red); }
 .gm-check:is([data-detection="standard"], [data-detection="approximate"])[data-status="near"] { --result: var(--gm-tool-yellow); }
 .gm-check:is([data-detection="standard"], [data-detection="approximate"])[data-status="far"] { --result: var(--gm-tool-green); }
-.gm-check:is([data-detection="standard"], [data-detection="approximate"]) .gm-check__result { border: var(--b) solid var(--gm-ink); }
+.gm-check:is([data-detection="standard"], [data-detection="approximate"])[data-status] .gm-check__result { border: var(--b) solid var(--gm-ink); }
 
 .gm-check--large { --s: 30px; --g: 10px; --w: 22px; --b: 3px; }
 .gm-check--display { --s: clamp(44px, 12vw, 64px); --g: calc(var(--s) * .3); --w: calc(var(--s) * .75); --b: 5px; }

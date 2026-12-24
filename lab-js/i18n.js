@@ -734,6 +734,21 @@ export const messages = {
       it: "Nessuna corrispondenza",
       pt: "Sem correspondência",
    },
+   lab_standard_none: {
+      en: "Standard detection: no face found",
+      it: "Individuazione standard: nessun volto trovato",
+      pt: "Detecção padrão: nenhum rosto encontrado",
+   },
+   lab_save_no_face: {
+      en: "Not saved. The standard detection found no face.",
+      it: "Non salvato. L'individuazione standard non ha trovato un volto.",
+      pt: "Não salvo. A detecção padrão não encontrou um rosto.",
+   },
+   lab_mediapipe_error: {
+      en: "MediaPipe is not available: no 3D mesh and no approximate detection.",
+      it: "MediaPipe non è disponibile: niente mesh 3D e niente individuazione approssimata.",
+      pt: "O MediaPipe não está disponível: sem malha 3D e sem detecção aproximada.",
+   },
    lab_record: {
       en: "Record 1s",
       it: "Registra 1 s",
@@ -1504,6 +1519,11 @@ export const messages = {
       en: "Standard detection: no face found. Approximate detection: no face found. There is no distance.",
       it: "Individuazione standard: nessun volto trovato. Individuazione approssimata: nessun volto trovato. Non c'è una distanza.",
       pt: "Detecção padrão: nenhum rosto encontrado. Detecção aproximada: nenhum rosto encontrado. Não há distância.",
+   },
+   face_check_standard_none: {
+      en: "Standard detection: no face found. Approximate detection: not done.",
+      it: "Individuazione standard: nessun volto trovato. Individuazione approssimata: non fatta.",
+      pt: "Detecção padrão: nenhum rosto encontrado. Detecção aproximada: não feita.",
    },
    face_check_no_subject: {
       en: "No face in frame.",

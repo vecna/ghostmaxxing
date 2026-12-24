@@ -408,7 +408,7 @@
       "totals": {
         "files": 7,
         "literalColours": 4,
-        "gmTokens": 13,
+        "gmTokens": 16,
         "otherCustomProperties": 4
       },
       "literals": {
@@ -420,10 +420,13 @@
       "gmTokens": {
         "--gm-ink": 2,
         "--gm-no-face": 1,
-        "--gm-status": 1,
+        "--gm-no-face-fine": 1,
+        "--gm-status": 2,
+        "--gm-tool-bar-height": 1,
         "--gm-tool-faint": 1,
         "--gm-tool-green": 1,
-        "--gm-tool-ground": 8,
+        "--gm-tool-grey": 1,
+        "--gm-tool-ground": 10,
         "--gm-tool-line": 13,
         "--gm-tool-muted": 4,
         "--gm-tool-panel": 1,
@@ -435,7 +438,7 @@
       "otherCustomProperties": {
         "--mono": 5,
         "--observation": 2,
-        "--sans": 3,
+        "--sans": 4,
         "--serif": 1
       },
       "comparedWithTokens": {
@@ -456,10 +459,12 @@
       "notDefinedInTheRepository": [],
       "keywords": {
         "currentcolor": 3,
-        "transparent": 2
+        "transparent": 4
       },
       "otherFunctions": {
-        "color-mix(in srgb, var(--gm-ink) 73%, transparent)": 1
+        "color-mix(in srgb, var(--gm-ink) 73%, transparent)": 1,
+        "color-mix(in srgb, var(--gm-tool-grey) 35%, transparent)": 1,
+        "color-mix(in srgb, var(--gm-tool-ground) 80%, transparent)": 1
       },
       "files": {
         "lab-js/face-thumbnails.js": {
@@ -558,15 +563,22 @@
           ],
           "literals": {},
           "defines": {
-            "--observation": "var(--gm-tool-faint)"
+            "--b": "3px",
+            "--g": "10px",
+            "--observation": "var(--gm-tool-faint)",
+            "--s": "30px",
+            "--w": "22px"
           },
           "uses": {
             "--gm-ink": 2,
             "--gm-no-face": 1,
-            "--gm-status": 1,
+            "--gm-no-face-fine": 1,
+            "--gm-status": 2,
+            "--gm-tool-bar-height": 1,
             "--gm-tool-faint": 1,
             "--gm-tool-green": 1,
-            "--gm-tool-ground": 8,
+            "--gm-tool-grey": 1,
+            "--gm-tool-ground": 10,
             "--gm-tool-line": 13,
             "--gm-tool-muted": 4,
             "--gm-tool-panel": 1,
@@ -576,15 +588,17 @@
             "--gm-tool-yellow": 1,
             "--mono": 5,
             "--observation": 2,
-            "--sans": 3,
+            "--sans": 4,
             "--serif": 1
           },
           "keywords": {
             "currentcolor": 2,
-            "transparent": 2
+            "transparent": 4
           },
           "otherFunctions": {
-            "color-mix(in srgb, var(--gm-ink) 73%, transparent)": 1
+            "color-mix(in srgb, var(--gm-ink) 73%, transparent)": 1,
+            "color-mix(in srgb, var(--gm-tool-grey) 35%, transparent)": 1,
+            "color-mix(in srgb, var(--gm-tool-ground) 80%, transparent)": 1
           }
         }
       }
@@ -1178,7 +1192,7 @@
       "totals": {
         "files": 10,
         "literalColours": 4,
-        "gmTokens": 13,
+        "gmTokens": 16,
         "otherCustomProperties": 8
       },
       "literals": {
@@ -1190,10 +1204,13 @@
       "gmTokens": {
         "--gm-ink": 2,
         "--gm-no-face": 3,
-        "--gm-status": 5,
+        "--gm-no-face-fine": 1,
+        "--gm-status": 6,
+        "--gm-tool-bar-height": 1,
         "--gm-tool-faint": 1,
         "--gm-tool-green": 4,
-        "--gm-tool-ground": 20,
+        "--gm-tool-grey": 1,
+        "--gm-tool-ground": 22,
         "--gm-tool-line": 22,
         "--gm-tool-muted": 14,
         "--gm-tool-panel": 4,
@@ -1207,7 +1224,7 @@
         "--mono": 11,
         "--observation": 2,
         "--reading": 1,
-        "--sans": 6,
+        "--sans": 7,
         "--serif": 6,
         "--status": 1,
         "--threshold": 1
@@ -1230,12 +1247,13 @@
       "notDefinedInTheRepository": [],
       "keywords": {
         "currentcolor": 4,
-        "transparent": 15
+        "transparent": 17
       },
       "otherFunctions": {
         "color-mix(in srgb, var(--gm-ink) 73%, transparent)": 1,
+        "color-mix(in srgb, var(--gm-tool-grey) 35%, transparent)": 1,
         "color-mix(in srgb, var(--gm-tool-ground) 60%, transparent)": 1,
-        "color-mix(in srgb, var(--gm-tool-ground) 80%, transparent)": 2,
+        "color-mix(in srgb, var(--gm-tool-ground) 80%, transparent)": 3,
         "color-mix(in srgb, var(--gm-tool-ground) 87%, transparent)": 1,
         "color-mix(in srgb, var(--gm-tool-ground) 90%, transparent)": 1,
         "color-mix(in srgb, var(--gm-tool-ground) 95%, transparent)": 1,
@@ -1419,15 +1437,22 @@
           ],
           "literals": {},
           "defines": {
-            "--observation": "var(--gm-tool-faint)"
+            "--b": "3px",
+            "--g": "10px",
+            "--observation": "var(--gm-tool-faint)",
+            "--s": "30px",
+            "--w": "22px"
           },
           "uses": {
             "--gm-ink": 2,
             "--gm-no-face": 1,
-            "--gm-status": 1,
+            "--gm-no-face-fine": 1,
+            "--gm-status": 2,
+            "--gm-tool-bar-height": 1,
             "--gm-tool-faint": 1,
             "--gm-tool-green": 1,
-            "--gm-tool-ground": 8,
+            "--gm-tool-grey": 1,
+            "--gm-tool-ground": 10,
             "--gm-tool-line": 13,
             "--gm-tool-muted": 4,
             "--gm-tool-panel": 1,
@@ -1437,15 +1462,17 @@
             "--gm-tool-yellow": 1,
             "--mono": 5,
             "--observation": 2,
-            "--sans": 3,
+            "--sans": 4,
             "--serif": 1
           },
           "keywords": {
             "currentcolor": 2,
-            "transparent": 2
+            "transparent": 4
           },
           "otherFunctions": {
-            "color-mix(in srgb, var(--gm-ink) 73%, transparent)": 1
+            "color-mix(in srgb, var(--gm-ink) 73%, transparent)": 1,
+            "color-mix(in srgb, var(--gm-tool-grey) 35%, transparent)": 1,
+            "color-mix(in srgb, var(--gm-tool-ground) 80%, transparent)": 1
           }
         }
       }
@@ -1456,7 +1483,7 @@
       "totals": {
         "files": 14,
         "literalColours": 6,
-        "gmTokens": 15,
+        "gmTokens": 18,
         "otherCustomProperties": 11
       },
       "literals": {
@@ -1470,11 +1497,14 @@
       "gmTokens": {
         "--gm-ink": 4,
         "--gm-no-face": 3,
+        "--gm-no-face-fine": 1,
         "--gm-pink": 1,
-        "--gm-status": 5,
+        "--gm-status": 6,
+        "--gm-tool-bar-height": 1,
         "--gm-tool-faint": 1,
         "--gm-tool-green": 9,
-        "--gm-tool-ground": 19,
+        "--gm-tool-grey": 1,
+        "--gm-tool-ground": 21,
         "--gm-tool-line": 21,
         "--gm-tool-muted": 12,
         "--gm-tool-panel": 4,
@@ -1492,7 +1522,7 @@
         "--mono": 10,
         "--observation": 2,
         "--reading": 1,
-        "--sans": 5,
+        "--sans": 6,
         "--serif": 1,
         "--size": 1,
         "--threshold": 1
@@ -1517,15 +1547,16 @@
       "notDefinedInTheRepository": [],
       "keywords": {
         "currentcolor": 4,
-        "transparent": 16
+        "transparent": 18
       },
       "otherFunctions": {
         "color-mix(in srgb, var(--action-color) 33%, var(--gm-tool-line))": 1,
         "color-mix(in srgb, var(--action-color) 9%, var(--gm-tool-panel))": 1,
         "color-mix(in srgb, var(--gm-ink) 73%, transparent)": 1,
         "color-mix(in srgb, var(--gm-tool-green) 27%, transparent)": 1,
+        "color-mix(in srgb, var(--gm-tool-grey) 35%, transparent)": 1,
         "color-mix(in srgb, var(--gm-tool-ground) 45%, transparent)": 1,
-        "color-mix(in srgb, var(--gm-tool-ground) 80%, transparent)": 1,
+        "color-mix(in srgb, var(--gm-tool-ground) 80%, transparent)": 2,
         "color-mix(in srgb, var(--gm-tool-ground) 87%, transparent)": 1,
         "color-mix(in srgb, var(--gm-tool-ground) 90%, transparent)": 1,
         "color-mix(in srgb, var(--gm-tool-text) 26%, transparent)": 1,
@@ -1763,15 +1794,22 @@
           ],
           "literals": {},
           "defines": {
-            "--observation": "var(--gm-tool-faint)"
+            "--b": "3px",
+            "--g": "10px",
+            "--observation": "var(--gm-tool-faint)",
+            "--s": "30px",
+            "--w": "22px"
           },
           "uses": {
             "--gm-ink": 2,
             "--gm-no-face": 1,
-            "--gm-status": 1,
+            "--gm-no-face-fine": 1,
+            "--gm-status": 2,
+            "--gm-tool-bar-height": 1,
             "--gm-tool-faint": 1,
             "--gm-tool-green": 1,
-            "--gm-tool-ground": 8,
+            "--gm-tool-grey": 1,
+            "--gm-tool-ground": 10,
             "--gm-tool-line": 13,
             "--gm-tool-muted": 4,
             "--gm-tool-panel": 1,
@@ -1781,15 +1819,17 @@
             "--gm-tool-yellow": 1,
             "--mono": 5,
             "--observation": 2,
-            "--sans": 3,
+            "--sans": 4,
             "--serif": 1
           },
           "keywords": {
             "currentcolor": 2,
-            "transparent": 2
+            "transparent": 4
           },
           "otherFunctions": {
-            "color-mix(in srgb, var(--gm-ink) 73%, transparent)": 1
+            "color-mix(in srgb, var(--gm-ink) 73%, transparent)": 1,
+            "color-mix(in srgb, var(--gm-tool-grey) 35%, transparent)": 1,
+            "color-mix(in srgb, var(--gm-tool-ground) 80%, transparent)": 1
           }
         }
       }
@@ -1800,7 +1840,7 @@
       "totals": {
         "files": 7,
         "literalColours": 3,
-        "gmTokens": 15,
+        "gmTokens": 18,
         "otherCustomProperties": 10
       },
       "literals": {
@@ -1811,11 +1851,14 @@
       "gmTokens": {
         "--gm-ink": 4,
         "--gm-no-face": 2,
+        "--gm-no-face-fine": 1,
         "--gm-pink": 1,
-        "--gm-status": 2,
+        "--gm-status": 3,
+        "--gm-tool-bar-height": 1,
         "--gm-tool-faint": 2,
         "--gm-tool-green": 12,
-        "--gm-tool-ground": 20,
+        "--gm-tool-grey": 1,
+        "--gm-tool-ground": 22,
         "--gm-tool-line": 27,
         "--gm-tool-muted": 13,
         "--gm-tool-panel": 6,
@@ -1832,7 +1875,7 @@
         "--editor-font-size": 1,
         "--mono": 11,
         "--observation": 2,
-        "--sans": 4,
+        "--sans": 5,
         "--serif": 2,
         "--size": 1,
         "--transfer-colour": 1
@@ -1854,7 +1897,7 @@
       "notDefinedInTheRepository": [],
       "keywords": {
         "currentcolor": 2,
-        "transparent": 13
+        "transparent": 15
       },
       "otherFunctions": {
         "color-mix(in srgb, var(--action-color) 33%, var(--gm-tool-line))": 1,
@@ -1862,7 +1905,9 @@
         "color-mix(in srgb, var(--gm-ink) 73%, transparent)": 1,
         "color-mix(in srgb, var(--gm-tool-green) 27%, transparent)": 1,
         "color-mix(in srgb, var(--gm-tool-green) 45%, var(--gm-tool-line))": 1,
+        "color-mix(in srgb, var(--gm-tool-grey) 35%, transparent)": 1,
         "color-mix(in srgb, var(--gm-tool-ground) 45%, transparent)": 1,
+        "color-mix(in srgb, var(--gm-tool-ground) 80%, transparent)": 1,
         "color-mix(in srgb, var(--gm-tool-ground) 87%, transparent)": 1,
         "color-mix(in srgb, var(--gm-tool-ground) 90%, transparent)": 1
       },
@@ -2010,15 +2055,22 @@
           ],
           "literals": {},
           "defines": {
-            "--observation": "var(--gm-tool-faint)"
+            "--b": "3px",
+            "--g": "10px",
+            "--observation": "var(--gm-tool-faint)",
+            "--s": "30px",
+            "--w": "22px"
           },
           "uses": {
             "--gm-ink": 2,
             "--gm-no-face": 1,
-            "--gm-status": 1,
+            "--gm-no-face-fine": 1,
+            "--gm-status": 2,
+            "--gm-tool-bar-height": 1,
             "--gm-tool-faint": 1,
             "--gm-tool-green": 1,
-            "--gm-tool-ground": 8,
+            "--gm-tool-grey": 1,
+            "--gm-tool-ground": 10,
             "--gm-tool-line": 13,
             "--gm-tool-muted": 4,
             "--gm-tool-panel": 1,
@@ -2028,15 +2080,17 @@
             "--gm-tool-yellow": 1,
             "--mono": 5,
             "--observation": 2,
-            "--sans": 3,
+            "--sans": 4,
             "--serif": 1
           },
           "keywords": {
             "currentcolor": 2,
-            "transparent": 2
+            "transparent": 4
           },
           "otherFunctions": {
-            "color-mix(in srgb, var(--gm-ink) 73%, transparent)": 1
+            "color-mix(in srgb, var(--gm-ink) 73%, transparent)": 1,
+            "color-mix(in srgb, var(--gm-tool-grey) 35%, transparent)": 1,
+            "color-mix(in srgb, var(--gm-tool-ground) 80%, transparent)": 1
           }
         }
       }
@@ -2047,7 +2101,7 @@
       "totals": {
         "files": 7,
         "literalColours": 4,
-        "gmTokens": 16,
+        "gmTokens": 18,
         "otherCustomProperties": 9
       },
       "literals": {
@@ -2059,12 +2113,14 @@
       "gmTokens": {
         "--gm-ink": 4,
         "--gm-no-face": 2,
-        "--gm-no-face-fine": 1,
+        "--gm-no-face-fine": 2,
         "--gm-pink": 1,
-        "--gm-status": 2,
+        "--gm-status": 3,
+        "--gm-tool-bar-height": 1,
         "--gm-tool-faint": 1,
         "--gm-tool-green": 11,
-        "--gm-tool-ground": 19,
+        "--gm-tool-grey": 1,
+        "--gm-tool-ground": 21,
         "--gm-tool-line": 25,
         "--gm-tool-muted": 11,
         "--gm-tool-panel": 5,
@@ -2081,7 +2137,7 @@
         "--editor-font-size": 1,
         "--mono": 9,
         "--observation": 2,
-        "--sans": 4,
+        "--sans": 5,
         "--serif": 2,
         "--size": 1
       },
@@ -2104,7 +2160,7 @@
       "notDefinedInTheRepository": [],
       "keywords": {
         "currentcolor": 2,
-        "transparent": 12
+        "transparent": 14
       },
       "otherFunctions": {
         "color-mix(in srgb, var(--action-color) 33%, var(--gm-tool-line))": 1,
@@ -2112,7 +2168,9 @@
         "color-mix(in srgb, var(--gm-ink) 73%, transparent)": 1,
         "color-mix(in srgb, var(--gm-tool-green) 27%, transparent)": 1,
         "color-mix(in srgb, var(--gm-tool-green) 45%, var(--gm-tool-line))": 1,
+        "color-mix(in srgb, var(--gm-tool-grey) 35%, transparent)": 1,
         "color-mix(in srgb, var(--gm-tool-ground) 45%, transparent)": 1,
+        "color-mix(in srgb, var(--gm-tool-ground) 80%, transparent)": 1,
         "color-mix(in srgb, var(--gm-tool-ground) 87%, transparent)": 1,
         "color-mix(in srgb, var(--gm-tool-ground) 90%, transparent)": 1
       },
@@ -2251,15 +2309,22 @@
           ],
           "literals": {},
           "defines": {
-            "--observation": "var(--gm-tool-faint)"
+            "--b": "3px",
+            "--g": "10px",
+            "--observation": "var(--gm-tool-faint)",
+            "--s": "30px",
+            "--w": "22px"
           },
           "uses": {
             "--gm-ink": 2,
             "--gm-no-face": 1,
-            "--gm-status": 1,
+            "--gm-no-face-fine": 1,
+            "--gm-status": 2,
+            "--gm-tool-bar-height": 1,
             "--gm-tool-faint": 1,
             "--gm-tool-green": 1,
-            "--gm-tool-ground": 8,
+            "--gm-tool-grey": 1,
+            "--gm-tool-ground": 10,
             "--gm-tool-line": 13,
             "--gm-tool-muted": 4,
             "--gm-tool-panel": 1,
@@ -2269,15 +2334,17 @@
             "--gm-tool-yellow": 1,
             "--mono": 5,
             "--observation": 2,
-            "--sans": 3,
+            "--sans": 4,
             "--serif": 1
           },
           "keywords": {
             "currentcolor": 2,
-            "transparent": 2
+            "transparent": 4
           },
           "otherFunctions": {
-            "color-mix(in srgb, var(--gm-ink) 73%, transparent)": 1
+            "color-mix(in srgb, var(--gm-ink) 73%, transparent)": 1,
+            "color-mix(in srgb, var(--gm-tool-grey) 35%, transparent)": 1,
+            "color-mix(in srgb, var(--gm-tool-ground) 80%, transparent)": 1
           }
         }
       }

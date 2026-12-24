@@ -18,7 +18,7 @@
                 <div class="docs-note"><p><strong>Save before you apply makeup.</strong> The model compares the live face with the closest saved face.</p></div>
               </li>
               <li>Apply makeup.</li>
-              <li>Read the top bar. It shows the number of the nearest saved face and the distance from it.</li>
+              <li>Read the top bar. It shows the number of the nearest saved face and the distance from it. The mark on the camera image shows how the lab found your face.</li>
               <li>To see what the model sees, select <strong>2D</strong> for the face-api landmarks or <strong>3D</strong> for the MediaPipe mesh. You can show the two together.</li>
             </ol>
             <p>Camera and light: use even light and a camera that does not move. To compare two readings, keep the same pose, the same distance from the camera and the same light.</p>
@@ -27,12 +27,27 @@
           <section id="reading">
             <h2>Read the top bar</h2>
             <p>The number on the left identifies the closest saved face. The lab compares the distance next to it with the <a href="/docs/glossary/#match-threshold">match threshold</a> of 0.60. A smaller distance means a closer match.</p>
-            <p>The bar also shows the last eight seconds, from right to left. Each segment has a colour and the number of the face that the model reported. <a href="/docs/understand/#colours">Understand the results</a> gives the meaning of each colour.</p>
+            <p>The bar also shows the last eight seconds, from right to left. Each segment has a colour and the number of the face that the model reported. <a href="/docs/understand/#colours">Understand the results</a> gives the meaning of each colour. A segment has two more signs:</p>
+            <ul>
+              <li><strong>Yellow and black stripes on the top edge:</strong> the standard detection found no face. If the segment has a colour, the approximate detection found it.</li>
+              <li><strong>Grey:</strong> there was no face in the frame.</li>
+            </ul>
             <figure class="docs-figure">
               <div class="docs-figure__frame"><img src="/docs/assets/screenshots/en/desktop/lab-02-recognised.png" width="1440" height="1000" alt="Makeup Lab with a numbered saved face and the history of the last readings" /></div>
               <figcaption>The top bar after one face is saved.</figcaption>
             </figure>
             <p>In a group, save one face for each person. Then check that the reported number is the number of the correct person.</p>
+          </section>
+
+          <section id="face-check">
+            <h2>Read the face check</h2>
+            <p>At the top right of the camera image, the <a href="/docs/understand/#checks">face check</a> shows the two detections, the result and the distance. The result is in words too.</p>
+            <ul>
+              <li><strong>Save your face:</strong> a detection found your face, but there is no saved face to compare with. The circle is empty. <strong>Save</strong> uses only the standard detection: if the top square has stripes, the lab cannot save the face.</li>
+              <li><strong>No face found:</strong> MediaPipe sees a face, but the two detections do not find it.</li>
+              <li><strong>No face in frame:</strong> the standard detection and MediaPipe find no face. The lab does not do the approximate detection, because it can find a face in an image without a person. MediaPipe can also miss a face with much makeup. Then the lab shows this result, although a person is there.</li>
+              <li><strong>Standard detection: no face found:</strong> MediaPipe is not ready, thus the lab did not do the approximate detection. The lab loads MediaPipe when it starts. If the load fails, a message tells you. Select <strong>3D</strong> to try again.</li>
+            </ul>
           </section>
 
           <section id="share">
@@ -56,6 +71,7 @@
           <nav>
             <a href="#procedure">How to use the lab</a>
             <a href="#reading">Read the top bar</a>
+            <a href="#face-check">Read the face check</a>
             <a href="#share">Copy, record and upload</a>
             <a href="#saved-faces">Saved faces</a>
           </nav>
