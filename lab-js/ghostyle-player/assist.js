@@ -10,14 +10,21 @@
  * threshold (`face-check.mjs`, `reading.js`), the paint share (`coverage.js`),
  * the directions (`pose.js`) and the makeup guide (`occlusion.js`).
  *
- * The recognition model loads only when the person starts the reading. The
- * clean reading stays in the memory of the page: nothing is saved or sent.
+ * The recognition model loads only when the person starts the reading. If a
+ * saved face is in use, the reading compares with it. Without one, the Editor
+ * takes a clean reading and saves it as a face in this browser (Saved Faces).
+ * Nothing is sent.
  */
+import { createFaceArchive, onFaceArchiveChange } from '../face-archive.js';
+import { captureThumbnail } from '../face-thumbnails.js';
 import { t } from '../i18n.js';
 import { detectInTwoPasses } from '../face-check.mjs';
+import { saveReading } from '../saved-faces/save.js';
+import { startStorageText, storageText } from '../saved-faces/text.js';
 import { createApproximateDetector, createFaceDetector } from '../workshop/media.js';
 import { createFaceBaseline } from '../ghostmaxxing/baseline.js';
 import { createPaintMeter } from '../ghostmaxxing/coverage.js';
+import { createStartImages } from '../ghostmaxxing/images.js';
 import { createMeter } from '../ghostmaxxing/meter.js';
 import { createMakeupGuide } from '../ghostmaxxing/occlusion.js';
 import { directionOf, headPose, meanPose } from '../ghostmaxxing/pose.js';
@@ -53,13 +60,19 @@ export function createAssist({ root, video, layer, notice, live, logger }) {
    const guide = createMakeupGuide(video);
    const smoother = createReadingSmoother();
    const results = createResults();
+   const archive = createFaceArchive();
+   const startImages = createStartImages();
    const canvas = document.createElement('canvas');
    // The recognition model reads the pixels of this canvas at each measurement.
    canvas.getContext('2d', { willReadFrequently: true });
 
    let detect = null;
-   /** The clean reading, or null before the first one. */
+   /** The clean reading or the saved face to compare with, or null before the first one. */
    let baseline = null;
+   /** Number of the saved face that `baseline` comes from, or null. */
+   let faceId = null;
+   /** True while a new face is saved: its number is not known yet. */
+   let savingFace = false;
    /** `off`, `loading`, `baseline` while the clean reading is taken, `on`. */
    let phase = 'off';
    let run = 0;
@@ -105,14 +118,77 @@ export function createAssist({ root, video, layer, notice, live, logger }) {
 
    function collect() {
       collector.start();
+      startImages.clear();
       meshes = [];
       accepted = 0;
       setProgress(0);
    }
 
+   /** Compares with a saved face. */
+   function compareWith(face) {
+      collector.cancel();
+      baseline = { descriptor: face.descriptor };
+      faceId = face.id;
+      reference = { yaw: 0, pitch: 0 };
+      turnHintShown = false;
+      setPhase('on');
+      restart();
+      notice(t('faces_used', { id: face.id }));
+   }
+
+   /** Saves the clean reading as the face in use, for the other tools and for the next start. */
+   async function saveFace(reading, box) {
+      savingFace = true;
+      try {
+         const thumbnail = await captureThumbnail(video, box).catch(() => null);
+         const face = await saveReading(archive, {
+            tool: 'ghostyle-editor', reading, thumbnail, images: startImages.canvases(),
+         });
+         if (baseline === reading) faceId = face.id;
+      } catch (error) {
+         logger.warn('Could not save the clean reading', error);
+         notice(t('lab_face_storage_error'));
+      }
+      startImages.clear();
+      savingFace = false;
+      followArchive();
+   }
+
+   /** Says over the camera what the start does, with the face in use or without, and where the data goes. */
+   function showTarget(useSaved) {
+      const saved = useSaved ? archive.active() : null;
+      byId('player-target-title').textContent = saved ? t('faces_used', { id: saved.id }) : t('gx_invite_title');
+      byId('player-target-storage').textContent = saved ? startStorageText(archive.read()) : storageText(archive.read().hours);
+   }
+
+   /** Ends the reading. */
+   function stop() {
+      run += 1;
+      collector.cancel();
+      baseline = null;
+      faceId = null;
+      setPhase('off');
+      meter.show('empty');
+      restart();
+   }
+
+   /** Follows a change of the face in use, from Saved Faces or from a different tool. */
+   function followArchive() {
+      if (savingFace || phase === 'off' || phase === 'loading') return;
+      const saved = archive.active();
+      if (saved && saved.id !== faceId) {
+         run += 1;
+         compareWith(saved);
+      } else if (!saved && faceId !== null) {
+         stop();
+      }
+   }
+
    /** Loads the recognition model, then takes the clean reading. The same button stops it. */
    async function start() {
       const token = ++run;
+      // The first start uses the face in use. The button then asks for a new face.
+      const first = !baseline;
       if (phase === 'loading' || phase === 'baseline') {
          collector.cancel();
          setPhase(baseline ? 'on' : 'off');
@@ -120,6 +196,7 @@ export function createAssist({ root, video, layer, notice, live, logger }) {
          return;
       }
       live();
+      showTarget(first);
       setPhase('loading');
       setProgress(0);
       hint.textContent = t('player_measure_loading');
@@ -139,6 +216,12 @@ export function createAssist({ root, video, layer, notice, live, logger }) {
          return;
       }
       if (token !== run) return;
+      const saved = first ? archive.active() : null;
+      if (saved) {
+         compareWith(saved);
+         return;
+      }
+      showTarget(false);
       hint.textContent = t('gx_hint_hold');
       collect();
       setPhase('baseline');
@@ -150,13 +233,18 @@ export function createAssist({ root, video, layer, notice, live, logger }) {
       const result = await detect.standard(video);
       if (token !== run || phase !== 'baseline') return;
       const progress = collector.offer(result);
-      if (progress.accepted > accepted) meshes.push(mesh);
+      if (progress.accepted > accepted) {
+         meshes.push(mesh);
+         startImages.add(video, null);
+      }
       accepted = progress.accepted;
       hint.textContent = t(progress.hint);
       setProgress(progress.share);
       if (progress.status === 'failed') collect();
       if (progress.status !== 'done') return;
       baseline = progress.baseline;
+      faceId = null;
+      void saveFace(baseline, result.detection.box);
       reference = meanPose(meshes);
       turnHintShown = false;
       setPhase('on');
@@ -205,6 +293,7 @@ export function createAssist({ root, video, layer, notice, live, logger }) {
 
    measureButton.addEventListener('click', () => void start());
    makeupButton.addEventListener('click', () => setMakeup(!makeup));
+   onFaceArchiveChange(followArchive);
    setPhase('off');
 
    return {
@@ -240,17 +329,10 @@ export function createAssist({ root, video, layer, notice, live, logger }) {
          }
       },
       /** Forgets the clean reading, when the page closes. */
-      stop() {
-         run += 1;
-         collector.cancel();
-         baseline = null;
-         setPhase('off');
-         meter.show('empty');
-         restart();
-      },
+      stop,
       /** Read-only state for diagnostics and browser tests. */
       state: () => ({
-         reading: phase, makeup, direction, ...meter.last, directions: results.get(SHOWN)?.directions ?? [],
+         reading: phase, face: faceId, makeup, direction, ...meter.last, directions: results.get(SHOWN)?.directions ?? [],
       }),
    };
 }

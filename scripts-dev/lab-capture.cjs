@@ -542,7 +542,7 @@ async function printDebug(session, options) {
          video: video ? { width: video.videoWidth, height: video.videoHeight, paused: video.paused, hasStream: Boolean(video.srcObject) } : null,
          gstmxxTool: typeof window.gstmxxTool,
          activeEffect: window.gstmxxTool && window.gstmxxTool.getActiveEffect ? window.gstmxxTool.getActiveEffect() : null,
-         dbFaces: document.getElementById('dbCountBadge')?.textContent ?? null,
+         dbFaces: document.querySelector('.tool-bar__faces b')?.textContent ?? null,
          bodyClass: document.body.className,
          view: (document.querySelector('.viewer') || {}).dataset ? document.querySelector('.viewer').dataset.view : null,
       };
@@ -684,7 +684,7 @@ function parseDistance(value) {
  */
 async function saveIdentity(page, timeoutMs = 90000) {
    const facesStored = () => {
-      const counter = document.getElementById('dbCountBadge');
+      const counter = document.querySelector('.tool-bar__faces b');
       return Boolean(counter) && Number(counter.textContent) > 0;
    };
    const enabled = (sel) => { const button = document.querySelector(sel); return Boolean(button) && !button.disabled; };
@@ -1030,7 +1030,7 @@ async function measure(options, baseUrl, workDir) {
          // Polled rather than asked once: a busy frame can leave one evaluate
          // unanswered, and that is not proof the database is empty.
          const known = await waitFor(session.page, () => {
-            return Number(document.getElementById('dbCountBadge')?.textContent) > 0;
+            return Number(document.querySelector('.tool-bar__faces b')?.textContent) > 0;
          }, 30000, undefined, 1000);
          if (!known) throw new Error('the dazzled session did not load the saved identity from storage; nothing to compare against.');
          // With no detection there is nothing the loop can measure: one look

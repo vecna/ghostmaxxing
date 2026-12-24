@@ -109,7 +109,7 @@ test('opens Ghostyles from the list and applies an edited JSON file to the deskt
    await page.setViewportSize({ width: 1280, height: 820 });
    const recognitionRequests = [];
    page.on('request', request => {
-      if (/recognition_model|mobilenet|face-archive/.test(request.url())) recognitionRequests.push(request.url());
+      if (/recognition_model|mobilenet/.test(request.url())) recognitionRequests.push(request.url());
    });
    await page.goto('/ghostyle-player.html');
    const editor = page.getByRole('textbox', { name: 'Ghostyle JSON' });

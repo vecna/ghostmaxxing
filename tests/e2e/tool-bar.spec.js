@@ -1,7 +1,8 @@
 /**
  * @module tool-bar.spec
  * @description The seven tools have the same bar (styles/tool-bar.css): the same
- * height, the mark at the same place, and no menu or link to a different tool.
+ * height, the mark at the same place, the saved faces at the right, and no menu
+ * or link to a different tool.
  */
 import { test, expect } from '@playwright/test';
 
@@ -37,7 +38,15 @@ for (const [name, path] of Object.entries(TOOLS)) {
       const mark = await home.locator('img').boundingBox();
       expect([mark.x, mark.width]).toEqual([markX, 22]);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+      const faces = await bar.locator('.tool-bar__faces').boundingBox();
+      expect(faces.x + faces.width).toBe(width - 8);
     }
+
+    // The saved faces open in a new window, so that the tool goes on.
+    const faces = bar.getByRole('link', { name: '0 faces' });
+    await expect(faces).toHaveAttribute('href', '/saved-faces.html');
+    await expect(faces).toHaveAttribute('target', 'ghostmaxxing-saved-faces');
+    await expect(faces).toHaveAttribute('title', 'Open Saved Faces in a new window. Data only saved locally, deleted automatically in 24 hours.');
 
     // The About dialog of Makeup Lab is the only list of the tools.
     const links = await page.locator('a').evaluateAll(anchors => anchors

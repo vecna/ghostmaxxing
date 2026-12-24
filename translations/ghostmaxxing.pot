@@ -981,46 +981,304 @@ msgstr ""
 msgid "Fediverse accounts and feeds"
 msgstr ""
 
-#. key: lab_faces_help
-#. it: Il volto in camera viene confrontato con questi riferimenti locali.
-#: lab-js/i18n.js
-msgid "The camera is compared with these local references."
-msgstr ""
-
-#. key: lab_faces_empty
-#. it: Nessun volto salvato.
-#: lab-js/i18n.js
-msgid "No faces saved yet."
-msgstr ""
-
 #. key: lab_face_saved
 #. it: Volto #{id} salvato
 #: lab-js/i18n.js
 msgid "Face #{id} saved"
 msgstr ""
 
-#. key: lab_saved_preview
-#. it: Volto salvato #{id}
-#: lab-js/i18n.js
-msgid "Saved face #{id}"
-msgstr ""
-
-#. key: lab_remove_face
-#. it: Elimina
-#: lab-js/i18n.js
-msgid "Delete"
-msgstr ""
-
-#. key: lab_delete_face
-#. it: Eliminare il volto #{id}?
-#: lab-js/i18n.js
-msgid "Delete face #{id}?"
-msgstr ""
-
 #. key: lab_face_storage_error
 #. it: Impossibile aggiornare i volti salvati.
 #: lab-js/i18n.js
 msgid "Could not update saved faces."
+msgstr ""
+
+#. key: faces_hour
+#. it: {hours} ora
+#: lab-js/i18n.js
+msgid "{hours} hour"
+msgstr ""
+
+#. key: faces_hours
+#. it: {hours} ore
+#: lab-js/i18n.js
+msgid "{hours} hours"
+msgstr ""
+
+#. key: faces_storage
+#. it: Dati salvati solo in locale, cancellati automaticamente tra {time}.
+#: lab-js/i18n.js
+msgid "Data only saved locally, deleted automatically in {time}."
+msgstr ""
+
+#. key: faces_storage_kept
+#. it: Dati salvati solo in locale, finché non li cancelli.
+#: lab-js/i18n.js
+msgid "Data only saved locally, until you delete it."
+msgstr ""
+
+#. key: faces_link_face
+#. it: Volto
+#: lab-js/i18n.js
+msgid "Face"
+msgstr ""
+
+#. key: faces_link_of
+#. it: di {count}
+#: lab-js/i18n.js
+msgid "of {count}"
+msgstr ""
+
+#. key: faces_link_count
+#. it: volti
+#: lab-js/i18n.js
+msgid "faces"
+msgstr ""
+
+#. key: faces_link_count_one
+#. it: volto
+#: lab-js/i18n.js
+msgid "face"
+msgstr ""
+
+#. key: faces_link_title
+#. it: Apri Saved Faces in una nuova finestra.
+#: lab-js/i18n.js
+msgid "Open Saved Faces in a new window."
+msgstr ""
+
+#. key: faces_hint
+#. it: Seleziona un volto per usarlo negli strumenti. Fai doppio click sul volto in uso per cancellarlo.
+#: lab-js/i18n.js
+msgid "Select a face to use it in the tools. Double-click the face in use to delete it."
+msgstr ""
+
+#. key: faces_limit
+#. it: Cancella automaticamente dopo
+#: lab-js/i18n.js
+msgid "Delete automatically after"
+msgstr ""
+
+#. key: faces_limit_never
+#. it: Non cancellare
+#: lab-js/i18n.js
+msgid "Do not delete"
+msgstr ""
+
+#. key: faces_list
+#. it: Volti in questo browser
+#: lab-js/i18n.js
+msgid "Faces in this browser"
+msgstr ""
+
+#. key: faces_new
+#. it: Nuovo volto
+#: lab-js/i18n.js
+msgid "New face"
+msgstr ""
+
+#. key: faces_new_text
+#. it: Il prossimo strumento che avvii prende un nuovo volto.
+#: lab-js/i18n.js
+msgid "The next tool that you start takes a new face."
+msgstr ""
+
+#. key: faces_in_use
+#. it: In uso
+#: lab-js/i18n.js
+msgid "In use"
+msgstr ""
+
+#. key: faces_left
+#. it: Cancellato tra {time}
+#: lab-js/i18n.js
+msgid "{time} left"
+msgstr ""
+
+#. key: faces_kept
+#. it: Conservato
+#: lab-js/i18n.js
+msgid "Kept"
+msgstr ""
+
+#. key: faces_deleting
+#. it: Cancello #{id}
+#: lab-js/i18n.js
+msgid "Deleting #{id}"
+msgstr ""
+
+#. key: faces_deleting_cancel
+#. it: Clicca per annullare
+#: lab-js/i18n.js
+msgid "Click to cancel"
+msgstr ""
+
+#. key: faces_deleted
+#. it: Il volto #{id} è cancellato.
+#: lab-js/i18n.js
+msgid "Face #{id} is deleted."
+msgstr ""
+
+#. key: faces_not_deleted
+#. it: Il volto #{id} non è cancellato.
+#: lab-js/i18n.js
+msgid "Face #{id} is not deleted."
+msgstr ""
+
+#. key: faces_state_used
+#. it: Volto #{id} in uso
+#: lab-js/i18n.js
+msgid "Face #{id} in use"
+msgstr ""
+
+#. key: faces_state_none
+#. it: Nessun volto in uso
+#: lab-js/i18n.js
+msgid "No face in use"
+msgstr ""
+
+#. key: faces_face
+#. it: Volto #{id}
+#: lab-js/i18n.js
+msgid "Face #{id}"
+msgstr ""
+
+#. key: faces_name
+#. it: Nome
+#: lab-js/i18n.js
+msgid "Name"
+msgstr ""
+
+#. key: faces_saved_at
+#. it: Salvato
+#: lab-js/i18n.js
+msgid "Saved"
+msgstr ""
+
+#. key: faces_source_tool
+#. it: Strumento
+#: lab-js/i18n.js
+msgid "Tool"
+msgstr ""
+
+#. key: faces_source_how
+#. it: Come
+#: lab-js/i18n.js
+msgid "How"
+msgstr ""
+
+#. key: faces_source_automatic
+#. it: Automatico, all'avvio dello strumento
+#: lab-js/i18n.js
+msgid "Automatic, at the start of the tool"
+msgstr ""
+
+#. key: faces_source_manual
+#. it: Salvato da una persona
+#: lab-js/i18n.js
+msgid "Saved by a person"
+msgstr ""
+
+#. key: faces_source_input
+#. it: Origine
+#: lab-js/i18n.js
+msgid "Input"
+msgstr ""
+
+#. key: faces_source_camera
+#. it: Camera
+#: lab-js/i18n.js
+msgid "Camera"
+msgstr ""
+
+#. key: faces_source_photo
+#. it: Foto
+#: lab-js/i18n.js
+msgid "Photo"
+msgstr ""
+
+#. key: faces_source_reading
+#. it: Lettura
+#: lab-js/i18n.js
+msgid "Reading"
+msgstr ""
+
+#. key: faces_source_frames
+#. it: {frames} immagini, dispersione {spread}
+#: lab-js/i18n.js
+msgid "{frames} images, spread {spread}"
+msgstr ""
+
+#. key: faces_start_images
+#. it: Immagini iniziali
+#: lab-js/i18n.js
+msgid "Start images"
+msgstr ""
+
+#. key: faces_unknown
+#. it: Non noto
+#: lab-js/i18n.js
+msgid "Not known"
+msgstr ""
+
+#. key: faces_keep
+#. it: Conserva questo volto finché non lo cancello
+#: lab-js/i18n.js
+msgid "Keep this face until I delete it"
+msgstr ""
+
+#. key: faces_download
+#. it: Scarica .json
+#: lab-js/i18n.js
+msgid "Download .json"
+msgstr ""
+
+#. key: faces_download_title
+#. it: Il file ha il descrittore del volto e la sua origine. Non ha immagini.
+#: lab-js/i18n.js
+msgid "The file has the descriptor of the face and its source. It has no image."
+msgstr ""
+
+#. key: faces_delete
+#. it: Cancella
+#: lab-js/i18n.js
+msgid "Delete"
+msgstr ""
+
+#. key: faces_captures
+#. it: Catture del Makeup Inspector
+#: lab-js/i18n.js
+msgid "Captures of the Makeup Inspector"
+msgstr ""
+
+#. key: faces_captures_count
+#. it: Immagini di un volto con la distanza sopra: {count}.
+#: lab-js/i18n.js
+msgid "Images of a face with the distance on them: {count}."
+msgstr ""
+
+#. key: faces_captures_delete
+#. it: Cancella le catture
+#: lab-js/i18n.js
+msgid "Delete the captures"
+msgstr ""
+
+#. key: faces_delete_all
+#. it: Cancella tutti i dati
+#: lab-js/i18n.js
+msgid "Delete all data"
+msgstr ""
+
+#. key: faces_confirm
+#. it: Seleziona di nuovo per cancellare
+#: lab-js/i18n.js
+msgid "Select again to delete"
+msgstr ""
+
+#. key: faces_used
+#. it: La lettura ti confronta con il volto salvato #{id}.
+#: lab-js/i18n.js
+msgid "The reading compares you with saved face #{id}."
 msgstr ""
 
 #. key: lab_camera_error
@@ -1074,14 +1332,6 @@ msgstr ""
 msgid "Language"
 msgstr ""
 
-#. key: saved_faces_title
-#. it: Volti salvati
-#: lab.html:92
-#: lab.html:95
-#: lab.html:210
-msgid "Saved faces"
-msgstr ""
-
 #. key: close_button
 #. it: Chiudi
 #: lab.html:93
@@ -1092,13 +1342,6 @@ msgstr ""
 #: lab.html:238
 #: lab.html:255
 msgid "Close"
-msgstr ""
-
-#. key: faces_heading
-#. it: Volti
-#: lab.html:142
-#: lab.html:211
-msgid "Faces"
 msgstr ""
 
 #. key: upload_report_title
@@ -1586,10 +1829,10 @@ msgstr ""
 msgid "Start without makeup. Look at the point and keep your face centred."
 msgstr ""
 
-#. key: gx_invite_local
-#. it: Nessun dato viene inviato, tutto gira in locale.
+#. key: gx_invite_saved
+#. it: Lo Showroom ti confronta con il volto salvato #{id}. Per prendere un nuovo volto, seleziona il numero in alto.
 #: lab-js/i18n.js
-msgid "No data is sent, it only runs locally."
+msgid "The Showroom compares you with saved face #{id}. To take a new face, select the number at the top."
 msgstr ""
 
 #. key: gx_start
@@ -1932,6 +2175,12 @@ msgstr ""
 #. it: La ricerca ha bisogno delle immagini iniziali. Ricarica la pagina, inizia senza trucco e resta fermo.
 #: lab-js/i18n.js
 msgid "The search needs the start images. Reload the page, start without makeup and hold still."
+msgstr ""
+
+#. key: gx_mine_face_no_images
+#. it: La ricerca ha bisogno delle immagini iniziali, e il volto #{id} non ne ha. Seleziona il numero del volto in alto, poi Nuovo volto, e riparti senza trucco.
+#: lab-js/i18n.js
+msgid "The search needs start images, and face #{id} has none. Select the face number at the top, then New face, and start again without makeup."
 msgstr ""
 
 #. key: gx_mine_no_effect

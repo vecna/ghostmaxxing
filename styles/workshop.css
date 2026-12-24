@@ -130,14 +130,7 @@
 .workshop-panel a { color: var(--gm-tool-text); text-underline-offset: 3px; }
 .workshop-language { display: flex; align-items: center; gap: 8px; color: var(--gm-tool-muted); font-size: .8rem; }
 .workshop-language select { border-color: var(--gm-tool-line); padding: 4px; }
-.workshop-faces { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); }
-.workshop-face-card {
-  display: grid; gap: 5px; padding: 8px;
-  border: 1px solid var(--gm-tool-line); border-radius: 5px;
-}
-.workshop-face-card img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 3px; }
-.workshop-face-card time { font-size: .75rem; }
-.workshop-panel .secondary-btn, .workshop-face-card button {
+.workshop-panel .secondary-btn {
   min-height: 34px; padding: 5px 8px; border: 1px solid var(--gm-tool-line); border-radius: 5px;
 }
 .workshop-panel .warn { color: var(--gm-tool-red); }

@@ -5,10 +5,13 @@
        <h1 class="tool-bar__name">  the name of the tool, if the bar has no reading
        .tool-bar__state             what the tool does now, on one line
        ...                          the controls of the tool, at the right
+       <a class="tool-bar__faces">  the saved faces, always the last
 
    Makeup Lab and Ghostyle Showroom put their reading after the mark. Do not
-   add a menu, or a link to a different tool or to a guide. The one exception
-   is the 0.60 of Ghostyle Showroom, which explains the reading.
+   add a menu, or a link to a different tool or to a guide. There are two
+   exceptions: the 0.60 of Ghostyle Showroom, which explains the reading, and
+   the saved faces. That link opens Saved Faces in a new window, so the tool
+   goes on. lab-js/saved-faces/link.js writes its text.
 
    Layer: COMPONENT. The page stylesheet gives the bar its place. */
 .tool-bar {
@@ -35,6 +38,16 @@
 .tool-bar__state > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .tool-bar__state > span::first-letter { text-transform: uppercase; }
 .tool-bar__state > i { flex: none; box-sizing: border-box; width: 9px; height: 9px; border-radius: 50%; }
+.tool-bar .tool-bar__faces {
+  flex: none; display: inline-flex; align-items: baseline; gap: .5ch; margin-left: auto;
+  box-sizing: border-box; padding: 6px 9px;
+  background: var(--gm-tool-panel-raised); color: var(--gm-tool-text);
+  border: 1px solid var(--gm-tool-line); border-radius: 5px;
+  font: 400 .72rem/1.2 var(--mono); text-decoration: none; white-space: nowrap;
+}
+.tool-bar__faces:hover { border-color: var(--gm-tool-text); }
+.tool-bar__faces b { font-weight: 700; }
+.tool-bar__faces small { font: inherit; color: var(--gm-tool-muted); }
 .tool-bar :focus-visible { outline: 2px solid var(--gm-tool-yellow); outline-offset: 1px; }
 
 /* A long state has two lines on a phone. The height of the bar is the same. */
@@ -42,6 +55,11 @@
   .tool-bar__state { white-space: normal; font-size: .68rem; }
   .tool-bar__state > span {
     display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2;
+  }
+  /* The number of the face over the number of faces. "Face" is only for a screen reader. */
+  .tool-bar .tool-bar__faces { flex-direction: column; align-items: center; gap: 0; padding: 3px 5px; font-size: .68rem; }
+  .tool-bar__faces span {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
   }
 }
 @media (max-width: 380px) {

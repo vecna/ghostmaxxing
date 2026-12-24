@@ -30,6 +30,12 @@
 .gx { --status: var(--gm-status); }
 .gx-top { grid-area: 1 / 1; flex-wrap: wrap; }
 .gx-mode { color: var(--gm-tool-muted); font-weight: 400; }
+/* The meter and the saved faces stay on one line on a phone. */
+.gx-top .gx-meter { flex-basis: 10rem; }
+@media (max-width: 600px) {
+  .gx-top .gx-meter { column-gap: 7px; }
+  .gx-top .gx-meter__verdict { letter-spacing: 0; text-transform: none; }
+}
 
 /* --- Stage: camera, Ghostyle layers, invite, coach ------------------------- */
 .gx-stage { grid-area: 2 / 1; position: relative; min-height: 0; overflow: hidden; background: var(--gm-tool-ground); }
@@ -72,12 +78,13 @@
   background: color-mix(in srgb, var(--gm-tool-ground) 60%, transparent); text-align: center;
 }
 .gx:is([data-phase="deck"]) .gx-invite { display: none; }
+.gx[data-saved-face] .gx-target { display: none; }
 .gx-invite__name {
   grid-area: 1 / 1; align-self: start; margin: .6rem 0 0;
   font: 700 1.4rem/1.1 var(--serif);
 }
 @media (max-height: 700px) {
-  .gx-target { align-self: start; margin-top: 2.7rem; width: min(50vw, 22vh); }
+  .gx-target { align-self: start; margin-top: 2.5rem; width: min(50vw, 20vh); }
   .gx-invite__purpose { font-size: 1.05rem; }
 }
 .gx-invite__text {

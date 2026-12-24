@@ -46,7 +46,7 @@ Each source folder has a `FOLDER-DESCRIPTION.md`. Read it before you change the 
 
 ## Rules
 
-1. **Names.** Use only these tool names: Makeup Lab (`lab.html`), Makeup Inspector (`realtime.html`), Video Analyser (`loader.html`), Ghostyle Showroom (`ghostyle-showroom.html`), Ghostyle Editor (`ghostyle-player.html`), Ghostyle Transfer (`ghostyle-transfer.html`), Ghostyle Projector (`ghostyle-projector.html`, a prototype), Ghostyle Fuzzer (Docker). Do not rename files, routes or functions to agree with a name. `tutorials/brand-voice.md` has the full list.
+1. **Names.** Use only these tool names: Makeup Lab (`lab.html`), Makeup Inspector (`realtime.html`), Video Analyser (`loader.html`), Ghostyle Showroom (`ghostyle-showroom.html`), Ghostyle Editor (`ghostyle-player.html`), Ghostyle Transfer (`ghostyle-transfer.html`), Ghostyle Projector (`ghostyle-projector.html`, a prototype), Ghostyle Fuzzer (Docker). The page of the faces that the tools share is Saved Faces (`saved-faces.html`). Do not rename files, routes or functions to agree with a name. `tutorials/brand-voice.md` has the full list.
 2. **Match threshold.** It is 0.60 in all the tools. It is defined in four places: `lab-js/workshop/recognition.js`, `lab-js/realtime/realtime.js`, `lab-js/video-loader/analysis.js`, `scripts-dev/ghostyle-fuzz/fuzz-core.mjs`. Do not change one without the others.
 3. **Text.** Write in simple technical English: short sentences, active voice, one word for one thing, no metaphors, no em dashes. Say each thing one time. One bold priority sentence for each page. Follow `tutorials/brand-voice.md`.
 4. **Limits statement.** It is in `docs-src/en/understand-results.body.html`, section `#limits`. Link to it. Do not write "this is not protection" on other pages. Do not write that a tool makes a person invisible, anonymous or safe.
@@ -54,10 +54,11 @@ Each source folder has a `FOLDER-DESCRIPTION.md`. Read it before you change the 
 6. **Interface strings.** Put each string in `lab-js/i18n.js` with `en`, `it` and `pt`. Then run `npm run i18n:extract`. Do not translate the tool names.
 7. **Network.** Do not add a request to a third party, a CDN file or a dependency. The libraries and the models are in `lab-js/vendor/`. The only uploads are in `lab-js/upload-consent.js` and in the Ghostyle Fuzzer, each after consent, and the two actions that send a Ghostyle with `lab-js/ghostmaxxing/api.js`: **Publish** in the Ghostyle Showroom and **Upload new Ghostyle** in the Ghostyle Editor. They send only a Ghostyle file that the person made: no image, no descriptor, no name of the sender, thus they have no consent step.
 8. **Ghostyles.** A Ghostyle is a JSON file with data only. Do not add a way to run code from a Ghostyle. A change to the format changes `lab-js/ghostyle-format.mjs`, its tests, `docs-src/en/develop-ghostyle-authoring.body.html` and the backend copy of the module, `../gstmxx-backend/lib/ghostyle-format.mjs`. The copy is the same file: a unit test compares the two when the repositories are side by side.
-9. **Evidence.** Do not write a number, a result, a partner or a feature that you did not verify in the code or measure. A claim without a measurement goes to `tutorials/research-to-be-done.md`.
-10. **Documentation with the code.** If you change what a tool does, change its guide in `docs-src/en/`. If you change a script, change its entry in `docs-src/en/maintain.body.html`.
-11. **Fuzzer report notes.** The eight notes in `scripts-dev/ghostyle-fuzz/report.cjs` must be the same text as the paragraphs in `docs-src/en/localfuzzer-report.body.html`. A browser test checks this.
-12. **Code comments.** Use JSDoc. Write `@module <name>` on its own line and the text in `@description`, or the name of the module in the API reference includes the description.
+9. **Saved faces.** A tool saves a face only with `lab-js/face-archive.js`, with its `source`, and shows before the start that the data is saved locally and when it is deleted (`lab-js/saved-faces/text.js`). Do not keep a face or an image of a face in a different place of the browser storage: the time limit and **Delete all data** do not reach it there.
+10. **Evidence.** Do not write a number, a result, a partner or a feature that you did not verify in the code or measure. A claim without a measurement goes to `tutorials/research-to-be-done.md`.
+11. **Documentation with the code.** If you change what a tool does, change its guide in `docs-src/en/`. If you change a script, change its entry in `docs-src/en/maintain.body.html`.
+12. **Fuzzer report notes.** The eight notes in `scripts-dev/ghostyle-fuzz/report.cjs` must be the same text as the paragraphs in `docs-src/en/localfuzzer-report.body.html`. A browser test checks this.
+13. **Code comments.** Use JSDoc. Write `@module <name>` on its own line and the text in `@description`, or the name of the module in the API reference includes the description.
 
 ## Scripts that you must not run without a request
 

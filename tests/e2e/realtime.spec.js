@@ -358,10 +358,8 @@ test.describe('Realtime page', () => {
     ).toBe('TRACKING');
 
     await page.goto('/lab.html');
-    await expect(page.locator('#dbCountBadge')).toHaveText('1');
+    await expect(page.locator('.tool-bar__faces')).toHaveText('1 face');
     await expect(page.locator('#gm-state')).toHaveText('Match · #0');
-    await page.getByRole('button', { name: 'Faces 1' }).click();
-    await expect(page.getByRole('dialog', { name: 'Saved faces' }).getByAltText('Saved face #0')).toBeVisible();
   });
 
   test('duration formatting collapses long absences readably', async ({ page }) => {

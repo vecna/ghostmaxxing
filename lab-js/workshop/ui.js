@@ -1,6 +1,6 @@
 /** @module workshop/ui */
 import { APP_VERSION } from '../config.js';
-import { getLocale, t } from '../i18n.js';
+import { t } from '../i18n.js';
 import { HISTORY_MS, MATCH_THRESHOLD } from './recognition.js';
 
 const labels = {
@@ -40,8 +40,6 @@ export function createWorkshopUi(doc, actions) {
    const status = byId('gm-state');
    const timeline = byId('gm-history');
    const toast = byId('gm-toast');
-   const historyEntries = byId('historyEntries');
-   const historyDialog = byId('historyDrawer');
    const overlayButtons = [...doc.querySelectorAll('[data-overlay]')];
    const aboutButtons = [...doc.querySelectorAll('[data-about]')];
    const aboutPanels = [...doc.querySelectorAll('[data-about-panel]')];
@@ -123,63 +121,10 @@ export function createWorkshopUi(doc, actions) {
    }
 
    /**
-    * Lists local faces with the same numbers seen in the recognition bar.
-    * @param {object[]} faces Numbered references from the shared archive.
-    */
-   function renderFaces(faces) {
-      byId('dbCountBadge').textContent = faces.length;
-      historyEntries.replaceChildren();
-      if (!faces.length) {
-         const empty = doc.createElement('p');
-         empty.textContent = t('lab_faces_empty');
-         historyEntries.append(empty);
-         return;
-      }
-      const dateFormat = new Intl.DateTimeFormat(getLocale(), { dateStyle: 'medium', timeStyle: 'short' });
-      for (const face of faces.slice().reverse()) {
-         const card = doc.createElement('article');
-         card.className = 'workshop-face-card';
-         const title = doc.createElement('strong');
-         title.textContent = '#' + face.id;
-         card.append(title);
-
-         if (face.thumbnail) {
-            const image = doc.createElement('img');
-            image.src = face.thumbnail;
-            image.alt = t('lab_saved_preview', { id: face.id });
-            image.loading = 'lazy';
-            card.append(image);
-         }
-         const date = Date.parse(face.savedAt);
-         if (Number.isFinite(date)) {
-            const time = doc.createElement('time');
-            time.dateTime = face.savedAt;
-            time.textContent = dateFormat.format(date);
-            card.append(time);
-         }
-         const remove = doc.createElement('button');
-         remove.type = 'button';
-         remove.className = 'warn';
-         remove.textContent = t('lab_remove_face');
-         remove.setAttribute('aria-label', t('lab_delete_face', { id: face.id }));
-         remove.addEventListener('click', () => {
-            if (doc.defaultView.confirm(t('lab_delete_face', { id: face.id }))) actions.remove(face.id);
-         });
-         card.append(remove);
-         historyEntries.append(card);
-      }
-   }
-
-   /**
-    * Shows a transient operation result, including errors while a panel is open.
+    * Shows a transient operation result.
     * @param {string} message Localized result.
     */
    function notify(message) {
-      if (historyDialog.open) {
-         const panelStatus = byId('gm-faces-status');
-         panelStatus.textContent = message;
-         return;
-      }
       toast.replaceChildren(message);
       toast.hidden = false;
       clearTimeout(toastTimer);
@@ -190,7 +135,6 @@ export function createWorkshopUi(doc, actions) {
       const segment = event.target.closest('.match-segment');
       if (segment) notify(segment.title);
    });
-   historyDialog.addEventListener('close', () => { byId('gm-faces-status').textContent = ''; });
 
-   return { renderRecognition, renderFaces, notify };
+   return { renderRecognition, notify };
 }

@@ -16,7 +16,8 @@ const guide = {
   box: { x: 0.2, y: 0.1, width: 0.5, height: 0.7 },
   landmarks: Array.from({ length: 68 }, (_, index) => ({ x: index / 100, y: index / 200 })),
 };
-const baseline = { descriptor, conditions, guide, noiseFloor: 0.01, capturedAt: 1234, sourceKind: 'camera' };
+const calibration = { conditions, guide, noiseFloor: 0.01, capturedAt: 1234, sourceKind: 'camera' };
+const baseline = { descriptor, samples: 5, ...calibration };
 
 /** Supplies an isolated storage implementation for both sides of the archive. */
 function testArchives() {
@@ -26,19 +27,23 @@ function testArchives() {
 }
 
 describe('realtime baseline persistence', () => {
-  it('restores the camera calibration and exposes the same face to Lab', async () => {
+  it('restores the camera calibration and shares the face and its source with the other tools', async () => {
     const { realtime, lab } = testArchives();
     await saveBaseline(baseline, realtime);
 
-    expect(loadBaseline(realtime)).toMatchObject(baseline);
-    expect(lab.read().faces).toMatchObject([{ id: 0, descriptor }]);
+    expect(loadBaseline(realtime)).toMatchObject({ descriptor, archiveId: 0, ...calibration });
+    expect(lab.active()).toMatchObject({
+      id: 0,
+      descriptor,
+      source: { tool: 'makeup-inspector', input: 'camera', saved: 'automatic', frames: 5, spread: 0.01 },
+    });
 
     await lab.remove(0);
     expect(loadBaseline(realtime)).toBeNull();
     expect(realtime.read().nextId).toBe(1);
   });
 
-  it('ignores previous formats, video baselines and incomplete calibrations', async () => {
+  it('ignores previous formats and does not save a video baseline', async () => {
     const { storage, realtime, lab } = testArchives();
     storage.setItem('gstmxx.realtime.baseline', JSON.stringify({ ...baseline, format: 3 }));
     storage.setItem('local-face-lab-db-v1', JSON.stringify({ faces: [{ id: 0, descriptor }], nextId: 1 }));
@@ -47,35 +52,53 @@ describe('realtime baseline persistence', () => {
 
     expect(await saveBaseline({ ...baseline, sourceKind: 'video' }, realtime)).toBeNull();
     expect(lab.read().faces).toEqual([]);
+  });
 
+  it('uses a face without a complete calibration, but without its pose guide', async () => {
+    const { realtime, lab } = testArchives();
     await saveBaseline({ ...baseline, conditions: undefined }, realtime);
-    expect(loadBaseline(realtime)).toBeNull();
+    expect(loadBaseline(realtime)).toMatchObject({ descriptor, noiseFloor: 0.01, conditions: null, guide: null });
 
-    const saved = await saveBaseline(baseline, realtime);
-    await lab.save({ descriptor, savedAt: saved.savedAt });
-    expect(loadBaseline(realtime)).toMatchObject(baseline);
-    expect(lab.read().activeRealtimeId).toBe(saved.id);
+    // A face from the Showroom has the spread of its reading, a face from the Lab has none.
+    await lab.save({
+      descriptor,
+      savedAt: '2026-12-24T10:00:00Z',
+      source: { tool: 'ghostyle-showroom', spread: 0.2 },
+    });
+    expect(loadBaseline(realtime)).toEqual({
+      descriptor,
+      archiveId: 1,
+      tool: 'Ghostyle Showroom',
+      capturedAt: Date.parse('2026-12-24T10:00:00Z'),
+      noiseFloor: 0.2,
+      conditions: null,
+      guide: null,
+    });
+    await lab.save({ descriptor, savedAt: '2026-12-24T10:00:00Z', source: { tool: 'makeup-lab', frames: 1 } });
+    expect(loadBaseline(realtime)).toMatchObject({ archiveId: 2, noiseFloor: null });
   });
 
-  it('resets only the reference owned by the requesting Realtime session', async () => {
+  it('follows the face that the person puts in use', async () => {
     const { realtime, lab } = testArchives();
     const first = await saveBaseline(baseline, realtime);
-    const second = await saveBaseline(baseline, realtime);
-    await clearBaseline({ id: first.id, removeFace: true, archive: realtime });
-    expect(lab.read().faces.map(face => face.id)).toEqual([second.id]);
-    expect(loadBaseline(realtime).archiveId).toBe(second.id);
+    await saveBaseline(baseline, realtime);
+    expect(loadBaseline(realtime).archiveId).toBe(1);
+    await lab.use(first.id);
+    expect(loadBaseline(realtime).archiveId).toBe(first.id);
+    await lab.use(null);
+    expect(loadBaseline(realtime)).toBeNull();
+    expect(lab.read().faces).toHaveLength(2);
   });
 
-  it('retains previous workshop faces when starting a session and deletes only the active template on explicit reset', async () => {
+  it('keeps the faces of other sessions and deletes only the face of the baseline on a reset', async () => {
     const { realtime, lab } = testArchives();
     const first = await saveBaseline(baseline, realtime);
-    await clearBaseline({ id: first.id, archive: realtime });
-    expect(loadBaseline(realtime)).toBeNull();
-
     const second = await saveBaseline(baseline, realtime);
     expect(second.id).toBe(first.id + 1);
-    await clearBaseline({ id: second.id, removeFace: true, archive: realtime });
+    await clearBaseline(second.id, realtime);
     expect(loadBaseline(realtime)).toBeNull();
     expect(lab.read().faces.map(face => face.id)).toEqual([first.id]);
+    await clearBaseline(null, realtime);
+    expect(lab.read().faces).toHaveLength(1);
   });
 });

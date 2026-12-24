@@ -29,7 +29,7 @@ The architecture is described in the header comment of `styles/styles.css`: ever
 - `no-face.css` — the no-face stripes, yellow and black at 45 degrees: the detector found no face. Classes `.gm-no-face`, `.gm-no-face--fine` and `.gm-no-face-frame`. The values are in `tokens.css`, section 6; a canvas and an SVG figure use `lab-js/no-face.mjs`. Do not use the stripes for a different meaning.
 - `face-check.css` — the face check: two squares for the standard detection and the approximate detection, and a circle for the result of the matching (`.gm-check`). Also `.gm-result`, a small mark with the result colour or the no-face stripes, and `.gm-status`, which gives the result colour of `data-status` as `--gm-status`. `lab-js/face-check.mjs` writes the state. The rules are in `visual-styleguide.html`, section `#face-check`.
   - Loaded by: `styles.css`
-- `tool-bar.css` — the bar at the top of the six tools: the mark, the reading or the name of the tool, its state, its controls. The bar has no link to a different tool.
+- `tool-bar.css` — the bar at the top of the seven tools: the mark, the reading or the name of the tool, its state, its controls, the saved faces. The bar has no link to a different tool.
   - Loaded by: `styles.css`
 
 - `prose.css` — typography and inline-link treatment for long-form content blocks, used when a page opts in to the `gm-prose` pattern.
@@ -63,7 +63,9 @@ These files are linked directly by HTML pages and provide page layout or unique 
 - `fediverse.css` — the accounts of the Follow project updates page: one cream panel with a row for each account, its recent posts, and the dialog that asks for the server.
   - Included by: `fediverse.html`
 
-- `workshop.css` — Makeup Lab camera, recognition history, and face archive. Its colours are the `--gm-tool-*` tokens.
+- `workshop.css` — Makeup Lab camera and recognition history. Its colours are the `--gm-tool-*` tokens.
+- `saved-faces.css` — Saved Faces: the grid of the faces, the details of the face in use, the bar of a deletion. Its colours are the `--gm-tool-*` tokens.
+  - Included by: `saved-faces.html`
 - `ghostyle-player.css` — Player camera, editor, brush, colour buttons, and upload dialog, with shared styling used by Transfer.
 - `reading-meter.css` — the reading of Ghostyle Showroom and Ghostyle Editor: the meter, the ring of the clean reading, the directions. `lab-js/ghostmaxxing/meter.js` writes it.
   - Included by: `ghostyle-player.html`, and imported by `ghostmaxxing.css`

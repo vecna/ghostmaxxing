@@ -4,7 +4,8 @@
  * the preview on a face, the view without a face, the list of colours and
  * the download. The photos stay in the browser.
  */
-import { createFaceArchive, FACE_ARCHIVE_KEY } from '../face-archive.js';
+import { APP_VERSION } from '../version.mjs';
+import { createFaceArchive, onFaceArchiveChange } from '../face-archive.js';
 import { isFaceDescriptor } from '../face-descriptor.js';
 import { captureThumbnail } from '../face-thumbnails.js';
 import { createUvRenderer } from '../ghostyle3d-uv-renderer.js';
@@ -430,8 +431,8 @@ function initTransfer() {
    }
 
    /**
-    * Stores the clean reference only after an explicit action. The shared Lab
-    * archive assigns the ID and preserves the active Realtime calibration.
+    * Stores the clean reference only after an explicit action. The archive gives
+    * it a number and puts it in use.
     */
    async function saveReference() {
       const current = slots.clean.current;
@@ -445,6 +446,7 @@ function initTransfer() {
             descriptor: recognition.descriptor,
             savedAt: new Date().toISOString(),
             thumbnail,
+            source: { tool: 'ghostyle-transfer', version: APP_VERSION, input: 'photo', saved: 'manual', frames: 1 },
          });
          if (slots.clean.current === current) report(saveStatus, 'lab_face_saved', { id: face.id });
       } catch (error) {
@@ -487,9 +489,7 @@ function initTransfer() {
       if (result) downloadGhostyle(result.text, result.ghostyle.id);
    });
    save.addEventListener('click', saveReference);
-   window.addEventListener('storage', event => {
-      if (event.key === FACE_ARCHIVE_KEY || event.key === null) refreshMatches();
-   });
+   onFaceArchiveChange(refreshMatches);
    // The flat face shape is on the page before the first photo.
    loadAtlas().then(data => {
       atlas ??= data;

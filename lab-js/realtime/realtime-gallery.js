@@ -14,53 +14,77 @@
  * count is always visible in the settings bar, and "Delete all" really empties
  * the store. Deleting the baseline deliberately does NOT clear captures: the
  * gallery is expected to outlive a re-baseline, and that is stated in the UI
- * rather than left to be inferred.
+ * rather than left to be inferred. A capture has the time limit of the saved
+ * faces (face-archive.js), and Saved Faces can delete the captures too.
  *
  * EXPORT. Store-only ZIP written here in ~70 lines. JPEGs do not compress, so
  * DEFLATE would buy nothing, and pulling in JSZip would put a third-party
  * script on a page whose whole point is that it makes no third-party requests.
  */
 
+import { openDb, run as runRequest } from '../local-db.js';
+
 const DB_NAME = 'gstmxx-realtime';
-const DB_VERSION = 1;
 const STORE = 'captures';
 
+const openCaptures = () => openDb(DB_NAME, STORE, ['t']);
+const run = (db, mode, work) => runRequest(db, STORE, mode, work);
+
 /**
- * Opens (and upgrades) the capture database.
+ * Runs one action on the stored captures, without a gallery on the page.
  *
- * @returns {Promise<IDBDatabase>} Open database handle.
+ * @param {function(IDBDatabase): Promise<*>} work Action.
+ * @returns {Promise<*>} Result of the action.
  */
-function openDb() {
-  return new Promise((resolve, reject) => {
-    const request = indexedDB.open(DB_NAME, DB_VERSION);
-    request.onupgradeneeded = () => {
-      const db = request.result;
-      if (!db.objectStoreNames.contains(STORE)) {
-        const store = db.createObjectStore(STORE, { keyPath: 'id' });
-        store.createIndex('t', 't');
-      }
-    };
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error);
-  });
+async function withCaptures(work) {
+  const db = await openCaptures();
+  try {
+    return await work(db);
+  } finally {
+    db.close();
+  }
 }
 
 /**
- * Runs one transaction against the capture store.
+ * Counts the stored captures.
  *
- * @param {IDBDatabase} db Open database.
- * @param {IDBTransactionMode} mode Transaction mode.
- * @param {function(IDBObjectStore): IDBRequest} work Callback issuing the request.
- * @returns {Promise<*>} Request result.
+ * @returns {Promise<number>} Number of captures.
  */
-function run(db, mode, work) {
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction(STORE, mode);
-    const request = work(tx.objectStore(STORE));
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error);
-  });
-}
+export const countCaptures = () => withCaptures((db) => run(db, 'readonly', (store) => store.count()));
+
+/**
+ * Deletes all the stored captures.
+ *
+ * @returns {Promise<void>}
+ */
+export const clearCaptures = () => withCaptures((db) => run(db, 'readwrite', (store) => store.clear()));
+
+/**
+ * Deletes the captures that are past their time. A capture that was stored
+ * before the time limit existed has none.
+ *
+ * @param {number} [now] Time in milliseconds.
+ * @returns {Promise<number>} Number of deleted captures.
+ */
+export const purgeCaptures = (now = Date.now()) => withCaptures(async (db) => {
+  const records = await run(db, 'readonly', (store) => store.getAll());
+  const old = records.filter((record) => Number.isFinite(record.expiresAt) && record.expiresAt <= now);
+  for (const { id } of old) await run(db, 'readwrite', (store) => store.delete(id));
+  return old.length;
+});
+
+/**
+ * Changes the time limit of the stored captures that have one.
+ *
+ * @param {?number} expiresAt Time in milliseconds, or null for no limit.
+ * @returns {Promise<void>}
+ */
+export const limitCaptures = (expiresAt) => withCaptures(async (db) => {
+  const records = await run(db, 'readonly', (store) => store.getAll());
+  for (const record of records) {
+    if (record.expiresAt !== undefined) await run(db, 'readwrite', (store) => store.put({ ...record, expiresAt }));
+  }
+});
 
 /**
  * Formats a timestamp for filenames.
@@ -338,14 +362,24 @@ export function createGallery(options) {
   }
 
   /**
+   * Reads the count again, after another module changed the store.
+   *
+   * @returns {Promise<void>}
+   */
+  async function refresh() {
+    if (!db) return;
+    count = await run(db, 'readonly', (store) => store.count());
+    publishCount();
+  }
+
+  /**
    * Opens the database and reads the current count.
    *
    * @returns {Promise<void>}
    */
   async function init() {
-    db = await openDb();
-    count = await run(db, 'readonly', (store) => store.count());
-    publishCount();
+    db = await openCaptures();
+    await refresh();
   }
 
   /**
@@ -369,6 +403,7 @@ export function createGallery(options) {
         noiseFloor: meta.noiseFloor,
         threshold: meta.threshold,
         kind: meta.kind || 'manual',
+        expiresAt: meta.expiresAt ?? null,
         blob,
       }),
     );
@@ -511,6 +546,7 @@ export function createGallery(options) {
 
   return {
     init,
+    refresh,
     save,
     open,
     close,

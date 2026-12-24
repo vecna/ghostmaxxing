@@ -216,11 +216,12 @@ test('recovers from an invalid photo on mobile and shares its saved reference wi
    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
 
    const archive = await page.evaluate(key => JSON.parse(localStorage.getItem(key)), archiveKey);
-   expect(archive).toMatchObject({ model: 'face-api-128d-v1', nextId: 6, activeRealtimeId: 4 });
+   expect(archive).toMatchObject({ model: 'face-api-128d-v1', nextId: 6, activeId: 5 });
    expect(archive.faces[0]).toEqual(archiveBeforeSave.faces[0]);
    expect(archive.faces[1].descriptor).toHaveLength(128);
    expect(archive.faces[1].thumbnail).toMatch(/^data:image\/jpeg;base64,/);
-   await page.goto('/lab.html');
-   await page.getByRole('button', { name: /Faces/ }).click();
-   await expect(page.getByRole('img', { name: 'Saved face #5' })).toBeVisible();
+   expect(archive.faces[1].source).toMatchObject({ tool: 'ghostyle-transfer', input: 'photo', saved: 'manual' });
+   await expect(page.locator('.tool-bar__faces')).toHaveText('2 faces');
+   await page.goto('/saved-faces.html');
+   await expect(page.locator('[data-face="5"] img')).toBeVisible();
 });

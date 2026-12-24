@@ -10,8 +10,10 @@
  *   2. baseline  a clean descriptor of the face is collected for about two
  *                seconds with Realtime's quality gate and collector. The
  *                accepted frames are kept as the start images (images.js),
- *                with their face mesh. All of it stays in memory and is never
- *                stored or sent;
+ *                with their face mesh. The Showroom saves the descriptor and
+ *                the images as a new face in this browser (Saved Faces) and
+ *                sends nothing. If a saved face is in use, this step is not
+ *                necessary: the Showroom compares with that face;
  *   3. deck      the bundled Ghostyles (ghostyles.json) are shown first, then
  *                the ones from the list API (api.js). Swipe left: the next
  *                Ghostyle. Swipe right: "Make it yours", the automatic search
@@ -30,10 +32,15 @@
  */
 import { initI18n, t } from '../i18n.js';
 import { DETECTOR_OPTIONS } from '../config.js';
+import { createFaceArchive, onFaceArchiveChange } from '../face-archive.js';
+import { loadFaceImages } from '../face-images.js';
+import { captureThumbnail } from '../face-thumbnails.js';
 import { ID_PATTERN, stringifyGhostyle, validateGhostyle } from '../ghostyle-format.mjs';
 import { renumberGhostyleId } from '../ghostyle-id.mjs';
 import { createApproximateDetector, createFaceDetector, loadFaceMesh, openCamera } from '../workshop/media.js';
 import { detectInTwoPasses } from '../face-check.mjs';
+import { saveReading } from '../saved-faces/save.js';
+import { startStorageText } from '../saved-faces/text.js';
 import { copySnapshot } from '../workshop/snapshot.js';
 import { loadCatalog, loadGhostyle } from '../ghostyle-player/catalog.js';
 import { createPreview } from '../ghostyle-player/preview.js';
@@ -113,6 +120,7 @@ export function initGhostmaxxing(logger = console) {
       discard: byId('gx-mine-discard'),
    };
 
+   const archive = createFaceArchive();
    const deck = createDeck();
    const api = createGhostyleApi();
    const link = readShareLink();
@@ -139,6 +147,10 @@ export function initGhostmaxxing(logger = console) {
    let faceMesh = null;
    let lastMeshTimestamp = -1;
    let baseline = null;
+   /** Number of the saved face that `baseline` comes from, or null. */
+   let faceId = null;
+   /** True while a new face is saved: its number is not known yet. */
+   let savingFace = false;
    let active = null;
    let detection = null;
    let meshPoints = null;
@@ -181,6 +193,7 @@ export function initGhostmaxxing(logger = console) {
       getState: () => ({
          phase,
          hasBaseline: Boolean(baseline),
+         face: faceId,
          ghostyle: active?.id ?? null,
          deckSize: deck.size,
          index: deck.index,
@@ -229,6 +242,15 @@ export function initGhostmaxxing(logger = console) {
    }
 
    // --- 1. Invite and baseline ------------------------------------------------
+
+   /** Says what the start does, with the face in use or without, and where the data goes. */
+   function showInvite() {
+      const saved = archive.active();
+      byId('gx-invite-title').textContent = saved ? t('gx_invite_saved', { id: saved.id }) : t('gx_invite_title');
+      byId('gx-invite-storage').textContent = startStorageText(archive.read());
+      // The point to look at is only for a clean reading.
+      root.toggleAttribute('data-saved-face', Boolean(saved));
+   }
 
    /** Opens the camera and loads the models after the person has asked for it. */
    async function start() {
@@ -281,7 +303,83 @@ export function initGhostmaxxing(logger = console) {
          logger.warn('Ghostmaxxing model warm-up failed', error);
       }
       if (run !== generation) return;
-      beginBaseline(run);
+      const saved = archive.active();
+      if (saved) await compareWith(saved, run);
+      else beginBaseline(run);
+   }
+
+   /** Stops the work on the start images, and forgets the results of the face before. */
+   function forgetResults() {
+      if (job) {
+         job.stop = true;
+         job.cancelled = true;
+      }
+      discardSearch();
+      results.clear();
+      turnHintShown.clear();
+      smoother.reset();
+   }
+
+   /** Compares with a saved face in place of a new clean reading. */
+   async function compareWith(face, run) {
+      // A clean reading that is not complete is not necessary any more.
+      collector.cancel();
+      forgetResults();
+      faceId = face.id;
+      baseline = { descriptor: face.descriptor };
+      startImages.clear();
+      referencePose = { yaw: 0, pitch: 0 };
+      try {
+         const images = await loadFaceImages(face.id);
+         if (run !== generation || faceId !== face.id) return;
+         for (const image of images) startImages.add(image, null);
+      } catch (error) {
+         logger.warn('Could not read the start images of face #' + face.id, error);
+      }
+      if (run !== generation || faceId !== face.id) return;
+      notice(t('faces_used', { id: face.id }));
+      if (phase === 'deck') {
+         showReading('waiting');
+         showDirections();
+         updateRankingButton();
+         openSheet(null);
+      } else {
+         await enterDeck(run);
+      }
+   }
+
+   /** Saves the clean reading as the face in use, for the next start and for the other tools. */
+   async function saveFace(reading, box) {
+      savingFace = true;
+      try {
+         const thumbnail = await captureThumbnail(video, box).catch(() => null);
+         const face = await saveReading(archive, {
+            tool: 'ghostyle-showroom', reading, thumbnail, images: startImages.canvases(),
+         });
+         if (baseline === reading) faceId = face.id;
+      } catch (error) {
+         logger.warn('Could not save the clean reading', error);
+         notice(t('lab_face_storage_error'));
+      }
+      savingFace = false;
+      followArchive();
+   }
+
+   /** Follows a change of the face in use, from Saved Faces or from a different tool. */
+   function followArchive() {
+      if (savingFace) return;
+      const saved = archive.active();
+      if (phase === 'invite' || phase === 'loading') {
+         showInvite();
+      } else if (saved && saved.id !== faceId) {
+         clearTimeout(skipTimer);
+         void compareWith(saved, generation);
+      } else if (!saved && faceId !== null) {
+         // Deleted, or the person asked for a new face. The camera stops: a new
+         // face is taken only after the person starts it.
+         release();
+         backToInvite();
+      }
    }
 
    /** Starts collecting the clean descriptor and the start images. */
@@ -346,6 +444,7 @@ export function initGhostmaxxing(logger = console) {
          hint.textContent = t(progress.hint);
          if (progress.status === 'done') {
             baseline = progress.baseline;
+            void saveFace(baseline, result.detection.box);
             void enterDeck(run);
             return;
          }
@@ -650,7 +749,9 @@ export function initGhostmaxxing(logger = console) {
       if (now - shownAt < AUTO_MEASURE_MS || results.hasImages(active.id)) return;
       const { id, ghostyle } = active;
       job = { kind: 'auto', stop: false };
+      const current = job;
       void bench.evaluate(ghostyle).then(measured => {
+         if (current.cancelled) return;
          results.setImages(id, measured.distances, measured.coverage);
          if (!byId('gx-sheet-ranking').hidden) renderRanking();
       }).catch(error => {
@@ -690,6 +791,7 @@ export function initGhostmaxxing(logger = console) {
       const todo = unmeasured();
       const progress = byId('gx-ranking-progress');
       job = { kind: 'ranking', stop: false };
+      const current = job;
       progress.hidden = false;
       progress.max = todo.length;
       progress.value = 0;
@@ -698,6 +800,7 @@ export function initGhostmaxxing(logger = console) {
          if (job.stop) break;
          try {
             const measured = await bench.evaluate(await loadEntry(entry));
+            if (current.cancelled) break;
             results.setImages(entry.id, measured.distances, measured.coverage);
          } catch (error) {
             logger.warn('Ghostyle could not be measured on the start images: ' + entry.id, error);
@@ -752,7 +855,8 @@ export function initGhostmaxxing(logger = console) {
    function prepareMine() {
       const ready = imagesReady() && active;
       mine.unavailable.hidden = Boolean(ready);
-      mine.unavailable.textContent = ready ? '' : t('gx_mine_no_images');
+      mine.unavailable.textContent = ready ? ''
+         : faceId !== null && !startImages.size ? t('gx_mine_face_no_images', { id: faceId }) : t('gx_mine_no_images');
       if (job?.kind === 'search') return;
       mine.form.hidden = pendingSearch !== null;
       mine.result.hidden = pendingSearch === null;
@@ -809,7 +913,7 @@ export function initGhostmaxxing(logger = console) {
       job = null;
       smoother.reset();
       mine.run.hidden = true;
-      if (!search) {
+      if (!search || current.cancelled) {
          searchPreview = null;
          prepareMine();
          return;
@@ -1057,6 +1161,7 @@ export function initGhostmaxxing(logger = console) {
    skipButton.addEventListener('click', () => {
       if (phase !== 'baseline') return;
       baseline = null;
+      faceId = null;
       startImages.clear();
       void enterDeck(generation);
    });
@@ -1097,9 +1202,13 @@ export function initGhostmaxxing(logger = console) {
       else return;
       event.preventDefault();
    });
-   window.addEventListener('pagehide', () => {
+   /** Stops the camera and all the work. */
+   function release() {
       generation += 1;
-      if (job) job.stop = true;
+      if (job) {
+         job.stop = true;
+         job.cancelled = true;
+      }
       clearTimeout(timer);
       clearTimeout(skipTimer);
       collector.cancel();
@@ -1108,17 +1217,35 @@ export function initGhostmaxxing(logger = console) {
       detection = null;
       meshPoints = null;
       startImages.clear();
-   });
-   window.addEventListener('pageshow', event => {
-      if (!event.persisted) return;
-      // The camera was released when the page was put aside. Ask again.
+   }
+
+   /** Goes back to the first step, without a face. */
+   function backToInvite() {
+      if (makeup) setMakeup(false);
       baseline = null;
-      results.clear();
+      faceId = null;
+      forgetResults();
+      openSheet(null);
+      video.srcObject = null;
+      for (const button of [...dockButtons, previousButton, findButton, nameButton, nextButton]) button.disabled = true;
       setPhase('invite');
+      showReading('empty');
+      showDirections();
+      notice('');
       hint.textContent = '';
+      setProgress(0);
       startButton.disabled = false;
       skipButton.hidden = true;
+      showInvite();
+   }
+
+   window.addEventListener('pagehide', release);
+   window.addEventListener('pageshow', event => {
+      // The camera was released when the page was put aside. Ask again.
+      if (event.persisted) backToInvite();
    });
+   onFaceArchiveChange(followArchive);
+   showInvite();
 }
 
 initGhostmaxxing();

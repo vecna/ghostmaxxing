@@ -41,6 +41,7 @@
         <span id="gx-reading-state" class="gx-meter__verdict" role="status" data-i18n="gx_state_empty">No baseline yet</span>
         <span class="gx-meter__paint" title="Part of the face with paint" data-i18n-title="gx_paint_title"><span data-i18n="gx_paint_label">Paint</span> <b id="gx-paint">—</b></span>
       </div>
+      <a class="tool-bar__faces" href="/saved-faces.html" target="ghostmaxxing-saved-faces" data-faces="one"><b>0</b> <small>faces</small></a>
       <span id="gx-mode" class="gx-mode" hidden data-i18n="gx_mode_makeup">Makeup mode: reading your real face</span>
     </header>
 
@@ -75,7 +76,7 @@
         <div class="gx-invite__text">
           <p class="gx-invite__purpose" data-i18n="gx_invite_purpose">Try virtual makeup, see what fits your face, and customize it.</p>
           <p id="gx-invite-title" class="gx-invite__title" data-i18n="gx_invite_title">Start without makeup. Look at the point and keep your face centred.</p>
-          <p class="gx-invite__local" data-i18n="gx_invite_local">No data is sent, it only runs locally.</p>
+          <p id="gx-invite-storage" class="gx-invite__local">Data only saved locally, deleted automatically in 24 hours.</p>
           <p id="gx-invite-hint" class="gx-invite__hint" role="status"></p>
           <div class="gx-invite__actions">
             <button id="gx-start" class="gx-primary" type="button" data-i18n="gx_start">Start camera</button>
@@ -200,5 +201,6 @@
 
   <script src="/lab-js/vendor/face-api.js"></script>
   <script type="module" src="/lab-js/ghostmaxxing/main.js"></script>
+  <script type="module" src="/lab-js/saved-faces/link.js"></script>
 </body>
 </html>

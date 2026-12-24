@@ -70,22 +70,21 @@ test('saves and matches two fixture faces and shows an empty frame with the real
    await page.goto('/lab.html');
    const save = page.getByRole('button', { name: 'Save', exact: true });
    const status = page.locator('#gm-state');
-   const count = page.locator('#dbCountBadge');
+   const count = page.locator('.tool-bar__faces');
    await expect(save).toBeEnabled({ timeout: 60000 });
    await save.click();
-   await expect(count).toHaveText('1', { timeout: 30000 });
+   await expect(count).toHaveText('1 face', { timeout: 30000 });
    await expect(status).toHaveText('Match · #0', { timeout: 20000 });
 
    await page.evaluate(() => window.seekWorkshopFixture(4));
    await expect(status).toHaveText('No match · #0', { timeout: 20000 });
    await save.click();
-   await expect(count).toHaveText('2', { timeout: 30000 });
+   await expect(count).toHaveText('2 faces', { timeout: 30000 });
    await expect(status).toHaveText('Match · #1', { timeout: 20000 });
 
    await page.evaluate(() => window.seekWorkshopFixture(7));
    await expect(page.locator('#readout')).toHaveAttribute('data-status', 'absent', { timeout: 20000 });
-   await page.getByRole('button', { name: 'Faces 2' }).click();
-   const faces = page.getByRole('dialog', { name: 'Saved faces' });
-   await expect(faces.getByAltText('Saved face #0')).toBeVisible();
-   await expect(faces.getByAltText('Saved face #1')).toBeVisible();
+   await page.goto('/saved-faces.html');
+   await expect(page.locator('[data-face="0"] img')).toBeVisible();
+   await expect(page.locator('[data-face="1"] img')).toBeVisible();
 });

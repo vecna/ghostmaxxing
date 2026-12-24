@@ -64,6 +64,14 @@
     "mainClass": "docs-main--guide"
   },
   {
+    "source": "saved-faces.body.html",
+    "output": "docs/guides/saved-faces.html",
+    "title": "Use Saved Faces",
+    "description": "Use one face in all the tools, name it, download its descriptor and delete it.",
+    "section": "tools",
+    "mainClass": "docs-main--guide"
+  },
+  {
     "source": "ghostyle-projector.body.html",
     "output": "docs/guides/ghostyle-projector.html",
     "title": "Use the Ghostyle Projector",

@@ -279,8 +279,9 @@ async function captureLab(context, run) {
       await page.locator('[data-overlay="2d"]').click();
       await runCameraBriefly(page, 1800);
       await run.capture(page, 'lab-05-3d-mesh', { page: route, purpose: 'The Lab camera with the 3D mesh enabled.' });
-      await page.locator('[data-open-panel="historyDrawer"]').click();
-      await run.capture(page, 'lab-08-saved-faces', { page: route, purpose: 'The shared local face archive.' });
+      await page.goto(new URL('saved-faces.html', page.url()).href);
+      await page.locator('.faces-card[data-face="0"]').waitFor();
+      await run.capture(page, 'lab-08-saved-faces', { page: 'saved-faces.html', purpose: 'Saved Faces with the face of the lab in use.' });
    } finally {
       await page.close();
    }
