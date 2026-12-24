@@ -3,7 +3,7 @@ import { DETECTOR_OPTIONS, MODEL_URLS } from '../config.js';
 import { MESH_POINT_COUNT } from '../ghostyle-format.mjs';
 import { createUvRenderer } from '../ghostyle3d-uv-renderer.js';
 import { paintLandmarks } from '../workshop/overlays.js';
-import { drawCameraLayers } from '../workshop/media.js';
+import { drawCameraPart } from '../workshop/media.js';
 
 /** URL of the canonical UV map of the MediaPipe face mesh. */
 export const UV_MAP_URL = new URL('../../data/face_canonical_uv.json', import.meta.url).href;
@@ -65,9 +65,17 @@ export function createPreview(layers, { atlas } = {}) {
 
       opacities,
 
-      /** Composites the camera, the Ghostyle, the diagnostics and the brush as the screen shows them. */
-      capture(video, canvas) {
-         drawCameraLayers(video, canvas, Object.values(layers), opacities());
+      /**
+       * Composites the camera and its layers as the screen shows them.
+       * @param {HTMLVideoElement} video Camera.
+       * @param {HTMLCanvasElement} canvas Target.
+       * @param {?object} part Part of the picture that the screen shows, or null for no picture.
+       * @param {boolean} [guide] Whether the Ghostyle is only a guide for real makeup. Then it is not in the result.
+       */
+      capture(video, canvas, part, guide = false) {
+         const visible = opacities();
+         if (guide) visible[Object.keys(layers).indexOf('uv')] = 0;
+         drawCameraPart(video, canvas, Object.values(layers), visible, part);
       },
    };
 }

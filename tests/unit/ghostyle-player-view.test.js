@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { REACH_PX, createPointer, facingVertices, nearestVertex } from '../../lab-js/ghostyle-player/pointer.js';
-import { MAX_ZOOM, WHOLE, createView, moveBy, zoomAt } from '../../lab-js/ghostyle-player/view.js';
+import { MAX_ZOOM, WHOLE, createView, moveBy, visiblePart, zoomAt } from '../../lab-js/ghostyle-player/view.js';
 
 const ATLAS = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../data/face_canonical_uv.json'), 'utf8'));
 /** Landmarks of a face that looks at the camera and fills the frame. */
@@ -42,6 +42,20 @@ describe('zoom of the Ghostyle Editor', () => {
       expect(zoomAt(near, 0.1, at)).toEqual(WHOLE);
       expect(moveBy(near, 9, -9)).toEqual({ scale: 4, x: 0, y: -3 });
       expect(moveBy(WHOLE, 0.2, 0.2)).toEqual(WHOLE);
+   });
+
+   it('tells which part of the camera picture the frame shows', () => {
+      // A frame that is taller than the picture: empty bands of 100 pixels at the top and at the bottom.
+      const frame = { width: 400, height: 425 };
+      const camera = { width: 1280, height: 720 };
+      expect(visiblePart(WHOLE, frame, camera)).toEqual({ x: 0, y: 0, width: 1280, height: 720 });
+      const centre = { x: 0.5, y: 0.5 };
+      expect(visiblePart(zoomAt(WHOLE, 4, centre), frame, camera)).toEqual({ x: 480, y: 190, width: 320, height: 340 });
+      // The picture becomes higher than the frame at 1.89: before that, all its height is visible.
+      expect(visiblePart(zoomAt(WHOLE, 1.6, centre), frame, camera)).toEqual({ x: 240, y: 0, width: 800, height: 720 });
+      const corner = visiblePart(zoomAt(WHOLE, 4, { x: 1, y: 1 }), frame, camera);
+      expect(corner).toEqual({ x: 960, y: 720 - 20, width: 320, height: 20 });
+      expect(visiblePart(zoomAt(WHOLE, 8, { x: 0, y: 0 }), frame, camera)).toBeNull();
    });
 
    it('zooms with the wheel and the buttons, and moves the enlarged picture with a drag that is not a click', () => {

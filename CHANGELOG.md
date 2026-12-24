@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Ghostyle Editor: a recorded video and a copied image have only the part of
+  the camera picture that is in the frame. Before, with a zoom they had all of
+  it, also the parts that the person did not see.
+- Ghostyle Editor: after **Start reading**, the video has the face check in the
+  top right corner, with the distance and the result in words. Without a
+  reading the video has no result, and a message tells it. In Makeup mode the
+  video does not have the Ghostyle, because the reading is the real face.
+  `lab-js/face-check-canvas.mjs` draws the mark.
 - About: a new section describes the Confidential Disclosure node of NINA. It
   has the band of the homepage on a cream ground. The style of the band moved
   from `styles/index.css` to `styles/editorial.css`, because About does not

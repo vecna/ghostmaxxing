@@ -176,6 +176,58 @@ export function drawCameraLayers(video, canvas, layers, opacities) {
 }
 
 /**
+ * A part of the camera picture, in camera pixels of the mirrored picture.
+ * @typedef {{x: number, y: number, width: number, height: number}} PicturePart
+ */
+
+/**
+ * Dimensions of an image of a part of the picture: as large as the camera
+ * allows, with even numbers, because the H.264 encoder needs them.
+ * @param {PicturePart} part Part of the picture.
+ * @param {HTMLVideoElement} video Source camera.
+ * @returns {{width: number, height: number}} Dimensions in pixels.
+ */
+export function partSize(part, { videoWidth, videoHeight }) {
+   const scale = Math.min(videoWidth / part.width, videoHeight / part.height);
+   const even = value => Math.max(2, 2 * Math.round(value * scale / 2));
+   return { width: even(part.width), height: even(part.height) };
+}
+
+/**
+ * Composites only a part of the picture, enlarged to fill the target. The rest
+ * of the target has the colour of the tools. Nothing outside the part is drawn.
+ * @param {HTMLVideoElement} video Source camera.
+ * @param {HTMLCanvasElement} canvas Target.
+ * @param {HTMLCanvasElement[]} layers Canvas layers ordered from back to front.
+ * @param {number[]} opacities Visible opacity for each layer.
+ * @param {?PicturePart} part Part of the picture, or null for no picture.
+ * @param {{width: number, height: number}} [size] Dimensions of the picture, at the top left of the target.
+ * @returns {void}
+ */
+export function drawCameraPart(video, canvas, layers, opacities, part, { width, height } = canvas) {
+   const context = canvas.getContext('2d');
+   context.save();
+   context.fillStyle = '#061f1a';
+   context.fillRect(0, 0, width, height);
+   if (part) {
+      const scale = Math.min(width / part.width, height / part.height);
+      // `partSize` rounds the dimensions: a band of one pixel is not a band, so the picture fills it.
+      const fill = (size, length) => (size - length * scale <= 1 ? size / length : scale);
+      const scaleX = fill(width, part.width);
+      const scaleY = fill(height, part.height);
+      const left = (width - part.width * scaleX) / 2;
+      const top = (height - part.height * scaleY) / 2;
+      context.beginPath();
+      context.rect(left, top, part.width * scaleX, part.height * scaleY);
+      context.clip();
+      context.translate(left - part.x * scaleX, top - part.y * scaleY);
+      context.scale(scaleX, scaleY);
+      drawCameraLayers(video, canvas, layers, opacities);
+   }
+   context.restore();
+}
+
+/**
  * Delivers a local file through the clipboard, sharing or download. A PNG
  * promise can be passed directly so the clipboard write starts during the click.
  * @param {Blob|Promise<Blob>} blob File data, possibly still encoding.

@@ -4,9 +4,11 @@
  * Zoom of the camera picture in the Editor, for work on a small part of the
  * face. The wheel and a pinch zoom at the pointer. A drag moves the enlarged
  * picture. The zoom is a CSS transform of the element that contains the camera
- * and its layers: the pixels of the layers do not change, so the reading, an
- * image and a video always have the whole picture.
+ * and its layers: the pixels of the layers do not change, so the reading
+ * always uses the whole picture. An image and a video have only the part that
+ * the frame shows.
  */
+import { containedFrame } from './brush.js';
 
 export const MAX_ZOOM = 8;
 /** Zoom of one press of a button. */
@@ -56,13 +58,32 @@ export function moveBy(view, dx, dy) {
 }
 
 /**
+ * Finds the part of the camera picture that the frame shows.
+ * @param {View} view Zoom and place of the picture.
+ * @param {{width: number, height: number}} frame Dimensions of the frame on the screen.
+ * @param {{width: number, height: number}} camera Dimensions of the camera image. All of it is in the frame without a zoom.
+ * @returns {?import('../workshop/media.js').PicturePart} The part, or null if the picture is outside the frame.
+ */
+export function visiblePart({ scale, x, y }, frame, camera) {
+   const picture = containedFrame({ left: 0, top: 0, ...frame }, camera.width, camera.height);
+   /** Start and length on one axis. A place on the screen is `move * size + scale * (margin + pixel * picture.scale)`. */
+   const visible = (move, size, margin, length) => {
+      const [start, end] = [0, size].map(place => Math.min(length, Math.max(0, ((place - move * size) / scale - margin) / picture.scale)));
+      return [start, end - start];
+   };
+   const [left, width] = visible(x, frame.width, picture.left, camera.width);
+   const [top, height] = visible(y, frame.height, picture.top, camera.height);
+   return width >= 1 && height >= 1 ? { x: left, y: top, width, height } : null;
+}
+
+/**
  * Adds the zoom to the camera picture.
  * @param {HTMLElement} picture Element with the camera and its layers. It fills its parent, the frame.
  * @param {object} options Callbacks.
  * @param {function(): boolean} options.drawing Tells if a drag draws. Then only Shift and a drag move the picture.
  * @param {function(): void} options.interrupt Called when a second finger starts a pinch.
  * @param {function(View): void} options.changed Called with each new view.
- * @returns {{zoomBy: function(number): void, reset: function(): void, scale: number}} Operations.
+ * @returns {{zoomBy: function(number): void, reset: function(): void, part: function(HTMLVideoElement): ?object, scale: number}} Operations.
  */
 export function createView(picture, { drawing, interrupt, changed }) {
    const frame = picture.parentElement;
@@ -164,6 +185,11 @@ export function createView(picture, { drawing, interrupt, changed }) {
       zoomBy: steps => show(zoomAt(view, view.scale * STEP ** steps, { x: 0.5, y: 0.5 })),
       /** Shows the whole picture. */
       reset: () => show(WHOLE),
+      /** The part of the camera picture that the frame shows now, or null. */
+      part({ videoWidth, videoHeight }) {
+         const { width, height } = frame.getBoundingClientRect();
+         return visiblePart(view, { width, height }, { width: videoWidth, height: videoHeight });
+      },
       get scale() { return view.scale; },
    };
 }

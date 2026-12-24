@@ -609,6 +609,18 @@ msgstr ""
 msgid "Point {n}. The browser did not copy the number."
 msgstr ""
 
+#. key: player_out_of_frame
+#. it: L’immagine della camera è fuori dal riquadro. Seleziona la percentuale per mostrarla tutta.
+#: lab-js/i18n.js
+msgid "The camera picture is outside the frame. Select the percentage to show all of it."
+msgstr ""
+
+#. key: player_clip_no_reading
+#. it: Clip pronta, senza il risultato del riconoscimento. Per mostrarlo, seleziona “Avvia la lettura” prima di registrare.
+#: lab-js/i18n.js
+msgid "Clip ready, without a recognition result. To show the result, select Start reading before you record."
+msgstr ""
+
 #. key: player_color
 #. it: Colore del pennello
 #: lab-js/i18n.js

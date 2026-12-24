@@ -631,6 +631,116 @@ test.describe('help for makeup', () => {
       // The reading stays in the page.
       expect(requests.filter(request => !request.startsWith('GET '))).toEqual([]);
    });
+
+   test('puts the result of the reading in the video, only when there is one', async ({ page }) => {
+      await mockModels(page);
+      await mockCatalog(page);
+      await page.setViewportSize({ width: 1280, height: 820 });
+      await page.goto('/ghostyle-player.html');
+      await expect.poll(() => cheek(page)).toEqual([255, 0, 0, 255]);
+      const reading = page.locator('#gx-reading');
+      const [width, height] = await page.locator('#video').evaluate(video => [video.videoWidth, video.videoHeight]);
+      // The mark is in the top right corner. One square has 1/18 of the height, and the circle is at its right.
+      const side = Math.max(10, Math.round(height / 18));
+      const at = (fromRight, fromTop) => [1 - fromRight * side / width, fromTop * side / height];
+      // The top of the circle, over the number. The first square. The second square. The cheek.
+      const places = [at(2.07, 1.35), at(4.6, 1.1), at(4.6, 2.75), [FACE.offset + FACE.scale * (1 - CHEEK[0]), FACE.offset + FACE.scale * (1 - CHEEK[1])]];
+      const notice = page.locator('#player-status');
+      const colour = name => page.evaluate(name => {
+         const context = document.createElement('canvas').getContext('2d');
+         context.fillStyle = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+         context.fillRect(0, 0, 1, 1);
+         return [...context.getImageData(0, 0, 1, 1).data].slice(0, 3);
+      }, name);
+      const red = await colour('--gm-tool-red');
+      const green = await colour('--gm-tool-green');
+      const cream = await colour('--gm-cream');
+
+      const messages = [];
+      await page.exposeFunction('gxNotice', text => messages.push(text));
+      await notice.evaluate(element => new MutationObserver(() => window.gxNotice(element.textContent)).observe(element, { childList: true }));
+      const without = await recordedPicture(page, places);
+      expect(near(without.colours[0], red)).toBe(false);
+      expect(messages).toContain('Clip ready, without a recognition result. To show the result, select Start reading before you record.');
+
+      await page.locator('#player-measure').click();
+      await expect(reading).toHaveAttribute('data-status', 'matched', { timeout: 15000 });
+      const matched = await recordedPicture(page, places);
+      expect(near(matched.colours[0], red), String(matched.colours[0])).toBe(true);
+      expect(near(matched.colours[1], cream), String(matched.colours[1])).toBe(true);
+      expect(near(matched.colours[2], cream)).toBe(false);
+      expect(near(matched.colours[3], RED)).toBe(true);
+      expect(messages).toContain('Clip ready');
+
+      await page.evaluate(() => { window.gxComposite = 0.9; });
+      await expect(reading).toHaveAttribute('data-status', 'far');
+      const far = await recordedPicture(page, places);
+      expect(near(far.colours[0], green), String(far.colours[0])).toBe(true);
+
+      // In makeup mode the reading is the real face: the video does not have the guide.
+      await page.locator('#player-makeup').click();
+      await expect(reading).toHaveAttribute('data-status', 'matched');
+      const makeup = await recordedPicture(page, places);
+      expect(near(makeup.colours[0], red)).toBe(true);
+      expect(makeup.colours[3][0] - makeup.colours[3][1]).toBeLessThan(100);
+   });
+});
+
+/** Records a video, opens it and reads the colours of its last picture at some places, from 0 to 1. Then discards it. */
+async function recordedPicture(page, places) {
+   await page.getByRole('button', { name: 'Record 2s' }).click();
+   await page.getByRole('button', { name: 'Upload video' }).click({ timeout: 10000 });
+   const dialog = page.getByRole('dialog', { name: 'Upload video' });
+   const picture = await dialog.locator('video').evaluate(async (video, places) => {
+      video.muted = true;
+      await video.play();
+      await new Promise(resolve => { video.onended = resolve; });
+      const canvas = document.createElement('canvas');
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      const context = canvas.getContext('2d');
+      context.drawImage(video, 0, 0);
+      return {
+         width: canvas.width,
+         height: canvas.height,
+         colours: places.map(([x, y]) => [...context.getImageData(Math.round(x * (canvas.width - 1)), Math.round(y * (canvas.height - 1)), 1, 1).data].slice(0, 3)),
+      };
+   }, places);
+   await page.keyboard.press('Escape');
+   await page.getByRole('button', { name: 'Discard video' }).click();
+   return picture;
+}
+/** Tells if a colour of a compressed video is near the correct one. */
+const near = (colour, correct) => Math.max(...colour.map((value, i) => Math.abs(value - correct[i]))) < 40;
+const RED = [255, 0, 0];
+const CORNERS = [[0.01, 0.01], [0.99, 0.01], [0.01, 0.99], [0.99, 0.99]];
+
+test('puts only the part in the frame in the video and in the image', async ({ page }) => {
+   await mockCatalog(page);
+   await captureClipboardImages(page);
+   await page.setViewportSize({ width: 1280, height: 820 });
+   await page.goto('/ghostyle-player.html');
+   await expect.poll(() => cheek(page)).toEqual([255, 0, 0, 255]);
+   const camera = await page.locator('#video').evaluate(video => [video.videoWidth, video.videoHeight]);
+   const notice = page.locator('#player-status');
+   const whole = await recordedPicture(page, CORNERS);
+   expect([whole.width, whole.height]).toEqual(camera);
+   for (const colour of whole.colours) expect(near(colour, RED)).toBe(false);
+
+   // The forehead fills the frame: all that the video has is the red paint.
+   const forehead = await onScreen(page, [0.5, 0.78]);
+   await page.mouse.move(Math.round(forehead.x), Math.round(forehead.y));
+   for (let i = 0; i < 9; i += 1) await page.mouse.wheel(0, -100);
+   await expect(page.locator('#zoom-reset')).toHaveText('605%');
+   const zoomed = await recordedPicture(page, [...CORNERS, [0.5, 0.5]]);
+   for (const colour of zoomed.colours) expect(near(colour, RED), String(colour)).toBe(true);
+   const frame = await page.locator('.player-camera').boundingBox();
+   expect(zoomed.width / zoomed.height).toBeCloseTo(frame.width / frame.height, 1);
+
+   await page.getByRole('button', { name: 'Copy image' }).click();
+   await expect(notice).toHaveText('Image copied');
+   const [r, g] = await page.evaluate(() => window.copiedImages[0].framePixel);
+   expect(r - g).toBeGreaterThan(120);
 });
 
 /** Screen position of a UV position of the mocked face. The camera image is mirrored. */

@@ -1,5 +1,5 @@
 /** @module workshop/snapshot */
-import { deliverMedia, drawCameraLayers } from './media.js';
+import { deliverMedia, drawCameraPart, partSize } from './media.js';
 
 const CREDIT = 'Ghostmaxxing · https://ghostmaxxing.vecna.eu/';
 
@@ -10,18 +10,19 @@ const CREDIT = 'Ghostmaxxing · https://ghostmaxxing.vecna.eu/';
  * @param {HTMLCanvasElement[]} layers Visible layers in compositing order.
  * @param {string} [detail] Available match or Ghostyle information.
  * @param {number[]} [opacities] Optional visible opacity for each layer.
+ * @param {import('./media.js').PicturePart} [part] Part of the picture to copy. The default is the whole picture.
  * @returns {Promise<'copied'|'shared'|'downloaded'|'cancelled'>} Delivery outcome.
  */
-export function copySnapshot(video, layers, detail, opacities) {
+export function copySnapshot(video, layers, detail, opacities, part = { x: 0, y: 0, width: video.videoWidth, height: video.videoHeight }) {
    const lines = detail ? [CREDIT, detail] : [CREDIT];
-   const { videoWidth: width, videoHeight: height } = video;
+   const { width, height } = partSize(part, video);
    const fontSize = Math.max(12, Math.min(28, Math.round(width / 42)));
    const margin = Math.round(fontSize * 0.8);
    const lineHeight = Math.round(fontSize * 1.45);
    const canvas = document.createElement('canvas');
    canvas.width = width;
    canvas.height = height + margin * 2 + lineHeight * lines.length;
-   drawCameraLayers(video, canvas, layers, opacities);
+   drawCameraPart(video, canvas, layers, opacities, part, { width, height });
 
    const context = canvas.getContext('2d');
    context.fillStyle = '#061f1a';

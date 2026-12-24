@@ -13,9 +13,10 @@ import { initI18n, t } from '../i18n.js';
 import { initUploadConsentFlow } from '../upload-consent.js';
 import { createGhostyleApi } from '../ghostmaxxing/api.js';
 import { publishGhostyle } from '../ghostmaxxing/publish.js';
+import { drawFaceCheck } from '../face-check-canvas.mjs';
 import { hasPaint, parseGhostyle, stringifyGhostyle, validateGhostyle } from '../ghostyle-format.mjs';
 import { readableGhostyleId } from '../ghostyle-id.mjs';
-import { loadFaceMesh, openCamera, recordClip } from '../workshop/media.js';
+import { loadFaceMesh, openCamera, partSize, recordClip } from '../workshop/media.js';
 import { copySnapshot } from '../workshop/snapshot.js';
 import { createAssist } from './assist.js';
 import { createBrush } from './brush.js';
@@ -70,6 +71,8 @@ export function initGhostylePlayer(logger = console) {
    const brushActions = [byId('brush-undo'), byId('brush-clear'), byId('brush-bake')];
    const events = new EventTarget();
    const api = createGhostyleApi();
+   /** Reads a custom property of the page. */
+   const token = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
    /** Reads the CSS colours of a Ghostyle. */
    const paint = document.createElement('canvas').getContext('2d');
    /** Ghostyles by id. `own` marks one that is not in the list of the site, `sent` one that waits for a review. */
@@ -450,7 +453,7 @@ export function initGhostylePlayer(logger = console) {
       brush.update(meshPoints);
       if (brush.version !== renderedBrush) renderEffects();
       pointer.update();
-      if (recordingCanvas && video.readyState >= 2) preview.capture(video, recordingCanvas);
+      if (recordingCanvas && video.readyState >= 2) drawClip(recordingCanvas);
       animation = requestAnimationFrame(animate);
    }
 
@@ -485,24 +488,42 @@ export function initGhostylePlayer(logger = console) {
       }
    }
 
+   /** The part of the camera picture that the person sees. Without one, a message tells how to see it. */
+   function seenPart() {
+      const part = view.part(video);
+      if (!part) notice(t('player_out_of_frame'));
+      return part;
+   }
+
+   /**
+    * Draws one picture of the video: what the frame shows now, so nothing that
+    * the zoom hides, and the result of the reading. In makeup mode the reading
+    * is the real face, so the Ghostyle is not in the video.
+    */
+   function drawClip(canvas) {
+      const state = assist.state();
+      preview.capture(video, canvas, view.part(video), state.makeup);
+      if (state.reading === 'on') drawFaceCheck(canvas.getContext('2d'), state, byId('gx-reading-state').textContent, token);
+   }
+
    /** Queues a two-second recording of the composited camera for copy and review. */
    async function record() {
       if (!stream || recordingCanvas || video.readyState < 2) return;
+      const part = seenPart();
+      if (!part) return;
       setHold(false);
-      const canvas = document.createElement('canvas');
-      canvas.width = video.videoWidth;
-      canvas.height = video.videoHeight;
+      const canvas = Object.assign(document.createElement('canvas'), partSize(part, video));
       let capture;
       recordButton.disabled = true;
       recordButton.dataset.recording = '';
       const ghostyleId = active?.id ?? null;
       try {
-         preview.capture(video, canvas);
+         drawClip(canvas);
          capture = canvas.captureStream(24);
          recordingCanvas = canvas;
          const clip = { ...await recordClip(capture, { durationMs: CAPTURE_MS }), ghostyleId };
          events.dispatchEvent(new CustomEvent('clipRecorded', { detail: clip }));
-         notice(t('lab_clip_ready'));
+         notice(t(assist.state().reading === 'on' ? 'lab_clip_ready' : 'player_clip_no_reading'));
       } catch (error) {
          logger.warn('Ghostyle Editor recording failed', error);
          notice(t('lab_clip_error'));
@@ -517,10 +538,12 @@ export function initGhostylePlayer(logger = console) {
    /** Copies the current camera preview with the selected Ghostyle name, if rendered. */
    async function copy() {
       if (!stream || video.readyState < 2) return;
+      const part = seenPart();
+      if (!part) return;
       try {
          const name = active && !active.faulted ? active.ghostyle.id : null;
          const detail = name ? t('player_snapshot_ghostyle', { name }) : '';
-         const outcome = await copySnapshot(video, Object.values(layers), detail, preview.opacities());
+         const outcome = await copySnapshot(video, Object.values(layers), detail, preview.opacities(), part);
          if (outcome !== 'cancelled') notice(t('lab_snapshot_' + outcome));
       } catch (error) {
          logger.warn('Could not deliver Ghostyle Editor snapshot', error);

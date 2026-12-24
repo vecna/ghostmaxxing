@@ -99,6 +99,8 @@
 "player_point_hint"|""|"Clicca vicino a un punto per copiarne il numero."|"Click near a point to copy its number."|"Clique perto de um ponto para copiar o número dele."
 "player_point_copied"|""|"Punto {n}: numero copiato"|"Point {n}: number copied"|"Ponto {n}: número copiado"
 "player_point_not_copied"|""|"Punto {n}. Il browser non ha copiato il numero."|"Point {n}. The browser did not copy the number."|"Ponto {n}. O navegador não copiou o número."
+"player_out_of_frame"|""|"L’immagine della camera è fuori dal riquadro. Seleziona la percentuale per mostrarla tutta."|"The camera picture is outside the frame. Select the percentage to show all of it."|"A imagem da câmera está fora do quadro. Selecione a porcentagem para mostrar toda a imagem."
+"player_clip_no_reading"|""|"Clip pronta, senza il risultato del riconoscimento. Per mostrarlo, seleziona “Avvia la lettura” prima di registrare."|"Clip ready, without a recognition result. To show the result, select Start reading before you record."|"Clipe pronto, sem o resultado do reconhecimento. Para mostrá-lo, selecione “Iniciar leitura” antes de gravar."
 "player_color"|""|"Colore del pennello"|"Brush colour"|"Cor do pincel"
 "player_colours"|""|"Colori del Ghostyle"|"Ghostyle colours"|"Cores do Ghostyle"
 "player_colour_label"|""|"Colore {n}: {colour}"|"Colour {n}: {colour}"|"Cor {n}: {colour}"

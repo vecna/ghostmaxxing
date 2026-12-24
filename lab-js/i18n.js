@@ -524,6 +524,16 @@ export const messages = {
       it: "Punto {n}. Il browser non ha copiato il numero.",
       pt: "Ponto {n}. O navegador não copiou o número.",
    },
+   player_out_of_frame: {
+      en: "The camera picture is outside the frame. Select the percentage to show all of it.",
+      it: "L’immagine della camera è fuori dal riquadro. Seleziona la percentuale per mostrarla tutta.",
+      pt: "A imagem da câmera está fora do quadro. Selecione a porcentagem para mostrar toda a imagem.",
+   },
+   player_clip_no_reading: {
+      en: "Clip ready, without a recognition result. To show the result, select Start reading before you record.",
+      it: "Clip pronta, senza il risultato del riconoscimento. Per mostrarlo, seleziona “Avvia la lettura” prima di registrare.",
+      pt: "Clipe pronto, sem o resultado do reconhecimento. Para mostrá-lo, selecione “Iniciar leitura” antes de gravar.",
+   },
    player_color: {
       en: "Brush colour",
       it: "Colore del pennello",

@@ -1,3 +1,4 @@
+import { createCanvas } from '@napi-rs/canvas';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
    APPROXIMATE_DETECTOR_OPTIONS,
@@ -12,9 +13,11 @@ import {
    createFaceDetector,
    deliverMedia,
    drawCameraLayers,
+   drawCameraPart,
    freezeFrame,
    loadFaceMesh,
    openCamera,
+   partSize,
    recordClip,
 } from '../../lab-js/workshop/media.js';
 
@@ -287,6 +290,61 @@ describe('workshop composite', () => {
       ]);
       expect(ctx.save.mock.invocationCallOrder[0]).toBeLessThan(ctx.translate.mock.invocationCallOrder[0]);
       expect(ctx.restore.mock.invocationCallOrder[0]).toBeGreaterThan(ctx.drawImage.mock.invocationCallOrder.at(-1));
+   });
+});
+
+describe('a part of the camera picture', () => {
+   const ground = [6, 31, 26];
+   /** A camera of 80 x 40 pixels: red at the left, with a blue corner of 10 x 10 at the bottom right. */
+   function camera() {
+      const image = createCanvas(80, 40);
+      const ctx = image.getContext('2d');
+      ctx.fillStyle = '#ff0000';
+      ctx.fillRect(0, 0, 80, 40);
+      ctx.fillStyle = '#0000ff';
+      ctx.fillRect(70, 30, 10, 10);
+      return Object.assign(image, { videoWidth: 80, videoHeight: 40 });
+   }
+   /** The different colours of a canvas. */
+   function colours(canvas) {
+      const { data } = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height);
+      const found = new Set();
+      for (let i = 0; i < data.length; i += 4) found.add([...data.slice(i, i + 3)].join());
+      return [...found].sort();
+   }
+
+   it('has the largest even dimensions that the camera allows', () => {
+      const video = { videoWidth: 1280, videoHeight: 720 };
+      expect(partSize({ x: 0, y: 0, width: 1280, height: 720 }, video)).toEqual({ width: 1280, height: 720 });
+      expect(partSize({ x: 9, y: 9, width: 160, height: 133 }, video)).toEqual({ width: 866, height: 720 });
+      expect(partSize({ x: 0, y: 700, width: 320, height: 20 }, video)).toEqual({ width: 1280, height: 80 });
+   });
+
+   it('has nothing from outside the part, also in the bands around it', () => {
+      const video = camera();
+      const layer = Object.assign(createCanvas(80, 40), { hidden: false });
+      layer.getContext('2d').fillRect(40, 0, 10, 10);
+      // The picture is mirrored: the blue corner is at the bottom left. The scale mixes pixels at the edge of the corner.
+      const part = { x: 0, y: 32, width: 8, height: 8 };
+      const target = createCanvas(40, 40);
+      drawCameraPart(video, target, [layer], [1], part);
+      expect(colours(target)).toEqual(['0,0,255']);
+      drawCameraPart(video, target, [layer], [1], { x: 12, y: 24, width: 8, height: 16 });
+      expect(colours(target)).toEqual(['255,0,0', ground.join()]);
+      expect([...target.getContext('2d').getImageData(5, 20, 1, 1).data.slice(0, 3)]).toEqual(ground);
+      expect([...target.getContext('2d').getImageData(20, 20, 1, 1).data.slice(0, 3)]).toEqual([255, 0, 0]);
+      const odd = createCanvas(partSize({ width: 7, height: 8 }, video).width, 40);
+      drawCameraPart(video, odd, [layer], [1], { x: 0, y: 32, width: 7, height: 8 });
+      expect([odd.width, colours(odd)]).toEqual([36, ['0,0,255']]);
+      drawCameraPart(video, target, [layer], [1], null);
+      expect(colours(target)).toEqual([ground.join()]);
+   });
+
+   it('leaves the space below the picture free for a caption', () => {
+      const target = createCanvas(80, 50);
+      drawCameraPart(camera(), target, [], [], { x: 0, y: 0, width: 80, height: 40 }, { width: 80, height: 40 });
+      expect(target.getContext('2d').getImageData(40, 45, 1, 1).data[3]).toBe(0);
+      expect([...target.getContext('2d').getImageData(5, 35, 1, 1).data.slice(0, 3)]).toEqual([0, 0, 255]);
    });
 });
 
