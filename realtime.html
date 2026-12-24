@@ -35,6 +35,7 @@
       <i id="status-swatch" data-quality="neutral" aria-hidden="true"></i>
       <span id="status-text">Loading models…</span>
     </div>
+    <a class="tool-bar__faces" href="/saved-faces.html" target="ghostmaxxing-saved-faces" data-faces="one"><b>0</b> <small>faces</small></a>
   </header>
 
   <main id="ui-layer" aria-label="Makeup Inspector">
@@ -120,6 +121,7 @@
         <p class="capture-hint" id="capture-hint">Capture a reference of your bare face before you start.</p>
         <p class="capture-meta" id="capture-progress-detail" aria-live="polite" hidden></p>
         <button id="btn-baseline-start" class="stage-btn" type="button">Set baseline</button>
+        <p id="capture-storage" class="capture-storage">Data only saved locally, deleted automatically in 24 hours.</p>
       </div>
 
       <div id="photo-viewer" class="viewer-overlay" role="dialog" aria-modal="true" aria-label="Saved capture" hidden>
@@ -224,6 +226,7 @@
 
   <script src="/lab-js/vendor/face-api.js"></script>
   <script type="module" src="/lab-js/realtime/realtime.js"></script>
+  <script type="module" src="/lab-js/saved-faces/link.js"></script>
 </body>
 
 </html>

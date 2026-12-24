@@ -16,6 +16,8 @@
  */
 
 import { createFaceArchive } from '../face-archive.js';
+import { saveReading } from '../saved-faces/save.js';
+import { toolName } from '../saved-faces/text.js';
 
 const SETTINGS_KEY = 'gstmxx.realtime.settings';
 const BASELINE_FORMAT = 1;
@@ -67,43 +69,66 @@ export function saveSettings(settings) {
 }
 
 /**
- * Restores the active camera baseline and validates the Realtime calibration.
- * @param {object} [archive] Shared archive, injectable for tests.
- * @returns {object|null} Valid camera baseline including its descriptor.
+ * Checks the calibration that the Inspector saved with a face.
+ * @param {object} [calibration] `realtime` of a saved face.
+ * @returns {boolean} True when it has the camera conditions and the pose guide.
  */
-export function loadBaseline(archive = createFaceArchive()) {
-  const { activeRealtimeId, faces } = archive.read();
-  const face = faces.find(record => record.id === activeRealtimeId);
-  const calibration = face?.realtime;
-  if (calibration?.format !== BASELINE_FORMAT || calibration.sourceKind !== 'camera') return null;
+function isCalibrated(calibration) {
+  if (calibration?.format !== BASELINE_FORMAT || calibration.sourceKind !== 'camera') return false;
   const { capturedAt, noiseFloor, conditions, guide } = calibration;
-  if (!Number.isFinite(capturedAt) || !Number.isFinite(noiseFloor)) return null;
-  if (!conditions || CONDITION_KEYS.some(key => !Number.isFinite(conditions[key]))) return null;
-  if (
-    !Number.isFinite(guide?.aspectRatio) ||
-    !guide.box ||
-    ['x', 'y', 'width', 'height'].some(key => !Number.isFinite(guide.box[key])) ||
-    !Array.isArray(guide.landmarks) ||
-    guide.landmarks.length !== 68 ||
-    guide.landmarks.some(point => !Number.isFinite(point?.x) || !Number.isFinite(point?.y))
-  ) return null;
-  return { ...calibration, descriptor: face.descriptor, archiveId: face.id };
+  if (!Number.isFinite(capturedAt) || !Number.isFinite(noiseFloor)) return false;
+  if (!conditions || CONDITION_KEYS.some(key => !Number.isFinite(conditions[key]))) return false;
+  return Number.isFinite(guide?.aspectRatio)
+    && Boolean(guide.box)
+    && ['x', 'y', 'width', 'height'].every(key => Number.isFinite(guide.box[key]))
+    && Array.isArray(guide.landmarks)
+    && guide.landmarks.length === 68
+    && guide.landmarks.every(point => Number.isFinite(point?.x) && Number.isFinite(point?.y));
 }
 
 /**
- * Saves a camera baseline as a numbered face shared with Lab.
+ * Makes a baseline from the face in use.
+ *
+ * A face that the Inspector saved has its calibration: the camera conditions
+ * and the pose guide. A face from another tool does not. The Inspector then
+ * measures the distance, but it cannot exclude a frame because its pose or its
+ * light is different from the baseline.
+ * @param {object} [archive] Shared archive, injectable for tests.
+ * @returns {object|null} Baseline with its descriptor, or null when no face is in use.
+ */
+export function loadBaseline(archive = createFaceArchive()) {
+  const face = archive.active();
+  if (!face) return null;
+  if (isCalibrated(face.realtime)) {
+    return { ...face.realtime, descriptor: face.descriptor, archiveId: face.id };
+  }
+  const capturedAt = Date.parse(face.savedAt);
+  return {
+    descriptor: face.descriptor,
+    archiveId: face.id,
+    tool: toolName(face),
+    capturedAt: Number.isFinite(capturedAt) ? capturedAt : Date.now(),
+    noiseFloor: Number.isFinite(face.source?.spread) ? face.source.spread : null,
+    conditions: null,
+    guide: null,
+  };
+}
+
+/**
+ * Saves a camera baseline as a face in use, shared with the other tools.
  * @param {object} baseline Camera descriptor and calibration.
  * @param {object} [archive] Shared archive, injectable for tests.
  * @returns {Promise<object|null>} The saved face, or null for session-only references.
  */
 export async function saveBaseline(baseline, archive = createFaceArchive()) {
-  const { descriptor, capturedAt, sourceKind, thumbnail, noiseFloor, conditions, guide } = baseline;
+  const { capturedAt, sourceKind, thumbnail, images, noiseFloor, conditions, guide } = baseline;
   if (sourceKind !== 'camera') return null;
   try {
-    return await archive.save({
-      descriptor,
-      savedAt: new Date(capturedAt).toISOString(),
+    return await saveReading(archive, {
+      tool: 'makeup-inspector',
+      reading: baseline,
       thumbnail,
+      images,
       realtime: { format: BASELINE_FORMAT, sourceKind, capturedAt, noiseFloor, conditions, guide },
     });
   } catch (error) {
@@ -113,16 +138,15 @@ export async function saveBaseline(baseline, archive = createFaceArchive()) {
 }
 
 /**
- * Detaches the active camera baseline, deleting its face on explicit reset.
- * @param {object} [options] Session reference and storage.
- * @param {?number} [options.id] ID used by this session.
- * @param {boolean} [options.removeFace=false] True when the user confirms Reset baseline.
- * @param {object} [options.archive] Shared archive, injectable for tests.
+ * Deletes the face of a baseline, after the person confirms Reset baseline.
+ * @param {?number} id Number of the face, or null for a baseline that is not saved.
+ * @param {object} [archive] Shared archive, injectable for tests.
  * @returns {Promise<void>}
  */
-export async function clearBaseline({ id, removeFace = false, archive = createFaceArchive() } = {}) {
+export async function clearBaseline(id, archive = createFaceArchive()) {
+  if (id === null) return;
   try {
-    await archive.clearRealtime({ id, removeFace });
+    await archive.remove(id);
   } catch (error) {
     console.warn('Could not clear the Realtime baseline', error);
   }

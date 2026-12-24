@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="canonical" href="https://ghostmaxxing.vecna.eu/saved-faces.html">
+  <title>Saved Faces — Ghostmaxxing</title>
+  <meta name="description" content="See, name, download and delete the faces that the Ghostmaxxing tools saved in this browser.">
+  <meta name="robots" content="noindex">
+  <link rel="icon" type="image/svg+xml" href="/images/logo/mark-favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/logo/favicon-32.png">
+  <link rel="apple-touch-icon" href="/images/logo/favicon-180.png">
+  <link rel="stylesheet" href="/styles/styles.css">
+  <link rel="stylesheet" href="/styles/saved-faces.css">
+</head>
+<body class="faces-page">
+  <header class="tool-bar tool-bar--sticky">
+    <a class="tool-bar__home" href="/" aria-label="Home" data-i18n-aria-label="lab_home">
+      <img src="/images/logo/mark-small-ondark.svg" width="22" height="22" alt="">
+    </a>
+    <h1 class="tool-bar__name">Saved Faces</h1>
+    <div class="tool-bar__state"><span id="faces-state" role="status"></span></div>
+  </header>
+
+  <main class="faces">
+    <div class="faces-storage">
+      <p id="faces-storage" class="faces-storage__text"></p>
+      <label><span data-i18n="faces_limit">Delete automatically after</span> <select id="faces-hours"></select></label>
+    </div>
+
+    <section class="faces-list" aria-labelledby="faces-hint">
+      <p id="faces-hint" data-i18n="faces_hint">Select a face to use it in the tools. Double-click the face in use to delete it.</p>
+      <a class="faces-guide" href="/docs/guides/saved-faces.html" target="_blank" rel="noopener" data-i18n="tool_guide">Read the guide ↗</a>
+      <div id="faces-grid" class="faces-grid" role="group" aria-label="Faces in this browser" data-i18n-aria-label="faces_list"></div>
+    </section>
+
+    <section id="faces-details" class="faces-details" aria-labelledby="faces-details-title" hidden>
+      <h2 id="faces-details-title"></h2>
+      <label class="faces-field"><span data-i18n="faces_name">Name</span> <input id="faces-name" type="text" maxlength="40" autocomplete="off"></label>
+      <dl id="faces-facts" class="faces-facts"></dl>
+      <label class="faces-check"><input id="faces-keep" type="checkbox"> <span data-i18n="faces_keep">Keep this face until I delete it</span></label>
+      <div class="faces-actions">
+        <button id="faces-download" type="button" title="The file has the descriptor of the face and its source. It has no image." data-i18n="faces_download" data-i18n-title="faces_download_title">Download .json</button>
+        <button id="faces-delete" class="faces-warn" type="button" data-i18n="faces_delete">Delete</button>
+      </div>
+    </section>
+
+    <section class="faces-rest">
+      <div id="faces-captures" hidden>
+        <h2 data-i18n="faces_captures">Captures of the Makeup Inspector</h2>
+        <p id="faces-captures-count"></p>
+        <button id="faces-captures-delete" class="faces-warn" type="button"></button>
+      </div>
+      <button id="faces-delete-all" class="faces-warn" type="button"></button>
+    </section>
+  </main>
+
+  <script type="module" src="/lab-js/saved-faces/main.js"></script>
+</body>
+</html>

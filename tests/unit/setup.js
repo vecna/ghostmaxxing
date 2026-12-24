@@ -46,12 +46,9 @@ document.body.innerHTML = `
   </div>
   <button id="copyMakeupBtn"></button>
   <div id="settingsDrawer" class="settings-drawer hidden"></div>
-  <div id="historyDrawer" class="settings-drawer hidden"></div>
-  <div id="historyEntries"></div>
   <button id="saveBtn"></button>
   <button id="analyzeBtn"></button>
   <button id="recordBtn"></button>
-  <span id="dbCountBadge"></span>
   <button id="clearDbBtn"></button>
   <button id="reloadPluginsBtn" style="display:none"></button>
   <button id="switchCameraBtn"></button>

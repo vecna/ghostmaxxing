@@ -14,7 +14,10 @@
  */
 
 import { MODEL_URLS, DETECTOR_OPTIONS } from '../config.js';
+import { createFaceArchive, onFaceArchiveChange } from '../face-archive.js';
 import { captureThumbnail } from '../face-thumbnails.js';
+import { createStartImages } from '../ghostmaxxing/images.js';
+import { storageText } from '../saved-faces/text.js';
 import { createGraph, formatDuration } from './realtime-graph.js';
 import {
   createQualityGate,
@@ -137,6 +140,7 @@ const els = {
   captureHint: document.getElementById('capture-hint'),
   captureProgressDetail: document.getElementById('capture-progress-detail'),
   btnBaselineStart: document.getElementById('btn-baseline-start'),
+  captureStorage: document.getElementById('capture-storage'),
   btnBaseline: document.getElementById('btn-baseline'),
   btnShutter: document.getElementById('btn-shutter'),
   btnDownloadAll: document.getElementById('btn-download-all'),
@@ -183,6 +187,10 @@ let measurementCollector = null;
 let spikeDetector = null;
 let frameBuffer = null;
 let baselineGuide = null;
+
+const archive = createFaceArchive();
+/** The camera frames that the baseline comes from. They are saved with the face. */
+const startImages = createStartImages();
 
 const statusDisplay = {
   key: '',
@@ -506,6 +514,11 @@ function setCalibrationVisible(visible) {
   if (els.calibrationUi) els.calibrationUi.hidden = !visible;
 }
 
+/** The noise floor of a baseline as text. A face from Lab or Transfer has none. */
+function noiseFloorText(baseline) {
+  return Number.isFinite(baseline?.noiseFloor) ? baseline.noiseFloor.toFixed(3) : '—';
+}
+
 /**
  * Reflects baseline presence across the controls that depend on it.
  *
@@ -520,9 +533,9 @@ function syncBaselineControls() {
   if (els.btnBaselineStart) els.btnBaselineStart.hidden = false;
 
   if (els.legendNoise) {
-    els.legendNoise.textContent = hasBaseline ? runtime.baseline.noiseFloor.toFixed(3) : '—';
+    els.legendNoise.textContent = noiseFloorText(runtime.baseline);
   }
-  if (graph) graph.setNoiseFloor(hasBaseline ? runtime.baseline.noiseFloor : null);
+  if (graph) graph.setNoiseFloor(runtime.baseline?.noiseFloor ?? null);
   syncSessionControls();
 }
 
@@ -556,7 +569,6 @@ async function startBaselineCapture() {
   if (!playing) return;
   runtime.appState = APP_STATES.CAPTURING;
   runtime.baselineEpoch += 1;
-  const archiveId = runtime.baseline?.archiveId ?? null;
   runtime.baseline = null;
   runtime.distanceBuffer = [];
   runtime.comparisonExcluded = false;
@@ -564,7 +576,7 @@ async function startBaselineCapture() {
   runtime.lastMeasurement = null;
   runtime.hasValidDescriptorView = false;
   setSessionPhase(SESSION_PHASES.IDLE);
-  void clearBaseline({ id: archiveId });
+  startImages.clear();
 
   setTrackingState(APP_STATES.CAPTURING);
   setDistanceValue(0);
@@ -646,7 +658,9 @@ function adoptBaseline(baseline, restored = false) {
 
   if (restored) {
     const age = formatDuration(Date.now() - baseline.capturedAt);
-    setStatus(`Baseline restored, captured ${age} ago. Noise floor ${baseline.noiseFloor.toFixed(3)}.`);
+    setStatus(baseline.guide
+      ? `Baseline restored, captured ${age} ago. Noise floor ${noiseFloorText(baseline)}.`
+      : `Face #${baseline.archiveId} from ${baseline.tool || 'another tool'}, captured ${age} ago. It has no pose guide.`);
   } else {
     setStatus(`Baseline set. Noise floor ${baseline.noiseFloor.toFixed(3)} — readings below it are within baseline variation.`);
   }
@@ -655,7 +669,7 @@ function adoptBaseline(baseline, restored = false) {
 /**
  * Discards the current baseline and returns to the capture prompt.
  *
- * @param {boolean} [removeFace=false] Delete the shared template on explicit reset.
+ * @param {boolean} [removeFace=false] Delete the saved face too, on an explicit reset.
  * @returns {void}
  */
 function deleteBaseline(removeFace = false) {
@@ -668,7 +682,7 @@ function deleteBaseline(removeFace = false) {
   runtime.lastMeasurement = null;
   runtime.hasValidDescriptorView = false;
   setSessionPhase(SESSION_PHASES.IDLE);
-  void clearBaseline({ id: archiveId, removeFace });
+  if (removeFace) void clearBaseline(archiveId, archive);
   baselineCollector.cancel();
   measurementCollector.cancel();
 
@@ -699,6 +713,7 @@ function deleteBaseline(removeFace = false) {
 async function processBaselineFrame(detection) {
   const verdict = qualityGate.evaluate(detection);
   const progress = baselineCollector.offer(verdict, detection.descriptor, currentObservation());
+  if (progress.accepted > startImages.size) startImages.add(els.video, null);
 
   setRingProgress(progress.accepted, progress.target);
   setCaptureProgressDetail(progress, true);
@@ -735,9 +750,11 @@ async function processBaselineFrame(detection) {
       .catch(() => null);
     if (epoch !== runtime.baselineEpoch) return;
 
-    const face = await saveBaseline({ ...progress.baseline, sourceKind: 'camera', thumbnail });
+    const images = startImages.canvases();
+    startImages.clear();
+    const face = await saveBaseline({ ...progress.baseline, sourceKind: 'camera', thumbnail, images }, archive);
     if (epoch !== runtime.baselineEpoch) {
-      if (face) void clearBaseline({ id: face.id, removeFace: true });
+      if (face) void clearBaseline(face.id, archive);
       return;
     }
 
@@ -904,7 +921,7 @@ async function processTrackingFrame(detection) {
       'valid',
       'valid:threshold',
     );
-  } else if (distance <= runtime.baseline.noiseFloor) {
+  } else if (runtime.baseline.noiseFloor !== null && distance <= runtime.baseline.noiseFloor) {
     setStatus(
       'Inside baseline variation — no change is distinguishable from the baseline noise.',
       false,
@@ -952,9 +969,10 @@ async function storeCapture(frame, distance, kind) {
     const id = await gallery.save(frame, {
       t: Date.now(),
       distance,
-      noiseFloor: runtime.baseline ? runtime.baseline.noiseFloor : 0,
+      noiseFloor: runtime.baseline?.noiseFloor ?? 0,
       threshold: MATCH_THRESHOLD,
       kind,
+      expiresAt: archive.expiresAt(),
     });
     graph.markLatestCapture(id);
     setStatus(`Capture saved at ${distance.toFixed(3)}.`);
@@ -1265,11 +1283,49 @@ async function useCameraSource() {
   setStatus('Connecting the camera…');
   try {
     await initWebcam();
+    restoreBaseline();
     startLoops();
-    setStatus('Camera ready. Capture a baseline to start measuring.');
   } catch (err) {
     console.error('failed to switch to camera:', err);
     setStatus('Camera unavailable. You can still open a local video.', true);
+  }
+}
+
+/** Compares with the face in use, if there is one. The camera must be on. */
+function restoreBaseline() {
+  const stored = loadBaseline(archive);
+  if (stored) {
+    adoptBaseline(stored, true);
+  } else {
+    syncBaselineControls();
+    setStatus('Camera ready. Capture a baseline to start measuring.');
+  }
+}
+
+/** Says where a new baseline is saved and when it is deleted. */
+function showStorage() {
+  if (els.captureStorage) els.captureStorage.textContent = storageText(archive.read().hours);
+}
+
+/**
+ * Follows a change of the face in use, from Saved Faces or from a different
+ * tool. The history of the graph goes with the face it was measured with. A
+ * local video has its own baseline, and a baseline capture is not interrupted.
+ *
+ * @returns {void}
+ */
+function followArchive() {
+  showStorage();
+  if (runtime.sourceKind !== 'camera' || runtime.appState === APP_STATES.CAPTURING) return;
+  const id = archive.read().activeId;
+  const current = runtime.baseline?.archiveId ?? null;
+  if (id === current) return;
+  if (id === null) {
+    deleteBaseline();
+    setStatus('No face in use. Capture a baseline to start measuring.');
+  } else {
+    graph.reset();
+    adoptBaseline(loadBaseline(archive), true);
   }
 }
 
@@ -1328,6 +1384,8 @@ async function handleVisible() {
     }
     if (runtime.appState === APP_STATES.TRACKING) runtime.lastFaceAt = Date.now();
     startLoops();
+    // Saved Faces can delete captures while this window is in the background.
+    void gallery?.refresh().catch((err) => console.warn('capture count unavailable:', err));
     setStatus(runtime.sourceKind === 'camera' ? 'Camera live.' : 'Local video ready.');
   } catch (err) {
     console.error('failed to resume camera:', err);
@@ -1611,12 +1669,10 @@ export async function initRealtime() {
   // A stored baseline skips straight to tracking. The trace itself is not
   // restored: replaying old history and appending new samples would draw one
   // continuous line across a discontinuity that could be days wide.
-  const stored = sourceReady ? loadBaseline() : null;
-  if (stored) adoptBaseline(stored, true);
-  else {
-    syncBaselineControls();
-    if (sourceReady) setStatus('Camera ready. Capture a baseline to start measuring.');
-  }
+  if (sourceReady) restoreBaseline();
+  else syncBaselineControls();
+  showStorage();
+  onFaceArchiveChange(followArchive);
 
   startLoops();
 }

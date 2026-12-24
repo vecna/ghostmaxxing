@@ -614,6 +614,18 @@
   color: var(--gm-tool-text);
 }
 
+.capture-storage {
+  max-width: 24rem;
+  margin: 0;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--gm-tool-panel) 86%, transparent);
+  text-align: center;
+  color: var(--gm-tool-green);
+  font: 12px/1.5 var(--mono);
+  text-wrap: balance;
+}
+
 .capture-meta {
   min-height: 1em;
   margin: -10px 0 0;

@@ -7,8 +7,9 @@
  * the person does not have to hold the camera still during a search, and the
  * results of different Ghostyles are taken on the same images.
  *
- * The images stay in memory and are never stored or sent. They are removed
- * when the page closes or when the camera stops.
+ * The tool that takes the images saves them with the face (saved-faces/save.js),
+ * so the Showroom has them again when it starts with a saved face. They are
+ * never sent.
  */
 import { paintShare } from './coverage.js';
 import { classifyReading, compositeFrame } from './reading.js';
@@ -28,7 +29,7 @@ export function createStartImages({ width = IMAGE_WIDTH, doc = globalThis.docume
    return {
       /**
        * Copies the current frame.
-       * @param {HTMLVideoElement|HTMLCanvasElement} frame Camera frame.
+       * @param {HTMLVideoElement|HTMLCanvasElement|ImageBitmap} frame Camera frame, or an image of a saved face.
        * @param {?Array<{x: number, y: number}>} mesh Face mesh of the frame, or null when it is not known yet.
        */
       add(frame, mesh) {
@@ -60,6 +61,8 @@ export function createStartImages({ width = IMAGE_WIDTH, doc = globalThis.docume
       },
       /** Images with a mesh: the ones that a Ghostyle can be painted on. */
       usable: () => images.filter(image => image.mesh),
+      /** All the images, without their mesh. */
+      canvases: () => images.map(image => image.canvas),
       get size() { return images.length; },
       clear() { images = []; },
    };

@@ -41,6 +41,7 @@
         </select>
       </label>
       <button id="toggle-source" aria-controls="player-source-panel" aria-expanded="false" type="button" data-i18n="player_show_code">Show JSON</button>
+      <a class="tool-bar__faces" href="/saved-faces.html" target="ghostmaxxing-saved-faces" data-faces="one"><b>0</b> <small>faces</small></a>
     </header>
 
     <div class="player-workspace">
@@ -91,8 +92,9 @@
               <circle class="gx-target__point" cx="60" cy="60" r="4"/>
             </svg>
             <div class="player-target__text">
-              <p data-i18n="gx_invite_title">Start without makeup. Look at the point and keep your face centred.</p>
+              <p id="player-target-title" data-i18n="gx_invite_title">Start without makeup. Look at the point and keep your face centred.</p>
               <p id="player-target-hint" role="status"></p>
+              <p id="player-target-storage" class="player-target__storage">Data only saved locally, deleted automatically in 24 hours.</p>
             </div>
           </div>
           <p id="player-status" role="status" data-i18n="placeholder_loading_webcam">Loading models and requesting the webcam…</p>
@@ -207,5 +209,6 @@
   <script type="module" src="/lab-js/nina-links.js"></script>
   <script src="/lab-js/vendor/face-api.js"></script>
   <script type="module" src="/lab-js/ghostyle-player/main.js"></script>
+  <script type="module" src="/lab-js/saved-faces/link.js"></script>
 </body>
 </html>

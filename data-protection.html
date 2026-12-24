@@ -133,11 +133,22 @@
               </p>
               <ul>
                 <li>The camera image and each result of a test.</li>
-                <li>The faces that you save in the Makeup Lab, and the baseline and the gallery of the Makeup Inspector. The browser storage keeps them. To remove them, use the delete controls of the tool or clear the site data in the browser.</li>
+                <li>The saved faces. Ghostyle Showroom, the Ghostyle Editor and the Makeup Inspector save your face when you start a reading. The Makeup Lab and Ghostyle Transfer save a face when you ask for it. A saved face has a descriptor of 128 numbers, a small picture and, from the first three tools, five images of the start reading.</li>
+                <li>The captures of the Makeup Inspector: pictures of your face with a distance on them.</li>
                 <li>The videos that you open in the Video Analyser or give to the Ghostyle Fuzzer.</li>
                 <li>The photos that you load in Ghostyle Transfer.</li>
                 <li>The name of your Fediverse server, if you use a Follow button in <a href="/fediverse.html#data">Follow project updates</a>.</li>
               </ul>
+              <p>
+                The browser storage keeps the saved faces and the captures.
+                The tools delete them automatically after 24 hours.
+                <a href="/saved-faces.html">Saved Faces</a> changes that time
+                and deletes them at once. A tool or Saved Faces must be open
+                for the automatic deletion. If they are closed, it occurs
+                when you open one of them. A face or a capture that a tool
+                saved before this setting existed has no time limit: delete it
+                in Saved Faces.
+              </p>
               <h3>What the web server records</h3>
               <p>
                 The web server writes one line in a log for each request: the

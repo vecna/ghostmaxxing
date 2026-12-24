@@ -22,6 +22,11 @@
 .player a { color: inherit; text-underline-offset: 3px; }
 .player-style { flex: 1; display: flex; justify-content: end; min-width: 0; }
 .player-style select { max-width: min(100%, 340px); }
+/* On a phone the bar has no room for the words: "{ }" is the JSON button. */
+@media (max-width: 600px) {
+  .tool-bar #toggle-source { font-size: 0; }
+  .tool-bar #toggle-source::before { content: "{ }" / ""; font: 700 .875rem/1 var(--mono); }
+}
 .player-workspace { display: grid; grid-template-columns: minmax(0, 1fr); min-height: 0; }
 .player[data-source-open] .player-workspace { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .player-stage {
@@ -59,6 +64,7 @@
 }
 .player-target__text p { margin: 0; }
 #player-target-hint { min-height: 1.3em; color: var(--gm-tool-green); }
+.player-target__storage { color: var(--gm-tool-muted); font-weight: 400; }
 /* Makeup mode: the Ghostyle is a guide, and it fades while a hand covers the face. */
 .player #ghostyle-3d { transition: opacity .25s linear; }
 .player[data-makeup] #ghostyle-3d { opacity: .6; }

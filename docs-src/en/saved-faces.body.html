@@ -1,0 +1,71 @@
+      <section class="content-page__header-area gm-prose" aria-labelledby="faces-guide-title">
+        <span class="content-page__kicker"><a href="/docs/#tools">Tools</a></span>
+        <h1 id="faces-guide-title">Use Saved Faces</h1>
+        <p class="content-page__lead">The tools save your face in this browser. Go from one tool to another without a new start reading, and delete the face when you finish.</p>
+        <div class="content-page__actions">
+          <a class="docs-link docs-link--primary" href="/saved-faces.html">Open Saved Faces →</a>
+        </div>
+      </section>
+
+      <div class="docs-reader">
+        <article class="docs-article gm-prose">
+          <section id="procedure">
+            <h2>How to use Saved Faces</h2>
+            <ol>
+              <li>Start a tool without makeup, for example <a href="/ghostyle-showroom.html">Ghostyle Showroom</a>. It saves your face and gives it a number.</li>
+              <li>Open a different tool. It compares the camera with the same face, also after you apply makeup.</li>
+              <li>The button at the right of the bar shows the number of the face in use and how many faces the browser has. Select it to open Saved Faces in a new window. The tool goes on.</li>
+              <li>Select a face to use it. The open tools change at once.</li>
+              <li>For a different person, select <strong>New face</strong>. The next tool that you start takes a new face.</li>
+            </ol>
+            <p><strong>Take the face without makeup.</strong> A saved face with makeup gives a wrong distance in all the tools.</p>
+          </section>
+
+          <section id="tools">
+            <h2>What each tool does with the faces</h2>
+            <table>
+              <thead><tr><th>Tool</th><th>Saves a face</th><th>Compares with</th></tr></thead>
+              <tbody>
+                <tr><td>Ghostyle Showroom</td><td>At the start, if no face is in use</td><td>The face in use</td></tr>
+                <tr><td>Ghostyle Editor</td><td>With <strong>Start reading</strong> if no face is in use, and with <strong>New baseline</strong></td><td>The face in use</td></tr>
+                <tr><td>Makeup Inspector</td><td>With <strong>Set baseline</strong></td><td>The face in use</td></tr>
+                <tr><td>Makeup Lab</td><td>With <strong>Save</strong></td><td>All the faces. It shows the nearest one</td></tr>
+                <tr><td>Ghostyle Transfer</td><td>With <strong>Save clean face to Lab</strong></td><td>All the faces</td></tr>
+              </tbody>
+            </table>
+            <p>A new face is always the face in use. The Video Analyser and the Ghostyle Projector do not use the faces.</p>
+          </section>
+
+          <section id="delete">
+            <h2>Delete a face</h2>
+            <ul>
+              <li>Double-click the face in use. The page shows &ldquo;Deleting&rdquo; and a bar for one second, then it deletes the face. Click in that second to cancel.</li>
+              <li>With the keyboard, go to the face in use and press Delete. Press Escape to cancel.</li>
+              <li>To delete all the faces and the captures of the Makeup Inspector, select <strong>Delete all data</strong> two times.</li>
+            </ul>
+            <p>The browser deletes each face automatically after 24 hours. Change the time with <strong>Delete automatically after</strong>: the new time starts when you change it. To keep one face, select <strong>Keep this face until I delete it</strong>. A tool or Saved Faces must be open for the deletion. If they are closed, the deletion occurs when you open one of them.</p>
+          </section>
+
+          <section id="limits">
+            <h2>A saved face is not a new reading</h2>
+            <p>The light, the camera and your position change after the face is saved, and the distance changes with them. In a video of 32 seconds of the same face, the distance from the start of the video was 0.26 (median) and 0.46 at most. Thus a pattern can seem to work better than it does. Look at the distance without a pattern first. If it is high, take a new face.</p>
+            <p>A face from a different tool has no pose guide in the Makeup Inspector. The inspector then uses frames with a different pose or a different light. For a makeup session with steps, set the baseline in the inspector.</p>
+          </section>
+
+          <section id="file">
+            <h2>Download the descriptor</h2>
+            <p><strong>Download .json</strong> saves the <a href="/docs/glossary/#descriptor">descriptor</a> of the face in use and its source: the tool and its version, camera or photo, automatic or by a person, the number of images of the reading and their spread. The file has no image. A descriptor identifies a person: treat the file as private data. Do not use a full name as the name of a face, because the file has it.</p>
+          </section>
+        </article>
+
+        <aside class="docs-toc">
+          <h2>On this page</h2>
+          <nav>
+            <a href="#procedure">How to use Saved Faces</a>
+            <a href="#tools">What each tool does</a>
+            <a href="#delete">Delete a face</a>
+            <a href="#limits">Limits of a saved face</a>
+            <a href="#file">Download the descriptor</a>
+          </nav>
+        </aside>
+      </div>

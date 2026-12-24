@@ -1,0 +1,96 @@
+/* Saved Faces (saved-faces.html): the faces that the tools saved in this
+   browser. The colours are the --gm-tool-* tokens of tokens.css. Do not define
+   a colour here.
+
+   Layer: PAGE. */
+.faces-page { margin: 0; min-height: 100dvh; background: var(--gm-tool-ground); color: var(--gm-tool-text); color-scheme: dark; }
+.faces {
+  display: grid; grid-template-columns: minmax(0, 1fr) 21rem; align-items: start; gap: 14px 20px;
+  box-sizing: border-box; max-width: 1200px; margin: 0 auto; padding: 14px clamp(10px, 2vw, 20px) 40px;
+  font: 400 .9rem/1.4 var(--sans);
+}
+.faces [hidden] { display: none; }
+.faces p { margin: 0; }
+.faces h2 { margin: 0; font: 700 1.2rem/1.2 var(--serif); }
+.faces button, .faces select, .faces input[type="text"] {
+  box-sizing: border-box; min-height: 40px; padding: 4px 12px;
+  color: inherit; background: var(--gm-tool-panel);
+  border: 1px solid var(--gm-tool-line); border-radius: 6px; font: inherit;
+}
+.faces button { cursor: pointer; font-weight: 550; }
+.faces :focus-visible { outline: 2px solid var(--gm-tool-yellow); outline-offset: 2px; }
+.faces .faces-warn { color: var(--gm-tool-red); }
+.faces .faces-warn.is-confirming { background: var(--gm-tool-red); color: var(--gm-tool-ground); border-color: var(--gm-tool-red); }
+
+.faces-storage {
+  grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 20px;
+  padding: 8px 12px; background: var(--gm-tool-panel); border: 1px solid var(--gm-tool-line); border-radius: 8px;
+}
+.faces-storage__text { font-weight: 700; color: var(--gm-tool-green); }
+.faces-storage select { background: var(--gm-tool-ground); }
+
+/* --- The faces ----------------------------------------------------------- */
+.faces-list { display: grid; gap: 10px; min-width: 0; }
+.faces-list > p { color: var(--gm-tool-muted); }
+.faces-guide { justify-self: start; color: var(--gm-tool-text); text-underline-offset: 3px; }
+.faces-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 10px; }
+.faces .faces-card {
+  position: relative; display: grid; align-content: start; gap: 2px; min-width: 0; padding: 6px; overflow: hidden;
+  text-align: left; font-weight: 400;
+  user-select: none; -webkit-user-select: none; touch-action: manipulation;
+}
+.faces-card:hover { border-color: var(--gm-tool-text); }
+/* The face in use: a thick border and the words "In use". */
+.faces .faces-card[aria-pressed="true"] { border-color: var(--gm-tool-text); box-shadow: inset 0 0 0 2px var(--gm-tool-text); }
+.faces-card__picture {
+  display: block; width: 100%; aspect-ratio: 1; margin-bottom: 4px; object-fit: cover;
+  background: var(--gm-tool-ground); border-radius: 3px;
+}
+.faces-card__title { font-family: var(--mono); overflow-wrap: anywhere; }
+.faces-card__name { font: 400 .9rem/1.2 var(--sans); }
+.faces-card small { color: var(--gm-tool-muted); font-size: .76rem; line-height: 1.25; }
+.faces-card__use {
+  position: absolute; top: 10px; left: 10px; padding: 2px 7px;
+  background: var(--gm-tool-text); color: var(--gm-tool-ground); border-radius: 3px; font: 700 .72rem/1.3 var(--sans);
+}
+.faces .faces-card--new { align-content: center; justify-items: center; gap: 6px; min-height: 170px; text-align: center; border-style: dashed; }
+.faces-card--new .faces-card__title { font: 700 1rem/1.2 var(--sans); }
+
+/* One second to cancel. The bar gets shorter in the time of DELETE_AFTER_MS (pending-delete.js). */
+.faces-card__deleting {
+  position: absolute; inset: 0; display: grid; align-content: center; gap: 8px; padding: 10px; text-align: center;
+  background: color-mix(in srgb, var(--gm-tool-ground) 92%, transparent);
+}
+.faces-card__deleting strong { color: var(--gm-tool-red); font: 700 1rem/1.2 var(--sans); }
+.faces-card__bar {
+  display: block; height: 6px; background: var(--gm-tool-red); transform-origin: 0 50%;
+  animation: faces-countdown 1s linear forwards;
+}
+@keyframes faces-countdown { to { transform: scaleX(0); } }
+
+/* --- The face in use ------------------------------------------------------ */
+.faces-details {
+  position: sticky; top: calc(var(--gm-tool-bar-height) + 14px); display: grid; gap: 12px; padding: 12px;
+  background: var(--gm-tool-panel); border: 1px solid var(--gm-tool-line); border-radius: 8px;
+}
+.faces-field { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 10px; }
+.faces .faces-field input { background: var(--gm-tool-ground); }
+.faces-facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; margin: 0; font-size: .85rem; }
+.faces-facts dt { color: var(--gm-tool-muted); }
+.faces-facts dd { margin: 0; overflow-wrap: anywhere; }
+.faces-check { display: flex; align-items: start; gap: 8px; }
+.faces-check input { margin: .2em 0 0; accent-color: var(--gm-tool-text); }
+.faces-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.faces .faces-actions button { background: var(--gm-tool-ground); }
+
+.faces-rest { grid-column: 1; display: grid; justify-items: start; gap: 16px; padding-top: 14px; border-top: 1px solid var(--gm-tool-line); }
+.faces-rest > div { display: grid; justify-items: start; gap: 8px; }
+
+/* On a phone the face in use comes before the list, so its controls are in view. */
+@media (max-width: 760px) {
+  .faces { grid-template-columns: minmax(0, 1fr); }
+  .faces-details { position: static; order: 1; }
+  .faces-list { order: 2; }
+  .faces-rest { order: 3; }
+  .faces-grid { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
+}

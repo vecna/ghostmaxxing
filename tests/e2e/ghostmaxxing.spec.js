@@ -133,7 +133,7 @@ test.describe('Ghostmaxxing tool', () => {
       await expect(page.locator('#gx-invite')).toBeVisible();
       await expect(page.locator('.gx-invite__purpose')).toHaveText('Try virtual makeup, see what fits your face, and customize it.');
       await expect(page.locator('.gx-invite__title')).toHaveText('Start without makeup. Look at the point and keep your face centred.');
-      await expect(page.locator('.gx-invite__local')).toHaveText('No data is sent, it only runs locally.');
+      await expect(page.locator('.gx-invite__local')).toHaveText('Data only saved locally, deleted automatically in 24 hours.');
       await expect(page.locator('#gx-reading')).toHaveAttribute('data-status', 'empty');
       await expect(page.locator('#gx-next')).toBeDisabled();
       await expect(page.locator('.gx-dock button')).toHaveText(['Ranking', 'Customize Ghostyle', 'Copy', 'Publish']);

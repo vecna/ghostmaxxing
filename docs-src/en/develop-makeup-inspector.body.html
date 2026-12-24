@@ -936,7 +936,12 @@ protocol rather than treating excluded frames as proof of invariance.</li>
           <tr>
           <td>Camera baseline descriptor + noise floor + averaged conditions + median 2D guide + timestamp</td>
           <td><code>localStorage</code> in the shared face archive (<code>gstmxx.faces.v1</code>), as a numbered face with Realtime calibration</td>
-          <td>Confirm Source → Reset baseline to remove the associated numbered face, or delete that face in Lab</td>
+          <td>Source → Reset baseline, Saved Faces, or automatically after the time limit (24 hours unless changed)</td>
+          </tr>
+          <tr>
+          <td>The five camera frames of the baseline (PNG, 640 pixels wide at most)</td>
+          <td>IndexedDB (<code>gstmxx-start-images</code> / <code>faces</code>). Ghostyle Showroom uses them for its ranking and its search</td>
+          <td>Together with the face</td>
           </tr>
           <tr>
           <td>Local-video baseline</td>
@@ -946,7 +951,7 @@ protocol rather than treating excluded frames as proof of invariance.</li>
           <tr>
           <td>Spike, manual and declared-step captures (watermarked JPEGs)</td>
           <td>IndexedDB (<code>gstmxx-realtime</code> / <code>captures</code>)</td>
-          <td>&quot;Delete all&quot;, or per-capture in the viewer</td>
+          <td>&quot;Delete all&quot;, per-capture in the viewer, Saved Faces, or automatically after the same time limit</td>
           </tr>
           <tr>
           <td>View settings</td>

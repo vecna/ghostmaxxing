@@ -4,6 +4,28 @@
 
 - Ghostyle Showroom: the Makeup mode is removed. **Customize Ghostyle** opens
   the two searches and has a wrench icon.
+- **Saved Faces** (`saved-faces.html`), a new page, shows the faces that the
+  tools saved in this browser. Select a face to use it: the open tools change at
+  once. A double click on the face in use deletes it after one second, and a
+  click in that second cancels. A face can have a name, and its descriptor and
+  its source can be downloaded as JSON. The page replaces the dialog **Faces** of
+  Makeup Lab.
+- The tools share the saved faces. Ghostyle Showroom, the Ghostyle Editor
+  and the Makeup Inspector start with the face in use. If there is none, they
+  take a clean reading and save it, with the five start images. Before, the
+  Showroom and the Editor saved nothing. Makeup Lab still compares with all the
+  faces.
+- The bar of each tool shows the face in use and how many faces the browser has.
+  It opens Saved Faces in a new window.
+- Each new face has a `source` in `gstmxx.faces.v1`: the tool, its version,
+  camera or photo, automatic or by a person, the number of images and their
+  spread.
+- The browser deletes new faces, their start images and the captures of the
+  Makeup Inspector after 24 hours. Saved Faces changes the time or keeps one
+  face. Data that is already in a browser has no time limit.
+- Makeup Inspector: a face that is deleted or changed in another window changes
+  in the inspector too. After a local video, the camera has its saved baseline
+  again. Before, the person had to take a new one.
 - Ghostyle Editor: the lines of the brush and of the eraser stay with the
   Ghostyle on which the person drew them. Before, they were also on the next
   Ghostyle that the person selected. They are there again when the person

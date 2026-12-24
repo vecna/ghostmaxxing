@@ -23,4 +23,6 @@ camera baseline test opens the Makeup Lab to verify the shared ID and preview.
 
 `fediverse.spec.js` exercises the Follow project updates page with a stand-in for `GET /api/fediverse`: the recent posts, the question for the server, the Follow links to that server, the copy of an address, and the page without the backend and without JavaScript.
 
-`tool-bar.spec.js` checks that the seven tools have the same bar and no link to a different tool.
+`saved-faces.spec.js` follows one face from Ghostyle Showroom to the Ghostyle Editor and the Makeup Inspector, and tests Saved Faces: the choice of a face while a tool is open, the double click and the double tap that delete, the name, the download, and the time limit of the faces, the start images and the captures.
+
+`tool-bar.spec.js` checks that the seven tools have the same bar, with the saved faces at the right and no link to a different tool.

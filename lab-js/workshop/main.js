@@ -1,7 +1,9 @@
 /** @module workshop/main */
-import { createFaceArchive, FACE_ARCHIVE_KEY } from '../face-archive.js';
+import { APP_VERSION } from '../version.mjs';
+import { createFaceArchive, onFaceArchiveChange } from '../face-archive.js';
 import { captureThumbnail } from '../face-thumbnails.js';
 import { applyI18n, initI18n, setupLocaleSelect, t } from '../i18n.js';
+import { storageText } from '../saved-faces/text.js';
 import { initUploadConsentFlow } from '../upload-consent.js';
 import { createFaceDetector, freezeFrame, loadFaceMesh, openCamera, recordClip } from './media.js';
 import { paintLandmarks } from './overlays.js';
@@ -37,7 +39,7 @@ export function initWorkshop({
       '3d': document.getElementById('landmarks-3d'),
    };
    const events = new EventTarget();
-   const ui = createWorkshopUi(document, { save, record, copy, remove, overlay: setOverlay });
+   const ui = createWorkshopUi(document, { save, record, copy, overlay: setOverlay });
 
    let faces = [];
    let history = null;
@@ -60,11 +62,10 @@ export function initWorkshop({
       ui.renderRecognition(recognitionView(history, now), now, faces.length > 0);
    }
 
-   /** Reads workshop references after a local or cross-tab archive change. */
+   /** Reads workshop references after a change of the archive, from this window or another. */
    function refreshFaces() {
       faces = archive.read().faces;
       if (!faces.length) history = null;
-      ui.renderFaces(faces);
       renderReading();
    }
 
@@ -127,26 +128,15 @@ export function initWorkshop({
             descriptor: result.descriptor,
             savedAt: new Date().toISOString(),
             thumbnail,
+            source: { tool: 'makeup-lab', version: APP_VERSION, input: 'camera', saved: 'manual', frames: 1 },
          });
-         refreshFaces();
-         ui.notify(t('lab_face_saved', { id: face.id }));
+         ui.notify(t('lab_face_saved', { id: face.id }) + '. ' + storageText(archive.read().hours));
       } catch (error) {
          logger.warn('Could not save Workshop face', error);
          ui.notify(t('lab_face_storage_error'));
       } finally {
          saving = false;
          if (epoch === sourceEpoch) saveButton.disabled = !stream;
-      }
-   }
-
-   /** Removes a confirmed face ID from the shared archive and refreshes the list. */
-   async function remove(id) {
-      try {
-         await archive.remove(id);
-         refreshFaces();
-      } catch (error) {
-         logger.warn('Could not remove Workshop face', error);
-         ui.notify(t('lab_face_storage_error'));
       }
    }
 
@@ -254,9 +244,7 @@ export function initWorkshop({
       badge.textContent = event.detail.count;
    });
    initUploadConsentFlow({ events, channel: 'makeup', showGhostyle: false, log: message => logger.info(message) });
-   window.addEventListener('storage', event => {
-      if (event.key === FACE_ARCHIVE_KEY || event.key === null) refreshFaces();
-   });
+   onFaceArchiveChange(refreshFaces);
    window.addEventListener('pagehide', () => {
       sourceEpoch++;
       clearTimeout(sampleTimer);

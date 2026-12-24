@@ -49,11 +49,13 @@ Use these names in menus, headings, guides, metadata and translations. Do not tr
 | **Ghostyle Editor** | `ghostyle-player.html` | Draw and edit a Ghostyle. | Ghostyle Player, Face Brush |
 | **Ghostyle Transfer** | `ghostyle-transfer.html` | It transfers makeup from two photos into a Ghostyle. | |
 | **Ghostyle Projector** | `ghostyle-projector.html` | It projects a guide for makeup on a face. A prototype: it is not in the menus or in the documentation directory. | |
+| **Saved Faces** | `saved-faces.html` | It shows the faces that the tools saved in this browser. It opens from the bar of each tool and is not in the menus. | |
 | **Ghostyle Fuzzer** | Docker, guide at `/docs/guides/localfuzzer.html` | It makes and tests many random Ghostyles, which is fuzzing. | Local Fuzzer |
 
 Rules for the names:
 
 - Feature Ghostyle Showroom, Makeup Lab and Ghostyle Fuzzer. Group the other four tools under Secondary tools.
+- **Saved Faces** with two capitals is the page. A **saved face** is the data. The **face in use** is the saved face that a tool compares with. Do not write "in memory" for a saved face: in this project that is data that the page forgets when it closes.
 - After the first mention on a page, "the lab", "the inspector", "the editor" and "the fuzzer" are permitted.
 - The button in the header is **Try a Ghostyle** and opens Ghostyle Showroom.
 - The search button in Ghostyle Showroom is **Customize Ghostyle**.

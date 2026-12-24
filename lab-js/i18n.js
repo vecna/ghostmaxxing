@@ -834,40 +834,255 @@ export const messages = {
       it: "Account e feed del Fediverso",
       pt: "Contas e feeds do Fediverso",
    },
-   lab_faces_help: {
-      en: "The camera is compared with these local references.",
-      it: "Il volto in camera viene confrontato con questi riferimenti locali.",
-      pt: "O rosto na câmera é comparado com estas referências locais.",
-   },
-   lab_faces_empty: {
-      en: "No faces saved yet.",
-      it: "Nessun volto salvato.",
-      pt: "Nenhum rosto salvo.",
-   },
    lab_face_saved: {
       en: "Face #{id} saved",
       it: "Volto #{id} salvato",
       pt: "Rosto #{id} salvo",
    },
-   lab_saved_preview: {
-      en: "Saved face #{id}",
-      it: "Volto salvato #{id}",
-      pt: "Rosto salvo #{id}",
-   },
-   lab_remove_face: {
-      en: 'Delete',
-      it: 'Elimina',
-      pt: 'Excluir',
-   },
-   lab_delete_face: {
-      en: "Delete face #{id}?",
-      it: "Eliminare il volto #{id}?",
-      pt: "Excluir o rosto #{id}?",
-   },
    lab_face_storage_error: {
       en: "Could not update saved faces.",
       it: "Impossibile aggiornare i volti salvati.",
       pt: "Não foi possível atualizar os rostos salvos.",
+   },
+   faces_hour: {
+      en: "{hours} hour",
+      it: "{hours} ora",
+      pt: "{hours} hora",
+   },
+   faces_hours: {
+      en: "{hours} hours",
+      it: "{hours} ore",
+      pt: "{hours} horas",
+   },
+   faces_storage: {
+      en: "Data only saved locally, deleted automatically in {time}.",
+      it: "Dati salvati solo in locale, cancellati automaticamente tra {time}.",
+      pt: "Dados salvos apenas localmente, excluídos automaticamente em {time}.",
+   },
+   faces_storage_kept: {
+      en: "Data only saved locally, until you delete it.",
+      it: "Dati salvati solo in locale, finché non li cancelli.",
+      pt: "Dados salvos apenas localmente, até você excluí-los.",
+   },
+   faces_link_face: {
+      en: "Face",
+      it: "Volto",
+      pt: "Rosto",
+   },
+   faces_link_of: {
+      en: "of {count}",
+      it: "di {count}",
+      pt: "de {count}",
+   },
+   faces_link_count: {
+      en: "faces",
+      it: "volti",
+      pt: "rostos",
+   },
+   faces_link_count_one: {
+      en: "face",
+      it: "volto",
+      pt: "rosto",
+   },
+   faces_link_title: {
+      en: "Open Saved Faces in a new window.",
+      it: "Apri Saved Faces in una nuova finestra.",
+      pt: "Abrir Saved Faces em uma nova janela.",
+   },
+   faces_hint: {
+      en: "Select a face to use it in the tools. Double-click the face in use to delete it.",
+      it: "Seleziona un volto per usarlo negli strumenti. Fai doppio click sul volto in uso per cancellarlo.",
+      pt: "Selecione um rosto para usá-lo nas ferramentas. Clique duas vezes no rosto em uso para excluí-lo.",
+   },
+   faces_limit: {
+      en: "Delete automatically after",
+      it: "Cancella automaticamente dopo",
+      pt: "Excluir automaticamente após",
+   },
+   faces_limit_never: {
+      en: "Do not delete",
+      it: "Non cancellare",
+      pt: "Não excluir",
+   },
+   faces_list: {
+      en: "Faces in this browser",
+      it: "Volti in questo browser",
+      pt: "Rostos neste navegador",
+   },
+   faces_new: {
+      en: "New face",
+      it: "Nuovo volto",
+      pt: "Novo rosto",
+   },
+   faces_new_text: {
+      en: "The next tool that you start takes a new face.",
+      it: "Il prossimo strumento che avvii prende un nuovo volto.",
+      pt: "A próxima ferramenta que você iniciar pega um novo rosto.",
+   },
+   faces_in_use: {
+      en: "In use",
+      it: "In uso",
+      pt: "Em uso",
+   },
+   faces_left: {
+      en: "{time} left",
+      it: "Cancellato tra {time}",
+      pt: "Excluído em {time}",
+   },
+   faces_kept: {
+      en: "Kept",
+      it: "Conservato",
+      pt: "Mantido",
+   },
+   faces_deleting: {
+      en: "Deleting #{id}",
+      it: "Cancello #{id}",
+      pt: "Excluindo #{id}",
+   },
+   faces_deleting_cancel: {
+      en: "Click to cancel",
+      it: "Clicca per annullare",
+      pt: "Clique para cancelar",
+   },
+   faces_deleted: {
+      en: "Face #{id} is deleted.",
+      it: "Il volto #{id} è cancellato.",
+      pt: "O rosto #{id} foi excluído.",
+   },
+   faces_not_deleted: {
+      en: "Face #{id} is not deleted.",
+      it: "Il volto #{id} non è cancellato.",
+      pt: "O rosto #{id} não foi excluído.",
+   },
+   faces_state_used: {
+      en: "Face #{id} in use",
+      it: "Volto #{id} in uso",
+      pt: "Rosto #{id} em uso",
+   },
+   faces_state_none: {
+      en: "No face in use",
+      it: "Nessun volto in uso",
+      pt: "Nenhum rosto em uso",
+   },
+   faces_face: {
+      en: "Face #{id}",
+      it: "Volto #{id}",
+      pt: "Rosto #{id}",
+   },
+   faces_name: {
+      en: "Name",
+      it: "Nome",
+      pt: "Nome",
+   },
+   faces_saved_at: {
+      en: "Saved",
+      it: "Salvato",
+      pt: "Salvo",
+   },
+   faces_source_tool: {
+      en: "Tool",
+      it: "Strumento",
+      pt: "Ferramenta",
+   },
+   faces_source_how: {
+      en: "How",
+      it: "Come",
+      pt: "Como",
+   },
+   faces_source_automatic: {
+      en: "Automatic, at the start of the tool",
+      it: "Automatico, all'avvio dello strumento",
+      pt: "Automático, no início da ferramenta",
+   },
+   faces_source_manual: {
+      en: "Saved by a person",
+      it: "Salvato da una persona",
+      pt: "Salvo por uma pessoa",
+   },
+   faces_source_input: {
+      en: "Input",
+      it: "Origine",
+      pt: "Entrada",
+   },
+   faces_source_camera: {
+      en: "Camera",
+      it: "Camera",
+      pt: "Câmera",
+   },
+   faces_source_photo: {
+      en: "Photo",
+      it: "Foto",
+      pt: "Foto",
+   },
+   faces_source_reading: {
+      en: "Reading",
+      it: "Lettura",
+      pt: "Leitura",
+   },
+   faces_source_frames: {
+      en: "{frames} images, spread {spread}",
+      it: "{frames} immagini, dispersione {spread}",
+      pt: "{frames} imagens, dispersão {spread}",
+   },
+   faces_start_images: {
+      en: "Start images",
+      it: "Immagini iniziali",
+      pt: "Imagens iniciais",
+   },
+   faces_unknown: {
+      en: "Not known",
+      it: "Non noto",
+      pt: "Não conhecido",
+   },
+   faces_keep: {
+      en: "Keep this face until I delete it",
+      it: "Conserva questo volto finché non lo cancello",
+      pt: "Manter este rosto até eu excluí-lo",
+   },
+   faces_download: {
+      en: "Download .json",
+      it: "Scarica .json",
+      pt: "Baixar .json",
+   },
+   faces_download_title: {
+      en: "The file has the descriptor of the face and its source. It has no image.",
+      it: "Il file ha il descrittore del volto e la sua origine. Non ha immagini.",
+      pt: "O arquivo tem o descritor do rosto e a sua origem. Não tem imagens.",
+   },
+   faces_delete: {
+      en: "Delete",
+      it: "Cancella",
+      pt: "Excluir",
+   },
+   faces_captures: {
+      en: "Captures of the Makeup Inspector",
+      it: "Catture del Makeup Inspector",
+      pt: "Capturas do Makeup Inspector",
+   },
+   faces_captures_count: {
+      en: "Images of a face with the distance on them: {count}.",
+      it: "Immagini di un volto con la distanza sopra: {count}.",
+      pt: "Imagens de um rosto com a distância sobre elas: {count}.",
+   },
+   faces_captures_delete: {
+      en: "Delete the captures",
+      it: "Cancella le catture",
+      pt: "Excluir as capturas",
+   },
+   faces_delete_all: {
+      en: "Delete all data",
+      it: "Cancella tutti i dati",
+      pt: "Excluir todos os dados",
+   },
+   faces_confirm: {
+      en: "Select again to delete",
+      it: "Seleziona di nuovo per cancellare",
+      pt: "Selecione de novo para excluir",
+   },
+   faces_used: {
+      en: "The reading compares you with saved face #{id}.",
+      it: "La lettura ti confronta con il volto salvato #{id}.",
+      pt: "A leitura compara você com o rosto salvo #{id}.",
    },
    lab_camera_error: {
       en: "Camera unavailable. Check your browser permissions.",
@@ -916,23 +1131,11 @@ export const messages = {
       en: 'Language',
       pt: 'Idioma',
    },
-   saved_faces_title: {
-      context: 'lab.html:92; lab.html:95; lab.html:210',
-      it: 'Volti salvati',
-      en: 'Saved faces',
-      pt: 'Rostos salvos',
-   },
    close_button: {
       context: 'lab.html:93; lab.html:102; lab.html:169; lab.html:180; lab.html:191; lab.html:238; lab.html:255',
       it: 'Chiudi',
       en: 'Close',
       pt: 'Fechar',
-   },
-   faces_heading: {
-      context: 'lab.html:142; lab.html:211',
-      it: 'Volti',
-      en: 'Faces',
-      pt: 'Rostos',
    },
    upload_report_title: {
       context: 'lab.html:168; lab.html:171; lab.html:220',
@@ -1387,10 +1590,10 @@ export const messages = {
       it: "Inizia senza trucco. Guarda il punto e tieni il viso al centro.",
       pt: "Comece sem maquiagem. Olhe para o ponto e mantenha o rosto no centro.",
    },
-   gx_invite_local: {
-      en: "No data is sent, it only runs locally.",
-      it: "Nessun dato viene inviato, tutto gira in locale.",
-      pt: "Nenhum dado é enviado, tudo roda localmente.",
+   gx_invite_saved: {
+      en: "The Showroom compares you with saved face #{id}. To take a new face, select the number at the top.",
+      it: "Lo Showroom ti confronta con il volto salvato #{id}. Per prendere un nuovo volto, seleziona il numero in alto.",
+      pt: "O Showroom compara você com o rosto salvo #{id}. Para pegar um novo rosto, selecione o número no topo.",
    },
    gx_start: {
       en: "Start camera",
@@ -1676,6 +1879,11 @@ export const messages = {
       en: "The search needs the start images. Reload the page, start without makeup and hold still.",
       it: "La ricerca ha bisogno delle immagini iniziali. Ricarica la pagina, inizia senza trucco e resta fermo.",
       pt: "A busca precisa das imagens iniciais. Recarregue a página, comece sem maquiagem e fique parado.",
+   },
+   gx_mine_face_no_images: {
+      en: "The search needs start images, and face #{id} has none. Select the face number at the top, then New face, and start again without makeup.",
+      it: "La ricerca ha bisogno delle immagini iniziali, e il volto #{id} non ne ha. Seleziona il numero del volto in alto, poi Nuovo volto, e riparti senza trucco.",
+      pt: "A busca precisa das imagens iniciais, e o rosto #{id} não tem. Selecione o número do rosto no topo, depois Novo rosto, e recomece sem maquiagem.",
    },
    gx_mine_no_effect: {
       en: "This Ghostyle does not hide your face on your start images. Try Colours first.",

@@ -4,7 +4,7 @@
  * The clean reading of the face that Ghostyle Showroom and Ghostyle Editor
  * compare with. It takes about two seconds: the quality gate and the
  * collector of the Makeup Inspector accept five frames of a face without
- * makeup. The descriptor stays in the memory of the page.
+ * makeup. The tool then saves it as a face (saved-faces/save.js).
  */
 import { createBaselineCollector, createQualityGate } from '../realtime/realtime-capture.js';
 
