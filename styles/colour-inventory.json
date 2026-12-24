@@ -428,7 +428,7 @@
         "--gm-tool-muted": 4,
         "--gm-tool-panel": 1,
         "--gm-tool-panel-raised": 2,
-        "--gm-tool-red": 2,
+        "--gm-tool-red": 3,
         "--gm-tool-text": 6,
         "--gm-tool-yellow": 1
       },
@@ -455,7 +455,7 @@
       "notDefinedForThisGroup": [],
       "notDefinedInTheRepository": [],
       "keywords": {
-        "currentcolor": 3,
+        "currentcolor": 4,
         "transparent": 2
       },
       "otherFunctions": {
@@ -571,7 +571,7 @@
             "--gm-tool-muted": 4,
             "--gm-tool-panel": 1,
             "--gm-tool-panel-raised": 2,
-            "--gm-tool-red": 2,
+            "--gm-tool-red": 3,
             "--gm-tool-text": 6,
             "--gm-tool-yellow": 1,
             "--mono": 5,
@@ -580,7 +580,7 @@
             "--serif": 1
           },
           "keywords": {
-            "currentcolor": 2,
+            "currentcolor": 3,
             "transparent": 2
           },
           "otherFunctions": {
@@ -1198,7 +1198,7 @@
         "--gm-tool-muted": 14,
         "--gm-tool-panel": 4,
         "--gm-tool-panel-raised": 2,
-        "--gm-tool-red": 2,
+        "--gm-tool-red": 3,
         "--gm-tool-text": 27,
         "--gm-tool-yellow": 3
       },
@@ -1229,7 +1229,7 @@
       "notDefinedForThisGroup": [],
       "notDefinedInTheRepository": [],
       "keywords": {
-        "currentcolor": 4,
+        "currentcolor": 5,
         "transparent": 15
       },
       "otherFunctions": {
@@ -1432,7 +1432,7 @@
             "--gm-tool-muted": 4,
             "--gm-tool-panel": 1,
             "--gm-tool-panel-raised": 2,
-            "--gm-tool-red": 2,
+            "--gm-tool-red": 3,
             "--gm-tool-text": 6,
             "--gm-tool-yellow": 1,
             "--mono": 5,
@@ -1441,7 +1441,7 @@
             "--serif": 1
           },
           "keywords": {
-            "currentcolor": 2,
+            "currentcolor": 3,
             "transparent": 2
           },
           "otherFunctions": {
@@ -1479,7 +1479,7 @@
         "--gm-tool-muted": 12,
         "--gm-tool-panel": 4,
         "--gm-tool-panel-raised": 2,
-        "--gm-tool-red": 6,
+        "--gm-tool-red": 7,
         "--gm-tool-text": 19,
         "--gm-tool-yellow": 2,
         "--gm-yellow": 2
@@ -1516,7 +1516,7 @@
       "notDefinedForThisGroup": [],
       "notDefinedInTheRepository": [],
       "keywords": {
-        "currentcolor": 4,
+        "currentcolor": 5,
         "transparent": 16
       },
       "otherFunctions": {
@@ -1776,7 +1776,7 @@
             "--gm-tool-muted": 4,
             "--gm-tool-panel": 1,
             "--gm-tool-panel-raised": 2,
-            "--gm-tool-red": 2,
+            "--gm-tool-red": 3,
             "--gm-tool-text": 6,
             "--gm-tool-yellow": 1,
             "--mono": 5,
@@ -1785,7 +1785,7 @@
             "--serif": 1
           },
           "keywords": {
-            "currentcolor": 2,
+            "currentcolor": 3,
             "transparent": 2
           },
           "otherFunctions": {
@@ -1820,7 +1820,7 @@
         "--gm-tool-muted": 13,
         "--gm-tool-panel": 6,
         "--gm-tool-panel-raised": 2,
-        "--gm-tool-red": 7,
+        "--gm-tool-red": 8,
         "--gm-tool-text": 15,
         "--gm-tool-yellow": 3,
         "--gm-yellow": 2
@@ -1853,7 +1853,7 @@
       "notDefinedForThisGroup": [],
       "notDefinedInTheRepository": [],
       "keywords": {
-        "currentcolor": 2,
+        "currentcolor": 3,
         "transparent": 13
       },
       "otherFunctions": {
@@ -2023,7 +2023,7 @@
             "--gm-tool-muted": 4,
             "--gm-tool-panel": 1,
             "--gm-tool-panel-raised": 2,
-            "--gm-tool-red": 2,
+            "--gm-tool-red": 3,
             "--gm-tool-text": 6,
             "--gm-tool-yellow": 1,
             "--mono": 5,
@@ -2032,7 +2032,7 @@
             "--serif": 1
           },
           "keywords": {
-            "currentcolor": 2,
+            "currentcolor": 3,
             "transparent": 2
           },
           "otherFunctions": {
@@ -2069,7 +2069,7 @@
         "--gm-tool-muted": 11,
         "--gm-tool-panel": 5,
         "--gm-tool-panel-raised": 2,
-        "--gm-tool-red": 7,
+        "--gm-tool-red": 8,
         "--gm-tool-text": 14,
         "--gm-tool-yellow": 3,
         "--gm-yellow": 2
@@ -2103,7 +2103,7 @@
       "notDefinedForThisGroup": [],
       "notDefinedInTheRepository": [],
       "keywords": {
-        "currentcolor": 2,
+        "currentcolor": 3,
         "transparent": 12
       },
       "otherFunctions": {
@@ -2264,7 +2264,7 @@
             "--gm-tool-muted": 4,
             "--gm-tool-panel": 1,
             "--gm-tool-panel-raised": 2,
-            "--gm-tool-red": 2,
+            "--gm-tool-red": 3,
             "--gm-tool-text": 6,
             "--gm-tool-yellow": 1,
             "--mono": 5,
@@ -2273,7 +2273,7 @@
             "--serif": 1
           },
           "keywords": {
-            "currentcolor": 2,
+            "currentcolor": 3,
             "transparent": 2
           },
           "otherFunctions": {
@@ -4744,7 +4744,7 @@
       "name": "Tests",
       "kind": "other",
       "totals": {
-        "files": 26,
+        "files": 27,
         "literalColours": 63,
         "gmTokens": 1,
         "otherCustomProperties": 1
@@ -4803,7 +4803,7 @@
         "#ff0000cc": 2,
         "#ff0066": 2,
         "#ff00ff": 3,
-        "#ff8b82": 3,
+        "#ff8b82": 4,
         "#ffaaccee": 1,
         "#ffd7d7": 3,
         "#fff1cf": 2,
@@ -5042,6 +5042,16 @@
             "#86e2b2": 1,
             "#ff8b82": 1,
             "#fff1cf": 2
+          },
+          "defines": {},
+          "uses": {},
+          "keywords": {},
+          "otherFunctions": {}
+        },
+        "tests/e2e/lab-shell.spec.js": {
+          "alsoIn": [],
+          "literals": {
+            "#ff8b82": 1
           },
           "defines": {},
           "uses": {},

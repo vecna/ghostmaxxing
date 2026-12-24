@@ -62,7 +62,9 @@ test('records a local clip, offers export and uploads only after consent', async
       Object.defineProperty(navigator, 'canShare', { value: () => false });
    });
    const uploads = [];
+   let rejectUpload = true;
    await page.route('**/api/uploads', route => {
+      if (rejectUpload) return route.abort('failed');
       uploads.push(route.request().postDataBuffer());
       return route.fulfill({
          status: 201,
@@ -78,7 +80,13 @@ test('records a local clip, offers export and uploads only after consent', async
    const record = page.getByRole('button', { name: 'Record 1s' });
    await record.click();
    await page.locator('#gm-nav-upload').click();
-   const dialog = page.getByRole('dialog', { name: 'Upload & report' });
+   const dialog = page.getByRole('dialog', { name: 'Upload', exact: true });
+   await expect(dialog).not.toContainText(/report|confidential disclosure/i);
+   const privacy = dialog.getByRole('link', { name: /Privacy policy/ });
+   await expect(privacy).toHaveAttribute('href', '/data-protection.html');
+   await expect(privacy).toHaveAttribute('target', '_blank');
+   await expect(dialog.getByRole('textbox', { name: 'Clip description (optional)' }))
+      .toHaveAttribute('placeholder', /Describe your clip \(optional\)/);
    const copy = dialog.getByRole('button', { name: 'Copy clip' });
    await expect(copy).toBeEnabled();
    const download = page.waitForEvent('download');
@@ -91,7 +99,13 @@ test('records a local clip, offers export and uploads only after consent', async
    await expect(submit).toBeDisabled();
    await dialog.getByRole('checkbox').check();
    await submit.click();
-   await expect(dialog.locator('#gm-upload-status')).toHaveAttribute('data-kind', 'ok');
+   const status = dialog.locator('#gm-upload-status');
+   await expect(status).toHaveAttribute('data-kind', 'error');
+   await expect(status).toHaveCSS('font-weight', '700');
+   await expect(status).toHaveCSS('color', 'rgb(255, 139, 130)');
+   rejectUpload = false;
+   await submit.click();
+   await expect(status).toHaveAttribute('data-kind', 'ok');
    expect(uploads).toHaveLength(1);
    expect(uploads[0].toString()).toContain('name="video"');
    expect(uploads[0].toString()).toContain('name="channel"\r\n\r\nmakeup');

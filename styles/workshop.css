@@ -144,6 +144,12 @@
 .workshop-panel .upload-field { margin-block: 8px; }
 .workshop-panel textarea { width: 100%; box-sizing: border-box; border-color: var(--gm-tool-line); }
 .workshop-panel .consent-check { display: flex; align-items: start; gap: 8px; margin-block: 10px; font-weight: 400; }
+.lab-upload .upload-status[data-kind="error"] {
+  color: var(--gm-tool-red);
+  border-inline-start: 3px solid currentColor;
+  padding-inline-start: 8px;
+  font-weight: 700;
+}
 
 @media (max-width: 380px) {
   .workshop-dock { font-size: .74rem; }

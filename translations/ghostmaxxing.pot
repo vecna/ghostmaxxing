@@ -1344,12 +1344,16 @@ msgstr ""
 msgid "Close"
 msgstr ""
 
-#. key: upload_report_title
-#. it: Carica e segnala
-#: lab.html:168
-#: lab.html:171
-#: lab.html:220
-msgid "Upload & report"
+#. key: lab_clip_description
+#. it: Descrizione della clip (facoltativa)
+#: lab-js/i18n.js
+msgid "Clip description (optional)"
+msgstr ""
+
+#. key: lab_upload_privacy
+#. it: Informativa sulla privacy ↗
+#: lab-js/i18n.js
+msgid "Privacy policy ↗"
 msgstr ""
 
 #. key: share_clip_title

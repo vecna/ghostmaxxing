@@ -108,9 +108,9 @@
     <p id="gm-toast" class="workshop-toast" role="status" hidden></p>
   </main>
 
-  <dialog id="gm-screen-upload" class="workshop-panel" aria-labelledby="upload-heading">
+  <dialog id="gm-screen-upload" class="workshop-panel lab-upload" aria-labelledby="upload-heading">
     <button class="screen__close" type="button" data-close-panel aria-label="Close" data-i18n-aria-label="close_button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
-    <h1 id="upload-heading" data-i18n="upload_report_title">Upload &amp; report</h1>
+    <h1 id="upload-heading" data-i18n="upload_button">Upload</h1>
     <div class="cardlist">
       <div class="card upload-card">
         <h3 data-i18n="share_clip_title">Share a clip</h3>
@@ -120,13 +120,12 @@
           <video id="gm-upload-preview" class="upload-preview" controls playsinline preload="metadata"></video>
           <div id="gm-upload-clip-meta" class="upload-meta"></div>
           <div id="gm-upload-clip-list" class="upload-chiplist" aria-label="Recorded clips" data-i18n-aria-label="upload_clip_list_label"></div>
-          <label class="upload-field">
-            <span data-i18n="upload_note_label">Describe your clip (optional). If approved, your description will appear in the public post.</span>
-            <textarea id="gm-upload-note" rows="3" maxlength="500" data-i18n-placeholder="upload_note_placeholder" placeholder="What is this clip showing?"></textarea>
-          </label>
+          <div class="upload-field">
+            <textarea id="gm-upload-note" rows="3" maxlength="500" aria-label="Clip description (optional)" data-i18n-aria-label="lab_clip_description" data-i18n-placeholder="upload_note_label" placeholder="Describe your clip (optional). If approved, your description will appear in the public post."></textarea>
+          </div>
           <label class="consent-check">
             <input id="gm-upload-consent" type="checkbox" />
-            <span data-i18n="lab_upload_consent">I consent to send this clip to the Ghostmaxxing server for storage, human moderation, possible public web/feed/ActivityPub publication after approval, and deletion by private receipt token.</span>
+            <span><span data-i18n="lab_upload_consent">I consent to send this clip to the Ghostmaxxing server for storage, human moderation, possible public web/feed/ActivityPub publication after approval, and deletion by private receipt token.</span> <a href="/data-protection.html" target="_blank" rel="noopener" data-i18n="lab_upload_privacy">Privacy policy ↗</a></span>
           </label>
           <div class="upload-actions">
             <button id="gm-upload-copy" class="secondary-btn" type="button" data-i18n="lab_copy_clip">Copy clip</button>
@@ -141,7 +140,6 @@
         <p data-i18n="receipt_log_description">Private receipts from this browser. Keep them to reach the future public URL and revoke the upload with the delete token.</p>
         <div id="gm-receipt-log" class="receipt-log"></div>
       </div>
-      <div class="card"><h3><a href="https://raccontaci.nina.watch/#/submission?context=9c38a82e-5575-4083-8de5-f7cc132350d4" data-nina-report data-i18n="report_deployment_title">Confidential Disclosure</a></h3><p data-i18n="report_deployment_description">Where face recognition appears in public space, who runs it, what it looks like.</p><p><a href="https://sindacato.nina.watch/en/ghostati/report/" target="_blank" rel="noopener noreferrer" data-i18n="safety_check_up_first">Safety check-up first ↗</a></p></div>
     </div>
   </dialog>
 
@@ -182,7 +180,6 @@
     <label class="workshop-language"><span data-i18n="language_label">Language</span> <select id="localeSelect"></select></label>
   </dialog>
 
-  <script type="module" src="/lab-js/nina-links.js"></script>
   <script src="/lab-js/vendor/face-api.js"></script>
   <script type="module" src="/lab-js/workshop/main.js"></script>
   <script type="module" src="/lab-js/saved-faces/link.js"></script>

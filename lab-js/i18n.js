@@ -1137,11 +1137,15 @@ export const messages = {
       en: 'Close',
       pt: 'Fechar',
    },
-   upload_report_title: {
-      context: 'lab.html:168; lab.html:171; lab.html:220',
-      it: 'Carica e segnala',
-      en: 'Upload & report',
-      pt: 'Enviar e relatar',
+   lab_clip_description: {
+      en: 'Clip description (optional)',
+      it: 'Descrizione della clip (facoltativa)',
+      pt: 'Descrição do clipe (opcional)',
+   },
+   lab_upload_privacy: {
+      en: 'Privacy policy ↗',
+      it: 'Informativa sulla privacy ↗',
+      pt: 'Política de privacidade ↗',
    },
    share_clip_title: {
       context: 'lab.html:174',
