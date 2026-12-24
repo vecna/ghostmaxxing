@@ -458,7 +458,7 @@
       "notDefinedForThisGroup": [],
       "notDefinedInTheRepository": [],
       "keywords": {
-        "currentcolor": 3,
+        "currentcolor": 4,
         "transparent": 4
       },
       "otherFunctions": {
@@ -592,7 +592,7 @@
             "--serif": 1
           },
           "keywords": {
-            "currentcolor": 2,
+            "currentcolor": 3,
             "transparent": 4
           },
           "otherFunctions": {
@@ -1246,7 +1246,7 @@
       "notDefinedForThisGroup": [],
       "notDefinedInTheRepository": [],
       "keywords": {
-        "currentcolor": 4,
+        "currentcolor": 5,
         "transparent": 17
       },
       "otherFunctions": {
@@ -1466,7 +1466,7 @@
             "--serif": 1
           },
           "keywords": {
-            "currentcolor": 2,
+            "currentcolor": 3,
             "transparent": 4
           },
           "otherFunctions": {
@@ -1546,7 +1546,7 @@
       "notDefinedForThisGroup": [],
       "notDefinedInTheRepository": [],
       "keywords": {
-        "currentcolor": 4,
+        "currentcolor": 5,
         "transparent": 18
       },
       "otherFunctions": {
@@ -1823,7 +1823,7 @@
             "--serif": 1
           },
           "keywords": {
-            "currentcolor": 2,
+            "currentcolor": 3,
             "transparent": 4
           },
           "otherFunctions": {
@@ -1896,7 +1896,7 @@
       "notDefinedForThisGroup": [],
       "notDefinedInTheRepository": [],
       "keywords": {
-        "currentcolor": 2,
+        "currentcolor": 3,
         "transparent": 15
       },
       "otherFunctions": {
@@ -2084,7 +2084,7 @@
             "--serif": 1
           },
           "keywords": {
-            "currentcolor": 2,
+            "currentcolor": 3,
             "transparent": 4
           },
           "otherFunctions": {
@@ -2159,7 +2159,7 @@
       "notDefinedForThisGroup": [],
       "notDefinedInTheRepository": [],
       "keywords": {
-        "currentcolor": 2,
+        "currentcolor": 3,
         "transparent": 14
       },
       "otherFunctions": {
@@ -2338,7 +2338,7 @@
             "--serif": 1
           },
           "keywords": {
-            "currentcolor": 2,
+            "currentcolor": 3,
             "transparent": 4
           },
           "otherFunctions": {
