@@ -97,8 +97,6 @@ function cheek(page) {
    }, { u: CHEEK[0], v: CHEEK[1], face: FACE });
 }
 
-const layerOpacity = page => page.locator('#ghostyle-3d').evaluate(canvas => getComputedStyle(canvas).opacity);
-
 /** Starts the camera and waits for the deck. */
 async function startDeck(page, path = '/ghostyle-showroom.html') {
    await page.goto(path);
@@ -138,6 +136,7 @@ test.describe('Ghostmaxxing tool', () => {
       await expect(page.locator('.gx-invite__local')).toHaveText('No data is sent, it only runs locally.');
       await expect(page.locator('#gx-reading')).toHaveAttribute('data-status', 'empty');
       await expect(page.locator('#gx-next')).toBeDisabled();
+      await expect(page.locator('.gx-dock button')).toHaveText(['Ranking', 'Customize Ghostyle', 'Copy', 'Publish']);
       expect(await page.evaluate(() => window.gxCameraRequests)).toBe(0);
 
       await page.locator('#gx-start').click();
@@ -155,13 +154,13 @@ test.describe('Ghostmaxxing tool', () => {
       await expect(page.locator('#gx-name')).toHaveText(bundled[0]);
    });
 
-   test('explains the gestures once: left is the next Ghostyle, right opens Make it yours', async ({ page }) => {
+   test('explains the gestures once: left is the next Ghostyle, right opens Customize Ghostyle', async ({ page }) => {
       await mockApi(page, [{ items: ['remote-a', 'remote-b', 'remote-c', 'remote-d'].map(id => remote(id)), next_cursor: null }]);
       await startDeck(page);
 
       await expect(page.locator('#gx-coach')).toBeVisible();
       await expect(page.locator('#gx-coach')).toContainText('Left shows the next Ghostyle.');
-      await expect(page.locator('#gx-coach')).toContainText('Right opens “Make it yours”: the Showroom adapts the Ghostyle to your face.');
+      await expect(page.locator('#gx-coach')).toContainText('Right opens “Customize Ghostyle” to adapt the Ghostyle to your face.');
       await page.locator('#gx-coach-close').click();
       await expect(page.locator('#gx-coach')).toBeHidden();
       await expect.poll(async () => (await state(page)).deckSize).toBe(bundled.length + 4);
@@ -170,6 +169,7 @@ test.describe('Ghostmaxxing tool', () => {
       await expect.poll(async () => (await state(page)).index).toBe(1);
       await drag(page, 0.45);
       await expect(page.locator('#gx-panel-mine')).toBeVisible();
+      await expect(page.locator('#gx-mine-title')).toHaveText('Customize Ghostyle');
       await expect(page.locator('#gx-open-mine')).toHaveAttribute('aria-expanded', 'true');
       expect((await state(page)).index).toBe(1);
       await page.keyboard.press('Escape');
@@ -305,7 +305,7 @@ test.describe('Ghostmaxxing tool', () => {
       await page.keyboard.press('Escape');
       expect((await state(page)).ghostyle).toBe('cheek-and-brow');
 
-      // Make it yours: less paint keeps the red patch and removes or reduces the band.
+      // Customize Ghostyle: less paint keeps the red patch and removes or reduces the band.
       await drag(page, 0.45);
       await expect(page.locator('#gx-panel-mine')).toBeVisible();
       await page.locator('#gx-tests').fill('10');
@@ -370,7 +370,7 @@ test.describe('Ghostmaxxing tool', () => {
       expect((await state(page)).deckSize).toBe(3);
    });
 
-   test('shows the reading against 0.60 in the colours of the results, on the meter and on the border, and measures the real face in makeup mode', async ({ page }) => {
+   test('shows the composite reading against 0.60 in the colours of the results, on the meter and on the border', async ({ page }) => {
       await page.addInitScript(() => localStorage.setItem('ghostmaxxing-swipe-coach-seen', 'true'));
       await mockApi(page);
       await startDeck(page);
@@ -424,28 +424,13 @@ test.describe('Ghostmaxxing tool', () => {
       expect(await page.locator('#gx-directions [data-direction="centre"]').evaluate(element => getComputedStyle(element).borderRadius)).toBe('50%');
       await expect(page.locator('#gx-reading-value')).toHaveText('—');
 
-      // Makeup mode reads the camera frame, not the overlay.
-      await page.locator('#gx-makeup').click();
-      await expect(page.locator('#gx-makeup')).toHaveAttribute('aria-pressed', 'true');
-      await expect(page.locator('#gx-mode')).toBeVisible();
-      await expect(reading).toHaveAttribute('data-status', 'matched');
-      await expect(page.locator('#gx-reading-value')).toHaveText('0.00');
-      await expect(page.locator('#gx-card')).toHaveAttribute('data-guide', 'visible');
-      await expect.poll(() => layerOpacity(page)).toBe('0.6');
-      await page.evaluate(() => { window.gxRaw = 0.7; });
-      await expect(reading).toHaveAttribute('data-status', 'far');
-
-      // Nobody in the frame: no mesh, and the guide hides.
+      // Nobody in the frame: no mesh, and no reading.
       await page.evaluate(() => { window.gxRaw = null; });
       await expect(reading).toHaveAttribute('data-status', 'noface');
       await expect(page.locator('#gx-reading-state')).toHaveText('No face in frame');
-      await expect(page.locator('#gx-card')).toHaveAttribute('data-guide', 'hidden');
-      await page.evaluate(() => { window.gxRaw = 0; });
-      await expect(page.locator('#gx-card')).toHaveAttribute('data-guide', 'visible');
-
-      await page.locator('#gx-makeup').click();
-      await expect(page.locator('#gx-mode')).toBeHidden();
-      await expect(page.locator('#gx-card')).not.toHaveAttribute('data-guide');
+      await page.evaluate(() => { window.gxRaw = 0; window.gxComposite = 0.3; });
+      await expect(reading).toHaveAttribute('data-status', 'matched');
+      await expect(page.locator('#gx-reading-value')).toHaveText('0.30');
    });
 
    test('opens a share link', async ({ page }) => {
@@ -529,20 +514,11 @@ test.describe('Ghostmaxxing tool', () => {
       expect(green).toBeLessThan(60);
       expect(blue).toBeLessThan(60);
 
-      await page.locator('#gx-makeup').click();
-      await expect.poll(() => layerOpacity(page)).toBe('0.6');
+      await page.evaluate(() => { window.gxRaw = null; });
+      await expect.poll(() => cheek(page)).toEqual([0, 0, 0, 0]);
       await page.locator('#gx-copy').click();
       await expect.poll(() => page.evaluate(() => window.copiedImages.length)).toBe(2);
-      const faded = await page.evaluate(() => window.copiedImages[1].samplePixel);
-      expect(faded[0]).toBeGreaterThanOrEqual(153);
-      expect(faded).not.toEqual(copied.image.samplePixel);
-
-      await page.evaluate(() => { window.gxRaw = null; });
-      await expect(page.locator('#gx-card')).toHaveAttribute('data-guide', 'hidden');
-      await expect.poll(() => layerOpacity(page)).toBe('0');
-      await page.locator('#gx-copy').click();
-      await expect.poll(() => page.evaluate(() => window.copiedImages.length)).toBe(3);
-      expect(await page.evaluate(() => window.copiedImages[2].samplePixel)).not.toEqual(copied.image.samplePixel);
+      expect(await page.evaluate(() => window.copiedImages[1].samplePixel)).not.toEqual(copied.image.samplePixel);
    });
 
    test('downloads the image when clipboard and sharing are unavailable', async ({ page }) => {

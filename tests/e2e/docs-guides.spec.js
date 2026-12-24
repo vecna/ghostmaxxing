@@ -67,6 +67,7 @@ test('the definition leads to the Showroom on mobile', async ({ page }) => {
   await page.locator('#ghostyles a').click();
   await expect(page.locator('main .docs-link--primary')).toHaveAttribute('href', '/ghostyle-showroom.html');
   await page.locator('.docs-next a').click();
-  await expect(page.locator('#makeup')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Customize Ghostyle' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Test real makeup' })).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
 });

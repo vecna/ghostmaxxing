@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Ghostyle Showroom: the Makeup mode is removed. **Customize Ghostyle** opens
+  the two searches and has a wrench icon.
 - Ghostyle Editor: the lines of the brush and of the eraser stay with the
   Ghostyle on which the person drew them. Before, they were also on the next
   Ghostyle that the person selected. They are there again when the person
@@ -70,9 +72,9 @@
   shape are on many lines. Before, each shape was one line, up to 1900
   characters. The Editor wraps a longer text. The format `ghostyle/1` does not
   change. Copy `lab-js/ghostyle-format.mjs` to the backend.
-- The clean reading, the meter, the paint share and the makeup guide of the
-  Showroom are modules that the two tools use (`lab-js/ghostmaxxing/baseline.js`,
-  `meter.js`, `coverage.js`, `occlusion.js`, `styles/reading-meter.css`).
+- The clean reading, the meter and the paint share are modules that the two
+  tools use (`lab-js/ghostmaxxing/baseline.js`, `meter.js`, `coverage.js`,
+  `styles/reading-meter.css`). The Editor uses `occlusion.js` for its makeup guide.
 - Data protection: a section about the people who send a Ghostyle.
 - New Ghostyles have ids that a person can read: `showroom-quiet-falcon-42`,
   not `showroom-k3x9q2ab`. The origin stays. The list of words and its rules
@@ -218,10 +220,10 @@
     shows the paint share of the face and the five directions tested.
   - **Ranking** measures the Ghostyles on the start images: the best result
     first, then the least paint.
-  - Swipe right or **Make it yours**: the searches **Less paint** and
+  - Swipe right or **Customize Ghostyle**: the searches **Less paint** and
     **Colours** run on the start images, with a number of tests and the time
     they need. **Keep it** adds the new Ghostyle (`showroom-…`) to the list.
-  - **Publish** sends a Ghostyle made with “Make it yours” to the server,
+  - **Publish** sends a Ghostyle made with “Customize Ghostyle” to the server,
     where an administrator examines it. It sends no image and no descriptor.
   - **Copy** puts the id of the Ghostyle with the image. **Invert** and
     **Saved** are removed.

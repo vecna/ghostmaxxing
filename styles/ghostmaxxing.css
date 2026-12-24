@@ -1,5 +1,5 @@
 /* Ghostyle Showroom: try Ghostyles on camera, swipe to the next one or to
-   "Make it yours". Uses the Workshop palette. The meter, the ring of the clean
+   "Customize Ghostyle". Uses the Workshop palette. The meter, the ring of the clean
    reading and the directions are in reading-meter.css. */
 @import url("./workshop.css");
 @import url("./reading-meter.css");
@@ -18,7 +18,7 @@
   cursor: pointer; font: inherit;
 }
 .gx button:disabled { opacity: .45; cursor: default; }
-.gx button[aria-pressed="true"], .gx button[aria-expanded="true"] {
+.gx button[aria-expanded="true"] {
   background: var(--gm-tool-text); color: var(--gm-tool-ground); border-color: var(--gm-tool-text);
 }
 .gx :focus-visible { outline: 2px solid var(--gm-tool-yellow); outline-offset: 2px; }
@@ -29,7 +29,6 @@
 /* The colour of the reading comes from .gm-status of face-check.css. */
 .gx { --status: var(--gm-status); }
 .gx-top { grid-area: 1 / 1; flex-wrap: wrap; }
-.gx-mode { color: var(--gm-tool-muted); font-weight: 400; }
 
 /* --- Stage: camera, Ghostyle layers, invite, coach ------------------------- */
 .gx-stage { grid-area: 2 / 1; position: relative; min-height: 0; overflow: hidden; background: var(--gm-tool-ground); }
@@ -52,11 +51,7 @@
 .gx-card[data-dragging] { cursor: grabbing; }
 .gx-picture, .gx-picture video, .gx-picture canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .gx-picture video, .gx-picture canvas { object-fit: cover; transform: scaleX(-1); pointer-events: none; }
-.gx-picture canvas { transition: opacity .25s linear; }
 .gx:not([data-phase="deck"]) .gx-picture canvas { opacity: 0; }
-/* Makeup mode: the Ghostyle is a guide, and it fades while the face is covered. */
-.gx[data-makeup] .gx-picture canvas { opacity: .6; }
-.gx[data-makeup] .gx-card[data-guide="hidden"] .gx-picture canvas { opacity: 0; }
 
 .gx-stamp {
   position: absolute; top: 16%; padding: 4px 12px;
@@ -141,12 +136,12 @@
 #gx-next { border-color: var(--gm-tool-text); }
 
 .gx-dock {
-  grid-area: 4 / 1; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px;
+  grid-area: 4 / 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px;
   padding: 4px max(6px, env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left));
   border-top: 1px solid var(--gm-tool-line);
 }
 .gx-dock button {
-  position: relative; display: grid; justify-items: center; align-content: center; gap: 2px;
+  position: relative; display: grid; justify-items: center; align-content: start; gap: 2px;
   min-height: 52px; padding: 4px 2px; border-color: transparent; background: none;
   font-size: .74rem; line-height: 1.15; overflow-wrap: anywhere;
 }
@@ -187,7 +182,7 @@
   min-height: 40px; padding: 4px 8px; color: inherit; background: var(--gm-tool-ground);
   border: 1px solid var(--gm-tool-line); border-radius: 6px; font: 1rem var(--mono);
 }
-/* "Make it yours": a panel on the left of the picture. */
+/* "Customize Ghostyle": a panel on the left of the picture. */
 .gx-panel {
   position: absolute; inset: 0 auto auto 0; z-index: 3; box-sizing: border-box;
   width: min(100%, 24rem); max-height: 100%; overflow-y: auto; padding: 10px 14px 14px; font-weight: 400;

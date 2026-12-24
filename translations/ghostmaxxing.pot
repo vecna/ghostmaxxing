@@ -1527,9 +1527,9 @@ msgid "Camera"
 msgstr ""
 
 #. key: gx_stamp_mine
-#. it: Rendilo tuo
+#. it: Personalizza Ghostyle
 #: lab-js/i18n.js
-msgid "Make it yours"
+msgid "Customize Ghostyle"
 msgstr ""
 
 #. key: gx_stamp_next
@@ -1677,9 +1677,9 @@ msgid "Right"
 msgstr ""
 
 #. key: gx_coach_right_text
-#. it: apre “Rendilo tuo”: lo Showroom adatta il Ghostyle al tuo viso.
+#. it: apre “Personalizza Ghostyle” per adattare il Ghostyle al tuo viso.
 #: lab-js/i18n.js
-msgid "opens “Make it yours”: the Showroom adapts the Ghostyle to your face."
+msgid "opens “Customize Ghostyle” to adapt the Ghostyle to your face."
 msgstr ""
 
 #. key: gx_coach_left
@@ -1767,9 +1767,9 @@ msgid "Ranking"
 msgstr ""
 
 #. key: gx_dock_mine
-#. it: Rendilo tuo
+#. it: Personalizza Ghostyle
 #: lab-js/i18n.js
-msgid "Make it yours"
+msgid "Customize Ghostyle"
 msgstr ""
 
 #. key: gx_dock_makeup
@@ -1857,9 +1857,9 @@ msgid "{share}% paint"
 msgstr ""
 
 #. key: gx_mine_title
-#. it: Rendilo tuo
+#. it: Personalizza Ghostyle
 #: lab-js/i18n.js
-msgid "Make it yours"
+msgid "Customize Ghostyle"
 msgstr ""
 
 #. key: gx_mine_intro
@@ -2013,9 +2013,9 @@ msgid "Sent for a review. The id was in use: the new id is {name}."
 msgstr ""
 
 #. key: gx_publish_only_new
-#. it: Pubblica serve per un Ghostyle che hai creato con “Rendilo tuo”.
+#. it: Pubblica serve per un Ghostyle che hai creato con “Personalizza Ghostyle”.
 #: lab-js/i18n.js
-msgid "Publish is for a Ghostyle that you made with “Make it yours”."
+msgid "Publish is for a Ghostyle that you made with “Customize Ghostyle”."
 msgstr ""
 
 #. key: gx_guide

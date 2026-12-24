@@ -45,7 +45,7 @@ Use these names in menus, headings, guides, metadata and translations. Do not tr
 | **Makeup Lab** | `lab.html` | The place to test real makeup against a saved face, alone or in a workshop. | Workshop Lab, Camouflage lab, Browser Lab, Face Camouflage Lab |
 | **Makeup Inspector** | `realtime.html` | It inspects each makeup step: a technical measurement during the application of makeup. | Makeup Explorer, Realtime, Latent Space Visualizer |
 | **Video Analyser** | `loader.html` | It analyses a makeup session that is already on video. | Video Loader, Loader, Makeup video analyser |
-| **Ghostyle Showroom** | `ghostyle-showroom.html` | Try patterns, change colours and save favourites. | |
+| **Ghostyle Showroom** | `ghostyle-showroom.html` | Try patterns and customize them for your face. | |
 | **Ghostyle Editor** | `ghostyle-player.html` | Draw and edit a Ghostyle. | Ghostyle Player, Face Brush |
 | **Ghostyle Transfer** | `ghostyle-transfer.html` | It transfers makeup from two photos into a Ghostyle. | |
 | **Ghostyle Projector** | `ghostyle-projector.html` | It projects a guide for makeup on a face. A prototype: it is not in the menus or in the documentation directory. | |
@@ -56,6 +56,7 @@ Rules for the names:
 - Feature Ghostyle Showroom, Makeup Lab and Ghostyle Fuzzer. Group the other four tools under Secondary tools.
 - After the first mention on a page, "the lab", "the inspector", "the editor" and "the fuzzer" are permitted.
 - The button in the header is **Try a Ghostyle** and opens Ghostyle Showroom.
+- The search button in Ghostyle Showroom is **Customize Ghostyle**.
 - The line below the site name is "Makeup that confuses face recognition".
 - Do not rename files, routes, functions or model names to agree with a display name.
 - **Ghostyle**: a digital makeup pattern you can try on your face. Explain the camera overlay in guides and the JavaScript file in technical documentation. Write "Ghostyle" and "Ghostyles". Give the definition at the first mention on a public page. Do not call it a filter or an effect.

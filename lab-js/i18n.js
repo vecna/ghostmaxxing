@@ -1338,9 +1338,9 @@ export const messages = {
       pt: "Câmera",
    },
    gx_stamp_mine: {
-      en: "Make it yours",
-      it: "Rendilo tuo",
-      pt: "Torne-o seu",
+      en: "Customize Ghostyle",
+      it: "Personalizza Ghostyle",
+      pt: "Personalizar Ghostyle",
    },
    gx_stamp_next: {
       en: "Next",
@@ -1463,9 +1463,9 @@ export const messages = {
       pt: "Direita",
    },
    gx_coach_right_text: {
-      en: "opens “Make it yours”: the Showroom adapts the Ghostyle to your face.",
-      it: "apre “Rendilo tuo”: lo Showroom adatta il Ghostyle al tuo viso.",
-      pt: "abre “Torne-o seu”: o Showroom adapta o Ghostyle ao seu rosto.",
+      en: "opens “Customize Ghostyle” to adapt the Ghostyle to your face.",
+      it: "apre “Personalizza Ghostyle” per adattare il Ghostyle al tuo viso.",
+      pt: "abre “Personalizar Ghostyle” para adaptar o Ghostyle ao seu rosto.",
    },
    gx_coach_left: {
       en: "Left",
@@ -1538,9 +1538,9 @@ export const messages = {
       pt: "Classificação",
    },
    gx_dock_mine: {
-      en: "Make it yours",
-      it: "Rendilo tuo",
-      pt: "Torne-o seu",
+      en: "Customize Ghostyle",
+      it: "Personalizza Ghostyle",
+      pt: "Personalizar Ghostyle",
    },
    gx_dock_makeup: {
       en: "Makeup",
@@ -1613,9 +1613,9 @@ export const messages = {
       pt: "{share}% pintura",
    },
    gx_mine_title: {
-      en: "Make it yours",
-      it: "Rendilo tuo",
-      pt: "Torne-o seu",
+      en: "Customize Ghostyle",
+      it: "Personalizza Ghostyle",
+      pt: "Personalizar Ghostyle",
    },
    gx_mine_intro: {
       en: "The Showroom changes this Ghostyle and tests each change on your start images. You can put the phone down while it works.",
@@ -1743,9 +1743,9 @@ export const messages = {
       pt: "Enviado para revisão. O id já estava em uso: o novo id é {name}.",
    },
    gx_publish_only_new: {
-      en: "Publish is for a Ghostyle that you made with “Make it yours”.",
-      it: "Pubblica serve per un Ghostyle che hai creato con “Rendilo tuo”.",
-      pt: "Publicar é para um Ghostyle que você fez com “Torne-o seu”.",
+      en: "Publish is for a Ghostyle that you made with “Customize Ghostyle”.",
+      it: "Pubblica serve per un Ghostyle che hai creato con “Personalizza Ghostyle”.",
+      pt: "Publicar é para um Ghostyle que você fez com “Personalizar Ghostyle”.",
    },
    gx_guide: {
       en: "Use Ghostyle Showroom ↗",

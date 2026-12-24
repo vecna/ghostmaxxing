@@ -29,7 +29,7 @@ export const SWIPE_FLICK_MIN = 24;
  * @param {number} drag.width Card width in pixels.
  * @param {number} [drag.durationMs] Gesture duration, for flicks.
  * @returns {'mine'|'next'|null} Left moves on to the next Ghostyle, like a page of a book; right
- *   opens "Make it yours"; anything else is ignored.
+ *   opens "Customize Ghostyle"; anything else is ignored.
  */
 export function swipeDecision({ dx, dy, width, durationMs = Infinity }) {
    if (!Number.isFinite(dx) || !Number.isFinite(dy) || !(width > 0)) return null;

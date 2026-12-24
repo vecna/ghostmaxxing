@@ -15,7 +15,7 @@ function memoryStorage(broken = false) {
 const entry = (id, source = 'default') => ({ id, url: 'https://example.test/' + id + '.json', source });
 
 describe('swipeDecision', () => {
-   it('opens "Make it yours" on a long drag to the right and moves on with a long drag to the left', () => {
+   it('opens "Customize Ghostyle" on a long drag to the right and moves on with a long drag to the left', () => {
       expect(swipeDecision({ dx: 130, dy: 5, width: 400 })).toBe('mine');
       expect(swipeDecision({ dx: -130, dy: -8, width: 400 })).toBe('next');
    });

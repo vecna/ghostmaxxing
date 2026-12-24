@@ -14,14 +14,13 @@
  *                stored or sent;
  *   3. deck      the bundled Ghostyles (ghostyles.json) are shown first, then
  *                the ones from the list API (api.js). Swipe left: the next
- *                Ghostyle. Swipe right: "Make it yours", the automatic search
+ *                Ghostyle. Swipe right: "Customize Ghostyle", the automatic search
  *                (search.js) that makes a new Ghostyle from this one.
  *
  * The meter at the top is the distance between the baseline and the face AS
  * THE RECOGNITION MODEL SEES IT: the camera frame with the Ghostyle drawn on
  * it, measured like the fuzzer does (normal detector first, a score-0.1 retry
- * second). In makeup mode the Ghostyle is only a guide for real makeup, so the
- * reading is taken from the camera frame alone.
+ * second).
  *
  * The ranking (results.js) paints each Ghostyle on the start images and
  * measures it, so that the results of different Ghostyles are taken on the
@@ -43,7 +42,6 @@ import { createPaintMeter } from './coverage.js';
 import { COACH_KEY, LAST_KEY, createDeck, readStored, writeStored } from './deck.js';
 import { createBench, createStartImages } from './images.js';
 import { createMeter } from './meter.js';
-import { createMakeupGuide } from './occlusion.js';
 import { directionOf, headPose, meanPose } from './pose.js';
 import { compositeFrame, createReadingSmoother, classifyReading, statusForDistance, MATCH_THRESHOLD } from './reading.js';
 import { publishGhostyle } from './publish.js';
@@ -88,7 +86,6 @@ export function initGhostmaxxing(logger = console) {
    const findButton = byId('gx-find');
    const nameButton = byId('gx-name-button');
    const nextButton = byId('gx-next');
-   const makeupButton = byId('gx-makeup');
    const copyButton = byId('gx-copy');
    const publishButton = byId('gx-publish');
    const rankingAllButton = byId('gx-ranking-all');
@@ -117,7 +114,6 @@ export function initGhostmaxxing(logger = console) {
    const api = createGhostyleApi();
    const link = readShareLink();
    const smoother = createReadingSmoother();
-   const guide = createMakeupGuide(video);
    const results = createResults();
    const startImages = createStartImages();
    const collector = createFaceBaseline(video);
@@ -142,7 +138,6 @@ export function initGhostmaxxing(logger = console) {
    let active = null;
    let detection = null;
    let meshPoints = null;
-   let makeup = false;
    let generation = 0;
    let selection = 0;
    let timer;
@@ -184,7 +179,6 @@ export function initGhostmaxxing(logger = console) {
          ghostyle: active?.id ?? null,
          deckSize: deck.size,
          index: deck.index,
-         makeup,
          status: meter.last.status,
          detection: meter.last.detection,
          distance: meter.last.distance,
@@ -195,8 +189,6 @@ export function initGhostmaxxing(logger = console) {
          job: job?.kind ?? null,
          ranking: results.ranking().map(row => row.id),
          published: [...published],
-         occlusion: guide.fraction,
-         guideVisible: card.dataset.guide !== 'hidden',
          apiExhausted: api.exhausted,
          apiFailed,
       }),
@@ -264,7 +256,6 @@ export function initGhostmaxxing(logger = console) {
          loadFaceMesh(logger).then(mesh => {
             if (run === generation) {
                faceMesh = mesh;
-               guide.setTopology(mesh.topology);
             } else {
                mesh.detector.close?.();
             }
@@ -535,15 +526,10 @@ export function initGhostmaxxing(logger = console) {
       }
    }
 
-   /** Updates the makeup guide: it fades while part of the face is covered. */
-   function updateGuide(now) {
-      if (makeup) card.dataset.guide = guide.update(meshPoints, now) ? 'visible' : 'hidden';
-   }
-
    /** Colours the directions in which the active Ghostyle was seen, and marks the current one. */
    function showDirections() {
       const live = active ? results.get(active.id)?.live ?? {} : null;
-      meter.showDirections(baseline && !makeup ? live : null, lastDirection);
+      meter.showDirections(baseline ? live : null, lastDirection);
    }
 
    /** Measures the distance from the baseline and updates the meter, the directions and the ranking. */
@@ -557,7 +543,7 @@ export function initGhostmaxxing(logger = console) {
       const shown = shownGhostyle();
       let result = null;
       try {
-         const frame = makeup ? video : compositeFrame(video, shown ? overlayLayers : [], measureCanvas);
+         const frame = compositeFrame(video, shown ? overlayLayers : [], measureCanvas);
          const found = await detectFace(frame);
          // The approximate detection counts only where the face geometry shows a face:
          // with a score threshold of 0.1 it can find a face in an empty frame.
@@ -579,7 +565,7 @@ export function initGhostmaxxing(logger = console) {
       const distance = smoother.push(sample.distance);
       const status = statusForDistance(distance, true);
       showReading(status, distance, lastDetection);
-      if (!active || makeup || searchPreview) return;
+      if (!active || searchPreview) return;
       results.addLive(active.id, lastDirection, distance, meter.last.coverage);
       showDirections();
       const seen = results.get(active.id)?.directions.length ?? 0;
@@ -596,7 +582,7 @@ export function initGhostmaxxing(logger = console) {
       referencePose = meanPose(startImages.usable().map(image => image.mesh));
    }
 
-   /** One pass of the live loop: geometry, overlay, guide, and the reading at its own pace. */
+   /** One pass of the live loop: geometry, overlay, and the reading at its own pace. */
    async function deckTick(run) {
       if (run !== generation || phase !== 'deck') return;
       if (video.readyState >= 2 && video.currentTime !== lastFrame && !document.hidden) {
@@ -626,7 +612,6 @@ export function initGhostmaxxing(logger = console) {
          }
          lastDirection = directionOf(headPose(meshPoints), referencePose);
          renderOverlay();
-         updateGuide(now);
          if (now - lastMeasure >= MEASURE_MS) {
             lastMeasure = now;
             meter.showPaint(currentPaintShare(meshPoints));
@@ -646,7 +631,7 @@ export function initGhostmaxxing(logger = console) {
 
    /** Measures the active Ghostyle on the start images after it has been on the screen for a while. */
    function maybeMeasureOnImages(now) {
-      if (job || !active || makeup || searchPreview || !imagesReady()) return;
+      if (job || !active || searchPreview || !imagesReady()) return;
       if (now - shownAt < AUTO_MEASURE_MS || results.hasImages(active.id)) return;
       const { id, ghostyle } = active;
       job = { kind: 'auto', stop: false };
@@ -748,7 +733,7 @@ export function initGhostmaxxing(logger = console) {
       updateRankingButton();
    }
 
-   /** Shows the "Make it yours" panel in the state that fits the active Ghostyle. */
+   /** Shows the "Customize Ghostyle" panel in the state that fits the active Ghostyle. */
    function prepareMine() {
       const ready = imagesReady() && active;
       mine.unavailable.hidden = Boolean(ready);
@@ -980,21 +965,6 @@ export function initGhostmaxxing(logger = console) {
       showPosition();
    }
 
-   /** Switches between trying Ghostyles on screen and using one as a guide for real makeup. */
-   function setMakeup(enabled) {
-      makeup = enabled;
-      makeupButton.setAttribute('aria-pressed', String(enabled));
-      root.toggleAttribute('data-makeup', enabled);
-      byId('gx-mode').hidden = !enabled;
-      guide.reset();
-      if (enabled) card.dataset.guide = 'visible';
-      else delete card.dataset.guide;
-      smoother.reset();
-      if (baseline) showReading('waiting');
-      showDirections();
-      notice(t(enabled ? 'gx_makeup_on' : 'gx_makeup_off'));
-   }
-
    /** Copies the camera and the visible Ghostyle with a credit and the id of the Ghostyle. */
    async function copy() {
       if (!active || !video.videoWidth || !video.videoHeight) {
@@ -1002,8 +972,7 @@ export function initGhostmaxxing(logger = console) {
          return;
       }
       try {
-         const opacities = overlayLayers.map(layer => Number(getComputedStyle(layer).opacity));
-         const outcome = await copySnapshot(video, overlayLayers, t('player_snapshot_ghostyle', { name: active.id }), opacities);
+         const outcome = await copySnapshot(video, overlayLayers, t('player_snapshot_ghostyle', { name: active.id }));
          if (outcome !== 'cancelled') notice(t(outcome === 'copied' ? 'gx_copied' : 'lab_snapshot_' + outcome));
       } catch (error) {
          logger.warn('Could not deliver Ghostmaxxing snapshot', error);
@@ -1073,7 +1042,6 @@ export function initGhostmaxxing(logger = console) {
    for (const button of document.querySelectorAll('[data-close-sheet]')) {
       button.addEventListener('click', () => openSheet(null));
    }
-   makeupButton.addEventListener('click', () => setMakeup(!makeup));
    copyButton.addEventListener('click', () => void copy());
    publishButton.addEventListener('click', () => void publish());
    rankingAllButton.addEventListener('click', () => void measureAll());
