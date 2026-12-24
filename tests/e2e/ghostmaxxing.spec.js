@@ -370,6 +370,31 @@ test.describe('Ghostmaxxing tool', () => {
       expect((await state(page)).deckSize).toBe(3);
    });
 
+   test('unlocks the local colour search when an automatic measurement finishes without the API', async ({ page }) => {
+      await page.addInitScript(() => {
+         localStorage.setItem('ghostmaxxing-swipe-coach-seen', 'true');
+         window.gxAutoMeasureGate = new Promise(resolve => { window.gxReleaseAutoMeasure = resolve; });
+      });
+      await mockCatalog(page);
+      await mockApi(page);
+      await startDeck(page);
+      await expect.poll(async () => (await state(page)).apiFailed).toBe(true);
+      await expect.poll(async () => (await state(page)).job).toBe('auto');
+
+      await page.locator('#gx-open-mine').click();
+      const start = page.locator('#gx-mine-start');
+      await expect(start).toBeDisabled();
+      await expect(page.locator('#gx-mine-unavailable')).toBeHidden();
+      await page.getByRole('radio', { name: /Colours/ }).check();
+      await page.locator('#gx-tests').fill('10');
+
+      await page.evaluate(() => window.gxReleaseAutoMeasure());
+      await expect.poll(async () => (await state(page)).job).toBeNull();
+      await expect(start).toBeEnabled();
+      await start.click();
+      await expect(page.locator('#gx-mine-unavailable')).toHaveText('No better version found in 10 tests.', { timeout: 30000 });
+   });
+
    test('shows the composite reading against 0.60 in the colours of the results, on the meter and on the border', async ({ page }) => {
       await page.addInitScript(() => localStorage.setItem('ghostmaxxing-swipe-coach-seen', 'true'));
       await mockApi(page);
@@ -465,6 +490,8 @@ test.describe('Ghostmaxxing tool', () => {
          await mockApi(page, [{ items: [remote('remote-red')] }]);
          await startDeck(page, path);
          expect(await state(page)).toMatchObject({ ghostyle: id, hasBaseline: true, startImages: 0 });
+         await page.locator('#gx-open-mine').click();
+         await expect(page.locator('#gx-mine-start')).toBeDisabled();
 
          // The next live tick must recover the missing start-image meshes before
          // tracking the camera. The clock may also have reduced precision.
@@ -478,6 +505,8 @@ test.describe('Ghostmaxxing tool', () => {
             const pixels = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
             return pixels.some((value, index) => index % 4 === 3 && value > 0);
          })).toBe(true);
+         await expect(page.locator('#gx-mine-start')).toBeEnabled();
+         await expect(page.locator('#gx-mine-unavailable')).toBeHidden();
       });
    }
 

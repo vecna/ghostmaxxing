@@ -29,7 +29,6 @@
 /* The colour of the reading comes from .gm-status of face-check.css. */
 .gx { --status: var(--gm-status); }
 .gx-top { grid-area: 1 / 1; flex-wrap: wrap; }
-.gx-mode { color: var(--gm-tool-muted); font-weight: 400; }
 /* The meter and the saved faces stay on one line on a phone. */
 .gx-top .gx-meter { flex-basis: 10rem; }
 @media (max-width: 600px) {

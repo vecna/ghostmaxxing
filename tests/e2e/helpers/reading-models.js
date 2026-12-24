@@ -53,7 +53,12 @@ export async function mockModels(page) {
                withFaceLandmarks: () => {
                   const found = () => (window.gxOnlyApproximate && !(options?.scoreThreshold < 0.5) ? undefined : observe(frame));
                   const result = Promise.resolve(found());
-                  result.withFaceDescriptor = () => Promise.resolve(found());
+                  result.withFaceDescriptor = async () => {
+                     if (window.gxAutoMeasureGate && window.gstmxxTool?.getState().job === 'auto') {
+                        await window.gxAutoMeasureGate;
+                     }
+                     return found();
+                  };
                   return result;
                },
             }),

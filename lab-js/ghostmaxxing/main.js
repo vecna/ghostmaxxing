@@ -711,6 +711,7 @@ export function initGhostmaxxing(logger = console) {
          }
          lastDirection = directionOf(headPose(meshPoints), referencePose);
          renderOverlay();
+         refreshMineAvailability();
          if (now - lastMeasure >= MEASURE_MS) {
             lastMeasure = now;
             meter.showPaint(currentPaintShare(meshPoints));
@@ -734,6 +735,7 @@ export function initGhostmaxxing(logger = console) {
       if (now - shownAt < AUTO_MEASURE_MS || results.hasImages(active.id)) return;
       const { id, ghostyle } = active;
       job = { kind: 'auto', stop: false };
+      refreshMineAvailability();
       const current = job;
       void bench.evaluate(ghostyle).then(measured => {
          if (current.cancelled) return;
@@ -745,6 +747,7 @@ export function initGhostmaxxing(logger = console) {
          job = null;
          smoother.reset();
          updateRankingButton();
+         refreshMineAvailability();
       });
    }
 
@@ -781,6 +784,7 @@ export function initGhostmaxxing(logger = console) {
       progress.max = todo.length;
       progress.value = 0;
       updateRankingButton();
+      refreshMineAvailability();
       for (const entry of todo) {
          if (job.stop) break;
          try {
@@ -797,6 +801,7 @@ export function initGhostmaxxing(logger = console) {
       progress.hidden = true;
       smoother.reset();
       updateRankingButton();
+      refreshMineAvailability();
       renderRanking();
    }
 
@@ -848,6 +853,13 @@ export function initGhostmaxxing(logger = console) {
       mine.run.hidden = true;
       mine.start.disabled = !ready || Boolean(job);
       updateEstimate();
+   }
+
+   /** Keeps the open search form in sync with the local models and measurement jobs. */
+   function refreshMineAvailability() {
+      if (mine.panel.hidden || job?.kind === 'search') return;
+      const disabled = !imagesReady() || !active || Boolean(job);
+      if (mine.start.disabled !== disabled) prepareMine();
    }
 
    /** Writes the size and the time of the search that the slider sets. */
@@ -1189,7 +1201,6 @@ export function initGhostmaxxing(logger = console) {
 
    /** Goes back to the first step, without a face. */
    function backToInvite() {
-      if (makeup) setMakeup(false);
       baseline = null;
       faceId = null;
       forgetResults();
