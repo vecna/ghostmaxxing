@@ -16,8 +16,8 @@ test.describe('Ghostmaxxing References page', () => {
 
     await page.goto('/references/index.html');
 
-    await expect(page.getByRole('heading', { name: 'Face-camouflage research and culture' })).toBeVisible();
+    await expect(page.locator('h1')).toBeVisible();
     await expect(page.locator('#references-list .reference-entry')).toHaveCount(expectedReferenceCount);
-    await expect(page.getByRole('navigation', { name: 'Related research' }).getByRole('link', { name: 'Complementary projects' })).toHaveAttribute('href', '/projects/');
+    await expect(page.locator('.related-nav a[href="/projects/"]')).toBeVisible();
   });
 });

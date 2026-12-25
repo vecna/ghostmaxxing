@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { captureClipboardImages, mockWorkshopDetector } from './helpers/workshop.js';
+import { uiText } from './helpers/ui-text.js';
 
 test.beforeEach(async ({ page }) => {
    await mockWorkshopDetector(page);
@@ -127,7 +128,7 @@ test('copies the current image before recording and adds the Lab reading when av
    const copy = page.getByRole('button', { name: 'Copy image' });
    await expect(copy).toBeEnabled();
    await copy.click();
-   await expect(page.locator('#gm-toast')).toHaveText('Image copied');
+   await expect(page.locator('#gm-toast')).toHaveText(uiText('lab_snapshot_copied'));
    const bare = await page.evaluate(() => window.copiedImages[0]);
    expect(bare.text).toBe('Ghostmaxxing · https://ghostmaxxing.vecna.eu/');
    expect(bare.height).toBeGreaterThan(bare.videoHeight);

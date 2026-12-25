@@ -23,7 +23,7 @@
 
           <section id="source">
             <h2>Camera or recorded video</h2>
-            <p>The camera is the default source. To use a recorded video, open <strong>Source</strong> and select <strong>Open local video</strong>. The file stays on your device. You can pause, move and replay the video. A video needs its own baseline. When you go back to the camera, the inspector uses the saved face again.</p>
+            <p>The camera is the default source. To use a recorded video, open <strong>Source</strong> and select <strong>Open local video</strong>. The file stays on your device. You can pause, move and replay the video. A video needs its own baseline: select <strong>Reset baseline</strong> in <strong>Source</strong> to take it again. When you go back to the camera, the inspector uses the saved face again.</p>
             <p><strong>Brightness</strong> changes the image on the screen only. The model reads the original image, thus this control does not change a measurement.</p>
           </section>
 
@@ -46,11 +46,13 @@
           <section id="privacy">
             <h2>Data on your device</h2>
             <ul>
-              <li>A baseline from the camera is saved as a numbered face, for the other tools too. The number is at the right of the bar. A baseline from a video is not saved.</li>
+              <li>A baseline from the camera is saved as a numbered face, for the other tools too. The face is at the right of the bar. Select <strong>+</strong> to take a new one: the other faces stay. A baseline from a video is not saved.</li>
+              <li>At the start with a saved face, the inspector asks if <a href="/docs/guides/saved-faces.html#person">a different person</a> is in front of the camera.</li>
+              <li>If a different tool saves a face during a makeup step, the inspector asks you which face to use. The step is not lost.</li>
               <li>If a face from a different tool is in use, the inspector starts with it. That face has no pose guide, so the inspector does not exclude a frame with a different pose or light.</li>
               <li>The browser deletes the face and the captures automatically after 24 hours. <a href="/docs/guides/saved-faces.html">Saved Faces</a> has the setting.</li>
               <li>The inspector does not upload or save the video that you open.</li>
-              <li><strong>Reset baseline does not delete the captures.</strong> Use <strong>Delete all</strong> to delete them.</li>
+              <li><strong>A new baseline does not delete the captures.</strong> Use <strong>Delete all</strong> to delete them.</li>
             </ul>
           </section>
 

@@ -13,16 +13,23 @@
  * The recognition model loads only when the person starts the reading. If a
  * saved face is in use, the reading compares with it. Without one, the Editor
  * takes a clean reading and saves it as a face in this browser (Saved Faces).
- * Nothing is sent.
+ * The "+" in the bar takes a clean reading of a new face. Nothing is sent.
+ *
+ * Before a reading, the Editor makes sure that the person in front of the
+ * camera is the person of the face in use (`saved-faces/person-check.js`). Not
+ * in Makeup mode: real makeup can also give a large distance.
  */
 import { createFaceArchive, onFaceArchiveChange } from '../face-archive.js';
 import { captureThumbnail } from '../face-thumbnails.js';
 import { t } from '../i18n.js';
 import { detectInTwoPasses } from '../face-check.mjs';
+import { createNewFaceButton } from '../saved-faces/new-face.js';
+import { createPersonCheck } from '../saved-faces/person-check.js';
+import { createFaceQuestion } from '../saved-faces/question.js';
 import { saveReading } from '../saved-faces/save.js';
 import { startStorageText, storageText } from '../saved-faces/text.js';
 import { createApproximateDetector, createFaceDetector } from '../workshop/media.js';
-import { createFaceBaseline } from '../ghostmaxxing/baseline.js';
+import { createFaceBaseline, createFaceGate } from '../ghostmaxxing/baseline.js';
 import { createPaintMeter } from '../ghostmaxxing/coverage.js';
 import { createStartImages } from '../ghostmaxxing/images.js';
 import { createMeter } from '../ghostmaxxing/meter.js';
@@ -57,6 +64,9 @@ export function createAssist({ root, video, layer, notice, live, logger }) {
    const meter = createMeter(root);
    const paintShare = createPaintMeter(layer);
    const collector = createFaceBaseline(video);
+   const person = createPersonCheck(createFaceGate(video));
+   const question = createFaceQuestion(root.querySelector('.player-camera'));
+   const newFaceButton = createNewFaceButton(() => void start(true));
    const guide = createMakeupGuide(video);
    const smoother = createReadingSmoother();
    const results = createResults();
@@ -75,6 +85,7 @@ export function createAssist({ root, video, layer, notice, live, logger }) {
    let savingFace = false;
    /** `off`, `loading`, `baseline` while the clean reading is taken, `on`. */
    let phase = 'off';
+   let cameraReady = false;
    let run = 0;
    let makeup = false;
    let meshes = [];
@@ -90,11 +101,19 @@ export function createAssist({ root, video, layer, notice, live, logger }) {
    function setPhase(next) {
       phase = next;
       root.dataset.reading = next;
-      const label = { off: 'player_measure', on: 'player_measure_again' }[next] ?? 'player_measure_cancel';
+      const label = next === 'off' ? 'player_measure' : 'player_measure_cancel';
       measureButton.dataset.i18n = label;
       measureButton.textContent = t(label);
+      // While the reading is on, the "+" in the bar takes a new face.
+      measureButton.hidden = next === 'on';
+      showNewFace();
       byId('player-target').hidden = next !== 'loading' && next !== 'baseline';
       byId('gx-check').hidden = next !== 'on';
+   }
+
+   /** The "+" is off without a camera, and while a reading starts. */
+   function showNewFace() {
+      newFaceButton.setEnabled(cameraReady && (phase === 'off' || phase === 'on'));
    }
 
    function setProgress(share) {
@@ -129,6 +148,8 @@ export function createAssist({ root, video, layer, notice, live, logger }) {
       collector.cancel();
       baseline = { descriptor: face.descriptor };
       faceId = face.id;
+      question.close();
+      person.begin(face.descriptor, performance.now());
       reference = { yaw: 0, pitch: 0 };
       turnHintShown = false;
       setPhase('on');
@@ -167,6 +188,8 @@ export function createAssist({ root, video, layer, notice, live, logger }) {
       collector.cancel();
       baseline = null;
       faceId = null;
+      person.stop();
+      question.close();
       setPhase('off');
       meter.show('empty');
       restart();
@@ -180,15 +203,23 @@ export function createAssist({ root, video, layer, notice, live, logger }) {
          run += 1;
          compareWith(saved);
       } else if (!saved && faceId !== null) {
-         stop();
+         if (phase === 'on') {
+            stop();
+         } else {
+            // Deleted while a new face is taken. The new reading goes on.
+            baseline = null;
+            faceId = null;
+         }
       }
    }
 
-   /** Loads the recognition model, then takes the clean reading. The same button stops it. */
-   async function start() {
+   /**
+    * Loads the recognition model, then compares with the face in use, or takes a
+    * clean reading. A click during these steps stops them.
+    * @param {boolean} [newFace] Takes a clean reading also with a face in use.
+    */
+   async function start(newFace = false) {
       const token = ++run;
-      // The first start uses the face in use. The button then asks for a new face.
-      const first = !baseline;
       if (phase === 'loading' || phase === 'baseline') {
          collector.cancel();
          setPhase(baseline ? 'on' : 'off');
@@ -196,7 +227,8 @@ export function createAssist({ root, video, layer, notice, live, logger }) {
          return;
       }
       live();
-      showTarget(first);
+      question.close();
+      showTarget(!newFace);
       setPhase('loading');
       setProgress(0);
       hint.textContent = t('player_measure_loading');
@@ -216,11 +248,13 @@ export function createAssist({ root, video, layer, notice, live, logger }) {
          return;
       }
       if (token !== run) return;
-      const saved = first ? archive.active() : null;
+      const saved = newFace ? null : archive.active();
       if (saved) {
          compareWith(saved);
          return;
       }
+      // To follow a change of the face in use during the reading.
+      faceId = archive.active()?.id ?? null;
       showTarget(false);
       hint.textContent = t('gx_hint_hold');
       collect();
@@ -244,6 +278,7 @@ export function createAssist({ root, video, layer, notice, live, logger }) {
       if (progress.status !== 'done') return;
       baseline = progress.baseline;
       faceId = null;
+      person.taken(baseline.descriptor, performance.now());
       void saveFace(baseline, result.detection.box);
       reference = meanPose(meshes);
       turnHintShown = false;
@@ -251,9 +286,40 @@ export function createAssist({ root, video, layer, notice, live, logger }) {
       restart();
    }
 
+   /** Looks at the camera without the Ghostyle: a different person must answer before the results go on. */
+   async function checkPerson(present) {
+      if (!person.due(performance.now(), present)) return;
+      const token = run;
+      const result = await detect.standard(video);
+      if (token !== run || phase !== 'on') return;
+      const different = person.offer(result, performance.now()) === 'different';
+      if (!different) {
+         question.close();
+      } else if (!question.open) {
+         question.ask({
+            face: archive.active(),
+            message: 'faces_question',
+            params: { id: faceId },
+            answers: [
+               { label: 'faces_new', run: () => void start(true) },
+               { label: 'faces_question_me', run: person.trust },
+            ],
+         });
+      }
+   }
+
    /** Measures the distance from the clean reading, on the camera frame with the Ghostyle. */
    async function measure(present) {
       const measured = subject;
+      if (!makeup) {
+         await checkPerson(present);
+         if (measured !== subject || phase !== 'on') return;
+         if (present && person.blocks(performance.now())) {
+            smoother.reset();
+            meter.show(person.state === 'different' ? 'person' : 'waiting');
+            return;
+         }
+      }
       // In makeup mode the Ghostyle is only a guide: the reading is the real face.
       const found = await detectInTwoPasses(detect.standard, detect.approximate,
          makeup ? video : compositeFrame(video, [layer], canvas));
@@ -268,6 +334,12 @@ export function createAssist({ root, video, layer, notice, live, logger }) {
       }
       const distance = smoother.push(classifyReading(result?.descriptor ?? null, baseline.descriptor).distance);
       const status = statusForDistance(distance, true);
+      if (status === 'far' && !makeup && person.state === 'checking') {
+         // Not a good result while the person can be a different one.
+         meter.show('waiting');
+         if (person.hint) notice(t(person.hint));
+         return;
+      }
       meter.show(status, distance, lastFound);
       if (makeup) return;
       results.addLive(SHOWN, direction, distance, meter.last.coverage);
@@ -282,6 +354,9 @@ export function createAssist({ root, video, layer, notice, live, logger }) {
    function setMakeup(enabled) {
       if (enabled) live();
       makeup = enabled;
+      // With real makeup, the check cannot tell if the person is a different one.
+      person.trust();
+      question.close();
       makeupButton.setAttribute('aria-pressed', String(enabled));
       root.toggleAttribute('data-makeup', enabled);
       byId('gx-mode').hidden = !enabled;
@@ -291,7 +366,7 @@ export function createAssist({ root, video, layer, notice, live, logger }) {
       notice(t(enabled ? 'gx_makeup_on' : 'gx_makeup_off'));
    }
 
-   measureButton.addEventListener('click', () => void start());
+   measureButton.addEventListener('click', () => void start(false));
    makeupButton.addEventListener('click', () => setMakeup(!makeup));
    onFaceArchiveChange(followArchive);
    setPhase('off');
@@ -303,6 +378,8 @@ export function createAssist({ root, video, layer, notice, live, logger }) {
       changed: restart,
       /** The camera is on: the person can start the reading. */
       setCamera(ready) {
+         cameraReady = ready;
+         showNewFace();
          measureButton.disabled = !ready;
          makeupButton.disabled = !ready;
       },

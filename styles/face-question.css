@@ -1,0 +1,27 @@
+/* The question about the face in use, over the camera of Ghostyle Showroom,
+   Ghostyle Editor and Makeup Inspector. lab-js/saved-faces/question.js writes it.
+
+   The line is yellow: it asks for attention, and it is not a result.
+
+   Layer: COMPONENT. The camera around it must have a position. */
+.face-question {
+  position: absolute; z-index: 8; top: 12px; left: 50%; transform: translateX(-50%);
+  box-sizing: border-box; width: min(620px, 100% - 20px); padding: 10px 12px;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px;
+  background: var(--gm-tool-panel); color: var(--gm-tool-text);
+  border: 1px solid var(--gm-tool-yellow); border-radius: 6px;
+  font: 550 .9rem/1.35 var(--sans);
+}
+.face-question[hidden], .face-question img[hidden] { display: none; }
+.face-question img { flex: none; width: 44px; height: 52px; object-fit: cover; border-radius: 4px; }
+.face-question p { flex: 1 1 12rem; margin: 0; }
+.face-question__answers { display: flex; flex-wrap: wrap; gap: 8px; }
+.face-question .face-question__answers button {
+  appearance: none; min-height: 36px; padding: 7px 12px;
+  background: var(--gm-tool-panel-raised); color: var(--gm-tool-text);
+  border: 1px solid var(--gm-tool-line); border-radius: 5px;
+  font: 700 .85rem/1.2 var(--sans); cursor: pointer;
+}
+.face-question .face-question__answers button:first-child { background: var(--gm-tool-text); color: var(--gm-tool-ground); border-color: var(--gm-tool-text); }
+.face-question .face-question__answers button:hover { border-color: var(--gm-tool-yellow); }
+.face-question .face-question__answers button:focus-visible { outline: 2px solid var(--gm-tool-yellow); outline-offset: 2px; }

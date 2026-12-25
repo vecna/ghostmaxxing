@@ -41,7 +41,10 @@
         <span id="gx-reading-state" class="gx-meter__verdict" role="status" data-i18n="gx_state_empty">No baseline yet</span>
         <span class="gx-meter__paint" title="Part of the face with paint" data-i18n-title="gx_paint_title"><span data-i18n="gx_paint_label">Paint</span> <b id="gx-paint">—</b></span>
       </div>
-      <a class="tool-bar__faces" href="/saved-faces.html" target="ghostmaxxing-saved-faces" data-faces="one"><b>0</b> <small>faces</small></a>
+      <div class="tool-bar__saved">
+        <a class="tool-bar__faces" href="/saved-faces.html" target="ghostmaxxing-saved-faces" data-faces="one"><b>0</b></a>
+        <button class="tool-bar__new-face" type="button" disabled aria-label="New face" title="Take a new face. The other saved faces stay." data-i18n-aria-label="faces_new" data-i18n-title="faces_new_title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+      </div>
     </header>
 
     <section class="gx-stage" aria-label="Camera" data-i18n-aria-label="gx_camera_label">
@@ -79,6 +82,7 @@
           <p id="gx-invite-hint" class="gx-invite__hint" role="status"></p>
           <div class="gx-invite__actions">
             <button id="gx-start" class="gx-primary" type="button" data-i18n="gx_start">Start camera</button>
+            <button id="gx-keep-face" type="button" hidden></button>
             <button id="gx-skip-baseline" type="button" hidden data-i18n="gx_skip_baseline">Continue without a reading</button>
           </div>
         </div>

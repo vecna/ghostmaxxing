@@ -45,8 +45,27 @@
   take a clean reading and save it, with the five start images. Before, the
   Showroom and the Editor saved nothing. Makeup Lab still compares with all the
   faces.
-- The bar of each tool shows the face in use and how many faces the browser has.
-  It opens Saved Faces in a new window.
+- The bar of each tool shows the face in use, with its picture, and how many
+  faces the browser has. It opens Saved Faces in a new window. The **+** next to
+  it takes a new face in the open tool, and the other faces stay. The person can
+  go back to the face before with **Continue with face**. In the Editor, the +
+  replaces **New baseline**. In the Makeup Inspector it replaces **Reset
+  baseline**, which deleted the saved face: that button is now only for a local
+  video. The Video Analyser and the Ghostyle Projector do not use the faces, and
+  their bar tells it.
+- Ghostyle Showroom, the Ghostyle Editor and the Makeup Inspector ask **New
+  face** or **It is me** when the model does not match the person in front of the
+  camera, without the pattern, with the face in use. Before, a different person
+  got “No match” in green, also without a Ghostyle.
+- Makeup Inspector: a makeup step is not lost when a different tool changes the
+  face in use. The inspector asks which face to use.
+- A tool shows as muted what does not apply. Ghostyle Showroom: **Ranking** and
+  **Customize Ghostyle** without a start reading, or with a face without start
+  images. A click tells the reason. Makeup Inspector: without a baseline there
+  is no “VALID DISTANCE 0.000”, and with a face from a different tool the status
+  does not speak of a noise floor that it does not have. Saved Faces: no **Delete
+  all data** when there is no data.
+- On a phone, the bar of Ghostyle Showroom keeps one line.
 - Each new face has a `source` in `gstmxx.faces.v1`: the tool, its version,
   camera or photo, automatic or by a person, the number of images and their
   spread.

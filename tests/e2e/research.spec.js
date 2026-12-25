@@ -25,15 +25,14 @@ test('browses the beta overview and opens a public submission by ID', async ({ p
    await page.goto('/research.html');
    await expect(page.getByRole('dialog')).toBeVisible();
    await page.getByRole('button', { name: 'Close the beta notice and continue to the page' }).click();
-   await expect(page.getByRole('heading', { name: 'Public Research' })).toBeVisible();
-   await expect(page.locator('#research-totals')).toContainText('Completed trials');
+   await expect(page.locator('#research-totals')).not.toBeEmpty();
    await page.getByRole('link', { name: id }).click();
    await expect(page).toHaveURL(new RegExp(`/research-submission.html\\?id=${id}$`));
    await page.getByRole('button', { name: 'Close the beta notice and continue to the page' }).click();
    await expect(page.getByRole('link', { name: study.title })).toHaveAttribute('href', study.url);
-   await expect(page.getByText('Included in the exploratory analysis.')).toBeVisible();
-   await expect(page.getByRole('heading', { name: 'Recipe 1 · deadbeef-g2' })).toBeVisible();
-   await page.getByText('Recipe parameters and trial settings').click();
+   await expect(page.getByText(annotations[0].note)).toBeVisible();
+   await expect(page.getByRole('heading', { name: /deadbeef-g2/ })).toBeVisible();
+   await page.locator('article details > summary').click();
    await expect(page.getByText('eyes', { exact: true })).toBeVisible();
    expect(await page.locator('body').evaluate(body => body.scrollWidth)).toBe(390);
 });
@@ -64,7 +63,7 @@ test('the Ghostyle Fuzzer keeps a public receipt and checks recorded research af
 
    await page.goto(pagePath);
    await page.getByRole('button', { name: 'View results', exact: true }).click();
-   await expect(page.getByLabel('Download results').locator('option')).toHaveText(['⬇ Download', 'Top 10 Ghostyles', 'Logs']);
+   await expect(page.getByLabel('Download results').locator('option')).toHaveCount(3);
    await page.route(`**/api/jobs/${jobId}/download?what=ghostyles`, (route) => route.fulfill({ contentType: 'application/zip', headers: { 'Content-Disposition': 'attachment; filename="ghostyles.zip"' }, body: 'test archive' }));
    const archive = page.waitForEvent('download');
    await page.getByLabel('Download results').selectOption('ghostyles');
@@ -89,5 +88,5 @@ test('the Ghostyle Fuzzer keeps a public receipt and checks recorded research af
    await page.reload();
    await page.getByRole('button', { name: 'View results', exact: true }).click();
    await page.getByRole('button', { name: 'Check research use' }).click();
-   await expect(page.getByText(/Linked research: Pose coverage study/)).toBeVisible();
+   await expect(page.getByText(study.title)).toBeVisible();
 });

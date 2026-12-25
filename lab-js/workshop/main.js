@@ -4,6 +4,7 @@ import { createFaceArchive, onFaceArchiveChange } from '../face-archive.js';
 import { detectInTwoPasses } from '../face-check.mjs';
 import { captureThumbnail } from '../face-thumbnails.js';
 import { applyI18n, initI18n, setupLocaleSelect, t } from '../i18n.js';
+import { createNewFaceButton } from '../saved-faces/new-face.js';
 import { storageText } from '../saved-faces/text.js';
 import { initUploadConsentFlow } from '../upload-consent.js';
 import { createApproximateDetector, createFaceDetector, freezeFrame, loadFaceMesh, openCamera, recordClip } from './media.js';
@@ -41,6 +42,8 @@ export function initWorkshop({
    };
    const events = new EventTarget();
    const ui = createWorkshopUi(document, { save, record, copy, overlay: setOverlay });
+   // The "+" in the bar does the same work as Save.
+   const newFaceButton = createNewFaceButton(() => void save());
 
    let faces = [];
    let history = null;
@@ -58,6 +61,12 @@ export function initWorkshop({
    let sampleTimer;
    let renderTimer;
    let sourceEpoch = 0;
+
+   /** Enables or disables the two buttons that save a face. */
+   function setSave(enabled) {
+      saveButton.disabled = !enabled;
+      newFaceButton.setEnabled(enabled);
+   }
 
    /** Renders the current result and scrolls the timeline at a fixed time scale. */
    function renderReading() {
@@ -163,7 +172,7 @@ export function initWorkshop({
       if (saving || !detect || video.readyState < 2) return;
       const epoch = sourceEpoch;
       saving = true;
-      saveButton.disabled = true;
+      setSave(false);
       try {
          const frame = freezeFrame(video);
          await pendingDetection?.catch(() => null);
@@ -187,7 +196,7 @@ export function initWorkshop({
          ui.notify(t('lab_face_storage_error'));
       } finally {
          saving = false;
-         if (epoch === sourceEpoch) saveButton.disabled = !stream;
+         if (epoch === sourceEpoch) setSave(Boolean(stream));
       }
    }
 
@@ -271,7 +280,7 @@ export function initWorkshop({
       detect = detectorResult.value;
       detectApproximate = createApproximateDetector(globalThis.faceapi);
       placeholder.hidden = true;
-      saveButton.disabled = false;
+      setSave(true);
       lastFrame = -1;
       clearTimeout(sampleTimer);
       clearInterval(renderTimer);
@@ -297,7 +306,7 @@ export function initWorkshop({
       clearInterval(renderTimer);
       stream?.getTracks().forEach(track => track.stop());
       stream = null;
-      saveButton.disabled = true;
+      setSave(false);
       recordButton.disabled = true;
       copyButton.disabled = true;
       last2d = null;

@@ -18,6 +18,7 @@ const LABELS = {
    empty: 'gx_state_empty',
    waiting: 'measuring_status',
    busy: 'gx_state_busy',
+   person: 'faces_question_state',
 };
 
 /**
@@ -43,7 +44,7 @@ export function createMeter(root) {
       last,
       /**
        * Writes a reading.
-       * @param {string} status matched, near, far, absent, noface, empty, waiting or busy.
+       * @param {string} status matched, near, far, absent, noface, empty, waiting, busy or person.
        * @param {?number} [distance] Distance, for a status that has one.
        * @param {?string} [detection] The try that found the face.
        */

@@ -29,7 +29,7 @@ The architecture is described in the header comment of `styles/styles.css`: ever
 - `no-face.css` — the no-face stripes, yellow and black at 45 degrees: the detector found no face. Classes `.gm-no-face`, `.gm-no-face--fine` and `.gm-no-face-frame`. The values are in `tokens.css`, section 6; a canvas and an SVG figure use `lab-js/no-face.mjs`. Do not use the stripes for a different meaning.
 - `face-check.css` — the face check: two squares for the standard detection and the approximate detection, and a circle for the result of the matching (`.gm-check`). Also `.gm-result`, a small mark with the result colour or the no-face stripes, and `.gm-status`, which gives the result colour of `data-status` as `--gm-status`. `lab-js/face-check.mjs` writes the state. The rules are in `visual-styleguide.html`, section `#face-check`.
   - Loaded by: `styles.css`
-- `tool-bar.css` — the bar at the top of the seven tools: the mark, the reading or the name of the tool, its state, its controls, the saved faces. The bar has no link to a different tool.
+- `tool-bar.css` — the bar at the top of the seven tools: the mark, the reading or the name of the tool, its state, its controls, the saved faces with the "+". The bar has no link to a different tool.
   - Loaded by: `styles.css`
 
 - `prose.css` — typography and inline-link treatment for long-form content blocks, used when a page opts in to the `gm-prose` pattern.
@@ -69,6 +69,8 @@ These files are linked directly by HTML pages and provide page layout or unique 
 - `ghostyle-player.css` — Player camera, editor, brush, colour buttons, and upload dialog, with shared styling used by Transfer.
 - `reading-meter.css` — the reading of Ghostyle Showroom and Ghostyle Editor: the meter, the ring of the clean reading, the directions. `lab-js/ghostmaxxing/meter.js` writes it.
   - Included by: `ghostyle-player.html`, and imported by `ghostmaxxing.css`
+- `face-question.css` — the question about the face in use, over the camera. `lab-js/saved-faces/question.js` writes it.
+  - Included by: `ghostyle-player.html`, `realtime.html`, and imported by `ghostmaxxing.css`
 - `ghostyle-transfer.css` — Ghostyle Transfer: the four views (two photos, preview, flat face shape), the colour buttons, and the sensitivity control.
 - `ghostyle-projector.css` — Ghostyle Projector prototype: the camera view and the four steps (webcam, projector, calibration, guide).
 

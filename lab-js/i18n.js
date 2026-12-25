@@ -674,11 +674,6 @@ export const messages = {
       it: "Avvia la lettura",
       pt: "Iniciar leitura",
    },
-   player_measure_again: {
-      en: "New baseline",
-      it: "Nuovo riferimento",
-      pt: "Nova referência",
-   },
    player_measure_cancel: {
       en: "Cancel",
       it: "Annulla",
@@ -904,10 +899,20 @@ export const messages = {
       it: "Apri Saved Faces in una nuova finestra.",
       pt: "Abrir Saved Faces em uma nova janela.",
    },
+   faces_link_none: {
+      en: "The saved faces are not in use here.",
+      it: "I volti salvati non sono in uso qui.",
+      pt: "Os rostos salvos não estão em uso aqui.",
+   },
    faces_hint: {
       en: "Select a face to use it in the tools. Double-click the face in use to delete it.",
       it: "Seleziona un volto per usarlo negli strumenti. Fai doppio click sul volto in uso per cancellarlo.",
       pt: "Selecione um rosto para usá-lo nas ferramentas. Clique duas vezes no rosto em uso para excluí-lo.",
+   },
+   faces_hint_empty: {
+      en: "No saved faces. Start a tool and select + to take one.",
+      it: "Nessun volto salvato. Avvia uno strumento e seleziona + per prenderne uno.",
+      pt: "Nenhum rosto salvo. Inicie uma ferramenta e selecione + para capturar um.",
    },
    faces_limit: {
       en: "Delete automatically after",
@@ -933,6 +938,11 @@ export const messages = {
       en: "The next tool that you start takes a new face.",
       it: "Il prossimo strumento che avvii prende un nuovo volto.",
       pt: "A próxima ferramenta que você iniciar pega um novo rosto.",
+   },
+   faces_new_title: {
+      en: "Take a new face. The other saved faces stay.",
+      it: "Prendi un volto nuovo. Gli altri volti salvati restano.",
+      pt: "Capture um novo rosto. Os outros rostos salvos ficam.",
    },
    faces_in_use: {
       en: "In use",
@@ -1098,6 +1108,41 @@ export const messages = {
       en: "The reading compares you with saved face #{id}.",
       it: "La lettura ti confronta con il volto salvato #{id}.",
       pt: "A leitura compara você com o rosto salvo #{id}.",
+   },
+   faces_question: {
+      en: "Are you face #{id}? The model does not match you with it.",
+      it: "Sei il volto #{id}? Il modello non ti associa a quel volto.",
+      pt: "Você é o rosto #{id}? O modelo não associa você a ele.",
+   },
+   faces_question_me: {
+      en: "It is me",
+      it: "Sono io",
+      pt: "Sou eu",
+   },
+   faces_question_state: {
+      en: "Different person?",
+      it: "Un'altra persona?",
+      pt: "Outra pessoa?",
+   },
+   faces_question_step: {
+      en: "A different tool now uses face #{other}. This makeup step compares with face #{id}.",
+      it: "Un altro strumento ora usa il volto #{other}. Questo passo di trucco confronta con il volto #{id}.",
+      pt: "Outra ferramenta agora usa o rosto #{other}. Esta etapa de maquiagem compara com o rosto #{id}.",
+   },
+   faces_question_continue: {
+      en: "Continue the step",
+      it: "Continua il passo",
+      pt: "Continuar a etapa",
+   },
+   faces_question_use: {
+      en: "Use face #{id}",
+      it: "Usa il volto #{id}",
+      pt: "Usar o rosto #{id}",
+   },
+   faces_new_cancel: {
+      en: "Continue with face #{id}",
+      it: "Continua con il volto #{id}",
+      pt: "Continuar com o rosto #{id}",
    },
    lab_camera_error: {
       en: "Camera unavailable. Check your browser permissions.",
@@ -1494,6 +1539,16 @@ export const messages = {
       it: "Sopra il livello di rumore, a 0,60 o meno. Il modello riconosce ancora il volto.",
       pt: "Acima do nível de ruído, a 0,60 ou menos. O modelo ainda reconhece o rosto.",
    },
+   realtime_distance_match_only: {
+      en: "At or below 0.60. The model still matches the face.",
+      it: "A 0,60 o meno. Il modello riconosce ancora il volto.",
+      pt: "A 0,60 ou menos. O modelo ainda reconhece o rosto.",
+   },
+   realtime_guide_none: {
+      en: "Only a face from the Makeup Inspector has a pose guide.",
+      it: "Solo un volto del Makeup Inspector ha una guida di posa.",
+      pt: "Só um rosto do Makeup Inspector tem um guia de pose.",
+   },
    gx_reading_label: {
       en: "Recognition reading",
       it: "Lettura del riconoscimento",
@@ -1615,9 +1670,9 @@ export const messages = {
       pt: "Comece sem maquiagem. Olhe para o ponto e mantenha o rosto no centro.",
    },
    gx_invite_saved: {
-      en: "The Showroom compares you with saved face #{id}. To take a new face, select the number at the top.",
-      it: "Lo Showroom ti confronta con il volto salvato #{id}. Per prendere un nuovo volto, seleziona il numero in alto.",
-      pt: "O Showroom compara você com o rosto salvo #{id}. Para pegar um novo rosto, selecione o número no topo.",
+      en: "The Showroom compares you with saved face #{id}. To take a new face, select + at the top.",
+      it: "Lo Showroom ti confronta con il volto salvato #{id}. Per prendere un volto nuovo, seleziona + in alto.",
+      pt: "O Showroom compara você com o rosto salvo #{id}. Para capturar um novo rosto, selecione + no topo.",
    },
    gx_start: {
       en: "Start camera",
@@ -1815,9 +1870,9 @@ export const messages = {
       pt: "Ainda não há resultados. Cada Ghostyle é medido nas suas imagens iniciais depois de alguns segundos na tela.",
    },
    gx_ranking_no_baseline: {
-      en: "There is no ranking without the start reading. Reload the page and hold still at the start.",
-      it: "Senza la lettura iniziale non c’è classifica. Ricarica la pagina e resta fermo all’inizio.",
-      pt: "Sem a leitura inicial não há classificação. Recarregue a página e fique parado no início.",
+      en: "There is no ranking without a start reading. Select + at the top to take one.",
+      it: "Senza la lettura iniziale non c'è classifica. Seleziona + in alto per farla.",
+      pt: "Sem a leitura inicial não há classificação. Selecione + no topo para fazê-la.",
    },
    gx_ranking_note: {
       en: "The results are about your face. They stay in this page and are lost when you close it.",
@@ -1900,14 +1955,19 @@ export const messages = {
       pt: "Teste {tested} de {tests} · {kept} mantidos",
    },
    gx_mine_no_images: {
-      en: "The search needs the start images. Reload the page, start without makeup and hold still.",
-      it: "La ricerca ha bisogno delle immagini iniziali. Ricarica la pagina, inizia senza trucco e resta fermo.",
-      pt: "A busca precisa das imagens iniciais. Recarregue a página, comece sem maquiagem e fique parado.",
+      en: "The search needs start images. Select + at the top to take a new face.",
+      it: "La ricerca ha bisogno delle immagini iniziali. Seleziona + in alto per prendere un volto nuovo.",
+      pt: "A busca precisa das imagens iniciais. Selecione + no topo para capturar um novo rosto.",
    },
    gx_mine_face_no_images: {
-      en: "The search needs start images, and face #{id} has none. Select the face number at the top, then New face, and start again without makeup.",
-      it: "La ricerca ha bisogno delle immagini iniziali, e il volto #{id} non ne ha. Seleziona il numero del volto in alto, poi Nuovo volto, e riparti senza trucco.",
-      pt: "A busca precisa das imagens iniciais, e o rosto #{id} não tem. Selecione o número do rosto no topo, depois Novo rosto, e recomece sem maquiagem.",
+      en: "The search needs start images, and face #{id} has none. Select + at the top to take a new face.",
+      it: "La ricerca ha bisogno delle immagini iniziali, e il volto #{id} non ne ha. Seleziona + in alto per prendere un volto nuovo.",
+      pt: "A busca precisa das imagens iniciais, e o rosto #{id} não tem nenhuma. Selecione + no topo para capturar um novo rosto.",
+   },
+   gx_mine_wait: {
+      en: "The start images are not ready. Wait a moment.",
+      it: "Le immagini iniziali non sono pronte. Aspetta un momento.",
+      pt: "As imagens iniciais não estão prontas. Aguarde um momento.",
    },
    gx_mine_no_effect: {
       en: "This Ghostyle does not hide your face on your start images. Try Colours first.",

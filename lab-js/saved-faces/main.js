@@ -145,6 +145,10 @@ export function initSavedFaces(archive = createFaceArchive()) {
       if (focused !== undefined) {
          (grid.querySelector('[data-face="' + focused + '"]') ?? grid.firstElementChild).focus({ preventScroll: true });
       }
+      const hint = byId('faces-hint');
+      hint.dataset.i18n = faces.length ? 'faces_hint' : 'faces_hint_empty';
+      hint.textContent = t(hint.dataset.i18n);
+      byId('faces-delete-all').hidden = !faces.length && byId('faces-captures').hidden;
       byId('faces-storage').textContent = storageText(limit);
       hours.value = String(limit);
       renderDetails(faces.find(face => face.id === activeId) ?? null);

@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test';
 import { stringifyGhostyle, validateGhostyle } from '../../lab-js/ghostyle-format.mjs';
 import { FACE, mockModels } from './helpers/reading-models.js';
 import { captureClipboardImages } from './helpers/workshop.js';
+import { storageText, uiText, uiTextLike } from './helpers/ui-text.js';
 
 const API = 'http://localhost:4040';
 const CORS = { 'access-control-allow-origin': '*' };
@@ -131,9 +132,8 @@ test.describe('Ghostmaxxing tool', () => {
       await page.goto('/ghostyle-showroom.html');
 
       await expect(page.locator('#gx-invite')).toBeVisible();
-      await expect(page.locator('.gx-invite__purpose')).toHaveText('Try virtual makeup, see what fits your face, and customize it.');
-      await expect(page.locator('.gx-invite__title')).toHaveText('Start without makeup. Look at the point and keep your face centred.');
-      await expect(page.locator('.gx-invite__local')).toHaveText('Data only saved locally, deleted automatically in 24 hours.');
+      for (const part of ['purpose', 'title']) await expect(page.locator('.gx-invite__' + part)).toBeVisible();
+      await expect(page.locator('.gx-invite__local')).toHaveText(storageText(24));
       await expect(page.locator('#gx-reading')).toHaveAttribute('data-status', 'empty');
       await expect(page.locator('#gx-next')).toBeDisabled();
       await expect(page.locator('.gx-dock button')).toHaveText(['Ranking', 'Customize Ghostyle', 'Copy', 'Publish']);
@@ -148,7 +148,7 @@ test.describe('Ghostmaxxing tool', () => {
       expect(ready.deckSize).toBe(bundled.length);
       await expect(page.locator('#gx-invite')).toBeHidden();
       await expect(page.locator('#gx-count')).toHaveText('1 / ' + bundled.length);
-      await expect(page.locator('#gx-notice')).toHaveText('More Ghostyles could not be loaded. Showing the included ones.');
+      await expect(page.locator('#gx-notice')).toHaveText(uiText('gx_api_unavailable'));
       await expect.poll(async () => (await state(page)).apiFailed).toBe(true);
       expect((await state(page)).ghostyle).toBe(bundled[0]);
       await expect(page.locator('#gx-name')).toHaveText(bundled[0]);
@@ -159,8 +159,6 @@ test.describe('Ghostmaxxing tool', () => {
       await startDeck(page);
 
       await expect(page.locator('#gx-coach')).toBeVisible();
-      await expect(page.locator('#gx-coach')).toContainText('Left shows the next Ghostyle.');
-      await expect(page.locator('#gx-coach')).toContainText('Right opens “Customize Ghostyle” to adapt the Ghostyle to your face.');
       await page.locator('#gx-coach-close').click();
       await expect(page.locator('#gx-coach')).toBeHidden();
       await expect.poll(async () => (await state(page)).deckSize).toBe(bundled.length + 4);
@@ -219,7 +217,7 @@ test.describe('Ghostmaxxing tool', () => {
 
       // The bundled Ghostyles, then the two valid entries of the first page, then the second page.
       await expect.poll(async () => (await state(page)).deckSize).toBeGreaterThanOrEqual(bundled.length + 2);
-      await expect(page.locator('#gx-notice')).not.toContainText('could not be loaded');
+      await expect(page.locator('#gx-notice')).not.toHaveText(uiText('gx_api_unavailable'));
       for (let index = 0; index < bundled.length; index += 1) {
          await page.keyboard.press('ArrowRight');
          await expect.poll(async () => (await state(page)).index).toBe(index + 1);
@@ -234,10 +232,10 @@ test.describe('Ghostmaxxing tool', () => {
       await page.locator('#gx-name-button').click();
       await expect(page.locator('[data-i18n="gx_guide"]')).toHaveAttribute('href', '/docs/guides/ghostyle-showroom.html');
       await expect(page.locator('#gx-info-title')).toHaveText('remote-red');
-      await expect(page.locator('#gx-info-facts')).toContainText('Made withghostyle-fuzz');
+      await expect(page.locator('#gx-info-facts')).toContainText(uiText('gx_info_tool') + 'ghostyle-fuzz');
       await expect(page.locator('#gx-info-facts')).toContainText('api-test');
-      await expect(page.locator('#gx-info-facts')).toContainText('Loaded from the Ghostyle list');
-      await expect(page.locator('#gx-info-facts')).toContainText('Escaped in 42% of test poses at threshold 0.60');
+      await expect(page.locator('#gx-info-facts')).toContainText(uiText('gx_info_source_api'));
+      await expect(page.locator('#gx-info-facts')).toContainText(uiText('gx_info_measured_value', { rate: 42, threshold: '0.60' }));
       const downloading = page.waitForEvent('download');
       await page.locator('#gx-download').click();
       const file = await downloading;
@@ -248,7 +246,7 @@ test.describe('Ghostmaxxing tool', () => {
 
       // A file with another id is skipped with a message.
       await page.keyboard.press('ArrowRight');
-      await expect(page.locator('#gx-notice')).toHaveText('“bad-file” could not be loaded.');
+      await expect(page.locator('#gx-notice')).toHaveText(uiText('gx_load_error', { name: 'bad-file' }));
       await expect.poll(async () => (await state(page)).ghostyle).toBe('remote-two');
 
       // Find by id: a Ghostyle of the deck, a wrong id, an id that nobody has.
@@ -256,10 +254,10 @@ test.describe('Ghostmaxxing tool', () => {
       const field = page.getByLabel('Ghostyle id');
       await field.fill('Not An Id');
       await page.getByRole('button', { name: 'Open' }).click();
-      await expect(page.locator('#gx-find-status')).toHaveText('An id has 3 to 64 lower case letters, digits and hyphens.');
+      await expect(page.locator('#gx-find-status')).toHaveText(uiText('gx_find_invalid'));
       await field.fill('nobody-has-this');
       await page.getByRole('button', { name: 'Open' }).click();
-      await expect(page.locator('#gx-find-status')).toHaveText('No Ghostyle has this id.');
+      await expect(page.locator('#gx-find-status')).toHaveText(uiText('gx_find_missing'));
       await field.fill('remote-red');
       await page.getByRole('button', { name: 'Open' }).click();
       await expect(page.locator('#gx-sheet-find')).toBeHidden();
@@ -292,15 +290,15 @@ test.describe('Ghostmaxxing tool', () => {
       // After a short time on the screen, the Ghostyle is measured on the start images.
       await expect.poll(async () => (await state(page)).ranking).toEqual(['cheek-and-brow']);
       await page.locator('#gx-open-ranking').click();
-      await expect(page.locator('#gx-ranking-all')).toHaveText(/^Measure all \(1\), about \d+ s$/);
+      await expect(page.locator('#gx-ranking-all')).toHaveText(uiTextLike('gx_ranking_all', { count: 1 }));
       await page.locator('#gx-ranking-all').click();
       await expect.poll(async () => (await state(page)).ranking).toEqual(['cheek-and-brow', 'brow-only']);
       const rows = page.locator('#gx-ranking-list li');
-      await expect(rows.nth(0)).toContainText('Not matched in 5 of 5 start images');
+      await expect(rows.nth(0)).toContainText(uiText('gx_ranking_images', { escaped: 5, total: 5 }));
       await expect(rows.nth(0).locator('.gx-rank__swatch')).toHaveAttribute('data-status', 'far');
-      await expect(rows.nth(1)).toContainText('Not matched in 0 of 5 start images');
+      await expect(rows.nth(1)).toContainText(uiText('gx_ranking_images', { escaped: 0, total: 5 }));
       await expect(page.locator('#gx-ranking-all')).toBeDisabled();
-      await expect(page.locator('#gx-ranking-all')).toHaveText('All Ghostyles are measured');
+      await expect(page.locator('#gx-ranking-all')).toHaveText(uiText('gx_ranking_done'));
       // The ranking closes and the Showroom stays on the same Ghostyle.
       await page.keyboard.press('Escape');
       expect((await state(page)).ghostyle).toBe('cheek-and-brow');
@@ -309,9 +307,9 @@ test.describe('Ghostmaxxing tool', () => {
       await drag(page, 0.45);
       await expect(page.locator('#gx-panel-mine')).toBeVisible();
       await page.locator('#gx-tests').fill('10');
-      await expect(page.locator('#gx-estimate')).toHaveText(/^10 tests × 5 images: about \d+ s$/);
+      await expect(page.locator('#gx-estimate')).toHaveText(uiTextLike('gx_mine_estimate', { tests: 10, images: 5 }));
       await page.locator('#gx-mine-start').click();
-      await expect(page.locator('#gx-mine-summary')).toHaveText(/^Less paint: \d+% → \d+% of the face/, { timeout: 30000 });
+      await expect(page.locator('#gx-mine-summary')).toHaveText(uiTextLike('gx_mine_better_less'), { timeout: 30000 });
       const summary = await page.locator('#gx-mine-summary').textContent();
       const [before, after] = summary.match(/\d+/g).map(Number);
       expect(after).toBeLessThan(before);
@@ -321,13 +319,13 @@ test.describe('Ghostmaxxing tool', () => {
       const refused = (await state(page)).ghostyle;
       expect((await state(page)).deckSize).toBe(3);
       await expect(page.locator('#gx-count')).toHaveText('2 / 3');
-      await expect(page.locator('#gx-notice')).toHaveText(`New Ghostyle: ${refused}. Publish it to share it.`);
+      await expect(page.locator('#gx-notice')).toHaveText(uiText('gx_mine_kept', { name: refused }));
       expect((await state(page)).ranking[0]).toBe(refused);
 
       // Publish sends the Ghostyle file and nothing else. An id in use gets another number.
       await expect(page.locator('#gx-publish')).toBeEnabled();
       await page.locator('#gx-publish').click();
-      await expect(page.locator('#gx-notice')).toHaveText(/^Sent for a review\. The id was in use: the new id is showroom-/);
+      await expect(page.locator('#gx-notice')).toHaveText(uiTextLike('gx_publish_renamed'));
       const after409 = await state(page);
       const made = after409.ghostyle;
       expect(made).not.toBe(refused);
@@ -352,8 +350,8 @@ test.describe('Ghostmaxxing tool', () => {
       });
       expect(ghostyle.shapes.some(shape => shape.fill === '#ff0000')).toBe(true);
       await page.locator('#gx-name-button').click();
-      await expect(page.locator('#gx-info-facts')).toContainText('Made fromcheek-and-brow');
-      await expect(page.locator('#gx-info-facts')).toContainText('Not matched in 100% of the start images of one person, threshold 0.60');
+      await expect(page.locator('#gx-info-facts')).toContainText(uiText('gx_info_parent') + 'cheek-and-brow');
+      await expect(page.locator('#gx-info-facts')).toContainText(uiText('gx_info_measured_showroom', { rate: 100, threshold: '0.60' }));
       await page.keyboard.press('Escape');
 
       // On the band alone the model never sees red: less paint has nothing to keep, colours find nothing better.
@@ -363,10 +361,10 @@ test.describe('Ghostmaxxing tool', () => {
       await page.locator('#gx-open-mine').click();
       await page.locator('#gx-tests').fill('10');
       await page.locator('#gx-mine-start').click();
-      await expect(page.locator('#gx-mine-unavailable')).toHaveText('This Ghostyle does not hide your face on your start images. Try Colours first.');
+      await expect(page.locator('#gx-mine-unavailable')).toHaveText(uiText('gx_mine_no_effect'));
       await page.getByRole('radio', { name: /Colours/ }).check();
       await page.locator('#gx-mine-start').click();
-      await expect(page.locator('#gx-mine-unavailable')).toHaveText('No better version found in 10 tests.', { timeout: 30000 });
+      await expect(page.locator('#gx-mine-unavailable')).toHaveText(uiText('gx_mine_none', { tests: 10 }), { timeout: 30000 });
       expect((await state(page)).deckSize).toBe(3);
    });
 
@@ -392,7 +390,7 @@ test.describe('Ghostmaxxing tool', () => {
       await expect.poll(async () => (await state(page)).job).toBeNull();
       await expect(start).toBeEnabled();
       await start.click();
-      await expect(page.locator('#gx-mine-unavailable')).toHaveText('No better version found in 10 tests.', { timeout: 30000 });
+      await expect(page.locator('#gx-mine-unavailable')).toHaveText(uiText('gx_mine_none', { tests: 10 }), { timeout: 30000 });
    });
 
    test('shows the composite reading against 0.60 in the colours of the results, on the meter and on the border', async ({ page }) => {
@@ -403,7 +401,7 @@ test.describe('Ghostmaxxing tool', () => {
 
       await expect(reading).toHaveAttribute('data-status', 'matched');
       await expect(page.locator('#gx-reading-value')).toHaveText('0.30');
-      await expect(page.locator('#gx-reading-state')).toHaveText('Match');
+      await expect(page.locator('#gx-reading-state')).toHaveText(uiText('lab_match_recognised'));
       await expect(page.locator('#gx-threshold')).toHaveText('0.60');
       const red = await page.evaluate(() => getComputedStyle(document.body).getPropertyValue('--gm-tool-red').trim());
       expect(await reading.evaluate(element => getComputedStyle(element).getPropertyValue('--status').trim())).toBe(red);
@@ -418,31 +416,31 @@ test.describe('Ghostmaxxing tool', () => {
       await expect(check).toBeVisible();
       await expect(check).toHaveAttribute('data-detection', 'standard');
       await expect(check).toHaveAttribute('data-status', 'matched');
-      await expect(check).toHaveAttribute('aria-label', 'Standard detection: face found. Approximate detection: not necessary. Match 0.30.');
+      await expect(check).toHaveAttribute('aria-label', `${uiText('face_check_standard')} ${uiText('lab_match_recognised')} 0.30.`);
       await expect(check.locator('.gm-check__result')).toHaveText('0.30');
       expect(await check.locator('.gm-check__result').evaluate(element => getComputedStyle(element).backgroundColor)).toBe('rgb(255, 139, 130)');
       expect(await check.locator('.gm-check__pass').nth(1).evaluate(element => getComputedStyle(element).borderTopStyle)).toBe('dashed');
 
       await page.evaluate(() => { window.gxComposite = 0.62; });
       await expect(reading).toHaveAttribute('data-status', 'near');
-      await expect(page.locator('#gx-reading-state')).toHaveText('Near the threshold');
+      await expect(page.locator('#gx-reading-state')).toHaveText(uiText('lab_match_near'));
       await page.evaluate(() => { window.gxComposite = 0.9; });
       await expect(reading).toHaveAttribute('data-status', 'far');
       await expect(page.locator('#gx-reading-value')).toHaveText('0.90');
       await expect.poll(border).toBe('rgb(134, 226, 178)');
-      await expect(page.locator('#gx-notice')).toHaveText('Good result. Turn your head slowly to test other directions.');
+      await expect(page.locator('#gx-notice')).toHaveText(uiText('gx_hint_turn'));
       // Only the approximate detection finds the face: the reading is the same, the face check says it.
       await page.evaluate(() => { window.gxOnlyApproximate = true; });
       await expect(check).toHaveAttribute('data-detection', 'approximate');
       await expect(check).toHaveAttribute('data-status', 'far');
-      await expect(check).toHaveAttribute('aria-label', 'Standard detection: no face found. Approximate detection: face found. No match 0.90.');
+      await expect(check).toHaveAttribute('aria-label', `${uiText('face_check_approximate')} ${uiText('lab_match_far')} 0.90.`);
       expect(await check.locator('.gm-check__pass').first().evaluate(element => getComputedStyle(element).backgroundImage)).toContain('repeating-linear-gradient');
       expect((await state(page)).detection).toBe('approximate');
       await page.evaluate(() => { window.gxOnlyApproximate = false; });
       await expect(check).toHaveAttribute('data-detection', 'standard');
       await page.evaluate(() => { window.gxComposite = null; });
       await expect(reading).toHaveAttribute('data-status', 'absent');
-      await expect(page.locator('#gx-reading-state')).toHaveText('No face found');
+      await expect(page.locator('#gx-reading-state')).toHaveText(uiText('gx_state_lost'));
       await expect(check).toHaveAttribute('data-detection', 'none');
       await expect(check).not.toHaveAttribute('data-status');
       await expect(check.locator('.gm-check__result')).toHaveText('');
@@ -452,7 +450,7 @@ test.describe('Ghostmaxxing tool', () => {
       // Nobody in the frame: no mesh, and no reading.
       await page.evaluate(() => { window.gxRaw = null; });
       await expect(reading).toHaveAttribute('data-status', 'noface');
-      await expect(page.locator('#gx-reading-state')).toHaveText('No face in frame');
+      await expect(page.locator('#gx-reading-state')).toHaveText(uiText('no_face_in_frame_status'));
       await page.evaluate(() => { window.gxRaw = 0; window.gxComposite = 0.3; });
       await expect(reading).toHaveAttribute('data-status', 'matched');
       await expect(page.locator('#gx-reading-value')).toHaveText('0.30');
@@ -474,7 +472,7 @@ test.describe('Ghostmaxxing tool', () => {
       // An unknown id falls back to the first Ghostyle with a message.
       await page.goto('/ghostyle-showroom.html?ghostyle=does-not-exist');
       await page.locator('#gx-start').click();
-      await expect(page.locator('#gx-notice')).toHaveText('The linked Ghostyle was not found.');
+      await expect(page.locator('#gx-notice')).toHaveText(uiText('gx_link_missing'));
       await expect.poll(async () => (await state(page)).index).toBe(0);
    });
 
@@ -532,7 +530,7 @@ test.describe('Ghostmaxxing tool', () => {
       }, { u: CHEEK[0], v: CHEEK[1], face: FACE });
 
       await page.locator('#gx-copy').click();
-      await expect(page.locator('#gx-notice')).toHaveText('Image in clipboard');
+      await expect(page.locator('#gx-notice')).toHaveText(uiText('gx_copied'));
       const copied = await page.evaluate(() => ({ image: window.copiedImages[0], lines: window.footerLines }));
       expect(copied.image.text).toBe('Ghostmaxxing · https://ghostmaxxing.vecna.eu/\nGhostyle remote-red');
       expect(copied.lines).toEqual(expect.arrayContaining(['Ghostmaxxing · https://ghostmaxxing.vecna.eu/', 'Ghostyle remote-red']));
@@ -561,7 +559,7 @@ test.describe('Ghostmaxxing tool', () => {
       const download = page.waitForEvent('download');
       await page.locator('#gx-copy').click();
       expect((await download).suggestedFilename()).toBe('ghostmaxxing.png');
-      await expect(page.locator('#gx-notice')).toHaveText('Image downloaded');
+      await expect(page.locator('#gx-notice')).toHaveText(uiText('lab_snapshot_downloaded'));
    });
 
    test('lets the person continue without a reading when no baseline can be taken', async ({ page }) => {
@@ -570,18 +568,31 @@ test.describe('Ghostmaxxing tool', () => {
       await page.goto('/ghostyle-showroom.html');
       await page.evaluate(() => { window.gxRaw = null; });
       await page.locator('#gx-start').click();
-      await expect(page.locator('#gx-invite-hint')).toHaveText('No clear face yet. Face the camera.');
+      await expect(page.locator('#gx-invite-hint')).toHaveText(uiText('gx_hint_detection'));
       await expect(page.locator('#gx-skip-baseline')).toBeVisible({ timeout: 15000 });
       await page.locator('#gx-skip-baseline').click();
       await expect.poll(async () => (await state(page)).phase).toBe('deck');
       expect((await state(page)).hasBaseline).toBe(false);
       await expect(page.locator('#gx-reading')).toHaveAttribute('data-status', 'empty');
-      await expect(page.locator('#gx-reading-state')).toHaveText('No baseline yet');
-      await page.locator('#gx-open-ranking').click();
-      await expect(page.locator('#gx-ranking-empty')).toHaveText('There is no ranking without the start reading. Reload the page and hold still at the start.');
-      await page.locator('#gx-open-mine').click();
-      await expect(page.locator('#gx-mine-unavailable')).toHaveText('The search needs the start images. Reload the page, start without makeup and hold still.');
-      await expect(page.locator('#gx-mine-start')).toBeDisabled();
+      await expect(page.locator('#gx-reading-state')).toHaveText(uiText('gx_state_empty'));
+      // Without a reading, the two buttons say the reason and open nothing.
+      for (const [button, sheet, reason] of [
+         ['#gx-open-ranking', '#gx-sheet-ranking', 'gx_ranking_no_baseline'],
+         ['#gx-open-mine', '#gx-panel-mine', 'gx_mine_no_images'],
+      ]) {
+         await expect(page.locator(button)).toHaveAttribute('aria-disabled', 'true');
+         await page.locator(button).click({ force: true });
+         await expect(page.locator('#gx-notice')).toHaveText(uiText(reason));
+         await expect(page.locator(sheet)).toBeHidden();
+      }
+
+      // The "+" takes the reading later, without a new start.
+      await page.evaluate(() => { window.gxRaw = 0; });
+      await page.getByRole('button', { name: uiText('faces_new') }).click();
+      await expect.poll(async () => (await state(page)).phase).toBe('baseline');
+      await expect.poll(async () => (await state(page)).hasBaseline, { timeout: 15000 }).toBe(true);
+      await expect(page.locator('#gx-open-mine')).toHaveAttribute('aria-disabled', 'false');
+      expect(await page.evaluate(() => window.gxCameraRequests)).toBe(1);
    });
 });
 

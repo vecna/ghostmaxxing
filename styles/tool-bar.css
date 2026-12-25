@@ -5,7 +5,9 @@
        <h1 class="tool-bar__name">  the name of the tool, if the bar has no reading
        .tool-bar__state             what the tool does now, on one line
        ...                          the controls of the tool, at the right
-       <a class="tool-bar__faces">  the saved faces, always the last
+       .tool-bar__saved             the saved faces, always the last:
+         <a class="tool-bar__faces">           the face in use and the number of faces
+         <button class="tool-bar__new-face">   the "+", takes a new face
 
    Makeup Lab and Ghostyle Showroom put their reading after the mark. Do not
    add a menu, or a link to a different tool or to a guide. There are two
@@ -38,16 +40,43 @@
 .tool-bar__state > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .tool-bar__state > span::first-letter { text-transform: uppercase; }
 .tool-bar__state > i { flex: none; box-sizing: border-box; width: 9px; height: 9px; border-radius: 50%; }
-.tool-bar .tool-bar__faces {
-  flex: none; display: inline-flex; align-items: baseline; gap: .5ch; margin-left: auto;
-  box-sizing: border-box; padding: 6px 9px;
+.tool-bar .tool-bar__saved {
+  flex: none; display: flex; align-items: stretch; margin-left: auto;
+  box-sizing: border-box; height: 32px; overflow: hidden;
   background: var(--gm-tool-panel-raised); color: var(--gm-tool-text);
   border: 1px solid var(--gm-tool-line); border-radius: 5px;
-  font: 400 .72rem/1.2 var(--mono); text-decoration: none; white-space: nowrap;
 }
-.tool-bar__faces:hover { border-color: var(--gm-tool-text); }
+.tool-bar__saved:hover { border-color: var(--gm-tool-text); }
+.tool-bar .tool-bar__faces {
+  position: relative; display: flex; align-items: center; gap: 6px; padding: 0 8px 0 5px;
+  color: inherit; font: 400 .76rem/1.2 var(--mono); text-decoration: none; white-space: nowrap;
+}
 .tool-bar__faces b { font-weight: 700; }
 .tool-bar__faces small { font: inherit; color: var(--gm-tool-muted); }
+/* "Face" is only for a screen reader: the icon says it. */
+.tool-bar__faces span {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
+}
+/* The face in use between the corners of a scan. Without a picture, a drawn face. */
+.tool-bar__scan { position: relative; display: block; flex: none; width: 24px; height: 24px; }
+.tool-bar__scan img {
+  position: absolute; inset: 3px; width: 18px; height: 18px; object-fit: cover; border-radius: 2px;
+}
+.tool-bar__saved svg {
+  display: block; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round;
+}
+.tool-bar__scan svg { position: absolute; inset: 0; width: 24px; height: 24px; }
+.tool-bar .tool-bar__new-face {
+  appearance: none; box-sizing: border-box; width: 32px; min-width: 0; min-height: 0; height: auto; margin: 0; padding: 0;
+  display: grid; place-items: center; cursor: pointer;
+  background: none; color: inherit; border: 0; border-left: 1px solid var(--gm-tool-line); border-radius: 0;
+}
+.tool-bar__new-face svg { width: 16px; height: 16px; stroke-width: 2.4; }
+.tool-bar .tool-bar__new-face:hover:not(:disabled) { background: var(--gm-tool-text); color: var(--gm-tool-ground); }
+.tool-bar .tool-bar__new-face:disabled { color: var(--gm-tool-faint); cursor: default; }
+.tool-bar .tool-bar__saved :focus-visible { outline-offset: -2px; }
+/* The tool does not use the saved faces now. The link still opens them. */
+.tool-bar .tool-bar__saved:has([data-faces="none"]) { background: none; border-style: dashed; color: var(--gm-tool-muted); }
 .tool-bar :focus-visible { outline: 2px solid var(--gm-tool-yellow); outline-offset: 1px; }
 
 /* A long state has two lines on a phone. The height of the bar is the same. */
@@ -56,11 +85,10 @@
   .tool-bar__state > span {
     display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2;
   }
-  /* The number of the face over the number of faces. "Face" is only for a screen reader. */
-  .tool-bar .tool-bar__faces { flex-direction: column; align-items: center; gap: 0; padding: 3px 5px; font-size: .68rem; }
-  .tool-bar__faces span {
-    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
-  }
+  /* No room for the number of faces next to the number of the face in use. */
+  .tool-bar__faces small { display: none; }
+  .tool-bar .tool-bar__faces { gap: 4px; padding: 0 5px 0 3px; }
+  .tool-bar .tool-bar__new-face { width: 30px; }
 }
 @media (max-width: 380px) {
   .tool-bar__home { flex-basis: 28px; }

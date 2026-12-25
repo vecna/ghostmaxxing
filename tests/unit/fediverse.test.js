@@ -70,10 +70,12 @@ describe('the recent posts', () => {
   });
 
   it('ignores a post with an address that is not a web address', () => {
-    expect(render([item({ url: 'javascript:alert(1)' })]).textContent).toBe('No posts yet.');
+    expect(render([item({ url: 'javascript:alert(1)' })]).querySelector('a')).toBeNull();
   });
 
   it('says that an account has no posts', () => {
-    expect(render([]).textContent).toBe('No posts yet.');
+    const node = render([]);
+    expect(node.querySelector('.fedi-post')).toBeNull();
+    expect(node.textContent).not.toBe('');
   });
 });

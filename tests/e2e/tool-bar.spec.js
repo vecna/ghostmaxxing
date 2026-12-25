@@ -5,6 +5,7 @@
  * or link to a different tool.
  */
 import { test, expect } from '@playwright/test';
+import { storageText, uiText } from './helpers/ui-text.js';
 
 const TOOLS = {
   'Makeup Lab': '/lab.html',
@@ -38,15 +39,22 @@ for (const [name, path] of Object.entries(TOOLS)) {
       const mark = await home.locator('img').boundingBox();
       expect([mark.x, mark.width]).toEqual([markX, 22]);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
-      const faces = await bar.locator('.tool-bar__faces').boundingBox();
+      const faces = await bar.locator('.tool-bar__saved').boundingBox();
       expect(faces.x + faces.width).toBe(width - 8);
     }
 
+    // The "+" takes a new face, in the tools that use the saved faces.
+    const unused = ['Video Analyser', 'Ghostyle Projector'].includes(name);
+    await expect(bar.getByRole('button', { name: uiText('faces_new') })).toHaveCount(unused ? 0 : 1);
+
     // The saved faces open in a new window, so that the tool goes on.
-    const faces = bar.getByRole('link', { name: '0 faces' });
+    const faces = bar.locator('.tool-bar__faces');
+    await expect(faces).toHaveText(/^0\b/);
     await expect(faces).toHaveAttribute('href', '/saved-faces.html');
     await expect(faces).toHaveAttribute('target', 'ghostmaxxing-saved-faces');
-    await expect(faces).toHaveAttribute('title', 'Open Saved Faces in a new window. Data only saved locally, deleted automatically in 24 hours.');
+    const title = [uiText('faces_link_title'), storageText(24)];
+    if (unused) title.unshift(uiText('faces_link_none'));
+    await expect(faces).toHaveAttribute('title', title.join(' '));
 
     // The About dialog of Makeup Lab is the only list of the tools.
     const links = await page.locator('a').evaluateAll(anchors => anchors

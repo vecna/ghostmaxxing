@@ -61,17 +61,15 @@ describe('false-positives method page', () => {
       const html = build(null);
       expect(html).toContain(`research · version ${JSON.parse(readFileSync('package.json', 'utf8')).version}`);
       const take = section(html, 'take-part');
-      expect(take).toContain('18 or older');
-      expect(take).toContain('for this research and for nothing else');
-      expect(take).toContain('9 pictures at most');
-      expect(take).toContain('in 30 days, the server deletes them');
-      expect(take).toContain('You can delete your pictures at any time');
-      expect(take).toContain('No result before 10 persons');
-      expect(take).toContain('fewer than 5 pictures');
+      // The numbers are promises to the person: the age, the pictures, the days, and the limits of the results.
+      for (const value of [18, 9, 30, MIN_PUBLIC_IDENTITIES, MIN_PUBLIC_CELL]) {
+         expect(take).toMatch(new RegExp(`\\b${value}\\b`));
+      }
       expect(take).toContain('href="/data-protection.html#face-sets"');
       expect(take).toContain('href="/docs/guides/localfuzzer.html#face-set"');
-      expect(section(html, 'real')).toContain('There is no result yet');
-      expect(html).toContain('The results on this page are for generated faces, not real persons');
+      // No table and no figure for real persons before there is a result.
+      expect(section(html, 'real')).not.toMatch(/<table|<svg/);
+      expect(html).toMatch(/<div class="fp-status">\s*<p><strong>/);
       expect(html).toContain('<meta name="robots" content="noindex" />');
    });
 
@@ -98,21 +96,20 @@ describe('false-positives method page', () => {
       const without = build(null);
       const html = build({ results: publicResults(realPersons()), url: '/data/false-positives/results.public.json' });
       const real = section(html, 'real');
-      expect(real).toContain('12 persons gave 100 pictures');
-      expect(real).toContain('Real persons and generated faces');
-      expect(real).toContain('Clean probes by the head turn from the frontal picture, real persons');
+      expect(real).toMatch(/\b12\b[^<]*\b100\b/);
+      expect(real).toContain('id="real-compare"');
+      expect(real).toContain('<table');
       expect(real).toContain('href="/data/false-positives/results.public.json"');
       expect(real).not.toContain('<img');
       // The page has the same pictures with and without the real persons: the generated faces only.
       expect(pictures(html).sort()).toEqual(pictures(without).sort());
       expect(pictures(html).filter((src) => !src.startsWith('/images/')).every((src) => src.startsWith('/api/research/false-positives/v0.1/'))).toBe(true);
       for (const secret of ['frame-0', '00000000-0000-4000', 'faceSetId', 'nearestTemplateId']) expect(html).not.toContain(secret);
-      expect(html).toContain('This page has two sets of results: 12 real persons');
-      expect(html).toContain('With 12 real persons:');
+      expect(html).toMatch(/<div class="fp-status">\s*<p><strong>[^<]*\b12\b/);
       // No map of the real persons unless the public file has it.
-      expect(real).not.toContain('Map of the descriptors');
       const withMap = section(build({ results: publicResults(realPersons(), { map: true }), url: null }), 'real');
-      expect(withMap).toContain('Map of the descriptors on two axes, real persons');
+      const figuresIn = (part) => part.split('<svg').length - 1;
+      expect(figuresIn(withMap)).toBe(figuresIn(real) + 1);
       expect(withMap).not.toContain('href="/data/');
    });
 

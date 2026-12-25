@@ -13,7 +13,8 @@
  *                with their face mesh. The Showroom saves the descriptor and
  *                the images as a new face in this browser (Saved Faces) and
  *                sends nothing. If a saved face is in use, this step is not
- *                necessary: the Showroom compares with that face;
+ *                necessary: the Showroom compares with that face. The "+" in
+ *                the bar does this step again, for a new face;
  *   3. deck      the bundled Ghostyles (ghostyles.json) are shown first, then
  *                the ones from the list API (api.js). Swipe left: the next
  *                Ghostyle. Swipe right: "Customize Ghostyle", the automatic search
@@ -23,6 +24,9 @@
  * THE RECOGNITION MODEL SEES IT: the camera frame with the Ghostyle drawn on
  * it, measured like the fuzzer does (normal detector first, a score-0.1 retry
  * second).
+ *
+ * Before a reading, the Showroom makes sure that the person in front of the
+ * camera is the person of the face in use (saved-faces/person-check.js).
  *
  * The ranking (results.js) paints each Ghostyle on the start images and
  * measures it, so that the results of different Ghostyles are taken on the
@@ -38,13 +42,16 @@ import { ID_PATTERN, stringifyGhostyle, validateGhostyle } from '../ghostyle-for
 import { renumberGhostyleId } from '../ghostyle-id.mjs';
 import { createApproximateDetector, createFaceDetector, loadFaceMesh, openCamera } from '../workshop/media.js';
 import { detectInTwoPasses } from '../face-check.mjs';
+import { createNewFaceButton } from '../saved-faces/new-face.js';
+import { createPersonCheck } from '../saved-faces/person-check.js';
+import { createFaceQuestion } from '../saved-faces/question.js';
 import { saveReading } from '../saved-faces/save.js';
 import { startStorageText } from '../saved-faces/text.js';
 import { copySnapshot } from '../workshop/snapshot.js';
 import { loadCatalog, loadGhostyle } from '../ghostyle-player/catalog.js';
 import { createPreview } from '../ghostyle-player/preview.js';
 import { createGhostyleApi, fetchRemoteGhostyle } from './api.js';
-import { createFaceBaseline } from './baseline.js';
+import { createFaceBaseline, createFaceGate } from './baseline.js';
 import { createPaintMeter } from './coverage.js';
 import { COACH_KEY, LAST_KEY, createDeck, readStored, writeStored } from './deck.js';
 import { createBench, createStartImages } from './images.js';
@@ -86,18 +93,19 @@ export function initGhostmaxxing(logger = console) {
    const hint = byId('gx-invite-hint');
    const startButton = byId('gx-start');
    const skipButton = byId('gx-skip-baseline');
+   const keepFaceButton = byId('gx-keep-face');
    const progressRing = byId('gx-target-progress');
    const meter = createMeter(root);
    const checkBox = byId('gx-check');
    const previousButton = byId('gx-previous');
-   const findButton = byId('gx-find');
-   const nameButton = byId('gx-name-button');
    const nextButton = byId('gx-next');
    const copyButton = byId('gx-copy');
    const publishButton = byId('gx-publish');
    const rankingAllButton = byId('gx-ranking-all');
    const coach = byId('gx-coach');
-   const dockButtons = [...document.querySelectorAll('.gx-dock button')];
+   const rankingButton = byId('gx-open-ranking');
+   const mineButton = byId('gx-open-mine');
+   const deckButtons = [...document.querySelectorAll('.gx-dock button, .gx-choose button')];
    const sheetOpeners = [...document.querySelectorAll('.gx-dock button[aria-controls], .gx-choose button[aria-controls]')];
    const sheets = [...document.querySelectorAll('.gx-sheet, .gx-panel')];
    const mine = {
@@ -125,6 +133,9 @@ export function initGhostmaxxing(logger = console) {
    const results = createResults();
    const startImages = createStartImages();
    const collector = createFaceBaseline(video);
+   const person = createPersonCheck(createFaceGate(video));
+   const question = createFaceQuestion(document.querySelector('.gx-stage'));
+   const newFaceButton = createNewFaceButton(() => takeNewFace());
    const preview = createPreview(layers);
    const measureCanvas = document.createElement('canvas');
    // The recognition model reads the pixels of this canvas at each measurement.
@@ -141,10 +152,14 @@ export function initGhostmaxxing(logger = console) {
    let lastDetection = null;
    let detectLandmarks = null;
    let faceMesh = null;
+   /** The loading of the mesh model. One for the page, also when the camera starts again. */
+   let meshLoading = null;
    let lastMeshTimestamp = -1;
    let baseline = null;
-   /** Number of the saved face that `baseline` comes from, or null. */
+   /** Number of the saved face that `baseline` comes from, or null. During a new reading: the face that is in use. */
    let faceId = null;
+   /** True when the person asked for a new face, and the camera is not ready yet. */
+   let wantsNewFace = false;
    /** True while a new face is saved: its number is not known yet. */
    let savingFace = false;
    let active = null;
@@ -211,6 +226,7 @@ export function initGhostmaxxing(logger = console) {
    function setPhase(next) {
       phase = next;
       root.dataset.phase = next;
+      newFaceButton.setEnabled(next === 'invite' || next === 'deck');
    }
 
    /** Shows a short message over the camera. A persistent message stays until the person moves to another Ghostyle. */
@@ -237,18 +253,42 @@ export function initGhostmaxxing(logger = console) {
 
    /** Says what the start does, with the face in use or without, and where the data goes. */
    function showInvite() {
-      const saved = archive.active();
+      const saved = wantsNewFace || phase === 'baseline' ? null : archive.active();
       byId('gx-invite-title').textContent = saved ? t('gx_invite_saved', { id: saved.id }) : t('gx_invite_title');
       byId('gx-invite-storage').textContent = startStorageText(archive.read());
       // The point to look at is only for a clean reading.
       root.toggleAttribute('data-saved-face', Boolean(saved));
    }
 
+   /**
+    * Shows the ways out of a clean reading: to go on with the face in use. Without
+    * one, to go on without a reading, but only when the reading does not succeed.
+    */
+   function showWayOut(late = false) {
+      const saved = phase === 'baseline' ? archive.active() : null;
+      keepFaceButton.hidden = !saved;
+      if (saved) keepFaceButton.textContent = t('faces_new_cancel', { id: saved.id });
+      skipButton.hidden = phase !== 'baseline' || Boolean(saved) || !late;
+   }
+
+   /** Loads the face mesh model. Without it, the deck works with the 2D landmarks. */
+   function loadMesh() {
+      meshLoading ??= loadFaceMesh(logger).then(mesh => {
+         faceMesh = mesh;
+      }).catch(error => {
+         logger.warn('Ghostmaxxing 3D tracking unavailable', error);
+         meshLoading = null;
+         if (stream) notice(t('lab_mesh_error'));
+      });
+   }
+
    /** Opens the camera and loads the models after the person has asked for it. */
-   async function start() {
+   async function start(newFace = false) {
       const run = ++generation;
+      wantsNewFace = newFace;
       startButton.disabled = true;
       setPhase('loading');
+      showInvite();
       hint.textContent = t('placeholder_loading_webcam');
       try {
          const [nextStream, detector] = await Promise.all([
@@ -269,23 +309,14 @@ export function initGhostmaxxing(logger = console) {
          if (run !== generation) return;
          stream?.getTracks().forEach(track => track.stop());
          stream = null;
+         wantsNewFace = false;
          setPhase('invite');
+         showInvite();
          hint.textContent = t('lab_camera_error');
          startButton.disabled = false;
          return;
       }
-      if (!faceMesh) {
-         loadFaceMesh(logger).then(mesh => {
-            if (run === generation) {
-               faceMesh = mesh;
-            } else {
-               mesh.detector.close?.();
-            }
-         }).catch(error => {
-            logger.warn('Ghostmaxxing 3D tracking unavailable', error);
-            if (run === generation) notice(t('lab_mesh_error'));
-         });
-      }
+      loadMesh();
       // The first inference compiles the models and can take seconds. Run it
       // before the collector starts, so that time is not counted as capture.
       try {
@@ -295,17 +326,35 @@ export function initGhostmaxxing(logger = console) {
       }
       if (run !== generation) return;
       const saved = archive.active();
-      if (saved) await compareWith(saved, run);
+      if (saved && !wantsNewFace) await compareWith(saved, run);
       else beginBaseline(run);
    }
 
-   /** Stops the work on the start images, and forgets the results of the face before. */
-   function forgetResults() {
+   /** Takes a clean reading of a new face. The face in use stays in use until the reading is complete. */
+   function takeNewFace() {
+      if (phase === 'invite') {
+         void start(true);
+      } else if (phase === 'deck') {
+         dismissCoach();
+         stopJob();
+         openSheet(null);
+         notice('');
+         beginBaseline(++generation);
+      }
+   }
+
+   /** Stops the work on the start images and drops its result. */
+   function stopJob() {
       if (job) {
          job.stop = true;
          job.cancelled = true;
       }
       discardSearch();
+   }
+
+   /** Forgets the results of the face before. */
+   function forgetResults() {
+      stopJob();
       results.clear();
       turnHintShown.clear();
       smoother.reset();
@@ -315,9 +364,13 @@ export function initGhostmaxxing(logger = console) {
    async function compareWith(face, run) {
       // A clean reading that is not complete is not necessary any more.
       collector.cancel();
-      forgetResults();
+      wantsNewFace = false;
+      // The results stay when a new reading is stopped, and the face is the same.
+      if (face.id !== faceId) forgetResults();
       faceId = face.id;
       baseline = { descriptor: face.descriptor };
+      question.close();
+      person.begin(face.descriptor, performance.now());
       startImages.clear();
       referencePose = { yaw: 0, pitch: 0 };
       try {
@@ -332,6 +385,7 @@ export function initGhostmaxxing(logger = console) {
       if (phase === 'deck') {
          showReading('waiting');
          showDirections();
+         showAvailability();
          updateRankingButton();
          openSheet(null);
       } else {
@@ -362,6 +416,10 @@ export function initGhostmaxxing(logger = console) {
       const saved = archive.active();
       if (phase === 'invite' || phase === 'loading') {
          showInvite();
+      } else if (phase === 'baseline' && !saved) {
+         // The face in use was deleted. The new reading goes on.
+         faceId = null;
+         showWayOut();
       } else if (saved && saved.id !== faceId) {
          clearTimeout(skipTimer);
          void compareWith(saved, generation);
@@ -375,7 +433,18 @@ export function initGhostmaxxing(logger = console) {
 
    /** Starts collecting the clean descriptor and the start images. */
    function beginBaseline(run) {
+      wantsNewFace = false;
+      faceId = archive.active()?.id ?? null;
+      baseline = null;
+      person.stop();
+      question.close();
+      clearTimeout(timer);
       setPhase('baseline');
+      setControls(false);
+      showReading('empty');
+      showDirections();
+      showInvite();
+      showWayOut();
       hint.textContent = t('gx_hint_hold');
       setProgress(0);
       startImages.clear();
@@ -383,7 +452,7 @@ export function initGhostmaxxing(logger = console) {
       detectTimes = [];
       collector.start();
       clearTimeout(skipTimer);
-      skipTimer = setTimeout(() => { if (phase === 'baseline') skipButton.hidden = false; }, BASELINE_SKIP_AFTER_MS);
+      skipTimer = setTimeout(() => showWayOut(true), BASELINE_SKIP_AFTER_MS);
       void baselineTick(run);
    }
 
@@ -434,13 +503,15 @@ export function initGhostmaxxing(logger = console) {
          setProgress(progress.share);
          hint.textContent = t(progress.hint);
          if (progress.status === 'done') {
+            forgetResults();
             baseline = progress.baseline;
+            person.taken(baseline.descriptor, performance.now());
             void saveFace(baseline, result.detection.box);
             void enterDeck(run);
             return;
          }
          if (progress.status === 'failed') {
-            skipButton.hidden = false;
+            showWayOut(true);
             setProgress(0);
             startImages.clear();
             acceptedFrames = 0;
@@ -451,6 +522,39 @@ export function initGhostmaxxing(logger = console) {
    }
 
    // --- 2. Deck ------------------------------------------------------------
+
+   /** Enables or disables the buttons that need a Ghostyle on the camera. */
+   function setControls(enabled) {
+      for (const button of deckButtons) button.disabled = !enabled;
+   }
+
+   /**
+    * Shows as muted what the face in use has no data for. A muted button stays
+    * active: it says the reason.
+    */
+   function showAvailability() {
+      rankingButton.setAttribute('aria-disabled', String(!baseline));
+      mineButton.setAttribute('aria-disabled', String(!baseline || !startImages.size));
+   }
+
+   /** Why "Customize Ghostyle" cannot start now. */
+   function mineReason() {
+      if (startImages.size) return t('gx_mine_wait');
+      return faceId === null ? t('gx_mine_no_images') : t('gx_mine_face_no_images', { id: faceId });
+   }
+
+   /** Reads the bundled Ghostyles and goes to the one of the link, or to the last one. */
+   async function loadDeck() {
+      try {
+         const catalog = await loadCatalog(CATALOG);
+         deck.add(catalog.map(entry => ({ ...entry, source: 'default' })));
+      } catch (error) {
+         logger.warn('Could not load the bundled Ghostyles', error);
+         notice(t('gx_catalog_error'), true);
+      }
+      const wanted = link.id ?? readStored(localStorage, LAST_KEY, null);
+      if (wanted) await open(wanted, { quiet: !link.id, show: false });
+   }
 
    /** Shows the bundled Ghostyles, then asks the API for more. */
    async function enterDeck(run) {
@@ -463,17 +567,10 @@ export function initGhostmaxxing(logger = console) {
          const sorted = [...detectTimes].sort((a, b) => a - b);
          bench.msPerImage = sorted[Math.floor(sorted.length / 2)] * BENCH_OVERHEAD;
       }
-      for (const button of [...dockButtons, previousButton, findButton, nameButton, nextButton]) button.disabled = false;
-      try {
-         const catalog = await loadCatalog(CATALOG);
-         deck.add(catalog.map(entry => ({ ...entry, source: 'default' })));
-      } catch (error) {
-         logger.warn('Could not load the bundled Ghostyles', error);
-         notice(t('gx_catalog_error'), true);
-      }
-      if (run !== generation) return;
-      const wanted = link.id ?? readStored(localStorage, LAST_KEY, null);
-      if (wanted) await open(wanted, { quiet: !link.id, show: false });
+      setControls(true);
+      showAvailability();
+      // After a new face, the Ghostyle on the camera stays.
+      if (!deck.size) await loadDeck();
       if (run !== generation) return;
       void showEntry(deck.current());
       void fetchMore();
@@ -631,6 +728,32 @@ export function initGhostmaxxing(logger = console) {
       meter.showDirections(baseline ? live : null, lastDirection);
    }
 
+   /** Looks at the camera without the Ghostyle: a different person must answer before the results go on. */
+   async function checkPerson(run, present) {
+      if (!person.due(performance.now(), present)) return;
+      let result = null;
+      try {
+         result = await detectFull(video);
+      } catch (error) {
+         logger.warn('Ghostmaxxing person check failed', error);
+      }
+      if (run !== generation || phase !== 'deck') return;
+      const different = person.offer(result, performance.now()) === 'different';
+      if (!different) {
+         question.close();
+      } else if (!question.open) {
+         question.ask({
+            face: archive.active(),
+            message: 'faces_question',
+            params: { id: faceId },
+            answers: [
+               { label: 'faces_new', run: takeNewFace },
+               { label: 'faces_question_me', run: person.trust },
+            ],
+         });
+      }
+   }
+
    /** Measures the distance from the baseline and updates the meter, the directions and the ranking. */
    async function measure(run) {
       if (!baseline) return;
@@ -639,6 +762,13 @@ export function initGhostmaxxing(logger = console) {
          return;
       }
       const present = Boolean(meshPoints || detection);
+      await checkPerson(run, present);
+      if (run !== generation || phase !== 'deck' || job) return;
+      if (present && person.blocks(performance.now())) {
+         smoother.reset();
+         showReading(person.state === 'different' ? 'person' : 'waiting');
+         return;
+      }
       const shown = shownGhostyle();
       let result = null;
       try {
@@ -663,6 +793,13 @@ export function initGhostmaxxing(logger = console) {
       const sample = classifyReading(result?.descriptor ?? null, baseline.descriptor);
       const distance = smoother.push(sample.distance);
       const status = statusForDistance(distance, true);
+      if (status === 'far' && person.state === 'checking') {
+         // Not a good result while the person can be a different one.
+         showReading('waiting');
+         const hint = person.hint && t(person.hint);
+         if (hint && !noticeKept && noticeBox.textContent !== hint) notice(hint);
+         return;
+      }
       showReading(status, distance, lastDetection);
       if (!active || searchPreview) return;
       results.addLive(active.id, lastDirection, distance, meter.last.coverage);
@@ -695,6 +832,7 @@ export function initGhostmaxxing(logger = console) {
             meshPoints = null;
             faceMesh?.detector.close?.();
             faceMesh = null;
+            meshLoading = null;
             notice(t('lab_mesh_error'));
          }
          // Without the mesh, the 2D landmarks tell whether a face is in the frame.
@@ -731,7 +869,7 @@ export function initGhostmaxxing(logger = console) {
 
    /** Measures the active Ghostyle on the start images after it has been on the screen for a while. */
    function maybeMeasureOnImages(now) {
-      if (job || !active || searchPreview || !imagesReady()) return;
+      if (job || !active || searchPreview || !imagesReady() || person.blocks(now)) return;
       if (now - shownAt < AUTO_MEASURE_MS || results.hasImages(active.id)) return;
       const { id, ghostyle } = active;
       job = { kind: 'auto', stop: false };
@@ -845,8 +983,7 @@ export function initGhostmaxxing(logger = console) {
    function prepareMine() {
       const ready = imagesReady() && active;
       mine.unavailable.hidden = Boolean(ready);
-      mine.unavailable.textContent = ready ? ''
-         : faceId !== null && !startImages.size ? t('gx_mine_face_no_images', { id: faceId }) : t('gx_mine_no_images');
+      mine.unavailable.textContent = ready ? '' : mineReason();
       if (job?.kind === 'search') return;
       mine.form.hidden = pendingSearch !== null;
       mine.result.hidden = pendingSearch === null;
@@ -972,6 +1109,14 @@ export function initGhostmaxxing(logger = console) {
 
    /** Opens one sheet or panel, or closes all of them. Closing the panel stops its search. */
    function openSheet(id) {
+      if (id === 'gx-panel-mine' && mineButton.getAttribute('aria-disabled') === 'true') {
+         notice(mineReason());
+         return;
+      }
+      if (id === 'gx-sheet-ranking' && rankingButton.getAttribute('aria-disabled') === 'true') {
+         notice(t('gx_ranking_no_baseline'));
+         return;
+      }
       if (id !== 'gx-panel-mine' && job?.kind === 'search') job.stop = true;
       for (const sheet of sheets) sheet.hidden = sheet.id !== id;
       for (const button of sheetOpeners) {
@@ -1141,10 +1286,13 @@ export function initGhostmaxxing(logger = console) {
    startButton.addEventListener('click', () => void start());
    skipButton.addEventListener('click', () => {
       if (phase !== 'baseline') return;
-      baseline = null;
-      faceId = null;
+      forgetResults();
       startImages.clear();
       void enterDeck(generation);
+   });
+   keepFaceButton.addEventListener('click', () => {
+      const saved = archive.active();
+      if (phase === 'baseline' && saved) void compareWith(saved, ++generation);
    });
    nextButton.addEventListener('click', () => swipe.fling('next'));
    previousButton.addEventListener('click', () => swipe.fling('previous'));
@@ -1176,7 +1324,7 @@ export function initGhostmaxxing(logger = console) {
          return;
       }
       if (phase !== 'deck' || event.altKey || event.ctrlKey || event.metaKey) return;
-      if (event.target.closest?.('.gx-sheet, .gx-panel, input, textarea, select')) return;
+      if (event.target.closest?.('.gx-sheet:not([hidden]), .gx-panel:not([hidden]), input, textarea, select')) return;
       if (event.key === 'ArrowRight') swipe.fling('next');
       else if (event.key === 'ArrowLeft') swipe.fling('previous');
       else return;
@@ -1196,6 +1344,8 @@ export function initGhostmaxxing(logger = console) {
       stream = null;
       detection = null;
       meshPoints = null;
+      person.stop();
+      question.close();
       startImages.clear();
    }
 
@@ -1203,10 +1353,11 @@ export function initGhostmaxxing(logger = console) {
    function backToInvite() {
       baseline = null;
       faceId = null;
+      wantsNewFace = false;
       forgetResults();
       openSheet(null);
       video.srcObject = null;
-      for (const button of [...dockButtons, previousButton, findButton, nameButton, nextButton]) button.disabled = true;
+      setControls(false);
       setPhase('invite');
       showReading('empty');
       showDirections();
@@ -1214,7 +1365,7 @@ export function initGhostmaxxing(logger = console) {
       hint.textContent = '';
       setProgress(0);
       startButton.disabled = false;
-      skipButton.hidden = true;
+      showWayOut();
       showInvite();
    }
 
@@ -1224,6 +1375,7 @@ export function initGhostmaxxing(logger = console) {
       if (event.persisted) backToInvite();
    });
    onFaceArchiveChange(followArchive);
+   newFaceButton.setEnabled(true);
    showInvite();
 }
 

@@ -58,7 +58,8 @@ Each source folder has a `FOLDER-DESCRIPTION.md`. Read it before you change the 
 10. **Evidence.** Do not write a number, a result, a partner or a feature that you did not verify in the code or measure. A claim without a measurement goes to `tutorials/research-to-be-done.md`.
 11. **Documentation with the code.** If you change what a tool does, change its guide in `docs-src/en/`. If you change a script, change its entry in `docs-src/en/maintain.body.html`.
 12. **Fuzzer report notes.** The eight notes in `scripts-dev/ghostyle-fuzz/report.cjs` must be the same text as the paragraphs in `docs-src/en/localfuzzer-report.body.html`. A browser test checks this.
-13. **Code comments.** Use JSDoc. Write `@module <name>` on its own line and the text in `@description`, or the name of the module in the API reference includes the description.
+13. **Tests and words.** A test checks what a tool does: a state, a number, a link, a control. It does not check a sentence of a page. If a test must know which message is on the screen, it names the message with `uiText()` of `tests/e2e/helpers/ui-text.js`, so that a person can change the words in `lab-js/i18n.js`.
+14. **Code comments.** Use JSDoc. Write `@module <name>` on its own line and the text in `@description`, or the name of the module in the API reference includes the description.
 
 ## Scripts that you must not run without a request
 

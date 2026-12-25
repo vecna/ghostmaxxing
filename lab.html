@@ -77,7 +77,10 @@
         <span id="gm-state" class="workshop-visually-hidden" role="status"></span>
       </div>
       <div class="match-history" id="gm-history" aria-label="Last 8 seconds of recognition" data-i18n-aria-label="lab_history_label"></div>
-      <a class="tool-bar__faces" href="/saved-faces.html" target="ghostmaxxing-saved-faces" data-faces="all"><b>0</b> <small>faces</small></a>
+      <div class="tool-bar__saved">
+        <a class="tool-bar__faces" href="/saved-faces.html" target="ghostmaxxing-saved-faces" data-faces="all"><b>0</b></a>
+        <button class="tool-bar__new-face" type="button" disabled aria-label="New face" title="Take a new face. The other saved faces stay." data-i18n-aria-label="faces_new" data-i18n-title="faces_new_title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+      </div>
     </header>
 
     <div id="lab-check" class="lab-check gm-status" hidden>

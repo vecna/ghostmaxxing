@@ -3,6 +3,7 @@
    reading and the directions are in reading-meter.css. */
 @import url("./workshop.css");
 @import url("./reading-meter.css");
+@import url("./face-question.css");
 
 .gx {
   position: fixed; inset: 0;
@@ -32,8 +33,18 @@
 /* The meter and the saved faces stay on one line on a phone. */
 .gx-top .gx-meter { flex-basis: 10rem; }
 @media (max-width: 600px) {
-  .gx-top .gx-meter { column-gap: 7px; }
-  .gx-top .gx-meter__verdict { letter-spacing: 0; text-transform: none; }
+  .gx-top { flex-wrap: nowrap; }
+  .gx-top .gx-meter { column-gap: 7px; grid-template-columns: auto minmax(0, 1fr) auto; }
+  /* One line, so that the camera does not move when the words change. */
+  .gx-top .gx-meter__verdict { letter-spacing: 0; text-transform: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}
+@media (max-width: 480px) {
+  /* The tick on the bar is the threshold. */
+  .gx-top .gx-meter__threshold { display: none; }
+  .gx-top .gx-meter__verdict { font-size: .88em; }
+}
+@media (max-width: 380px) {
+  .gx-top .gx-meter__paint span { display: none; }
 }
 
 /* --- Stage: camera, Ghostyle layers, invite, coach ------------------------- */
@@ -153,6 +164,8 @@
   font-size: .74rem; line-height: 1.15; overflow-wrap: anywhere;
 }
 .gx-dock #gx-publish:not(:disabled) { color: var(--gm-tool-green); }
+/* Not available for the face in use. A click says the reason. */
+.gx-dock [aria-disabled="true"]:not(:disabled) { color: var(--gm-tool-faint); }
 
 /* --- Sheets -------------------------------------------------------------- */
 .gx-sheet {

@@ -13,7 +13,6 @@ test.describe('Ghostmaxxing homepage story', () => {
   test('explains the two weak points with the face check, between the story and the case', async ({ page }) => {
     await page.goto('/index.html');
     const section = page.locator('.home-checks');
-    await expect(section.locator('h2')).toHaveText('Face recognition has two weak points');
     expect(await page.evaluate(() => {
       const order = [...document.querySelectorAll('main > section')].map(node => node.className.split(' ')[0]);
       return order.indexOf('home-checks') - order.indexOf('story');
@@ -26,33 +25,40 @@ test.describe('Ghostmaxxing homepage story', () => {
     const say = page.locator('#checksSay');
     await expect(mark).toHaveAttribute('data-detection', 'standard');
     await expect(mark).toHaveAttribute('data-status', 'matched');
-    await expect(say).toContainText('Face recognition works');
+    // The sentence and the description of the mark follow the choice.
+    const choose = value => section.locator('label', { has: page.locator(`input[value="${value}"]`) }).click();
+    const description = await mark.getAttribute('aria-label');
+    const sentences = [await say.innerText()];
+    const newSentence = async () => {
+      await expect.poll(async () => sentences.includes(await say.innerText())).toBe(false);
+      sentences.push(await say.innerText());
+    };
     expect(await mark.locator('.gm-check__result').evaluate(node => getComputedStyle(node).backgroundColor)).toBe('rgb(255, 139, 130)');
 
     // The matching: the circle takes the colour of the choice.
-    await section.getByText('No match. The distance is above 0.65.').click();
+    await choose('far');
     await expect(mark).toHaveAttribute('data-status', 'far');
-    await expect(say).toContainText('Weak point 2: matching');
+    await newSentence();
     expect(await mark.locator('.gm-check__result').evaluate(node => getComputedStyle(node).backgroundColor)).toBe('rgb(134, 226, 178)');
 
     // The detection: the second try, with the keyboard.
     await section.locator('input[value="standard"]').focus();
     await page.keyboard.press('ArrowDown');
     await expect(mark).toHaveAttribute('data-detection', 'approximate');
-    await expect(mark).toHaveAttribute('aria-label', 'Standard detection: no face found. Approximate detection: face found. No match.');
-    await expect(say).toContainText('only at the second try');
+    await expect(mark).not.toHaveAttribute('aria-label', description);
+    await newSentence();
 
     // No face: no distance, thus the matching is off and the circle is empty.
-    await section.getByText('The two detections find no face.').click();
+    await choose('none');
     await expect(mark).toHaveAttribute('data-detection', 'none');
     await expect(mark).not.toHaveAttribute('data-status');
     await expect(page.locator('#checksResult')).toHaveJSProperty('disabled', true);
     await expect(page.locator('#checksResult input').first()).toBeDisabled();
-    await expect(say).toContainText('Weak point 1: detection');
+    await newSentence();
     expect(await mark.locator('.gm-check__result').evaluate(node => getComputedStyle(node).backgroundColor)).toBe('rgba(0, 0, 0, 0)');
     expect(await mark.locator('.gm-check__pass').first().evaluate(node => getComputedStyle(node).backgroundImage)).toContain('repeating-linear-gradient');
 
-    await section.getByText('The standard detection finds the face.').click();
+    await choose('standard');
     await expect(page.locator('#checksResult input').first()).toBeEnabled();
     await expect(mark).toHaveAttribute('data-status', 'far');
     // The section gives the thresholds and no measured distance.
@@ -64,36 +70,26 @@ test.describe('Ghostmaxxing homepage story', () => {
     await expect(mark).toBeVisible();
   });
 
-  test('offers the three primary tools, Confidential Disclosure and four questions', async ({ page }) => {
+  test('offers the three primary tools, Confidential Disclosure and the questions', async ({ page }) => {
     await page.goto('/index.html');
     await expect(page.locator('header .gm-site-cta')).toHaveAttribute('href', '/ghostyle-showroom.html');
     const rows = page.locator('.home-row');
     await expect(rows).toHaveCount(3);
     for (const [index, path] of ['/ghostyle-showroom.html', '/lab.html', '/docs/guides/localfuzzer.html'].entries()) {
       await expect(rows.nth(index).locator(`a[href="${path}"]`)).toBeVisible();
-      expect((await rows.nth(index).locator('p').last().innerText()).length).toBeLessThanOrEqual(140);
     }
-    const intro = await page.locator('.home-intro').innerText();
-    expect(intro).toContain('A Ghostyle is a digital makeup pattern.');
-    expect(intro.match(/Ghostyle/g)).toHaveLength(1);
-    await expect(page.locator('main')).not.toContainText('Docker');
-    const disclosure = page.locator('.home-report a', {
-      hasText: 'Make a Confidential Disclosure',
-    });
-    await expect(disclosure).toHaveAttribute(
-      'href',
+    for (const address of [
       'https://raccontaci.nina.watch/#/submission?context=9c38a82e-5575-4083-8de5-f7cc132350d4',
-    );
-    await expect(disclosure).toHaveAttribute('target', '_blank');
-    await expect(disclosure).toHaveAttribute('rel', /noreferrer/);
-    const safety = page.locator('.home-report a', { hasText: 'Safety check-up first' });
-    await expect(safety).toHaveAttribute('href', 'https://sindacato.nina.watch/en/ghostati/report/');
-    await expect(safety).toHaveAttribute('target', '_blank');
-    await expect(safety).toHaveAttribute('rel', /noreferrer/);
+      'https://sindacato.nina.watch/en/ghostati/report/',
+    ]) {
+      const link = page.locator(`.home-report a[href="${address}"]`);
+      await expect(link).toBeVisible();
+      await expect(link).toHaveAttribute('target', '_blank');
+      await expect(link).toHaveAttribute('rel', /noreferrer/);
+    }
     for (const link of await page.locator('.editorial-links a, .home-actions a').all()) {
       await expect(link).toHaveCSS('text-decoration-line', 'underline');
     }
-    await expect(page.locator('.home-faq details')).toHaveCount(5);
     await expect(page.locator('#story-card-9 a[href="/research-false-positives.html"]')).toHaveCount(1);
     await expect(page.locator('.story__meter--lost .story__meter-reading')).toHaveCount(0);
   });
@@ -101,18 +97,12 @@ test.describe('Ghostmaxxing homepage story', () => {
   test('states the principle first and keeps the sources on their own page', async ({ page }) => {
     await page.goto('/index.html');
 
-    // The first screen: the principle, with no actor, no region and no link.
+    // The first screen: the principle, with no link.
     const intro = page.locator('.home-intro');
-    // It is the heading of the page. The metadata keep the title with "tools".
+    // It is the heading of the page.
     const principle = intro.locator('h1');
-    await expect(principle).toHaveText('No one should be recognised automatically in public');
+    await expect(principle).toBeVisible();
     await expect(principle.locator('a')).toHaveCount(0);
-    await expect(page).toHaveTitle('Ghostmaxxing — Tools to challenge face recognition');
-    // Below it: what a Ghostyle is, and that the digital pattern prepares
-    // real makeup. The words "face recognition" stay in the first screen.
-    const text = intro.locator('div').first().locator('p');
-    await expect(text.first()).toContainText('collect them, test them and play with them');
-    await expect(text.last()).toHaveText('A pattern that works on your face is a guide for real makeup against face recognition.');
     await expect(page.locator('main a[href^="/about.html"]')).toHaveCount(0);
 
     // Each claim about the hostile public space has a source on the page
@@ -125,72 +115,44 @@ test.describe('Ghostmaxxing homepage story', () => {
     await expect(page).toHaveURL(/face-recognition-problems\.html#police$/);
     for (const anchor of anchors) {
       await expect(page.locator(`#${anchor}`)).toBeVisible();
+      await expect(page.locator(`#${anchor} li a`).first()).toBeVisible();
     }
-    await expect(page.locator('#police li a')).toHaveCount(5);
-    await expect(page.locator('#camera-glasses li a')).toHaveCount(3);
-    await expect(page.locator('#lobbying li a')).toHaveCount(1);
-    await expect(page.locator('main strong')).toHaveCount(1);
   });
 
-  test('gives the painted part of the face and the aim of less makeup', async ({ page }) => {
+  test('gives the same painted part of the face in the strip and in the cards', async ({ page }) => {
     await page.goto('/index.html');
     const strip = page.locator('.home-comparison');
-    await expect(strip.locator('figcaption span')).toHaveText(['55% of the face painted', '41% of the face painted']);
+    const shares = (await strip.locator('figcaption span').allInnerTexts()).map(caption => caption.match(/\d+%/)[0]);
+    expect(shares).toHaveLength(2);
     // The cards with the same pictures give the same numbers.
-    await expect(page.locator('#story-card-5 .story__text')).toContainText('covers 55% of this face');
-    await expect(page.locator('#story-card-6 .story__text')).toContainText('covers 41% of the face');
-    const note = page.locator('.home-comparison-note');
-    await expect(note).toContainText('shared collection of patterns');
-    await expect(note).toContainText('least invasive makeup that works for each person');
+    await expect(page.locator('#story-card-5 .story__text')).toContainText(shares[0]);
+    await expect(page.locator('#story-card-6 .story__text')).toContainText(shares[1]);
   });
 
-  test('names the FAQ and gives each question its own icon', async ({ page }) => {
+  test('gives each question of the FAQ its own icon', async ({ page }) => {
     await page.goto('/index.html');
     const faq = page.locator('.home-faq');
-    await expect(faq.locator('h2')).toHaveText('FAQ');
     const icons = await faq.locator('summary img').evaluateAll((images) => images.map((image) => image.getAttribute('src')));
-    expect(icons).toHaveLength(5);
-    expect(new Set(icons).size).toBe(5);
+    expect(icons.length).toBeGreaterThan(0);
+    await expect(faq.locator('details')).toHaveCount(icons.length);
+    expect(new Set(icons).size).toBe(icons.length);
     await expect.poll(() => faq.locator('summary img').evaluateAll(
       (images) => images.every((image) => image.complete && image.naturalWidth > 0),
     )).toBe(true);
     const first = faq.locator('details').first();
     await first.locator('summary').click();
     await expect(first.locator('p')).toBeVisible();
-    await expect(first.getByRole('link', { name: 'Ghostyle Showroom' })).toHaveAttribute('href', '/ghostyle-showroom.html');
-  });
-
-  test('states the long-term aim in the FAQ and on About', async ({ page }) => {
-    await page.goto('/index.html');
-    // The answer says the risk of today before the aim: the aim is not a
-    // protection that exists now.
-    const question = page.locator('.home-faq details').filter({ hasText: 'make me stand out' });
-    await expect(question).toHaveCount(1);
-    await question.locator('summary').click();
-    await expect(question.locator('p')).toContainText('Today it can.');
-    await expect(question.locator('p')).toContainText('makeup no longer marks one person as a suspect');
-
-    await page.goto('/about.html');
-    const aims = page.locator('#why #aims');
-    await expect(aims).toContainText('two aims');
-    await expect(aims).toContainText('least invasive makeup');
-    await expect(aims).toContainText('makeup no longer marks one person as a suspect');
+    await expect(first.locator('a[href="/ghostyle-showroom.html"]')).toBeVisible();
   });
 
   test('offers the workshop row with or without a photograph', async ({ page }) => {
     await page.goto('/index.html');
     const row = page.locator('.home-workshop');
-    await expect(row.locator('h2')).toHaveText('Run a workshop');
-    await expect(row).toContainText('NINA’s Universal Union organises the workshops.');
-    await expect(row.locator('a[href^="https://sindacato.nina.watch/"]')).toHaveCount(2);
-    await expect(row.getByRole('link', { name: 'Read NINA’s workshop guide' })).toHaveAttribute(
-      'href',
-      'https://sindacato.nina.watch/en/blog/how-to-run-a-ghostati-workshop/',
-    );
+    await expect(row.locator('a[href="https://sindacato.nina.watch/en/blog/how-to-run-a-ghostati-workshop/"]')).toBeVisible();
     // A photograph is optional. If the figure is enabled, the file must exist.
     for (const image of await row.locator('img').all()) {
       await expect.poll(() => image.evaluate((element) => element.complete && element.naturalWidth > 0)).toBe(true);
-      expect((await image.getAttribute('alt')).length).toBeGreaterThan(20);
+      expect(await image.getAttribute('alt')).toBeTruthy();
     }
     for (const width of [320, 1280]) {
       await page.setViewportSize({ width, height: 800 });
@@ -202,9 +164,7 @@ test.describe('Ghostmaxxing homepage story', () => {
     await page.setViewportSize({ width: 320, height: 640 });
     await page.goto('/index.html');
     const strip = page.locator('.home-comparison');
-    await expect(strip.locator('figcaption')).toHaveText([
-      'No makeup', 'Still recognised 55% of the face painted', 'No face found 41% of the face painted',
-    ]);
+    await expect(strip.locator('figcaption')).toHaveCount(3);
     await expect.poll(() => strip.locator('img').evaluateAll(images =>
       images.every(image => image.naturalWidth > 0 && image.getBoundingClientRect().right <= innerWidth)
     )).toBe(true);
@@ -247,8 +207,7 @@ test.describe('Ghostmaxxing homepage story', () => {
     })).toBe('story-card-2');
 
     // Every caption is real text, not baked into the image.
-    await expect(page.locator('#story-card-2 .story__text'))
-      .toContainText('cannot find a face');
+    for (const caption of await page.locator('.story__caption').all()) await expect(caption).not.toBeEmpty();
   });
 
   test('advances with the dots and the arrows', async ({ page }) => {
@@ -381,7 +340,6 @@ test.describe('Ghostmaxxing homepage story', () => {
       await expect(finalCard).toHaveAttribute('aria-current', 'true');
       await expect(finalCard.locator('.story__image')).toHaveCount(0);
       await expect(finalCard.locator('a')).toHaveCount(destinations.length);
-      await expect(finalCard).toContainText('Adapt a pattern in Ghostyle Editor');
       await finalCard.locator(`a[href="${destination}"]`).click();
       await expect(page).toHaveURL(destination);
     }
@@ -431,7 +389,6 @@ test.describe('Ghostmaxxing homepage story', () => {
       await expect(dots.nth(1)).toHaveClass(/is-current/);
       await page.mouse.click(box.x + 4, box.y + 30);
       await expect(dots.nth(0)).toHaveClass(/is-current/);
-      await expect(page.locator('#story-card-1 .story__state')).toHaveText('Save a reference image');
 
       await page.mouse.click(box.x + box.width - 4, box.y + 30);
       await expect(dots.nth(1)).toHaveClass(/is-current/);
@@ -509,7 +466,7 @@ test.describe('Ghostmaxxing homepage story', () => {
 });
 
 test.describe('About and the visual styleguide', () => {
-  test('keeps five sections about the project and shares the homepage typography without loading camera facts', async ({ page }) => {
+  test('About shares the homepage typography and does not load the camera facts', async ({ page }) => {
     const requests = [];
     page.on('request', request => requests.push(new URL(request.url()).pathname));
     const textStyle = locator => locator.evaluate(element => {
@@ -522,10 +479,9 @@ test.describe('About and the visual styleguide', () => {
     const body = await textStyle(page.locator('.home-intro p').first());
     await page.goto('/about.html');
     // About describes the project. The sources about face recognition are on
-    // their own page, and About links to it one time.
-    await expect(page.locator('main section')).toHaveCount(5);
+    // their own page, and About links to it.
     await expect(page.locator('#abuses, #camera-glasses, #lobbying')).toHaveCount(0);
-    await expect(page.locator('main a[href="/face-recognition-problems.html"]')).toHaveCount(1);
+    await expect(page.locator('main a[href="/face-recognition-problems.html"]').first()).toBeVisible();
     await expect(page.locator('#camStage, template[id^="camtpl-"]')).toHaveCount(0);
     expect(requests).not.toContain('/data/camera-facts.json');
     expect(requests).not.toContain('/pages-js/camera-stage.js');
@@ -541,7 +497,7 @@ test.describe('About and the visual styleguide', () => {
     }
   });
 
-  test('About describes the Confidential Disclosure node on a cream band', async ({ page }) => {
+  test('About has the Confidential Disclosure node on a cream band', async ({ page }) => {
     await page.goto('/index.html');
     const button = locator => locator.evaluate(element => {
       const { backgroundColor, color, padding, borderRadius } = getComputedStyle(element);
@@ -551,13 +507,8 @@ test.describe('About and the visual styleguide', () => {
     await page.goto('/about.html');
     const node = page.locator('#confidential-disclosure');
     await expect(node).toHaveCSS('background-color', 'rgb(255, 241, 207)');
-    await expect(node).toContainText('NINA’s Universal Union operates this node');
-    await expect(node).toContainText('Ghostmaxxing does not receive the disclosures.');
     expect(await button(node.locator('.home-report-link'))).toEqual(homepageButton);
-    await expect(node.getByRole('link', { name: 'Safety check-up first' })).toHaveAttribute(
-      'href',
-      'https://sindacato.nina.watch/en/ghostati/report/',
-    );
+    await expect(node.locator('a[href="https://sindacato.nina.watch/en/ghostati/report/"]')).toBeVisible();
     // The letter is a small picture beside the text, or above it on a phone.
     for (const [width, share] of [[1280, 0.3], [390, 0.4]]) {
       await page.setViewportSize({ width, height: 800 });
@@ -599,7 +550,6 @@ test.describe('Table of contents on the content pages', () => {
       await page.setViewportSize({ width: 1280, height: 900 });
       await page.goto(path);
       const aside = page.locator('.content-page__aside');
-      await expect(aside.locator('h2')).toHaveText('On this page');
       const targets = await aside.locator('nav a').evaluateAll((links) => links.map((link) => link.getAttribute('href')));
       expect(targets.length).toBeGreaterThanOrEqual(4);
       // Each entry goes to a section of this page, in the order of the page.

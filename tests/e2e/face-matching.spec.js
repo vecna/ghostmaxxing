@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { FACE_ARCHIVE_KEY, FACE_DESCRIPTOR_MODEL } from '../../lab-js/face-archive.js';
 import { mockWorkshopDetector } from './helpers/workshop.js';
+import { uiText } from './helpers/ui-text.js';
 
 test('updates the timeline when either verdict or candidate changes', async ({ page }) => {
    await mockWorkshopDetector(page);
@@ -20,17 +21,17 @@ test('updates the timeline when either verdict or candidate changes', async ({ p
    await expect(page.locator('#gm-face')).toHaveText('#0');
    await page.evaluate(() => { window.workshopDescriptor = 2; });
    await expect(page.locator('#gm-face')).toHaveText('#7');
-   await expect(timeline.getByRole('img', { name: 'Match · #0' })).toBeVisible();
-   await expect(timeline.getByRole('img', { name: 'Match · #7' })).toBeVisible();
+   await expect(timeline.getByRole('img', { name: `${uiText('lab_match_recognised')} · #0` })).toBeVisible();
+   await expect(timeline.getByRole('img', { name: `${uiText('lab_match_recognised')} · #7` })).toBeVisible();
 
    await page.evaluate(() => { window.workshopDescriptor = 0.6; });
    await expect(banner).toHaveAttribute('data-status', 'near');
    await expect(page.locator('#gm-num')).toHaveText('0.600');
-   await expect(timeline.getByRole('img', { name: 'Near the threshold · #0' })).toBeVisible();
+   await expect(timeline.getByRole('img', { name: `${uiText('lab_match_near')} · #0` })).toBeVisible();
 
    await page.evaluate(() => { window.workshopDescriptor = 1.3; });
    await expect(banner).toHaveAttribute('data-status', 'far');
-   await expect(timeline.getByRole('img', { name: 'No match · #7' })).toBeVisible();
+   await expect(timeline.getByRole('img', { name: `${uiText('lab_match_far')} · #7` })).toBeVisible();
 
    await page.evaluate(() => { window.workshopDescriptor = null; });
    await expect(banner).toHaveAttribute('data-status', 'absent');
@@ -66,7 +67,7 @@ test('the face check shows the detection that found the face, and why there is n
    await page.evaluate(() => window.openMesh.resolve());
    await expect(mark).toHaveAttribute('data-detection', 'approximate');
    await expect(mark).toHaveAttribute('data-status', 'far');
-   await expect(words).toHaveText('No match');
+   await expect(words).toHaveText(uiText('lab_match_far'));
    await expect(page.locator('#gm-num')).toHaveText('0.900');
    await expect(misses).toHaveCount(2);
    // The stripes do not cut the segment: the face stays near the detection threshold.
@@ -76,14 +77,14 @@ test('the face check shows the detection that found the face, and why there is n
 
    // A person is there, and the two detections find no face. A late answer of MediaPipe does not change it.
    await page.evaluate(() => { window.workshopDescriptor = null; window.workshopMeshLate = true; });
-   await expect(words).toHaveText('No face found');
+   await expect(words).toHaveText(uiText('gx_state_lost'));
    await expect(mark).toHaveAttribute('data-detection', 'none');
    await page.waitForTimeout(900);
    await expect(page.locator('#gm-history [data-status="noface"]')).toHaveCount(0);
 
    // Nobody is there: a face from the approximate detection does not count.
    await page.evaluate(() => { window.workshopPerson = false; window.workshopOnlyApproximate = true; window.workshopDescriptor = 0; });
-   await expect(words).toHaveText('No face in frame');
+   await expect(words).toHaveText(uiText('no_face_in_frame_status'));
    await expect(banner).toHaveAttribute('data-status', 'noface');
    await expect(mark).toHaveAttribute('data-detection', 'no-subject');
 });
@@ -148,14 +149,14 @@ test('saves and matches two fixture faces and shows an empty frame with the real
    const count = page.locator('.tool-bar__faces');
    await expect(save).toBeEnabled({ timeout: 60000 });
    await save.click();
-   await expect(count).toHaveText('1 face', { timeout: 30000 });
-   await expect(status).toHaveText('Match · #0', { timeout: 20000 });
+   await expect(count).toHaveText(/^1\b/, { timeout: 30000 });
+   await expect(status).toHaveText(`${uiText('lab_match_recognised')} · #0`, { timeout: 20000 });
 
    await page.evaluate(() => window.seekWorkshopFixture(4));
-   await expect(status).toHaveText('No match · #0', { timeout: 20000 });
+   await expect(status).toHaveText(`${uiText('lab_match_far')} · #0`, { timeout: 20000 });
    await save.click();
-   await expect(count).toHaveText('2 faces', { timeout: 30000 });
-   await expect(status).toHaveText('Match · #1', { timeout: 20000 });
+   await expect(count).toHaveText(/^2\b/, { timeout: 30000 });
+   await expect(status).toHaveText(`${uiText('lab_match_recognised')} · #1`, { timeout: 20000 });
 
    await page.evaluate(() => window.seekWorkshopFixture(7));
    await expect(page.locator('#readout')).toHaveAttribute('data-status', 'noface', { timeout: 60000 });

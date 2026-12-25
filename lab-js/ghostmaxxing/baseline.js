@@ -37,6 +37,24 @@ const HINTS = {
    overexposed: 'gx_hint_bright',
 };
 
+/** What a person can do about a frame that is not good, as a key of i18n.js. */
+const hintOf = verdict => HINTS[verdict.code] ?? 'gx_hint_detection';
+
+/**
+ * Creates the check of a camera frame: a face is there, and it is sufficiently
+ * large, straight, frontal and well lit for a comparison.
+ * @param {HTMLVideoElement} video Camera.
+ * @returns {function(?object): string} Takes a detection, and gives an empty text for a good frame,
+ *   or the key of the hint for the person.
+ */
+export function createFaceGate(video) {
+   const gate = createQualityGate(video, GATE);
+   return result => {
+      const verdict = gate.evaluate(result);
+      return verdict.ok ? '' : hintOf(verdict);
+   };
+}
+
 /**
  * Creates the collector of the clean reading.
  * @param {HTMLVideoElement} video Camera.
@@ -62,7 +80,7 @@ export function createFaceBaseline(video) {
          const progress = collector.offer(verdict, result?.descriptor ?? []);
          let hint = 'gx_hint_hold';
          if (progress.status === 'failed') hint = 'gx_hint_retry';
-         else if (progress.status === 'blocked') hint = HINTS[verdict.code] ?? 'gx_hint_detection';
+         else if (progress.status === 'blocked') hint = hintOf(verdict);
          return { ...progress, share: progress.accepted / progress.target, hint };
       },
    };

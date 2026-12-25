@@ -189,7 +189,8 @@
 .distance-quality[data-quality="valid"] { color: var(--rt-noise); }
 .distance-quality[data-quality="outside-guide"] { color: #ffb98b; }
 .distance-quality[data-quality="lighting"] { color: var(--gm-tool-yellow); }
-.distance-quality[data-quality="no-face"] { color: var(--gm-tool-faint); }
+.distance-quality:is([data-quality="no-face"], [data-quality="no-baseline"], [data-quality="waiting"]) { color: var(--gm-tool-faint); }
+.distance-quality[data-quality="person"] { color: var(--gm-tool-yellow); }
 
 .panel-note {
   flex: none;
@@ -1132,9 +1133,21 @@ a.source-menu__note {
     display: none;
   }
 
+  /* The session bar is hidden without a baseline: its place is free. */
+  #calibration-ui {
+    bottom: var(--rt-bar-h);
+    gap: 8px;
+    padding: 8px 16px;
+  }
+
   .capture-ring {
     width: 96px;
     height: 96px;
+  }
+
+  /* The person read it before the start. */
+  .capture-ring.is-active ~ .capture-storage {
+    display: none;
   }
 
   .sessionbar {

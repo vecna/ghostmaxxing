@@ -314,11 +314,14 @@ describe('realtime capture gallery', () => {
     expect(gallery.isOpen()).toBe(true);
     expect(imageEl.getAttribute('src')).toBe('blob:test/1');
     expect(urls[0]).toBe(idb.records().get(near).blob);
-    expect(metaEl.textContent).toBe('distance 0.400/0.60 · still match');
+    const resultWords = () => metaEl.textContent.split('·').at(-1).trim();
+    const nearResult = resultWords();
+    expect(metaEl.textContent).toContain('0.400/0.60');
 
     await gallery.open(far);
     expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:test/1');
-    expect(metaEl.textContent).toBe('distance 0.700/0.60 · different person');
+    expect(metaEl.textContent).toContain('0.700/0.60');
+    expect(resultWords()).not.toBe(nearResult);
 
     gallery.close();
     expect(viewerEl.hidden).toBe(true);

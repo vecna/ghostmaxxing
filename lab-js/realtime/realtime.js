@@ -16,7 +16,12 @@
 import { MODEL_URLS, DETECTOR_OPTIONS } from '../config.js';
 import { createFaceArchive, onFaceArchiveChange } from '../face-archive.js';
 import { captureThumbnail } from '../face-thumbnails.js';
+import { createFaceGate } from '../ghostmaxxing/baseline.js';
 import { createStartImages } from '../ghostmaxxing/images.js';
+import { drawFacesLink } from '../saved-faces/link.js';
+import { createNewFaceButton } from '../saved-faces/new-face.js';
+import { createPersonCheck } from '../saved-faces/person-check.js';
+import { createFaceQuestion } from '../saved-faces/question.js';
 import { storageText } from '../saved-faces/text.js';
 import { createGraph, formatDuration } from './realtime-graph.js';
 import {
@@ -118,6 +123,8 @@ const runtime = {
   sessionStep: 0,
   lastMeasurement: null,
   hasValidDescriptorView: false,
+  /** The session with the face in use, while the capture of a new face runs. */
+  before: null,
 };
 
 const els = {
@@ -140,6 +147,8 @@ const els = {
   captureHint: document.getElementById('capture-hint'),
   captureProgressDetail: document.getElementById('capture-progress-detail'),
   btnBaselineStart: document.getElementById('btn-baseline-start'),
+  btnKeepFace: document.getElementById('btn-keep-face'),
+  facesLink: document.querySelector('.tool-bar__faces'),
   captureStorage: document.getElementById('capture-storage'),
   btnBaseline: document.getElementById('btn-baseline'),
   btnShutter: document.getElementById('btn-shutter'),
@@ -189,6 +198,13 @@ let frameBuffer = null;
 let baselineGuide = null;
 
 const archive = createFaceArchive();
+/**
+ * Only at the start with a saved face. Later, makeup can change the distance
+ * as much as a different person does.
+ */
+const person = createPersonCheck(createFaceGate(els.video), { once: true });
+const question = createFaceQuestion(els.centerView);
+const newFaceButton = createNewFaceButton(() => void startBaselineCapture());
 /** The camera frames that the baseline comes from. They are saved with the face. */
 const startImages = createStartImages();
 
@@ -285,6 +301,9 @@ function setDistanceQuality(status) {
   if (!els.distanceQuality || !els.distanceQualityMain || !els.distanceQualityDetail) return;
   const labels = {
     valid: { main: 'VALID DISTANCE', detail: '' },
+    'no-baseline': { main: 'NO DISTANCE', detail: 'NO BASELINE' },
+    waiting: { main: 'NO DISTANCE', detail: 'MEASURING' },
+    person: { main: 'NO DISTANCE', detail: 'DIFFERENT PERSON?' },
     'outside-guide': { main: 'NO DISTANCE', detail: 'OUTSIDE GUIDE' },
     lighting: { main: 'NO DISTANCE', detail: 'LIGHTING CHANGED' },
     'no-face': { main: 'NO DISTANCE', detail: 'NO FACE' },
@@ -345,6 +364,7 @@ function syncSessionControls() {
   els.btnStartChange.disabled = !hasBaseline || applying || measuring;
   els.btnStartChange.classList.toggle('is-status', applying);
   els.btnMeasureChange.disabled = !applying;
+  syncFaceControls();
 
   if (!hasBaseline) {
     els.sessionStep.textContent = 'Ready';
@@ -367,6 +387,27 @@ function syncSessionControls() {
       : 'Mark when you begin applying a change.';
     els.btnStartChange.textContent = runtime.sessionStep ? 'Start next step' : 'Start makeup step';
   }
+}
+
+/**
+ * Reflects which face control applies now. A new face is not taken during a
+ * makeup step. A local video has its own baseline, without the saved faces.
+ */
+function syncFaceControls() {
+  const camera = runtime.sourceKind === 'camera';
+  const capturing = runtime.appState === APP_STATES.CAPTURING;
+  const step = runtime.sessionPhase === SESSION_PHASES.APPLYING
+    || runtime.sessionPhase === SESSION_PHASES.MEASURING;
+  newFaceButton.setEnabled(Boolean(runtime.stream) && camera && !capturing && !step);
+  const use = camera ? 'one' : 'none';
+  if (els.facesLink.dataset.faces !== use) {
+    els.facesLink.dataset.faces = use;
+    drawFacesLink();
+  }
+  // With a face in use and no baseline, a new face is taken: the person can go back.
+  const saved = camera && !runtime.baseline ? archive.active() : null;
+  els.btnKeepFace.hidden = !saved;
+  if (saved) els.btnKeepFace.textContent = t('faces_new_cancel', { id: saved.id });
 }
 
 /** Changes the declared experiment phase and redraws its controls. */
@@ -526,9 +567,14 @@ function noiseFloorText(baseline) {
  */
 function syncBaselineControls() {
   const hasBaseline = Boolean(runtime.baseline);
-  if (els.btnBaseline) els.btnBaseline.hidden = !hasBaseline;
-  if (els.btnShutter) els.btnShutter.disabled = !hasBaseline;
-  if (els.btnShowGuide) els.btnShowGuide.disabled = !hasBaseline || !baselineGuide?.hasGuide();
+  // With the camera, the "+" in the bar takes a new face and the saved faces stay.
+  if (els.btnBaseline) els.btnBaseline.hidden = !hasBaseline || runtime.sourceKind !== 'video';
+  if (els.btnShutter) els.btnShutter.disabled = runtime.currentDistance === null;
+  if (els.btnShowGuide) {
+    const guided = Boolean(baselineGuide?.hasGuide());
+    els.btnShowGuide.disabled = !hasBaseline || !guided;
+    els.btnShowGuide.title = hasBaseline && !guided ? t('realtime_guide_none') : '';
+  }
   setCalibrationVisible(!hasBaseline);
   if (els.btnBaselineStart) els.btnBaselineStart.hidden = false;
 
@@ -567,6 +613,12 @@ async function startBaselineCapture() {
     'Play the local video before capturing a baseline.',
   );
   if (!playing) return;
+  if (runtime.baseline) {
+    const { baseline, sessionStep, lastMeasurement } = runtime;
+    runtime.before = { archiveId: baseline.archiveId, sessionStep, lastMeasurement };
+  }
+  person.stop();
+  question.close();
   runtime.appState = APP_STATES.CAPTURING;
   runtime.baselineEpoch += 1;
   runtime.baseline = null;
@@ -579,15 +631,14 @@ async function startBaselineCapture() {
   startImages.clear();
 
   setTrackingState(APP_STATES.CAPTURING);
-  setDistanceValue(0);
+  setDistanceValue(null);
   resetEqualizer();
-  graph.reset();
   graph.setNoiseFloor(null);
   spikeDetector.reset();
   frameBuffer.clear();
   if (radialGraph) radialGraph.reset();
   if (baselineGuide) baselineGuide.setGuide(null);
-  setDistanceQuality('valid');
+  setDistanceQuality('no-baseline');
   setDescriptorValidity(false);
 
   setCalibrationVisible(true);
@@ -620,6 +671,25 @@ function setHint(text, blocking = false) {
   els.captureHint.classList.toggle('is-blocking', blocking);
 }
 
+/** Stops the capture of a new face and goes on with the face in use, and with its session. */
+function keepFace() {
+  const stored = loadBaseline(archive);
+  if (!stored || runtime.baseline) return;
+  const { before } = runtime;
+  runtime.baselineEpoch += 1;
+  baselineCollector.cancel();
+  startImages.clear();
+  if (before?.archiveId !== stored.archiveId) graph.reset();
+  adoptBaseline(stored, true);
+  if (before?.archiveId === stored.archiveId) {
+    // The person was there before, and can have makeup now.
+    person.stop();
+    runtime.sessionStep = before.sessionStep;
+    runtime.lastMeasurement = before.lastMeasurement;
+    syncSessionControls();
+  }
+}
+
 /**
  * Adopts a captured or restored baseline and enters tracking.
  *
@@ -629,6 +699,10 @@ function setHint(text, blocking = false) {
  */
 function adoptBaseline(baseline, restored = false) {
   runtime.baseline = baseline;
+  runtime.before = null;
+  question.close();
+  if (restored) person.begin(baseline.descriptor, performance.now());
+  else person.stop();
   runtime.appState = APP_STATES.TRACKING;
   runtime.distanceBuffer = [];
   runtime.faceMissing = false;
@@ -640,7 +714,7 @@ function adoptBaseline(baseline, restored = false) {
   setSessionPhase(SESSION_PHASES.READY);
 
   setTrackingState(APP_STATES.TRACKING);
-  setDistanceValue(0);
+  setDistanceValue(null);
   resetEqualizer();
   spikeDetector.reset();
   frameBuffer.clear();
@@ -649,7 +723,7 @@ function adoptBaseline(baseline, restored = false) {
     baselineGuide.setGuide(baseline.guide);
     baselineGuide.show();
   }
-  setDistanceQuality('valid');
+  setDistanceQuality('waiting');
   setDescriptorValidity(false);
 
   if (els.captureRing) els.captureRing.classList.remove('is-active');
@@ -667,34 +741,35 @@ function adoptBaseline(baseline, restored = false) {
 }
 
 /**
- * Discards the current baseline and returns to the capture prompt.
+ * Discards the current baseline and returns to the capture prompt. The saved
+ * faces stay.
  *
- * @param {boolean} [removeFace=false] Delete the saved face too, on an explicit reset.
  * @returns {void}
  */
-function deleteBaseline(removeFace = false) {
-  const archiveId = runtime.baseline?.archiveId ?? null;
+function deleteBaseline() {
   runtime.baselineEpoch += 1;
   runtime.baseline = null;
+  runtime.before = null;
+  person.stop();
+  question.close();
   runtime.appState = APP_STATES.NO_BASELINE;
   runtime.comparisonExcluded = false;
   runtime.sessionStep = 0;
   runtime.lastMeasurement = null;
   runtime.hasValidDescriptorView = false;
   setSessionPhase(SESSION_PHASES.IDLE);
-  if (removeFace) void clearBaseline(archiveId, archive);
   baselineCollector.cancel();
   measurementCollector.cancel();
 
   setTrackingState(APP_STATES.NO_BASELINE);
-  setDistanceValue(0);
+  setDistanceValue(null);
   resetEqualizer();
   graph.reset();
   spikeDetector.reset();
   frameBuffer.clear();
   if (radialGraph) radialGraph.reset();
   if (baselineGuide) baselineGuide.setGuide(null);
-  setDistanceQuality('valid');
+  setDistanceQuality('no-baseline');
   setDescriptorValidity(false);
 
   if (els.captureRing) els.captureRing.classList.remove('is-active');
@@ -737,11 +812,13 @@ async function processBaselineFrame(detection) {
     setTrackingState(APP_STATES.NO_BASELINE);
     setHint(`Could not get a clean read. ${progress.reason}`, true);
     setStatus('Baseline capture abandoned.', true);
+    syncFaceControls();
     return;
   }
   if (progress.status === 'done') {
     const epoch = runtime.baselineEpoch;
     if (runtime.sourceKind === 'video') {
+      graph.reset();
       adoptBaseline(progress.baseline, false);
       return;
     }
@@ -758,6 +835,7 @@ async function processBaselineFrame(detection) {
       return;
     }
 
+    graph.reset();
     adoptBaseline({ ...progress.baseline, archiveId: face?.id ?? null }, false);
     if (!face) setStatus('Baseline set for this session. Browser storage could not save it for Lab.', true);
   }
@@ -770,6 +848,9 @@ async function startMakeupStep() {
     'Play the local video before marking the makeup step.',
   );
   if (!playing) return;
+  // Makeup starts: the person is the right one, also without an answer.
+  person.stop();
+  question.close();
   measurementCollector.cancel();
   frameBuffer.clear();
   setSessionPhase(SESSION_PHASES.APPLYING);
@@ -835,12 +916,48 @@ async function completeStepMeasurement(snapshot) {
 }
 
 /**
+ * Makes sure that the person in front of the camera is the person of the saved
+ * face, before the first reading.
+ *
+ * @param {*} detection face-api detection result.
+ * @returns {boolean} True when the frame must not give a reading.
+ */
+function doubtsPerson(detection) {
+  const now = performance.now();
+  if (person.due(now, true)) {
+    const different = person.offer(detection, now) === 'different';
+    if (!different) {
+      question.close();
+    } else if (!question.open) {
+      const id = runtime.baseline.archiveId;
+      question.ask({
+        face: archive.active(),
+        message: 'faces_question',
+        params: { id },
+        answers: [
+          { label: 'faces_new', run: () => void startBaselineCapture() },
+          { label: 'faces_question_me', run: person.trust },
+        ],
+      });
+    }
+  }
+  if (!person.blocks(now)) return false;
+  const doubt = person.state === 'different';
+  setDistanceValue(null);
+  setDistanceQuality(doubt ? 'person' : 'waiting');
+  els.btnShutter.disabled = true;
+  if (doubt) setStatus(t('faces_question_state'), true);
+  return true;
+}
+
+/**
  * Measures one tracking frame and evaluates it for a spike capture.
  *
  * @param {*} detection face-api detection result.
  * @returns {Promise<void>}
  */
 async function processTrackingFrame(detection) {
+  if (doubtsPerson(detection)) return;
   // Makeup may legitimately change detector confidence and the exposure inside
   // the face crop. Comparability is based on pose, framing and ambient light so
   // the intervention itself is not filtered away.
@@ -930,7 +1047,7 @@ async function processTrackingFrame(detection) {
     );
   } else {
     setStatus(
-      t('realtime_distance_match'),
+      t(runtime.baseline.noiseFloor === null ? 'realtime_distance_match_only' : 'realtime_distance_match'),
       false,
       'valid',
       'valid:between',
@@ -1253,6 +1370,7 @@ async function useLocalVideo(file) {
   els.video.classList.add('source-video');
   els.sourceState.textContent = `local video · ${file.name}`;
   els.btnUseCamera.hidden = false;
+  syncBaselineControls();
 
   await new Promise((resolve, reject) => {
     const ready = () => {
@@ -1311,21 +1429,41 @@ function showStorage() {
  * Follows a change of the face in use, from Saved Faces or from a different
  * tool. The history of the graph goes with the face it was measured with. A
  * local video has its own baseline, and a baseline capture is not interrupted.
+ * A makeup step is not lost: the person says which face to use.
  *
  * @returns {void}
  */
 function followArchive() {
   showStorage();
+  syncFaceControls();
   if (runtime.sourceKind !== 'camera' || runtime.appState === APP_STATES.CAPTURING) return;
-  const id = archive.read().activeId;
+  const { activeId: id, faces } = archive.read();
   const current = runtime.baseline?.archiveId ?? null;
-  if (id === current) return;
+  const step = runtime.sessionPhase === SESSION_PHASES.APPLYING
+    || runtime.sessionPhase === SESSION_PHASES.MEASURING;
+  if (id === current) {
+    if (step) question.close();
+    return;
+  }
+  const adopt = () => {
+    graph.reset();
+    adoptBaseline(loadBaseline(archive), true);
+  };
   if (id === null) {
     deleteBaseline();
     setStatus('No face in use. Capture a baseline to start measuring.');
+  } else if (step && faces.some((face) => face.id === current)) {
+    question.ask({
+      face: faces.find((face) => face.id === id),
+      message: 'faces_question_step',
+      params: { id: current, other: id },
+      answers: [
+        { label: 'faces_question_continue', run: () => archive.use(current) },
+        { label: 'faces_question_use', params: { id }, run: adopt },
+      ],
+    });
   } else {
-    graph.reset();
-    adoptBaseline(loadBaseline(archive), true);
+    adopt();
   }
 }
 
@@ -1419,6 +1557,7 @@ function teardown() {
  */
 function bindListeners() {
   els.btnBaselineStart.addEventListener('click', startBaselineCapture);
+  els.btnKeepFace.addEventListener('click', keepFace);
   els.btnStartChange.addEventListener('click', startMakeupStep);
   els.btnMeasureChange.addEventListener('click', startStepMeasurement);
   els.btnOpenVideo.addEventListener('click', () => els.videoUpload.click());
@@ -1446,7 +1585,7 @@ function bindListeners() {
   });
   els.btnUseCamera.addEventListener('click', useCameraSource);
 
-  guardDestructive(els.btnBaseline, 'Reset baseline', 'Reset — sure?', () => deleteBaseline(true));
+  guardDestructive(els.btnBaseline, 'Reset baseline', 'Reset — sure?', () => deleteBaseline());
   guardDestructive(els.btnDeleteAll, 'Delete all', 'Delete all — sure?', () => gallery.deleteAll());
 
   els.thresholdHelp.addEventListener('click', () => {

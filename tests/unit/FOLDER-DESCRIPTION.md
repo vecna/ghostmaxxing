@@ -26,7 +26,7 @@ These files are excluded from code2prompt because they are test implementation d
 
 `ghostyle-player.test.js` tests the modules of the Ghostyle Editor (`lab-js/ghostyle-player/`): the list, the JSON text and its colours, the colours of the shapes and of `generator.palette` with `@napi-rs/canvas`, the new Ghostyle that a change makes, the brush and the eraser. `ghostyle-player-view.test.js` tests the zoom of the picture, the part of it in the frame and the number of the mesh point near the pointer.
 
-`face-archive.test.js` tests the saved faces: numbers, face in use, names, time limit, older records. `saved-faces.test.js` tests the double click and the second to cancel, the sentences about the data, the link in the bar and the file of a face.
+`face-archive.test.js` tests the saved faces: numbers, face in use, names, time limit, older records. `person-check.test.js` tests the rule that finds a different person in front of the camera, and the question about the face. `saved-faces.test.js` tests the double click and the second to cancel, the sentences about the data, the link in the bar and the file of a face.
 
 `ghostmaxxing-coverage-pose.test.js` tests the paint share and the head direction of the Showroom on drawn layers and on the canonical face. `ghostmaxxing-search.test.js` tests the statuses, the scores, the variants and the two searches with a fake measurement, the Ghostyle that a search makes, and the order of the ranking. `ghostmaxxing-images.test.js` tests the start images and the bench with `@napi-rs/canvas`.
 

@@ -84,6 +84,8 @@
 .faces .faces-actions button { background: var(--gm-tool-ground); }
 
 .faces-rest { grid-column: 1; display: grid; justify-items: start; gap: 16px; padding-top: 14px; border-top: 1px solid var(--gm-tool-line); }
+/* Without a face, there is nothing to delete. */
+.faces-rest:not(:has(> :not([hidden]))) { display: none; }
 .faces-rest > div { display: grid; justify-items: start; gap: 8px; }
 
 /* On a phone the face in use comes before the list, so its controls are in view. */

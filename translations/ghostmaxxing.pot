@@ -789,12 +789,6 @@ msgstr ""
 msgid "Start reading"
 msgstr ""
 
-#. key: player_measure_again
-#. it: Nuovo riferimento
-#: lab-js/i18n.js
-msgid "New baseline"
-msgstr ""
-
 #. key: player_measure_cancel
 #. it: Annulla
 #: lab-js/i18n.js
@@ -1065,10 +1059,22 @@ msgstr ""
 msgid "Open Saved Faces in a new window."
 msgstr ""
 
+#. key: faces_link_none
+#. it: I volti salvati non sono in uso qui.
+#: lab-js/i18n.js
+msgid "The saved faces are not in use here."
+msgstr ""
+
 #. key: faces_hint
 #. it: Seleziona un volto per usarlo negli strumenti. Fai doppio click sul volto in uso per cancellarlo.
 #: lab-js/i18n.js
 msgid "Select a face to use it in the tools. Double-click the face in use to delete it."
+msgstr ""
+
+#. key: faces_hint_empty
+#. it: Nessun volto salvato. Avvia uno strumento e seleziona + per prenderne uno.
+#: lab-js/i18n.js
+msgid "No saved faces. Start a tool and select + to take one."
 msgstr ""
 
 #. key: faces_limit
@@ -1099,6 +1105,12 @@ msgstr ""
 #. it: Il prossimo strumento che avvii prende un nuovo volto.
 #: lab-js/i18n.js
 msgid "The next tool that you start takes a new face."
+msgstr ""
+
+#. key: faces_new_title
+#. it: Prendi un volto nuovo. Gli altri volti salvati restano.
+#: lab-js/i18n.js
+msgid "Take a new face. The other saved faces stay."
 msgstr ""
 
 #. key: faces_in_use
@@ -1297,6 +1309,48 @@ msgstr ""
 #. it: La lettura ti confronta con il volto salvato #{id}.
 #: lab-js/i18n.js
 msgid "The reading compares you with saved face #{id}."
+msgstr ""
+
+#. key: faces_question
+#. it: Sei il volto #{id}? Il modello non ti associa a quel volto.
+#: lab-js/i18n.js
+msgid "Are you face #{id}? The model does not match you with it."
+msgstr ""
+
+#. key: faces_question_me
+#. it: Sono io
+#: lab-js/i18n.js
+msgid "It is me"
+msgstr ""
+
+#. key: faces_question_state
+#. it: Un'altra persona?
+#: lab-js/i18n.js
+msgid "Different person?"
+msgstr ""
+
+#. key: faces_question_step
+#. it: Un altro strumento ora usa il volto #{other}. Questo passo di trucco confronta con il volto #{id}.
+#: lab-js/i18n.js
+msgid "A different tool now uses face #{other}. This makeup step compares with face #{id}."
+msgstr ""
+
+#. key: faces_question_continue
+#. it: Continua il passo
+#: lab-js/i18n.js
+msgid "Continue the step"
+msgstr ""
+
+#. key: faces_question_use
+#. it: Usa il volto #{id}
+#: lab-js/i18n.js
+msgid "Use face #{id}"
+msgstr ""
+
+#. key: faces_new_cancel
+#. it: Continua con il volto #{id}
+#: lab-js/i18n.js
+msgid "Continue with face #{id}"
 msgstr ""
 
 #. key: lab_camera_error
@@ -1713,6 +1767,18 @@ msgstr ""
 msgid "Above the noise floor, at or below 0.60. The model still matches the face."
 msgstr ""
 
+#. key: realtime_distance_match_only
+#. it: A 0,60 o meno. Il modello riconosce ancora il volto.
+#: lab-js/i18n.js
+msgid "At or below 0.60. The model still matches the face."
+msgstr ""
+
+#. key: realtime_guide_none
+#. it: Solo un volto del Makeup Inspector ha una guida di posa.
+#: lab-js/i18n.js
+msgid "Only a face from the Makeup Inspector has a pose guide."
+msgstr ""
+
 #. key: gx_reading_label
 #. it: Lettura del riconoscimento
 #: lab-js/i18n.js
@@ -1858,9 +1924,9 @@ msgid "Start without makeup. Look at the point and keep your face centred."
 msgstr ""
 
 #. key: gx_invite_saved
-#. it: Lo Showroom ti confronta con il volto salvato #{id}. Per prendere un nuovo volto, seleziona il numero in alto.
+#. it: Lo Showroom ti confronta con il volto salvato #{id}. Per prendere un volto nuovo, seleziona + in alto.
 #: lab-js/i18n.js
-msgid "The Showroom compares you with saved face #{id}. To take a new face, select the number at the top."
+msgid "The Showroom compares you with saved face #{id}. To take a new face, select + at the top."
 msgstr ""
 
 #. key: gx_start
@@ -2098,9 +2164,9 @@ msgid "No result yet. Each Ghostyle is measured on your start images after a few
 msgstr ""
 
 #. key: gx_ranking_no_baseline
-#. it: Senza la lettura iniziale non c’è classifica. Ricarica la pagina e resta fermo all’inizio.
+#. it: Senza la lettura iniziale non c'è classifica. Seleziona + in alto per farla.
 #: lab-js/i18n.js
-msgid "There is no ranking without the start reading. Reload the page and hold still at the start."
+msgid "There is no ranking without a start reading. Select + at the top to take one."
 msgstr ""
 
 #. key: gx_ranking_note
@@ -2200,15 +2266,21 @@ msgid "Test {tested} of {tests} · {kept} kept"
 msgstr ""
 
 #. key: gx_mine_no_images
-#. it: La ricerca ha bisogno delle immagini iniziali. Ricarica la pagina, inizia senza trucco e resta fermo.
+#. it: La ricerca ha bisogno delle immagini iniziali. Seleziona + in alto per prendere un volto nuovo.
 #: lab-js/i18n.js
-msgid "The search needs the start images. Reload the page, start without makeup and hold still."
+msgid "The search needs start images. Select + at the top to take a new face."
 msgstr ""
 
 #. key: gx_mine_face_no_images
-#. it: La ricerca ha bisogno delle immagini iniziali, e il volto #{id} non ne ha. Seleziona il numero del volto in alto, poi Nuovo volto, e riparti senza trucco.
+#. it: La ricerca ha bisogno delle immagini iniziali, e il volto #{id} non ne ha. Seleziona + in alto per prendere un volto nuovo.
 #: lab-js/i18n.js
-msgid "The search needs start images, and face #{id} has none. Select the face number at the top, then New face, and start again without makeup."
+msgid "The search needs start images, and face #{id} has none. Select + at the top to take a new face."
+msgstr ""
+
+#. key: gx_mine_wait
+#. it: Le immagini iniziali non sono pronte. Aspetta un momento.
+#: lab-js/i18n.js
+msgid "The start images are not ready. Wait a moment."
 msgstr ""
 
 #. key: gx_mine_no_effect

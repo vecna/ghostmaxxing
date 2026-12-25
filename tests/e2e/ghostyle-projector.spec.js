@@ -5,6 +5,7 @@
  * the projected light to the camera image.
  */
 import { expect, test } from '@playwright/test';
+import { uiText, uiTextLike } from './helpers/ui-text.js';
 
 /** Counts the pixels of a canvas that are not black: the light of the projector. */
 const litPixels = canvas => canvas.evaluate(element => {
@@ -23,14 +24,14 @@ test('calibrates the simulated projector, projects the mesh points and holds wit
    const calibrate = page.getByRole('button', { name: 'Calibrate', exact: true });
    const hold = page.getByRole('button', { name: 'Hold (Space)' });
    const view = page.getByRole('img', { name: 'What the webcam sees' });
-   await expect(status).toHaveText('Start the camera.');
+   await expect(status).toHaveText(uiText('projector_need_camera'));
    await expect(calibrate).toBeDisabled();
 
    await page.getByRole('button', { name: 'Start camera' }).click();
-   await expect(status).toHaveText('Open the projector window, or select the simulation.', { timeout: 30_000 });
+   await expect(status).toHaveText(uiText('projector_need_output'), { timeout: 30_000 });
    await expect(view).toBeVisible();
    await page.getByLabel('Simulate the projector').check();
-   await expect(status).toHaveText('Calibrate the projector.');
+   await expect(status).toHaveText(uiText('projector_need_calibration'));
    const projected = page.getByRole('img', { name: 'What the simulated projector shows' });
    await expect(projected).toBeVisible();
    await expect.poll(() => litPixels(projected)).toBe(0);
@@ -38,11 +39,11 @@ test('calibrates the simulated projector, projects the mesh points and holds wit
    await page.getByLabel('Wait for each dot (ms)').fill('20');
    await calibrate.click();
    // The test video moves, thus the webcam does not confirm each dot.
-   await expect(result).toHaveText(/^Calibration ready: \d+ of 16 dots, mean error \d+\.\d px\.$/, { timeout: 30_000 });
+   await expect(result).toHaveText(uiTextLike('projector_calibrated', { total: 16 }), { timeout: 30_000 });
    const [, found, error] = (await result.textContent()).match(/: (\d+) of 16 dots, mean error (\d+\.\d) px/);
    expect(Number(found)).toBeGreaterThanOrEqual(6);
    expect(Number(error)).toBeLessThan(2);
-   await expect(status).toHaveText('The picture follows the face.');
+   await expect(status).toHaveText(uiText('projector_following'));
    // The projector shows the points of the mesh, and no other light.
    await expect.poll(() => litPixels(projected)).toBeGreaterThan(1500);
    expect(await litPixels(projected)).toBeLessThan(1280 * 720 * 0.05);
@@ -50,11 +51,11 @@ test('calibrates the simulated projector, projects the mesh points and holds wit
    // Space holds the picture, also when a button has the focus. It does not press the button.
    await calibrate.focus();
    await page.keyboard.press('Space');
-   await expect(status).toHaveText('The picture is held. Press Space to follow the face.');
+   await expect(status).toHaveText(uiText('projector_holding'));
    await expect(hold).toHaveAttribute('aria-pressed', 'true');
-   await expect(result).toHaveText(/^Calibration ready/);
+   await expect(result).toHaveText(uiTextLike('projector_calibrated'));
    await page.keyboard.press('Space');
-   await expect(status).toHaveText('The picture follows the face.');
+   await expect(status).toHaveText(uiText('projector_following'));
    await expect(hold).toHaveAttribute('aria-pressed', 'false');
 
    // Without a layer, the projector sends no light.
@@ -68,12 +69,12 @@ test('calibrates the simulated projector, projects the mesh points and holds wit
 test('opens a black projector window and reports a calibration that finds no dot', async ({ page }) => {
    await page.goto('/ghostyle-projector.html');
    await page.getByRole('button', { name: 'Start camera' }).click();
-   await expect(page.locator('#projector-status')).toHaveText('Open the projector window, or select the simulation.', { timeout: 30_000 });
+   await expect(page.locator('#projector-status')).toHaveText(uiText('projector_need_output'), { timeout: 30_000 });
    const opened = page.waitForEvent('popup');
    await page.getByRole('button', { name: 'Open projector window' }).click();
    const popup = await opened;
    await expect(popup).toHaveTitle('Ghostyle Projector');
-   await expect(popup.locator('p')).toHaveText('Move this window to the projector. Press F for full screen.');
+   await expect(popup.locator('p')).toHaveText(uiText('projector_window_note'));
    const canvas = popup.locator('canvas');
    await expect(canvas).toBeVisible();
    expect(await popup.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(0, 0, 0)');
@@ -82,13 +83,13 @@ test('opens a black projector window and reports a calibration that finds no dot
    await page.getByLabel('Wait for each dot (ms)').fill('0');
    await page.getByRole('button', { name: 'Calibrate', exact: true }).click();
    const result = page.locator('#projector-calibration-result');
-   await expect(result).toHaveText('Calibration failed: the webcam found 0 of 16 dots. Make the room darker, or increase the wait for each dot.', { timeout: 30_000 });
+   await expect(result).toHaveText(uiText('projector_calibration_failed', { found: 0, total: 16 }), { timeout: 30_000 });
    await expect(result).toHaveAttribute('data-error', '');
-   await expect(page.locator('#projector-status')).toHaveText('Calibrate the projector.');
+   await expect(page.locator('#projector-status')).toHaveText(uiText('projector_need_calibration'));
 
    // Space in the projector window holds the picture too.
    await popup.keyboard.press('Space');
    await expect(page.getByRole('button', { name: 'Hold (Space)' })).toHaveAttribute('aria-pressed', 'true');
    await popup.close();
-   await expect(page.locator('#projector-status')).toHaveText('Open the projector window, or select the simulation.');
+   await expect(page.locator('#projector-status')).toHaveText(uiText('projector_need_output'));
 });

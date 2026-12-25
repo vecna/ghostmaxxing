@@ -12,6 +12,7 @@ import { createUvRenderer } from '../ghostyle3d-uv-renderer.js';
 import { stringifyGhostyle, validateGhostyle } from '../ghostyle-format.mjs';
 import { downloadGhostyle } from '../ghostyle-player/editor.js';
 import { initI18n, t } from '../i18n.js';
+import { createNewFaceButton } from '../saved-faces/new-face.js';
 import { createFaceDetector, loadFaceMesh } from '../workshop/media.js';
 import { classifyRecognition } from '../workshop/recognition.js';
 import { drawFlatGhostyle } from './flat.js';
@@ -119,6 +120,8 @@ function initTransfer() {
    const sensitivityValue = byId('transfer-sensitivity-value');
    const download = byId('download-transfer');
    const save = byId('save-transfer-face');
+   // The "+" in the bar does the same work as this button.
+   const newFaceButton = createNewFaceButton(() => void saveReference());
    const saveStatus = byId('transfer-save-status');
    const removeTarget = byId('clear-transfer-target');
    const status = byId('transfer-status');
@@ -165,6 +168,7 @@ function initTransfer() {
       }
       const clean = slots.clean.current;
       save.disabled = saving || !clean?.mesh || !isFaceDescriptor(clean?.recognition?.descriptor);
+      newFaceButton.setEnabled(!save.disabled);
    }
 
    /** Reads a colour of the tool palette from the stylesheet. */

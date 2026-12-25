@@ -84,7 +84,7 @@ describe('the state of the face check', () => {
       expect(mark.dataset.status).toBe('far');
       expect(mark.querySelector('.gm-check__result').textContent).toBe('0.71');
       expect(mark.getAttribute('aria-label')).toBe(
-         'Standard detection: no face found. Approximate detection: face found. No match 0.71.');
+         `${messages.face_check_approximate.en} No match 0.71.`);
 
       updateFaceCheck(mark, { status: 'absent', detection: 'approximate', distance: null }, t, 'No face found');
       expect(mark.dataset.detection).toBe('none');
@@ -94,7 +94,7 @@ describe('the state of the face check', () => {
 
       updateFaceCheck(mark, { status: 'waiting' }, t);
       expect(mark.dataset.detection).toBeUndefined();
-      expect(mark.title).toBe('No measurement yet.');
+      expect(mark.title).toBe(messages.face_check_idle.en);
    });
 });
 

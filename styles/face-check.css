@@ -45,6 +45,8 @@
 .gm-status { --gm-status: var(--gm-tool-grey); }
 .gm-status[data-status="matched"] { --gm-status: var(--gm-tool-red); }
 .gm-status[data-status="near"] { --gm-status: var(--gm-tool-yellow); }
+/* Not a result: the tool asks if the person is a different one (face-question.css). */
+.gm-status[data-status="person"] { --gm-status: var(--gm-tool-yellow); }
 .gm-status[data-status="far"] { --gm-status: var(--gm-tool-green); }
 
 .gm-result {

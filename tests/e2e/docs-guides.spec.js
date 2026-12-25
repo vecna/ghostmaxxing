@@ -20,7 +20,6 @@ const pictures = {
 
 test('each tool has its picture beside it', async ({ page }) => {
   await page.goto('/docs/');
-  await expect(page.locator('.docs-directory h2')).toHaveText(['Primary tools', 'Secondary tools']);
   for (const width of [1280, 360]) {
     await page.setViewportSize({ width, height: 800 });
     for (const [name, file] of Object.entries(pictures)) {

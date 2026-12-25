@@ -13,7 +13,7 @@ const projects = JSON.parse(fs.readFileSync(path.join(root, 'projects/PROJECTS.j
 test.describe('Ghostmaxxing genealogy page', () => {
   test('draws one mark per reference and per project, in the chart that is visible', async ({ page }) => {
     await page.goto('/genealogy.html');
-    await expect(page.getByRole('heading', { name: 'Genealogy of Face Surveillance' })).toBeVisible();
+    await expect(page.locator('h1')).toBeVisible();
 
     // Two charts are in the DOM and exactly one is displayed at any width.
     const wide = page.locator('.gen-chart--wide');

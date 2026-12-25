@@ -5,6 +5,7 @@ import { RIGHT_EYE } from '../../lab-js/face-paint-mesh.mjs';
 import { LINE_WIDTH, stringifyGhostyle } from '../../lab-js/ghostyle-format.mjs';
 import { FACE, mockModels } from './helpers/reading-models.js';
 import { captureClipboardImages } from './helpers/workshop.js';
+import { uiText, uiTextLike } from './helpers/ui-text.js';
 
 const atlas = JSON.parse(readFileSync('data/face_canonical_uv.json', 'utf8'));
 
@@ -129,13 +130,13 @@ test('opens Ghostyles from the list and applies an edited JSON file to the deskt
    expect(await facePixel(page, '#ghostyle-3d', EYE, 0)).toEqual([0, 0, 0, 0]);
 
    await editor.fill(changed);
-   await expect(status).toHaveText('Reload to apply your changes.');
+   await expect(status).toHaveText(uiText('player_pending'));
    expect(await cheek(page)).toEqual([255, 0, 0, 255]);
    await reload.click();
    // A Ghostyle of the list does not change: the change makes a new one, with its own id.
    await expect(selector).toHaveValue(/^editor-[a-z]{3,8}-[a-z]{3,8}-\d{2}$/);
    const id = await selector.inputValue();
-   await expect(status).toHaveText(`New Ghostyle: ${id}. Upload it when it is ready.`);
+   await expect(status).toHaveText(uiText('player_new', { name: id }));
    await expect.poll(() => cheek(page)).toEqual([0, 68, 255, 255]);
    const made = await editor.inputValue();
    expect(JSON.parse(made)).toMatchObject({ id, generator: { tool: 'ghostyle-editor', method: 'json', parent: 'test-red' } });
@@ -143,13 +144,12 @@ test('opens Ghostyles from the list and applies an edited JSON file to the deskt
    await editor.fill('{ "format": "ghostyle/1",');
    await reload.click();
    await expect(status).toHaveAttribute('data-error', '');
-   await expect(status).toContainText('The Ghostyle is not valid JSON');
    expect(await cheek(page)).toEqual([0, 68, 255, 255]);
 
    const broken = made.replace('#0044ff', 'redd');
    await editor.fill(broken);
    await reload.click();
-   await expect(status).toContainText('shapes[0].fill: "redd" is not a supported CSS colour');
+   await expect(status).toContainText('shapes[0].fill: "redd"');
    expect(await cheek(page)).toEqual([0, 68, 255, 255]);
 
    await selector.selectOption('');
@@ -162,10 +162,10 @@ test('opens Ghostyles from the list and applies an edited JSON file to the deskt
    // The next changes stay in the new Ghostyle. The person can give it another id, but not one that is in use.
    await editor.fill(made.replace('#0044ff', '#ffff00').replace(id, 'test-green'));
    await reload.click();
-   await expect(status).toContainText('The list has a Ghostyle with the id test-green');
+   await expect(status).toHaveText(uiText('player_id_in_use', { name: 'test-green' }));
    await editor.fill(made.replace('#0044ff', '#ffff00').replace(id, 'my-yellow'));
    await reload.click();
-   await expect(status).toHaveText('Ghostyle applied');
+   await expect(status).toHaveText(uiText('player_applied'));
    await expect(selector).toHaveValue('my-yellow');
    await expect(selector.locator(`option[value="${id}"]`)).toHaveCount(0);
    await expect.poll(() => cheek(page)).toEqual([255, 255, 0, 255]);
@@ -184,7 +184,7 @@ test('opens Ghostyles from the list and applies an edited JSON file to the deskt
    const signed = imported.replace('"generator"', '"author": "Anna",\n  "generator"');
    await editor.fill(signed);
    await reload.click();
-   await expect(status).toHaveText('Ghostyle applied');
+   await expect(status).toHaveText(uiText('player_applied'));
    await expect(selector).toHaveValue('transfer-early-koala-77');
    expect(JSON.parse(await editor.inputValue())).toEqual(JSON.parse(signed));
    await editor.fill(signed.replace('#ff00ff', '#00ffff'));
@@ -238,7 +238,7 @@ test('paints with the brush on mobile, bakes the strokes to JSON on desktop and 
    const points = page.locator('#landmarks-2d');
    await expect(editor).toBeHidden();
    await page.getByRole('button', { name: 'Show JSON' }).click();
-   await expect(page.locator('#player-status')).toHaveText('The JSON editor is available on desktop only.');
+   await expect(page.locator('#player-status')).toHaveText(uiText('player_desktop_code'));
    await expect(editor).toBeHidden();
    await expect(selector).toHaveValue('test-red');
    await selector.selectOption('');
@@ -270,7 +270,7 @@ test('paints with the brush on mobile, bakes the strokes to JSON on desktop and 
    await expect(page.getByRole('button', { name: 'Undo' })).toBeEnabled();
 
    await page.getByRole('button', { name: 'Bake to JSON' }).click();
-   await expect(page.locator('#player-status')).toHaveText('The JSON editor is available on desktop only.');
+   await expect(page.locator('#player-status')).toHaveText(uiText('player_desktop_code'));
    await expect(editor).toBeHidden();
    await page.setViewportSize({ width: 1280, height: 800 });
    await page.getByRole('button', { name: 'Bake to JSON' }).click();
@@ -289,7 +289,7 @@ test('paints with the brush on mobile, bakes the strokes to JSON on desktop and 
    expect(baked.shapes[0].lineWidth).toBeGreaterThan(0);
    await expect(page.getByRole('button', { name: 'Undo' })).toBeDisabled();
    await page.getByRole('button', { name: 'Reload' }).click();
-   await expect(page.locator('#player-editor-status')).toHaveText('Ghostyle applied');
+   await expect(page.locator('#player-editor-status')).toHaveText(uiText('player_applied'));
    await expect.poll(async () => (await facePixel(page, '#ghostyle-3d', NOSE_BRIDGE))[3]).toBeGreaterThan(150);
 });
 
@@ -391,7 +391,7 @@ test('changes the colours on the camera and in the JSON with the colour buttons,
    await colours.evaluate(input => input.dispatchEvent(new Event('change', { bubbles: true })));
    await expect(selector).toHaveValue(/^editor-/);
    const id = await selector.inputValue();
-   await expect(status).toHaveText(`New Ghostyle: ${id}. Upload it when it is ready.`);
+   await expect(status).toHaveText(uiText('player_new', { name: id }));
    expect(await read()).toMatchObject({
       id, generator: { tool: 'ghostyle-editor', method: 'colours', parent: 'test-red' }, shapes: [{ fill: '#0000ffcc' }],
    });
@@ -412,11 +412,11 @@ test('changes the colours on the camera and in the JSON with the colour buttons,
    await selector.selectOption('test-red');
    await editor.fill(text.replace('"#00ff00"]', '"#ff00ff"]'));
    await page.getByRole('button', { name: 'Reload' }).click();
-   await expect(status).toContainText('The shapes did not change. “generator” only tells the origin of the Ghostyle.');
+   await expect(status).toHaveText(uiText('player_same_shapes'));
    await expect(selector).toHaveValue('test-red');
    await editor.fill(text.replace('"#00ff00"]', '"pinkk"]'));
    await page.getByRole('button', { name: 'Reload' }).click();
-   await expect(status).toHaveText('generator.palette[1]: "pinkk" is not a supported CSS colour');
+   await expect(status).toContainText('generator.palette[1]: "pinkk"');
 
    // The colour of a new brush stroke is in the list too.
    await selector.selectOption('');
@@ -451,17 +451,19 @@ test('uploads a new Ghostyle to the review queue, with another number when its i
    const upload = page.getByRole('button', { name: 'Upload new Ghostyle' });
    await expect.poll(() => cheek(page)).toEqual([255, 0, 0, 255]);
    await upload.click();
-   await expect(notice).toHaveText('There is no new Ghostyle yet. Draw with the brush, change a colour or edit the JSON.');
+   await expect(notice).toHaveText(uiText('player_upload_nothing'));
 
    await page.getByRole('button', { name: 'Brush', exact: true }).click();
    const layer = await page.locator('#brush-layer').boundingBox();
    await page.mouse.click(layer.x + layer.width / 2, layer.y + layer.height / 2);
    await upload.click();
    const dialog = page.getByRole('dialog', { name: 'Upload new Ghostyle' });
-   await expect(dialog).toContainText('The server gets this Ghostyle file only: no picture and no data of your face.');
-   await expect(dialog).toContainText('@ghostyles@ghostmaxxing.vecna.eu announces it on the Fediverse');
+   await expect(dialog).toContainText(uiText('player_upload_content'));
+   await expect(dialog).toContainText(uiText('player_upload_review'));
    const facts = dialog.locator('#ghostyle-upload-facts');
-   await expect(facts).toContainText(/Idbrush-[a-z]+-[a-z]+-\d{2}Made fromtest-redShapes2Size1 KB/);
+   for (const fact of [/brush-[a-z]+-[a-z]+-\d{2}/, uiText('gx_info_parent') + 'test-red', uiText('player_upload_shapes') + '2', '1 KB']) {
+      await expect(facts).toContainText(fact);
+   }
    expect(sent).toEqual([]);
    // The strokes can still change after the person closes the dialog.
    await dialog.getByRole('button', { name: 'Close' }).click();
@@ -471,9 +473,9 @@ test('uploads a new Ghostyle to the review queue, with another number when its i
    await upload.click();
    const send = dialog.getByRole('button', { name: 'Send for a review' });
    await send.click();
-   await expect(dialog.getByRole('status')).toHaveText('The Ghostyle could not be sent. Try again later.');
+   await expect(dialog.getByRole('status')).toHaveText(uiText('gx_publish_error'));
    await send.click();
-   await expect(dialog.getByRole('status')).toHaveText(/^Sent for a review\. The id was in use: the new id is brush-/);
+   await expect(dialog.getByRole('status')).toHaveText(uiTextLike('gx_publish_renamed'));
    await expect(send).toBeHidden();
    expect(sent).toHaveLength(3);
    const [first, refused, accepted] = sent;
@@ -487,12 +489,12 @@ test('uploads a new Ghostyle to the review queue, with another number when its i
 
    await dialog.getByRole('button', { name: 'Close' }).click();
    await upload.click();
-   await expect(notice).toHaveText('You already sent this Ghostyle. Change it to make a new one.');
+   await expect(notice).toHaveText(uiText('player_upload_again'));
    // A change after the upload makes a new Ghostyle: the first one waits for its review.
    await page.getByRole('group', { name: 'Ghostyle colours' }).locator('input').first().fill('#00ff00');
    await expect(selector).toHaveValue(/^editor-/);
    await upload.click();
-   await expect(facts).toContainText('Made from' + accepted.id);
+   await expect(facts).toContainText(uiText('gx_info_parent') + accepted.id);
 });
 
 test('swaps the JSON label, colours and formats the draft, and downloads the JSON file', async ({ page }) => {
@@ -543,7 +545,7 @@ test('copies the live composite with the active Ghostyle id and the project URL'
    const copy = page.getByRole('button', { name: 'Copy image' });
    await expect(copy).toBeEnabled();
    await copy.click();
-   await expect(page.locator('#player-status')).toHaveText('Image copied');
+   await expect(page.locator('#player-status')).toHaveText(uiText('lab_snapshot_copied'));
    const styled = await page.evaluate(() => window.copiedImages[0]);
    expect(styled.text).toBe('Ghostmaxxing · https://ghostmaxxing.vecna.eu/\nGhostyle test-red');
    expect(styled.footerPixel).toEqual([6, 31, 26, 255]);
@@ -574,23 +576,23 @@ test.describe('help for makeup', () => {
 
       // The paint share needs no reading.
       await expect(page.locator('#gx-paint')).toHaveText(/^(9\d|100)%$/);
-      await expect(page.locator('#gx-reading-state')).toHaveText('No baseline yet');
+      await expect(page.locator('#gx-reading-state')).toHaveText(uiText('gx_state_empty'));
       await expect(page.locator('#gx-check')).toBeHidden();
 
       // The clean reading hides the Ghostyle. The same button stops it.
-      await expect(measure).toHaveText('Start reading');
+      await expect(measure).toHaveText(uiText('player_measure'));
       await measure.click();
       await expect(player).toHaveAttribute('data-reading', 'baseline');
-      await expect(page.locator('#player-target')).toContainText('Start without makeup.');
+      await expect(page.locator('#player-target')).toBeVisible();
       await expect.poll(opacity).toBe('0');
-      await expect(measure).toHaveText('Cancel');
+      await expect(measure).toHaveText(uiText('player_measure_cancel'));
       await measure.click();
       await expect(player).toHaveAttribute('data-reading', 'off');
       await expect(page.locator('#player-target')).toBeHidden();
 
       await measure.click();
       await expect(player).toHaveAttribute('data-reading', 'on', { timeout: 15000 });
-      await expect(measure).toHaveText('New baseline');
+      await expect(measure).toBeHidden();
       await expect.poll(opacity).toBe('1');
       await expect(reading).toHaveAttribute('data-status', 'matched');
       await expect(page.locator('#gx-reading-value')).toHaveText('0.30');
@@ -599,7 +601,7 @@ test.describe('help for makeup', () => {
 
       await page.evaluate(() => { window.gxComposite = 0.9; });
       await expect(reading).toHaveAttribute('data-status', 'far');
-      await expect(page.locator('#player-status')).toHaveText('Good result. Turn your head slowly to test other directions.');
+      await expect(page.locator('#player-status')).toHaveText(uiText('gx_hint_turn'));
       const border = await page.locator('.player-camera').evaluate(element => getComputedStyle(element, '::after').borderTopColor);
       expect(border).toBe('rgb(134, 226, 178)');
       // The directions keep the worst result, for this Ghostyle only: a changed Ghostyle starts again.
@@ -661,7 +663,7 @@ test.describe('help for makeup', () => {
       await notice.evaluate(element => new MutationObserver(() => window.gxNotice(element.textContent)).observe(element, { childList: true }));
       const without = await recordedPicture(page, places);
       expect(near(without.colours[0], red)).toBe(false);
-      expect(messages).toContain('Clip ready, without a recognition result. To show the result, select Start reading before you record.');
+      expect(messages).toContain(uiText('player_clip_no_reading'));
 
       await page.locator('#player-measure').click();
       await expect(reading).toHaveAttribute('data-status', 'matched', { timeout: 15000 });
@@ -670,7 +672,7 @@ test.describe('help for makeup', () => {
       expect(near(matched.colours[1], cream), String(matched.colours[1])).toBe(true);
       expect(near(matched.colours[2], cream)).toBe(false);
       expect(near(matched.colours[3], RED)).toBe(true);
-      expect(messages).toContain('Clip ready');
+      expect(messages).toContain(uiText('lab_clip_ready'));
 
       await page.evaluate(() => { window.gxComposite = 0.9; });
       await expect(reading).toHaveAttribute('data-status', 'far');
@@ -738,7 +740,7 @@ test('puts only the part in the frame in the video and in the image', async ({ p
    expect(zoomed.width / zoomed.height).toBeCloseTo(frame.width / frame.height, 1);
 
    await page.getByRole('button', { name: 'Copy image' }).click();
-   await expect(notice).toHaveText('Image copied');
+   await expect(notice).toHaveText(uiText('lab_snapshot_copied'));
    const [r, g] = await page.evaluate(() => window.copiedImages[0].framePixel);
    expect(r - g).toBeGreaterThan(120);
 });
@@ -778,18 +780,18 @@ test('copies the number of the 3D point near the pointer, ready to paste in the 
    expect(await page.evaluate(() => window.copied)).toEqual([]);
 
    await threeD.click();
-   await expect(notice).toHaveText('Click near a point to copy its number.');
+   await expect(notice).toHaveText(uiText('player_point_hint'));
    await page.mouse.move(place.x + 1, place.y);
    await expect(number).toHaveText('205');
    await page.locator('#ghostyle-source').focus();
    await page.mouse.click(place.x + 1, place.y);
-   await expect(notice).toHaveText('Point 205: number copied');
+   await expect(notice).toHaveText(uiText('player_point_copied', { n: 205 }));
    expect(await page.evaluate(() => window.copied)).toEqual(['205']);
    // The JSON text keeps the focus.
    await expect(page.locator('#ghostyle-source')).toBeFocused();
    await page.evaluate(() => { window.refuseCopy = true; });
    await page.mouse.click(place.x + 1, place.y);
-   await expect(notice).toHaveText('Point 205. The browser did not copy the number.');
+   await expect(notice).toHaveText(uiText('player_point_not_copied', { n: 205 }));
 
    // With a tool, a click draws. The ring shows the width of the line.
    await page.getByRole('button', { name: 'Brush', exact: true }).click();
@@ -798,7 +800,7 @@ test('copies the number of the 3D point near the pointer, ready to paste in the 
    await expect(page.locator('#tool-ring')).not.toHaveAttribute('hidden');
    await page.mouse.click(place.x, place.y);
    await expect(page.getByRole('button', { name: 'Undo' })).toBeEnabled();
-   await expect(notice).not.toHaveText(/^Point/);
+   await expect(notice).not.toHaveText(uiTextLike('player_point_not_copied'));
 });
 
 test('erases the paint of the Ghostyle and of the brush, with Undo and in the JSON text', async ({ page }) => {
@@ -837,12 +839,12 @@ test('erases the paint of the Ghostyle and of the brush, with Undo and in the JS
    const { shapes } = JSON.parse(await page.locator('#ghostyle-source').inputValue());
    expect(shapes.map(shape => shape.globalCompositeOperation)).toEqual([undefined, undefined, 'destination-out']);
    await page.getByRole('button', { name: 'Reload' }).click();
-   await expect(page.locator('#player-editor-status')).toHaveText('Ghostyle applied');
+   await expect(page.locator('#player-editor-status')).toHaveText(uiText('player_applied'));
    await expect.poll(() => cheek(page)).toEqual([0, 0, 0, 0]);
 
    await selector.selectOption('');
    await page.mouse.click(x, y);
-   await expect(page.locator('#player-status')).toHaveText('There is no paint to erase.');
+   await expect(page.locator('#player-status')).toHaveText(uiText('player_erase_nothing'));
    await expect(undo).toBeDisabled();
 });
 

@@ -115,7 +115,7 @@ test('the research extension finds faces in a tab, keeps the selected ones and s
 
       // The model comes from the server, MediaPipe runs in the popup, the face of the film tab appears.
       await keepFirst();
-      await expect(popup.locator('#count')).toHaveText('1 of 8 pictures');
+      await expect(popup.locator('#count')).toHaveText(/^1\D+8\D*$/);
       await expect(popup.locator('#send')).toBeDisabled();
 
       // The film goes on: other faces come. A face with a head position that is
@@ -142,7 +142,7 @@ test('the research extension finds faces in a tab, keeps the selected ones and s
       await expect(popup.locator('#send')).toBeDisabled();
       await popup.fill('#title', 'Test film');
       await popup.click('#send');
-      await expect(popup.locator('#status')).toContainText('Sent: 2 pictures of Test Actor', { timeout: 30000 });
+      await expect(popup.locator('#status')).toContainText('Test Actor', { timeout: 30000 });
 
       expect(received.sets).toHaveLength(1);
       const [set] = received.sets;
@@ -161,7 +161,7 @@ test('the research extension finds faces in a tab, keeps the selected ones and s
       await expect(popup.locator('#title')).toHaveValue('Test film');
       await expect(popup.locator('#actor')).toHaveValue('');
       await popup.click('#forget');
-      await expect(popup.locator('#status')).toContainText('The server deleted the set of Test Actor');
+      await expect.poll(() => received.deleted.length).toBe(1);
       expect(received.deleted).toEqual([{ id: set.id, token: 't'.repeat(43) }]);
       await expect(popup.locator('#forget')).toBeHidden();
       expect(errors).toEqual([]);

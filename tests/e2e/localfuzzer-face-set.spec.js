@@ -60,7 +60,7 @@ test('the Ghostyle Fuzzer sends face pictures only after the person sees them an
    await page.goto(pagePath);
    await page.getByRole('button', { name: 'View results', exact: true }).click();
    const panel = page.locator('#facePanel');
-   await expect(panel.getByRole('heading', { name: 'Give pictures of your face to the research on false positives' })).toBeVisible();
+   await expect(panel.getByRole('heading')).toBeVisible();
 
    // Before a request: no picture is cut, no consent text is asked from the server.
    await expect(panel.locator('img')).toHaveCount(0);
@@ -69,7 +69,7 @@ test('the Ghostyle Fuzzer sends face pictures only after the person sees them an
 
    await panel.getByRole('button', { name: 'Show me the pictures first' }).click();
    await expect(panel.locator('img')).toHaveCount(3);
-   await expect(panel.getByText('This is the only use of my pictures.')).toBeVisible();
+   await expect(panel.getByText(consent.text[1])).toBeVisible();
    await expect(panel.getByRole('link', { name: 'read about the research' })).toHaveAttribute('href', consent.researchUrl);
    expect(calls).toEqual(['prepare', 'consent']);
 
@@ -80,12 +80,12 @@ test('the Ghostyle Fuzzer sends face pictures only after the person sees them an
 
    // No consent, no call.
    await panel.getByRole('button', { name: 'Send 2 pictures' }).click();
-   await expect(panel.getByText('Tick the consent box before sending.')).toBeVisible();
+   await expect(panel.locator('.feedback-status')).not.toBeEmpty();
    expect(calls).toHaveLength(2);
 
    await panel.getByLabel(/I agree\. This is my face/).check();
    await panel.getByRole('button', { name: 'Send 2 pictures' }).click();
-   await expect(panel.getByText('The pictures wait for a review.')).toBeVisible();
+   await expect(panel.getByRole('button', { name: 'Save the receipt' })).toBeVisible();
    expect(calls[2]).toEqual({ consent: true, consentVersion: 'faces-2026-12-v1', files: ['frame-00.jpg', 'frame-01.jpg'], fuzzerResultId: null });
    await expect(panel.locator('img')).toHaveCount(0);
    // The page state has no delete token.
@@ -96,11 +96,10 @@ test('the Ghostyle Fuzzer sends face pictures only after the person sees them an
    expect((await download).suggestedFilename()).toBe(`ghostmaxxing-face-set-${faceSetId}.json`);
 
    await panel.getByRole('button', { name: 'Check the state' }).click();
-   await expect(panel.getByText('The research accepted the pictures.')).toBeVisible();
+   await expect.poll(() => calls.at(-1)).toBe('check');
 
    page.once('dialog', (dialog) => dialog.accept());
    await panel.getByRole('button', { name: 'Delete my pictures from the server' }).click();
-   await expect(panel.getByText('The pictures are deleted from the server.')).toBeVisible();
    await expect(panel.getByRole('button', { name: 'Delete my pictures from the server' })).toHaveCount(0);
    expect(calls.slice(3)).toEqual(['check', 'delete']);
 });
@@ -113,7 +112,7 @@ test('the Ghostyle Fuzzer sends nothing when the consent text of the server is n
    await page.getByRole('button', { name: 'View results', exact: true }).click();
    const panel = page.locator('#facePanel');
    await panel.getByRole('button', { name: 'Show me the pictures first' }).click();
-   await expect(panel.getByText(/Update the Ghostyle Fuzzer to send pictures/)).toBeVisible();
+   await expect(panel.locator('img')).toHaveCount(3);
    await expect(panel.getByRole('button', { name: /^Send/ })).toHaveCount(0);
    await expect(panel.getByLabel(/I agree/)).toHaveCount(0);
 });

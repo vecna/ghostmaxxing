@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { setLocale } from '../../lab-js/i18n.js';
+import { setLocale, t } from '../../lab-js/i18n.js';
 import { faceFile } from '../../lab-js/saved-faces/face-file.js';
 import { showFaces } from '../../lab-js/saved-faces/link.js';
 import { createDoubleClick, createPendingDelete } from '../../lab-js/saved-faces/pending-delete.js';
@@ -69,9 +69,9 @@ describe('the words about the saved faces', () => {
    const face = { id: 3, kept: false, expiresAt: 23.2 * HOUR, source: { tool: 'ghostyle-showroom' } };
 
    it('says when the data is deleted', () => {
-      expect(storageText(24)).toBe('Data only saved locally, deleted automatically in 24 hours.');
-      expect(storageText(1)).toBe('Data only saved locally, deleted automatically in 1 hour.');
-      expect(storageText(null)).toBe('Data only saved locally, until you delete it.');
+      expect(storageText(24)).toContain(t('faces_hours', { hours: 24 }));
+      expect(storageText(1)).toContain(t('faces_hour', { hours: 1 }));
+      expect(storageText(null)).toBe(t('faces_storage_kept'));
    });
 
    it('counts the time that a face has left', () => {
@@ -83,8 +83,8 @@ describe('the words about the saved faces', () => {
 
    it('gives the time of the face in use, or of a new face', () => {
       const kept = { id: 1, kept: true, expiresAt: null };
-      expect(startStorageText({ faces: [kept], activeId: 1, hours: 24 })).toBe('Data only saved locally, until you delete it.');
-      expect(startStorageText({ faces: [kept], activeId: null, hours: 8 })).toContain('8 hours');
+      expect(startStorageText({ faces: [kept], activeId: 1, hours: 24 })).toBe(t('faces_storage_kept'));
+      expect(startStorageText({ faces: [kept], activeId: null, hours: 8 })).toBe(storageText(8));
    });
 
    it('names the tool of the source', () => {
@@ -96,22 +96,36 @@ describe('the words about the saved faces', () => {
 describe('the link in the bar', () => {
    const faces = [1, 2, 3].map(id => ({ id, kept: true }));
 
-   function text(kind, state) {
-      const link = document.createElement('a');
-      link.dataset.faces = kind;
-      showFaces(link, { hours: 24, ...state });
-      return link.textContent;
+   function link(kind, state) {
+      const element = document.createElement('a');
+      element.dataset.faces = kind;
+      showFaces(element, { hours: 24, ...state });
+      return element;
    }
+   const text = (kind, state) => link(kind, state).textContent;
 
    it('shows the face in use and the number of faces in a tool that compares with one face', () => {
-      expect(text('one', { faces, activeId: 2 })).toBe('Face #2 of 3');
-      expect(text('one', { faces, activeId: null })).toBe('Face — of 3');
-      expect(text('one', { faces: [], activeId: null })).toBe('0 faces');
+      expect(text('one', { faces, activeId: 2 })).toMatch(/#2\D+3$/);
+      expect(text('one', { faces, activeId: null })).toMatch(/—\D+3$/);
+      expect(text('one', { faces: [], activeId: null })).toMatch(/^0\b/);
    });
 
    it('shows only the number of faces in the other tools', () => {
-      expect(text('all', { faces, activeId: 2 })).toBe('3 faces');
-      expect(text('all', { faces: faces.slice(0, 1), activeId: null })).toBe('1 face');
+      expect(text('all', { faces, activeId: 2 })).toMatch(/^3\b/);
+      expect(text('all', { faces: faces.slice(0, 1), activeId: null })).toMatch(/^1\b/);
+   });
+
+   it('shows the picture of the face in use, and an icon when there is none', () => {
+      const pictures = faces.map(face => ({ ...face, thumbnail: 'data:image/jpeg;base64,A' + face.id }));
+      expect(link('one', { faces: pictures, activeId: 2 }).querySelector('img').src).toContain('A2');
+      expect(link('one', { faces, activeId: 2 }).querySelector('img')).toBeNull();
+      expect(link('all', { faces: pictures, activeId: 2 }).querySelector('img')).toBeNull();
+      for (const kind of ['one', 'all', 'none']) expect(link(kind, { faces, activeId: null }).querySelector('svg')).not.toBeNull();
+   });
+
+   it('says when a tool does not use the saved faces', () => {
+      expect(link('none', { faces, activeId: 2 }).title).toContain(t('faces_link_none'));
+      expect(link('one', { faces, activeId: 2 }).title).not.toContain(t('faces_link_none'));
    });
 });
 

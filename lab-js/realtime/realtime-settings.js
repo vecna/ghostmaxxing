@@ -138,7 +138,7 @@ export async function saveBaseline(baseline, archive = createFaceArchive()) {
 }
 
 /**
- * Deletes the face of a baseline, after the person confirms Reset baseline.
+ * Deletes the face of a baseline that the session does not use: the person stopped the capture.
  * @param {?number} id Number of the face, or null for a baseline that is not saved.
  * @param {object} [archive] Shared archive, injectable for tests.
  * @returns {Promise<void>}

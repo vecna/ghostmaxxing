@@ -26,6 +26,7 @@
   <link rel="stylesheet" href="/styles/styles.css">
   <link rel="stylesheet" href="/styles/ghostyle-player.css">
   <link rel="stylesheet" href="/styles/reading-meter.css">
+  <link rel="stylesheet" href="/styles/face-question.css">
 </head>
 <body class="gm-tool-page--lab player-page">
   <main class="player gm-status" id="player" data-status="empty" data-reading="off">
@@ -41,7 +42,10 @@
         </select>
       </label>
       <button id="toggle-source" aria-controls="player-source-panel" aria-expanded="false" type="button" data-i18n="player_show_code">Show JSON</button>
-      <a class="tool-bar__faces" href="/saved-faces.html" target="ghostmaxxing-saved-faces" data-faces="one"><b>0</b> <small>faces</small></a>
+      <div class="tool-bar__saved">
+        <a class="tool-bar__faces" href="/saved-faces.html" target="ghostmaxxing-saved-faces" data-faces="one"><b>0</b></a>
+        <button class="tool-bar__new-face" type="button" disabled aria-label="New face" title="Take a new face. The other saved faces stay." data-i18n-aria-label="faces_new" data-i18n-title="faces_new_title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+      </div>
     </header>
 
     <div class="player-workspace">

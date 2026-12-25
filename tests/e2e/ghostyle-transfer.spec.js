@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 import { createCanvas, loadImage } from '@napi-rs/canvas';
 import { parseGhostyle } from '../../lab-js/ghostyle-format.mjs';
+import { uiText } from './helpers/ui-text.js';
 
 const fixtures = 'tests/fixtures/synthetic-faces';
 const cleanPhoto = fixtures + '/figure3-clean.jpeg';
@@ -75,7 +76,7 @@ test('extracts from two files, shows the four views and downloads the JSON Ghost
 
    await clean.setInputFiles(cleanPhoto);
    await painted.setInputFiles(await controlledPhoto());
-   await expect(status).toHaveText('Colours: 2. Areas: 2. The Ghostyle is ready.', { timeout: 25_000 });
+   await expect(status).toHaveText(uiText('transfer_ready', { colours: 2, count: 2 }), { timeout: 25_000 });
    await expect(preview).toBeVisible();
    const topEdges = await page.locator('.transfer-image').evaluateAll(images => (
       images.map(image => image.getBoundingClientRect().top)
@@ -112,15 +113,15 @@ test('extracts from two files, shows the four views and downloads the JSON Ghost
    await violet.click();
    await expect(violet).toHaveAttribute('aria-pressed', 'false');
    await expect(violet).toBeFocused();
-   await expect(status).toHaveText('Colours: 1. Areas: 1. The Ghostyle is ready.');
+   await expect(status).toHaveText(uiText('transfer_ready', { colours: 1, count: 1 }));
    expect((await countColours(flat, controlledFills))[1]).toBe(0);
    ghostyle = await downloadGhostyle(page);
    expect(ghostyle.shapes.map(shape => shape.fill)).toEqual([controlledFills[0]]);
    await page.getByRole('button', { name: /^Colour #10fef2, / }).click();
-   await expect(status).toHaveText('All colours are removed. Put back one colour or more.');
+   await expect(status).toHaveText(uiText('transfer_all_removed'));
    await expect(download).toBeDisabled();
    await restore.click();
-   await expect(status).toHaveText('Colours: 2. Areas: 2. The Ghostyle is ready.');
+   await expect(status).toHaveText(uiText('transfer_ready', { colours: 2, count: 2 }));
    await expect(restore).toBeHidden();
 
    // A removed colour stays removed when the sensitivity changes.
@@ -139,7 +140,7 @@ test('extracts from two files, shows the four views and downloads the JSON Ghost
    await expect(download).toBeEnabled();
 
    await painted.setInputFiles(cleanPhoto);
-   await expect(status).toHaveText('No paint found at this sensitivity.', { timeout: 15_000 });
+   await expect(status).toHaveText(uiText('transfer_no_pattern'), { timeout: 15_000 });
    await expect(download).toBeDisabled();
    await expect(chips).toHaveCount(0);
 });
@@ -175,17 +176,17 @@ test('uses the face position of the clean photo when the makeup stops the detect
    await page.getByRole('button', { name: 'Clean photo', exact: true }).setInputFiles(fixtures + '/figure9-clean.jpeg');
    await painted.setInputFiles(fixtures + '/figure9-065-broken-checker.jpeg');
    await expect(download).toBeEnabled({ timeout: 30_000 });
-   await expect(message).toHaveText('No face found in this photo. The tool uses the face position of the clean photo. Check that the two photos have the same framing.');
+   await expect(message).toHaveText(uiText('transfer_same_position'));
    await expect(message).toHaveAttribute('data-attention', '');
    const ghostyle = await downloadGhostyle(page);
    expect(ghostyle.shapes.length).toBeGreaterThan(20);
 
    // A photo with a different shape cannot have the same framing.
    await painted.setInputFiles(emptyPhoto());
-   await expect(message).toHaveText('No face detected. Try a clearer, more frontal photo.', { timeout: 15_000 });
+   await expect(message).toHaveText(uiText('transfer_no_face'), { timeout: 15_000 });
    await expect(message).toHaveAttribute('data-error', '');
    await expect(download).toBeDisabled();
-   await expect(page.locator('#transfer-status')).toHaveText('Check the messages under the source photos.');
+   await expect(page.locator('#transfer-status')).toHaveText(uiText('transfer_check_photos'));
 });
 
 test('recovers from an invalid photo on mobile and shares its saved reference with Lab', async ({ page }) => {
@@ -202,7 +203,7 @@ test('recovers from an invalid photo on mobile and shares its saved reference wi
    const save = page.getByRole('button', { name: 'Save clean face to Lab' });
    await page.getByRole('button', { name: 'Clean photo', exact: true }).setInputFiles(cleanPhoto);
    await painted.setInputFiles({ name: 'invalid.png', mimeType: 'image/png', buffer: Buffer.from('invalid') });
-   await expect(page.locator('#painted-message')).toContainText('Could not open this image');
+   await expect(page.locator('#painted-message')).toHaveText(uiText('transfer_bad_photo'));
    await expect(download).toBeDisabled();
    await painted.setInputFiles(fixtures + '/figure3-painted.jpeg');
    await expect(download).toBeEnabled({ timeout: 25_000 });
@@ -210,9 +211,10 @@ test('recovers from an invalid photo on mobile and shares its saved reference wi
    await expect(save).toBeEnabled({ timeout: 25_000 });
    const archiveBeforeSave = await page.evaluate(key => JSON.parse(localStorage.getItem(key)), archiveKey);
    expect(archiveBeforeSave.faces).toHaveLength(1);
-   await save.click();
-   await expect(page.locator('#transfer-save-status')).toHaveText('Face #5 saved');
-   await expect(page.locator('#clean-match')).toHaveText('Lab match #5 · distance 0.00');
+   // The "+" in the bar does the same work as the button.
+   await page.getByRole('button', { name: uiText('faces_new') }).click();
+   await expect(page.locator('#transfer-save-status')).toHaveText(uiText('lab_face_saved', { id: 5 }));
+   await expect(page.locator('#clean-match')).toHaveText(uiText('transfer_reference_matched', { id: 5, distance: '0.00' }));
    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
 
    const archive = await page.evaluate(key => JSON.parse(localStorage.getItem(key)), archiveKey);

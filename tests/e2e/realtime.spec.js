@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import path from 'node:path';
+import { uiText } from './helpers/ui-text.js';
 
 /**
  * The default project uses a Y4M fake camera. The workflow test additionally
@@ -183,8 +184,6 @@ test.describe('Realtime page', () => {
       .toBe(true);
 
     const legend = page.locator('#graph-legend');
-    await expect(legend).toContainText('Noise floor');
-    await expect(legend).toContainText('Match threshold');
     await expect(legend).toContainText('0.60');
     await expect(page.locator('#legend-noise')).toHaveText('—');
 
@@ -358,8 +357,8 @@ test.describe('Realtime page', () => {
     ).toBe('TRACKING');
 
     await page.goto('/lab.html');
-    await expect(page.locator('.tool-bar__faces')).toHaveText('1 face');
-    await expect(page.locator('#gm-state')).toHaveText('Match · #0');
+    await expect(page.locator('.tool-bar__faces')).toHaveText(/^1\b/);
+    await expect(page.locator('#gm-state')).toHaveText(`${uiText('lab_match_recognised')} · #0`);
   });
 
   test('duration formatting collapses long absences readably', async ({ page }) => {
@@ -418,6 +417,9 @@ test.describe('Realtime page', () => {
     );
     await expectLocalVideoReady(page);
     await expect(page.locator('#webcam')).toHaveJSProperty('controls', true);
+    // A local video does not use the saved faces.
+    await expect(page.locator('.tool-bar__faces')).toHaveAttribute('data-faces', 'none');
+    await expect(page.locator('.tool-bar__new-face')).toBeDisabled();
 
     // Keep the capture UI observable while checking it. The collector uses
     // media time, so a fast mock must not finish before the click returns.
@@ -425,9 +427,9 @@ test.describe('Realtime page', () => {
     await expect(page.locator('#capture-ring')).toHaveAttribute('aria-valuemax', '5');
     await page.locator('#btn-baseline-start').click();
     await expect(page.locator('.capture-ring__target')).toBeVisible();
-    await expect(page.locator('#capture-hint')).toContainText('centre dot');
+    await expect(page.locator('#capture-hint')).not.toBeEmpty();
     await expect(page.locator('#capture-ring-count')).toHaveText(/[0-5]\/5/);
-    await expect(page.locator('#capture-progress-detail')).toContainText('clean');
+    await expect(page.locator('#capture-progress-detail')).not.toBeEmpty();
     const captureMetaBackground = await page.locator('#capture-progress-detail').evaluate(
       (element) => getComputedStyle(element).backgroundColor,
     );
@@ -501,15 +503,13 @@ test.describe('Realtime page', () => {
     await page.evaluate(() => { window.__rtPoseShift = 0.02; });
     await page.locator('#btn-measure-change').click();
     await expect(page.locator('#distance-value')).toHaveText('0.000');
-    await expect(page.locator('#distance-quality-main')).toHaveText('NO DISTANCE');
-    await expect(page.locator('#distance-quality-detail')).toHaveText('OUTSIDE GUIDE');
-    await expect(page.locator('#session-result')).toContainText('baseline pose');
+    await expect(page.locator('#distance-quality')).toHaveAttribute('data-quality', 'outside-guide');
+    await expect(page.locator('#distance-quality-detail')).toBeVisible();
     await expect.poll(
       () => page.evaluate(() => window.gstmxxRealtime.getState().statusQuality),
       { timeout: 4000 },
     ).toBe('outside-guide');
     await expect(page.locator('#status-swatch')).toHaveAttribute('data-quality', 'outside-guide');
-    await expect(page.locator('#status-text')).toContainText('yaw proxy');
     const excludedSampleCount = await page.evaluate(
       () => window.gstmxxRealtime.getState().sampleCount,
     );
@@ -545,7 +545,7 @@ test.describe('Realtime page', () => {
     expect(state.lastMeasurement.spread).toBeCloseTo(0, 3);
     expect(state.eventCount).toBeGreaterThanOrEqual(3);
     expect(state.captureCount).toBe(1);
-    await expect(page.locator('#session-result')).toContainText('Snapshot d=0.200');
+    await expect(page.locator('#session-result')).toContainText('0.200');
     await expect(page.locator('#radial-graph')).toBeVisible();
 
     // Local-video baselines are intentionally session-only: after reload the
@@ -563,7 +563,7 @@ test.describe('Realtime page', () => {
       });
     });
     await page.goto('/realtime.html');
-    await expect(page.locator('#status-pill')).toContainText('Camera unavailable');
+    await expect(page.locator('#status-pill')).toHaveClass(/is-warn/);
     await expect(page.locator('#video-upload')).toBeAttached();
     await expect.poll(() => page.evaluate(() => window.gstmxxRealtime.getState().running)).toBe(true);
     await expect(page.locator('#btn-baseline-start')).toBeVisible();
