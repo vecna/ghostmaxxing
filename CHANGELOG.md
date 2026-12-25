@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Homepage: the FAQ says which face-recognition models the web tools and the
+  Ghostyle Fuzzer use. Each name links to a page that describes the model.
 - `/docs/develop/recognition-models.html` has the specifications of the models,
   their known weaknesses and links to the research that compares them. The guide
   of the Ghostyle Fuzzer links to it.

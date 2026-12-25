@@ -558,6 +558,12 @@
             <p><strong>Be brave!</strong> Know someone who might have this information? Share the <a href="https://raccontaci.nina.watch/#/submission?context=9c38a82e-5575-4083-8de5-f7cc132350d4" target="_blank" rel="noopener noreferrer">invitation to make a confidential disclosure</a> with them.</p>
           </details>
           <details>
+            <summary><img src="/images/icons/webp/cam-bullet.webp" alt="">But which face-recognition model do you use?</summary>
+            <p>The web tools use <a href="https://itnext.io/face-api-js-javascript-api-for-face-recognition-in-the-browser-with-tensorflow-js-bcc2a6c4cf07" target="_blank" rel="noopener noreferrer">face-api</a>, which runs in your browser. It compares faces with <a href="https://blog.dlib.net/2017/02/high-quality-face-recognition-with-deep.html" target="_blank" rel="noopener noreferrer">the model of dlib</a>.</p>
+            <p>The <a href="/docs/guides/localfuzzer.html">Ghostyle Fuzzer</a> runs on your computer. It uses face-api and can add three models. <a href="https://learnopencv.com/face-detection-opencv/" target="_blank" rel="noopener noreferrer">YuNet</a> finds a face and <a href="https://docs.opencv.org/5.0/tutorials/dnn/dnn_face/dnn_face.html" target="_blank" rel="noopener noreferrer">SFace</a> compares it. <a href="https://github.com/deepinsight/insightface" target="_blank" rel="noopener noreferrer">InsightFace</a> does both steps, and it compares faces with <a href="https://learnopencv.com/face-recognition-with-arcface/" target="_blank" rel="noopener noreferrer">ArcFace</a>.</p>
+            <p>A pattern can have an effect on one model and no effect on another. <a href="/docs/develop/recognition-models.html">Compare the results of the models</a>.</p>
+          </details>
+          <details>
             <summary><img src="/images/icons/webp/cam-cube.webp" alt="">So what does a higher distance actually mean?</summary>
             <p>It means the two faces look less alike to the model. In our tools, a distance above 0.60 means the model does not match your face to the saved image. Other systems may use different models and thresholds. A search through many faces can also match someone to the wrong person. Read about <a href="/docs/understand/#limits">how to understand your results</a> and our <a href="/research-false-positives.html">research on false positives</a>.</p>
           </details>

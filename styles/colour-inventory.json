@@ -6072,7 +6072,9 @@
     "images/icons/cam-bullet.svg": {
       "number": 16,
       "viewBox": "0 0 100 100",
-      "usedBy": [],
+      "usedBy": [
+        "index.html"
+      ],
       "colours": 0,
       "customProperties": [],
       "nearToken": {},
