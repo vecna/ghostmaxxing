@@ -52,7 +52,7 @@ const { spawnSync } = require('node:child_process');
 const { pathToFileURL } = require('node:url');
 const { chromium } = require('@playwright/test');
 const { buildReportHtml } = require('./ghostyle-fuzz/report.cjs');
-const { resolveGhostyles } = require('./ghostyle-list.cjs');
+const { resolveGhostyles, snapshotGhostyles } = require('./ghostyle-list.cjs');
 
 const { version: VERSION } = require('../package.json');
 const TOOL = `ghostyle-fuzz ${VERSION}`;
@@ -151,6 +151,8 @@ models (patterns that exist, with other recognition models; appends to <atlas di
   --all                   Each trial of each recipe
   --ghostyles <id,id>     Also Ghostyles of the gallery, or "all" for each of them. "controls" adds the
                           patterns that check a measurement. With --top 0, only these.
+  --catalog <dir>         Snapshot Ghostyles from ghostmaxxing.vecna.eu in this directory and measure them.
+  --catalog-limit <n>     Maximum Ghostyles in that snapshot (default: 100).
 
 report:
   --atlas <file>          A pose-atlas.json
@@ -210,6 +212,8 @@ function parseArgs(argv) {
       all: false,
       engines: OTHER_MODELS,
       ghostyles: [],
+      catalog: null,
+      catalogLimit: 100,
       prune: true,
       pruneSubset: 12,
       pruneMargin: 0.15,
@@ -280,6 +284,8 @@ function parseArgs(argv) {
          }
          case '--engine': options.engines = [...new Set(value.split(',').map((id) => id.trim()).filter(Boolean))]; break;
          case '--ghostyles': options.ghostyles = value.split(',').map((id) => id.trim()).filter(Boolean); break;
+         case '--catalog': options.catalog = file(value); break;
+         case '--catalog-limit': options.catalogLimit = parseNumber(arg, value, { min: 1, integer: true }); break;
          case '--top': options.top = parseNumber(arg, value, { integer: true }); break;
          case '--prune-subset': options.pruneSubset = parseNumber(arg, value, { min: 2, integer: true }); break;
          case '--prune-margin': options.pruneMargin = parseNumber(arg, value); break;
@@ -288,7 +294,7 @@ function parseArgs(argv) {
    }
    if (!options.command) throw new Error(`A subcommand is required: ${COMMANDS.join(', ')}.\n${usage()}`);
    // Options that belong to one sub-command only, and pairs that exclude each other.
-   const onlyWith = { '--color': 'trial', '--no-overlap': 'trial', '--zones': 'trial', '--paired': 'trial', '--out-root': 'atlas', '--summary-json': 'report', '--ghostyles': 'models', '--all': 'models' };
+   const onlyWith = { '--color': 'trial', '--no-overlap': 'trial', '--zones': 'trial', '--paired': 'trial', '--out-root': 'atlas', '--summary-json': 'report', '--ghostyles': 'models', '--catalog': 'models', '--catalog-limit': 'models', '--all': 'models' };
    for (const [opt, command] of Object.entries(onlyWith)) {
       if (seen.has(opt) && options.command !== command) throw new Error(`${opt} is only valid with the ${command} sub-command.`);
    }
@@ -1022,14 +1028,17 @@ async function models(options) {
    const { trials, recipeOf } = loadTrials(dir);
    const byRecipe = new Map();
    for (const line of trials) byRecipe.set(line.recipeId, [...(byRecipe.get(line.recipeId) || []), line]);
+   const catalog = options.catalog ? await snapshotGhostyles(options.catalog, options.catalogLimit) : [];
    const patterns = [...byRecipe.entries()].flatMap(([recipeId, list]) => {
       const chosen = options.all ? list : core.selectTop(list.filter((line) => !line.pruned), options.top);
       return chosen.map((line) => ({ pattern: { recipeId, seed: line.seed }, recipe: recipeOf.get(line.runId) }));
-   }).concat(resolveGhostyles(options.ghostyles).map(({ id, url }) => ({ pattern: { ghostyle: id }, url })));
+   }).concat(resolveGhostyles(options.ghostyles).map(({ id, url }) => ({ pattern: { ghostyle: id }, url })),
+      catalog.map((id) => ({ pattern: { ghostyle: id }, url: `/__catalog/${encodeURIComponent(id)}.json` })));
    if (!patterns.length) throw new Error('nothing to measure: run trial first, or select Ghostyles with --ghostyles');
 
    const ndjson = path.join(dir, 'models.ndjson');
-   const server = await startServer(await modelMounts(dir));
+   const server = await startServer({ ...await modelMounts(dir), ...(options.catalog && { '/__catalog/': options.catalog }) });
+   const interrupt = stopOnInterrupt();
    let harness = null;
    try {
       harness = await openHarness(options, server.baseUrl);
@@ -1037,16 +1046,24 @@ async function models(options) {
       await harness.call('loadAtlas', { atlasUrl: '/__atlas/pose-atlas.json', recipe: first.recipe, recipeId: first.pattern.recipeId });
       for (const engine of engines) {
          const { rules } = engine;
+         const done = options.catalog ? new Set((loadModelResults(dir).find((model) => model.engine === rules.id)?.patterns || []).map((p) => p.ghostyle)) : new Set();
          await startModel(harness, ndjson, engine);
          for (const [k, { pattern, recipe, url }] of patterns.entries()) {
+            if (interrupt.stop) break;
+            if (options.catalog && done.has(pattern.ghostyle)) continue;
+            const started = Date.now();
             if (recipe) await harness.call('setRecipe', { recipe, recipeId: pattern.recipeId });
             const line = await measureWithModel(harness, ndjson, rules, pattern, url);
-            progress(`${rules.id} ${k + 1}/${patterns.length} ${pattern.ghostyle || `${pattern.recipeId} seed ${pattern.seed}`}: ${countText(line.scores)}`);
+            progress(options.catalog
+               ? `${rules.id} catalog ${k + 1}/${patterns.length}: ${countText(line.scores)}  (${((Date.now() - started) / 1000).toFixed(1)} s)`
+               : `${rules.id} ${k + 1}/${patterns.length} ${pattern.ghostyle || `${pattern.recipeId} seed ${pattern.seed}`}: ${countText(line.scores)}`);
          }
+         if (interrupt.stop) break;
       }
       out(`models   : ${patterns.length} pattern(s), ${engines.map(({ rules }) => rules.id).join(', ')} -> ${displayPath(ndjson)}`);
       out(`next     : node scripts-dev/ghostyle-fuzz.cjs report --atlas ${displayPath(options.atlas)}`);
    } finally {
+      interrupt.off();
       if (harness) await harness.close();
       await server.close();
    }
@@ -1182,7 +1199,12 @@ function report(options) {
       };
    });
    const modelResults = loadModelResults(dir);
+   const manifest = path.join(dir, 'catalog', '_manifest.json');
+   const catalogUrls = new Map(fs.existsSync(manifest)
+      ? JSON.parse(fs.readFileSync(manifest, 'utf8')).map(({ id, url }) => [id, url])
+      : []);
    const data = {
+      catalog: catalogUrls.size > 0,
       tool: TOOL,
       generatedAt: new Date().toISOString(),
       threshold: core.MATCH_THRESHOLD,
@@ -1204,7 +1226,9 @@ function report(options) {
          patterns: patterns.map(({ palette, ms, rows, ...line }) => ({
             ...line,
             rows: rows.map(({ id, yaw, detection, dAtlas }) => ({ id, yaw, detection, dAtlas })),
-            files: line.ghostyle ? null : patternFiles(modelFolder(dir, model.engine, line), rel),
+            files: line.ghostyle
+               ? (catalogUrls.has(line.ghostyle) ? { ghostyle: catalogUrls.get(line.ghostyle) } : null)
+               : patternFiles(modelFolder(dir, model.engine, line), rel),
          })),
       })),
       runs: runs.map(({ runId, startedAt, masterSeed, trials: n, recipeId, backend, gpu, controlDrift, geometryVersion = 1 }) => ({ runId, startedAt, masterSeed, trials: n, recipeId, backend, gpu, controlDrift, geometryVersion })),
@@ -1249,6 +1273,7 @@ function report(options) {
          models: modelResults.map((model) => ({
             engine: model.engine, name: model.name, threshold: model.threshold, thresholdFrom: model.thresholdFrom, clean: model.clean,
             recipes: modelRecipeRows(model),
+            ghostyles: model.patterns.filter((line) => line.ghostyle).map((line) => ({ id: line.ghostyle, scores: line.scores })),
             materialised: model.patterns.filter((line) => line.recipeId).flatMap((line) => {
                const folder = modelFolder(dir, model.engine, line);
                const files = patternFiles(folder, atlasRel);

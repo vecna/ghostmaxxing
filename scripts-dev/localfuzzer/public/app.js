@@ -225,6 +225,7 @@ function renderPlan() {
 
 /** What a recipe paints, in a few words: the recipe file, then the options of the row. */
 function recipeText(c) {
+   if (c.recipe === 'existing-ghostyles') return 'Ghostyles from ghostmaxxing.vecna.eu';
    const r = typeof c.recipe === 'object' && c.recipe ? c.recipe : state.info.recipes[c.recipe];
    if (!r) return '';
    const palette = r.palette || {};
@@ -263,11 +264,12 @@ function renderMatrix() {
    const rows = plan.cells.flatMap((c, i) => {
       const squares = list.map((m) => h('button', { type: 'button', class: 'square', 'data-model': m.id, 'aria-label': `${c.name} with ${m.label}`, disabled: m.state !== 'ready', onclick: () => toggleSquare(i, m.id) }));
       const open = state.openRow === i;
+      const catalog = c.recipe === 'existing-ghostyles';
       const row = h('tr', { 'data-recipe': c.name },
          h('th', { scope: 'row' }, h('div', { class: 'recipe' },
             h('div', { class: 'what' }, h('b', {}, c.name), h('span', { class: 'muted small' }, recipeText(c))),
-            h('input', { type: 'number', min: 1, step: 1, value: c.trials, 'aria-label': `Random patterns of ${c.name}`, title: 'How many random patterns of this recipe each selected model measures (--trials)', oninput: (e) => { c.trials = e.target.value === '' ? null : Number(e.target.value); markCustom(); } }),
-            h('button', { type: 'button', class: 'ghost', 'aria-expanded': String(open), 'aria-label': `Options of ${c.name}`, title: 'Options', onclick: () => { state.openRow = open ? null : i; renderMatrix(); } }, open ? '▾' : '▸'))),
+            h('input', { type: 'number', min: 1, step: 1, value: c.trials, 'aria-label': catalog ? 'Maximum Ghostyles' : `Random patterns of ${c.name}`, title: catalog ? 'Maximum Ghostyles to measure with each selected model' : 'How many random patterns of this recipe each selected model measures (--trials)', oninput: (e) => { c.trials = e.target.value === '' ? null : Number(e.target.value); markCustom(); } }),
+            catalog ? null : h('button', { type: 'button', class: 'ghost', 'aria-expanded': String(open), 'aria-label': `Options of ${c.name}`, title: 'Options', onclick: () => { state.openRow = open ? null : i; renderMatrix(); } }, open ? '▾' : '▸'))),
          ...squares.map((square) => h('td', {}, square)));
       state.squares.push({ row, squares });
       return open ? [row, h('tr', { class: 'options' }, h('td', { colspan: list.length + 1 }, renderOptions(c, i)))] : [row];
@@ -275,7 +277,7 @@ function renderMatrix() {
    state.totals = list.map(() => h('td', { class: 'mono' }));
    $('matrix').replaceChildren(
       h('thead', {}, h('tr', {},
-         h('th', { scope: 'col' }, h('div', { class: 'recipe' }, h('span', { class: 'what' }, 'Recipe'), h('span', { class: 'muted small' }, 'random patterns'))),
+         h('th', { scope: 'col' }, h('div', { class: 'recipe' }, h('span', { class: 'what' }, 'Recipe'), h('span', { class: 'muted small' }, 'patterns / maximum'))),
          ...list.map((m) => h('th', { scope: 'col', 'data-model': m.id }, ...renderModelHead(m))))),
       h('tbody', {}, ...rows),
       h('tfoot', {}, h('tr', {}, h('th', { scope: 'row' }, 'Time of the selected squares'), ...state.totals)));
@@ -853,7 +855,7 @@ function renderDetail(job) {
          if (what) { const link = h('a', { href: `/api/jobs/${encodeURIComponent(job.id)}/download?what=${what}` }); document.body.append(link); link.click(); link.remove(); }
       } },
          h('option', { value: '', selected: true }, '⬇ Download'),
-         job.hasReport ? h('option', { value: 'ghostyles' }, 'Top 10 Ghostyles of each model') : null,
+         job.hasReport ? h('option', { value: 'ghostyles' }, s?.recipes.length || s?.models?.some((m) => m.recipes.length) ? 'Report and top 10 generated Ghostyles per model' : 'Report and results') : null,
          h('option', { value: 'logs' }, 'Logs')),
       h('button', { type: 'button', onclick: () => rerun(job) }, 'Run again on this video…')));
    body.push(h('h3', {}, 'Steps'), h('ul', { class: 'steps' }, ...job.steps.map((st) => h('li', { class: st.status }, st.title, st.note ? h('span', { class: 'muted' }, ` (${st.note})`) : null))));
@@ -863,6 +865,21 @@ function renderDetail(job) {
          `${a.imprints} imprints (clean poses), yaw ${a.yaw.map((v) => v.toFixed(0)).join('..')}°, pitch ${a.pitch.map((v) => v.toFixed(0)).join('..')}°; face scale ${a.pxPerCm.toFixed(1)} px/cm; sharpness ${Math.round(a.sharpnessMedian)}; clean detection score ${a.cleanScoreMean.toFixed(2)}; noise between neighbouring poses ${a.noiseFloor.median} (p90 ${a.noiseFloor.p90}, the identity threshold is ${s.threshold}); ${a.unrecognisedBins} pose(s) seen but never recognised clean.`),
          h('p', { class: 'muted small' }, 'Sharper, larger faces let the overlays move the identity; blurry or small faces mostly make the detector lose the face. Escape rates of videos with different numbers of imprints are not on the same scale: compare videos with "Compare selected".'));
       body.push(...resultMatrix(s));
+      const measured = (s.models || []).filter((model) => model.ghostyles?.length);
+      if (measured.length) {
+         const rows = new Map();
+         for (const model of measured) {
+            for (const item of model.ghostyles) {
+               if (!rows.has(item.id)) rows.set(item.id, new Map());
+               rows.get(item.id).set(model.engine, pct(item.scores.escapeRate));
+            }
+         }
+         body.push(h('h3', {}, `Existing Ghostyles (${rows.size})`),
+            h('div', { class: 'tablewrap' }, h('table', {},
+               h('thead', {}, h('tr', {}, h('th', {}, 'Ghostyle'), ...measured.map((model) => h('th', {}, modelLabel(model.engine) + ' escape')))),
+               h('tbody', {}, ...Array.from(rows, ([id, scores]) => h('tr', {}, h('td', {}, id),
+                  ...measured.map((model) => h('td', {}, scores.get(model.engine) ?? '–'))))))));
+      }
       if (s.recipes.length) body.push(h('h3', {}, 'face-api: face lost and identity moved'), h('div', { class: 'legend' }, h('span', { style: '--c:var(--gm-no-face-fine)' }, 'no face found'), h('span', { style: '--c:var(--gm-tool-green)' }, 'face found, identity moved > 0.60')),
          h('div', { class: 'tablewrap' }, h('table', {},
             h('thead', {}, h('tr', {}, ...['recipe', 'trials', 'escape (mean)', '', '= lost', '+ identity', 'identity | detected', 'face covered', 'best'].map((t) => h('th', {}, t)))),
@@ -873,7 +890,7 @@ function renderDetail(job) {
       for (const { title, list } of [{ title: 'Ghostyles against face-api', list: s.materialised }, ...(s.models || []).map((m) => ({ title: `Ghostyles against ${modelLabel(m.engine)}`, list: m.materialised }))]) {
          if (list.length) body.push(h('h3', {}, `${title} (${list.length}, best first)`), h('div', { class: 'cards' }, ...list.slice(0, 24).map((m) => ghostyleCard(job, m))));
       }
-      if (job.status === 'done') body.push(s.recipes.length || hasFaceApi(job) ? feedbackPanel(job) : h('p', { class: 'muted small' }, 'Public Research takes the results of face-api only. This job has none.'));
+      if (job.status === 'done') body.push(s.recipes.length ? feedbackPanel(job) : h('p', { class: 'muted small' }, 'Public Research takes random trial results of face-api only. This job has none.'));
       if (state.info.faceSets) body.push(h('section', { class: 'feedback-box face-box', id: 'facePanel' }));
    }
    body.push(h('details', { class: 'commands' }, h('summary', {}, 'Commands run by this job'), h('pre', {}, job.commands.join('\n'))));

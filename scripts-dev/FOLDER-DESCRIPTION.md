@@ -14,7 +14,7 @@ Related-project generation lives beside its data in `projects/`, mirroring the e
 
 - `false-positives.cjs` — the false-positive analysis. `measure` gives each image of a face set (default: `../gstmxx-backend/storage/research/false-positives/v0.1`, in the backend checkout beside this repository) to the lab's face-api build in a headless browser, clean and with each Ghostyle painted on it; `analyse` compares all the descriptors (own distance, other distance, false matches, the four results of a search, the effect of the gallery size) and writes `results.json`; `page` writes `research-false-positives.html`. `--engine` measures with another recognition model and writes files of its own (`measurements.<engine>.json`, `results.<engine>.json`). Support files and the synthetic face generator are in `false-positives/`.
 
-- `ghostyle-list.cjs`: the Ghostyle files behind the ids `all`, `controls` or one name, for `false-positives.cjs` and `ghostyle-fuzz.cjs models`.
+- `ghostyle-list.cjs`: the Ghostyle files behind the ids `all`, `controls` or one name, for `false-positives.cjs` and `ghostyle-fuzz.cjs models`. It also saves a checked snapshot of Ghostyles from both lists on ghostmaxxing.vecna.eu for the fuzzer.
 
 - `recognition-models/`: the other recognition models for `false-positives.cjs --engine` and `ghostyle-fuzz.cjs models`, YuNet with SFace and SCRFD with ArcFace. `recognition-models/setup.mjs <engine>` downloads the model files, which are not in the repository.
 

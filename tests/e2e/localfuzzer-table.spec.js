@@ -105,6 +105,21 @@ test('a job gets the selected squares only, and an empty table cannot start', as
    expect(plan.cells.filter((c) => c.models.length)).toMatchObject([{ name: 'circles-two', trials: 7, models: ['yunet-sface'] }]);
 });
 
+test('existing Ghostyles have a maximum, no other options, and can be selected for each model', async ({ page }) => {
+   const calls = await mockServer(page);
+   await page.goto(pagePath);
+   const row = page.locator('#matrix [data-recipe="existing-ghostyles"]');
+   await expect(row.getByLabel('Maximum Ghostyles')).toHaveValue('100');
+   await expect(row.getByRole('button', { name: /Options/ })).toHaveCount(0);
+   await row.getByLabel('Maximum Ghostyles').fill('12');
+   await square(page, 'existing-ghostyles', 'face-api').click();
+   await square(page, 'existing-ghostyles', 'yunet-sface').click();
+   await page.locator('#file').setInputFiles({ name: 'v.mp4', mimeType: 'video/mp4', buffer: Buffer.from('video') });
+   await page.locator('#start').click();
+   await expect(page.locator('#planErrors')).toContainText('the test stops here');
+   expect(calls.jobs[0].plan.cells.find((c) => c.name === 'existing-ghostyles')).toMatchObject({ trials: 12, models: ['face-api', 'yunet-sface'] });
+});
+
 test('one click downloads the files of a model, after its licence, and then its column can be selected', async ({ page }) => {
    const calls = await mockServer(page);
    await page.goto(pagePath);

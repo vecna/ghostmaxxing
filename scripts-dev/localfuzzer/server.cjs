@@ -321,7 +321,7 @@ function feedbackPayload(job, body = {}) {
    const summary = readJson(summaryFile(job.id));
    if (!summary) throw new Error('the job has no result summary yet');
    // The package has the numbers of face-api: the backend does not know the other models.
-   const shared = lf.experimentsOf(job.plan).filter(({ model }) => model === lf.SEARCH_MODEL).map((e) => job.plan.cells[e.cell]);
+   const shared = lf.experimentsOf(job.plan).filter(({ model, cell }) => model === lf.SEARCH_MODEL && job.plan.cells[cell].recipe !== lf.CATALOG_RECIPE).map((e) => job.plan.cells[e.cell]);
    if (!shared.length) throw new Error('this job has no result of face-api: the package has only these');
    const recipes = shared.map((cell) => {
       const raw = typeof cell.recipe === 'string' ? readJson(path.join(RECIPES_DIR, cell.recipe)) : cell.recipe;
@@ -631,7 +631,7 @@ async function runJob(job) {
       step.status = 'done';
       if (step.kind === 'atlas') job.progress.imprints = (readJson(atlasJson(job)) || { imprints: [] }).imprints.length;
       persist(true);
-      if (step.kind === 'trial') await quietReport(job); // partial results on the page while the next cells run
+      if (step.kind === 'trial' || step.kind === 'catalog') await quietReport(job); // partial results on the page while the next cells run
    }
    if (shuttingDown) {
       job.status = 'queued'; // resume on the next start

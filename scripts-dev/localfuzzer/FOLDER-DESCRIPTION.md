@@ -15,7 +15,8 @@ download the Ghostyles). It is what the Docker image runs (`Dockerfile`,
 - `jobs-core.cjs` — pure helpers: presets, the rows of the table, plan
   validation (the CLI's own incompatibilities), plan → command lines (one for
   each recipe with each model), progress parsing, time of each square and of
-  the job. Unit tests: `tests/unit/localfuzzer-core.test.js`.
+  the job. The existing-ghostyles row measures a shared catalogue snapshot.
+  Unit tests: `tests/unit/localfuzzer-core.test.js`.
 - `model-files.cjs` — which recognition models can run now, and the download of
   the files of the others after a click on the page. Unit tests:
   `tests/unit/localfuzzer-models.test.js`.

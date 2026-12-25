@@ -29,6 +29,7 @@
 const MODEL_IDS = ['face-api', 'yunet-sface', 'scrfd-arcface'];
 /** The model of the atlas, of trials.ndjson and of the shared results. */
 const SEARCH_MODEL = 'face-api';
+const CATALOG_RECIPE = 'existing-ghostyles';
 
 const ZONES = ['forehead', 'eyes', 'nose-cheeks', 'mouth-chin'];
 
@@ -83,8 +84,10 @@ const DEEP_CELLS = [
  * recipes. A recipe that is the same as a row with options (three-bands-white
  * is bands-white) has no row of its own.
  */
+const CATALOG_CELL = cell(CATALOG_RECIPE, CATALOG_RECIPE, { trials: 100, prune: false, paired: false });
 const TABLE_CELLS = [
    ...DEEP_CELLS,
+   CATALOG_CELL,
    cell('four-lines', 'four-lines.json'),
    cell('forehead-cheeks-lines', 'forehead-cheeks-lines.json'),
    cell('two-patches', 'two-patches.json'),
@@ -142,7 +145,7 @@ function runnablePlan(plan) {
 function tablePlan(plan) {
    const rows = clone(plan.cells).map((c) => ({ ...c, models: modelsOf(c) }));
    const { trials, prune } = { ...CELL_DEFAULTS, ...rows[0] };
-   const known = TABLE_CELLS.map((c) => rows.find((row) => row.name === c.name) ?? { ...clone(c), trials, prune, models: [] });
+   const known = TABLE_CELLS.map((c) => rows.find((row) => row.name === c.name) ?? { ...clone(c), ...(c.recipe === CATALOG_RECIPE ? {} : { trials, prune }), models: [] });
    return { ...clone(plan), cells: [...known, ...rows.filter((row) => !known.includes(row))] };
 }
 
@@ -185,7 +188,9 @@ function normalisePlan(raw, ctx) {
    const names = new Set();
    const cells = cellsIn.slice(0, 50).map((c, i) => {
       const where = `cell ${i + 1}${c && c.name ? ` (${c.name})` : ''}`;
-      const x = { ...CELL_DEFAULTS, ...(c || {}) };
+      const x = c?.recipe === CATALOG_RECIPE
+         ? { ...CATALOG_CELL, name: c.name ?? CATALOG_RECIPE, models: c.models, trials: c.trials ?? CATALOG_CELL.trials }
+         : { ...CELL_DEFAULTS, ...(c || {}) };
       let name = String(x.name || `cell-${i + 1}`).trim().replace(/[^a-zA-Z0-9._-]+/g, '-').slice(0, 40) || `cell-${i + 1}`;
       while (names.has(name)) name = `${name}-${i + 1}`;
       names.add(name);
@@ -193,7 +198,8 @@ function normalisePlan(raw, ctx) {
       let recipe = x.recipe;
       let recipeJson = null;
       if (typeof recipe === 'string') {
-         if (!ctx.recipes[recipe]) errors.push(`${where}: no bundled recipe ${recipe}`);
+         if (recipe === CATALOG_RECIPE && name !== CATALOG_RECIPE) errors.push(`${where}: the existing Ghostyles row cannot be renamed`);
+         else if (recipe !== CATALOG_RECIPE && !ctx.recipes[recipe]) errors.push(`${where}: no bundled recipe ${recipe}`);
          else recipeJson = ctx.recipes[recipe];
       } else if (recipe && typeof recipe === 'object') {
          try { ctx.normaliseRecipe(recipe); recipeJson = recipe; } catch (error) { errors.push(`${where}: custom recipe: ${error.message}`); }
@@ -260,6 +266,13 @@ function buildSteps(plan, paths) {
    for (const { cell: i, model } of experimentsOf(plan)) {
       const c = plan.cells[i];
       const search = model === SEARCH_MODEL;
+      if (c.recipe === CATALOG_RECIPE) {
+         steps.push({
+            id: `catalog-${i}-${model}`, kind: 'catalog', cell: i, model, title: `${c.name} with ${model}: at most ${c.trials} Ghostyles`,
+            args: ['models', '--atlas', atlasJson, '--engine', model, '--top', '0', '--catalog', `${paths.atlasDir}/catalog`, '--catalog-limit', String(c.trials), ...gpu],
+         });
+         continue;
+      }
       const pruning = c.prune ? ['--prune-subset', String(c.pruneSubset), '--prune-margin', String(c.pruneMargin)] : ['--no-prune'];
       steps.push({
          id: search ? `trial-${i}` : `trial-${i}-${model}`, kind: 'trial', cell: i, model, title: `${c.name} with ${model}: ${c.trials} trial(s)`,
@@ -301,6 +314,9 @@ function parseLogLine(line) {
    if ((m = /\] (\S+) trial (\d+)\/(\d+) seed (\d+): face found in \d+ of (\d+) poses.*?\(([\d.]+) s\)\s*$/.exec(line))) {
       return { type: 'trial', model: m[1], done: +m[2], total: +m[3], seed: +m[4], evaluated: +m[5], seconds: +m[6] };
    }
+   if ((m = /\] (\S+) catalog (\d+)\/(\d+): face found in \d+ of (\d+) poses.*?\(([\d.]+) s\)\s*$/.exec(line))) {
+      return { type: 'trial', model: m[1], done: +m[2], total: +m[3], evaluated: +m[4], seconds: +m[5] };
+   }
    if ((m = /materialising (\d+) trial/.exec(line))) return { type: 'materialise', count: +m[1] };
    return null;
 }
@@ -318,7 +334,7 @@ function applyProgress(state, event) {
    if (event.type === 'materialise') state.current = { ...(state.current || {}), phase: 'materialise' };
    if (event.type === 'trial') {
       state.current = { phase: 'trial', done: event.done, total: event.total };
-      if (event.model) {
+      if (event.model && event.model !== SEARCH_MODEL) {
          const own = (state.models ??= {})[event.model] ??= { evals: 0, seconds: 0 };
          own.evals += event.evaluated;
          own.seconds += event.seconds;
@@ -326,6 +342,7 @@ function applyProgress(state, event) {
       }
       const evaluated = event.pruned ? event.evaluated : (state.imprints || null);
       if (evaluated) { state.evals = (state.evals || 0) + evaluated; state.seconds = (state.seconds || 0) + event.seconds; }
+      if (event.model === SEARCH_MODEL) return state;
       state.trialsSeen = (state.trialsSeen || 0) + 1;
       state.prunedTrials = (state.prunedTrials || 0) + (event.pruned ? 1 : 0);
       state.costShare = (state.costShare || 0) + (event.pruned && state.imprints ? event.evaluated / state.imprints : 1);
@@ -372,6 +389,7 @@ function measuredSpeeds(progress) {
  */
 function experimentSeconds(c, model, { imprints, progress = {}, speeds = {}, done = 0 }) {
    const pose = secondsPerEval(progress, model, speeds);
+   if (c.recipe === CATALOG_RECIPE) return (c.trials - done) * imprints * pose + (done ? 0 : 30);
    const kept = Math.min(c.top, c.trials);
    if (model !== SEARCH_MODEL) {
       // Chromium and the model start (~5 s), the model describes the clean poses, intermediate report.
@@ -432,7 +450,9 @@ function estimateRemaining(plan, at, videoSeconds = 30, speeds = {}) {
       const stepIndex = k + 1;
       if (stepIndex < at.stepIndex) return;
       const done = stepIndex === at.stepIndex && progress.current && progress.current.phase === 'trial' ? progress.current.done : 0;
-      total += experimentSeconds(plan.cells[i], model, { imprints, progress, speeds, done });
+      const cell = plan.cells[i];
+      const currentCatalog = cell.recipe === CATALOG_RECIPE && stepIndex === at.stepIndex && progress.current?.phase === 'trial';
+      total += experimentSeconds(currentCatalog ? { ...cell, trials: progress.current.total } : cell, model, { imprints, progress, speeds, done });
    });
    return Math.round(total + REPORT_SECONDS);
 }
@@ -448,7 +468,7 @@ function formatDuration(seconds) {
 }
 
 module.exports = {
-   ZONES, MODEL_IDS, SEARCH_MODEL, ATLAS_DEFAULTS, CELL_DEFAULTS, PRESETS, STANDARD_CELLS, TABLE_CELLS, DEFAULT_SECONDS_PER_EVAL, DEFAULT_IMPRINTS,
+   ZONES, MODEL_IDS, SEARCH_MODEL, CATALOG_RECIPE, ATLAS_DEFAULTS, CELL_DEFAULTS, PRESETS, STANDARD_CELLS, TABLE_CELLS, DEFAULT_SECONDS_PER_EVAL, DEFAULT_IMPRINTS,
    presetPlan, tablePlan, runnablePlan, experimentsOf, normalisePlan, expectedImprints, buildSteps, reportArgs, commandLine, parseLogLine, applyProgress,
    secondsPerEval, measuredSpeeds, atlasSeconds, tableSeconds, estimateRemaining, formatDuration,
 };

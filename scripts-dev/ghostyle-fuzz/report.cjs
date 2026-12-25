@@ -151,6 +151,9 @@ a { color: var(--gm-tool-text); }
   .print-recipe section { padding: 8px 0; }
   .print-recipe .intro { padding: 0 0 8px; }
   .print-recipe .panel { break-inside: avoid; }
+  .print-recipe .panel:has(.models) { break-inside: auto; }
+  .print-recipe .models { display: block; }
+  .print-recipe .models tr { break-inside: avoid; }
   .print-recipe .grid2 { grid-template-columns: 1fr; }
   .print-recipe .recipe-controls { display: none !important; }
   .print-recipe .tablewrap { max-height: none; overflow: visible; }
@@ -175,7 +178,7 @@ ${toolBarCss()}
   <div class="tool-bar__state"><span id="reportState"></span></div>
 </header>
 <div class="intro">
-  <p class="sub">Random Ghostyles swept over the pose atlas of one video. In parts 1 to 6 every distance is face-api's, measured in this lab with its own models; "escaped" means escaped <i>this</i> detector on <i>this</i> face, not protection against other systems. <a href="https://ghostmaxxing.vecna.eu/docs/guides/localfuzzer-report.html">How to read this report</a>.</p>
+  <p class="sub">Ghostyles measured on the poses of one video. In parts 1 to 6 every distance is face-api's, measured in this lab with its own models; "escaped" means escaped <i>this</i> detector on <i>this</i> face, not protection against other systems. <a href="https://ghostmaxxing.vecna.eu/docs/guides/localfuzzer-report.html">How to read this report</a>.</p>
   <div class="facts" id="facts"></div>
 </div>
 
@@ -371,7 +374,7 @@ function renderSummary() {
 
 // ---- header --------------------------------------------------------------
 function renderFacts() {
-  document.getElementById('reportState').textContent = A.source.file + ' · ' + DATA.trials.length + ' trials' + DATA.models.filter((m) => m.engine !== 'face-api').map((m) => ', ' + m.patterns.length + ' with ' + m.engine).join('');
+  document.getElementById('reportState').textContent = A.source.file + ' · ' + DATA.trials.length + ' trials' + DATA.models.map((m) => ', ' + m.patterns.length + ' with ' + m.engine).join('');
   const s = A.skinSwatch;
   const gaps = A.presence.gaps.length ? A.presence.gaps.map((g) => g.from.toFixed(1) + '–' + g.to.toFixed(1) + 's').join(', ') : 'none';
   const items = [
@@ -686,21 +689,23 @@ function renderModels() {
   const box = document.getElementById('models');
   if (!box) return;
   box.innerHTML = '';
-  const ofRecipe = (p) => p.recipeId === state.recipe;
+  const ofRecipe = (p) => p.ghostyle ? (!DATA.catalog || state.recipe === 'existing-ghostyles') : p.recipeId === state.recipe;
   const trials = new Map(visibleTrials().map((t) => [t.seed, t]));
   const others = DATA.models.filter((m) => m.engine !== 'face-api');
   const seeds = new Set(others.flatMap((m) => m.patterns.filter(ofRecipe).map((p) => p.seed)));
   // face-api has its trials in another list. When the other models have a part of its patterns, the table has the same part.
   const own = DATA.models.find((m) => m.engine === 'face-api');
   const faceApi = { engine: 'face-api', name: 'face-api', threshold: TH, thresholdFrom: 'the match threshold of the tools', clean: { imprints: A.imprints.length, found: A.imprints.length },
+    ...(state.recipe === 'existing-ghostyles' && own),
     patterns: [...trials.values()].filter((t) => !seeds.size || seeds.has(t.seed)).concat(own ? own.patterns.filter((p) => p.ghostyle) : []) };
-  const measured = (m) => m.patterns.some((p) => p.ghostyle || ofRecipe(p));
+  const measured = (m) => m.patterns.some(ofRecipe);
   for (const model of [faceApi, ...others].sort((x, y) => measured(y) - measured(x))) {
-    const patterns = model.patterns.filter((p) => p.ghostyle || ofRecipe(p))
+    const patterns = model.patterns.filter(ofRecipe)
       .map((p) => ({ ...p, recognised: p.scores.imprints - Math.round(p.scores.escapeRate * p.scores.imprints), found: p.scores.imprints - p.scores.lost }))
       .sort((a, b) => (a.recognised / a.scores.imprints - b.recognised / b.scores.imprints) || (a.found - b.found) || sorters.worstCase(a, b));
     const isSelected = (p) => !p.ghostyle && p.seed === state.seed;
-    const shown = patterns.filter((p, i) => i < MODEL_ROWS || isSelected(p));
+    if (state.recipe === 'existing-ghostyles' && !patterns.length) continue;
+    const shown = patterns.filter((p, i) => p.ghostyle || i < MODEL_ROWS || isSelected(p));
     const drawn = patterns.filter((p) => !p.ghostyle);
     const part = document.createElement('div');
     part.dataset.engine = model.engine;
@@ -722,7 +727,7 @@ function renderModels() {
       cell(p.recognised + ' of ' + p.scores.imprints);
       cell(poseStrip(p.rows, model.threshold), 'l');
       const files = document.createElement('span');
-      for (const [label, href] of p.files ? [['images', p.files.sheet], ['.json', p.files.ghostyle]] : []) files.append(Object.assign(document.createElement('a'), { href, textContent: label }), ' ');
+      for (const [label, href] of p.files ? [['images', p.files.sheet], ['.json', p.files.ghostyle]].filter(([, href]) => href) : []) files.append(Object.assign(document.createElement('a'), { href, textContent: label }), ' ');
       cell(files, 'l');
       if (!p.ghostyle) tr.addEventListener('click', (event) => {
         if (event.target.tagName === 'A') return;
@@ -816,7 +821,7 @@ function select(t) { state.selected = t; state.seed = t.seed; renderScatter(); r
 function renderAll() {
   const trials = visibleTrials();
   const ofRecipe = DATA.trials.some((t) => t.recipeId === state.recipe);
-  document.getElementById('noTrials').hidden = ofRecipe;
+  document.getElementById('noTrials').hidden = ofRecipe || state.recipe === 'existing-ghostyles';
   document.querySelectorAll('.screen-report .trials-part').forEach((part) => { part.hidden = !ofRecipe; });
   document.getElementById('counts').textContent = !ofRecipe ? '' : trials.length + ' trials shown · ' + DATA.trials.filter((t) => t.recipeId === state.recipe).length + ' for this recipe · ' + DATA.trials.length + ' in total';
   if (!state.selected || !trials.includes(state.selected)) state.selected = trials.slice().sort(sorters.escapeRate)[0] || null;
@@ -825,6 +830,7 @@ function renderAll() {
   renderSummary(); renderScatter(); renderBoard(); renderDetail(); renderMatrix(); renderFeatures(); renderCompare(); renderModels();
 }
 const recipes = [...new Set([...DATA.trials, ...DATA.models.flatMap((m) => m.patterns.filter((p) => p.recipeId))].map((t) => t.recipeId))];
+if (DATA.models.some((m) => m.patterns.some((p) => p.ghostyle)) && (DATA.catalog || !recipes.length)) recipes.push('existing-ghostyles');
 const recipeSel = document.getElementById('recipe');
 recipeSel.innerHTML = recipes.map((r) => '<option>' + r + '</option>').join('');
 state.recipe = recipes[0] || null;

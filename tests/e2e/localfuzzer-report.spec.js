@@ -168,3 +168,30 @@ test('a report without measurements of other models has no section for them', as
   await page.setContent(buildReportHtml(reportFixture()));
   await expect(page.locator('#models')).toHaveCount(0);
 });
+
+test('a report with only existing Ghostyles shows every result and file for face-api', async ({ page }) => {
+  const data = reportFixture();
+  data.catalog = true;
+  data.runs = [];
+  data.trials = [];
+  const names = Object.fromEntries(Array.from({ length: 25 }, (_, i) => [`ghostyle-${i}`, [['ok', 0.2], ['ok', 0.8]]]));
+  const model = otherModel('face-api', 0.6, names);
+  model.patterns.forEach((pattern) => { pattern.files = { ghostyle: `https://ghostmaxxing.vecna.eu/ghostyles/${pattern.ghostyle}.json` }; });
+  data.models = [model];
+  await page.setContent(buildReportHtml(data));
+  const rows = page.locator('#models [data-engine="face-api"] tbody tr');
+  await expect(rows).toHaveCount(25);
+  await expect(rows.first().getByRole('link', { name: '.json' })).toHaveAttribute('href', /^https:\/\/ghostmaxxing\.vecna\.eu\/ghostyles\/ghostyle-\d+\.json$/);
+  await page.evaluate(() => window.dispatchEvent(new Event('beforeprint')));
+  await expect(page.locator('#printReport tbody tr').filter({ hasText: 'ghostyle-' })).toHaveCount(25);
+});
+
+test('a mixed report prints the shared catalog once', async ({ page }) => {
+  const data = reportFixture();
+  data.catalog = true;
+  data.models = [otherModel('face-api', 0.6, { tiger: [['ok', 0.2], ['ok', 0.8]] })];
+  await page.setContent(buildReportHtml(data));
+  await page.evaluate(() => window.dispatchEvent(new Event('beforeprint')));
+  await expect(page.locator('#printReport .print-recipe')).toHaveCount(3);
+  await expect(page.locator('#printReport tbody tr').filter({ hasText: 'tiger' })).toHaveCount(1);
+});

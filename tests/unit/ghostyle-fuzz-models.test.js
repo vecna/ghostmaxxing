@@ -36,6 +36,88 @@ describe('the Ghostyles of a measurement', () => {
       expect(ids([])).toEqual([]);
       expect(() => ids(['not-there'])).toThrow(/not-there/);
    });
+
+   it('snapshots both remote lists, deduplicates, caps and reuses the snapshot', async () => {
+      const dir = mkdtempSync(path.join(os.tmpdir(), 'catalog-'));
+      try {
+         const local = ghostyleList.resolveGhostyles(['all']);
+         const base = JSON.parse(readFileSync(local[0].file, 'utf8'));
+         const calls = [];
+         const request = async (url) => {
+            calls.push(String(url));
+            const u = new URL(url);
+            if (u.pathname === '/ghostyles.json') return Response.json(local.map(({ id, file }) => ({ id, url: file })));
+            if (u.pathname === '/api/ghostyles') return Response.json({ items: [
+               { id: local[0].id, url: `/files/${local[0].id}.json` },
+               { id: 'remote-one', url: '/files/remote-one.json' },
+               { id: 'remote-two', url: '/files/remote-two.json' },
+            ], next_cursor: null });
+            return Response.json({ ...base, id: u.pathname.split('/').pop().replace('.json', '') });
+         };
+         const ids = await ghostyleList.snapshotGhostyles(dir, local.length + 1, { origin: 'https://example.test', request });
+         expect(ids).toEqual([...local.map((x) => x.id), 'remote-one']);
+         expect(JSON.parse(readFileSync(path.join(dir, 'remote-one.json'), 'utf8')).id).toBe('remote-one');
+         expect(calls).toHaveLength(local.length + 3);
+         expect(calls.every((url) => url.startsWith('https://example.test/'))).toBe(true);
+         expect(await ghostyleList.snapshotGhostyles(dir, 1, { request: () => { throw new Error('unexpected network'); } })).toEqual(ids);
+      } finally {
+         rmSync(dir, { recursive: true, force: true });
+      }
+   });
+
+   it('does not finish a snapshot when the remote list fails', async () => {
+      const dir = mkdtempSync(path.join(os.tmpdir(), 'catalog-'));
+      try {
+         await expect(ghostyleList.snapshotGhostyles(dir, 100, { origin: 'https://example.test', request: async () => new Response('', { status: 503 }) })).rejects.toThrow(/503/);
+         expect(() => readFileSync(path.join(dir, '_manifest.json'))).toThrow();
+      } finally {
+         rmSync(dir, { recursive: true, force: true });
+      }
+   });
+
+   it('reads all pages and rejects a Ghostyle URL outside the server', async () => {
+      const dir = mkdtempSync(path.join(os.tmpdir(), 'catalog-pages-'));
+      const badDir = mkdtempSync(path.join(os.tmpdir(), 'catalog-bad-'));
+      try {
+         const local = ghostyleList.resolveGhostyles(['all']);
+         const base = JSON.parse(readFileSync(local[0].file, 'utf8'));
+         const seen = [];
+         const request = async (value) => {
+            const url = new URL(value);
+            seen.push(url.href);
+            if (url.pathname === '/ghostyles.json') return Response.json([]);
+            if (url.pathname === '/api/ghostyles') {
+               return Response.json(url.searchParams.has('cursor')
+                  ? { items: [{ id: 'remote-two', url: '/remote-two.json' }], next_cursor: null }
+                  : { items: [{ id: 'catalog', url: '/catalog.json' }], next_cursor: 'next' });
+            }
+            return Response.json({ ...base, id: url.pathname.slice(1, -5) });
+         };
+         const ids = await ghostyleList.snapshotGhostyles(dir, 100, { origin: 'https://example.test', request });
+         expect(ids.slice(-2)).toEqual(['catalog', 'remote-two']);
+         expect(seen.filter((url) => url.includes('/api/ghostyles'))).toHaveLength(2);
+         expect(JSON.parse(readFileSync(path.join(dir, 'catalog.json'), 'utf8')).id).toBe('catalog');
+         await expect(ghostyleList.snapshotGhostyles(badDir, 100, {
+            origin: 'https://example.test',
+            request: async () => Response.json([{ id: 'remote-one', url: 'https://other.test/x.json' }]),
+         })).rejects.toThrow(/unallowed URL/);
+      } finally {
+         rmSync(dir, { recursive: true, force: true });
+         rmSync(badDir, { recursive: true, force: true });
+      }
+   });
+
+   it('loads the snapshot helper in Node without browser module transforms', () => {
+      const dir = mkdtempSync(path.join(os.tmpdir(), 'catalog-node-'));
+      try {
+         const script = "require('./scripts-dev/ghostyle-list.cjs').snapshotGhostyles(process.argv[1], 1, {request: async url => url.endsWith('/ghostyles.json') ? Response.json(require('./ghostyles.json')) : Response.json(require('.' + new URL(url).pathname))}).then(x => console.log(x.length)).catch(e => { console.error(e); process.exitCode = 1; })";
+         const result = spawnSync(process.execPath, ['-e', script, dir], { encoding: 'utf8' });
+         expect(result.status, result.stderr).toBe(0);
+         expect(result.stdout.trim()).toBe('1');
+      } finally {
+         rmSync(dir, { recursive: true, force: true });
+      }
+   });
 });
 
 describe('ghostyle-fuzz.cjs models and report', () => {

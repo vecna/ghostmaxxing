@@ -95,8 +95,28 @@ describe('localfuzzer core: the table of recipes and models', () => {
          const { name, ...recipe } = normaliseRecipe({ ...recipes[c.recipe], ...(c.color && { color: parseCssColour(c.color) && c.color }), ...(c.noOverlap && { overlap: false }), ...(c.zones && { zones: c.zones }) });
          return JSON.stringify({ ...recipe, color: recipe.color && parseCssColour(recipe.color), zones: [...(recipe.zones || [])].sort() });
       };
-      const offered = new Set(lf.TABLE_CELLS.map(drawn));
+      const offered = new Set(lf.TABLE_CELLS.filter((c) => c.recipe !== lf.CATALOG_RECIPE).map(drawn));
       for (const recipe of Object.keys(recipes)) expect(offered.has(drawn({ recipe })), recipe).toBe(true);
+   });
+
+   it('offers the existing Ghostyles with its own limit and runs each selected model on the same snapshot', () => {
+      const row = lf.tablePlan(lf.presetPlan('quick')).cells.find((c) => c.recipe === lf.CATALOG_RECIPE);
+      expect(row).toMatchObject({ trials: 100, models: [] });
+      row.models = ['face-api', 'yunet-sface'];
+      const minimal = lf.normalisePlan({ cells: [{ recipe: lf.CATALOG_RECIPE }] }, ctx);
+      expect(minimal.errors).toEqual([]);
+      expect(minimal.plan.cells[0].trials).toBe(100);
+      row.trials = 12;
+      const { plan, errors } = lf.normalisePlan({ cells: [row] }, ctx);
+      expect(errors).toEqual([]);
+      const paths = { video: '/v', atlasDir: '/a', summaryJson: '/s', recipePath: () => '/r' };
+      const steps = lf.buildSteps(plan, paths).filter((s) => s.kind === 'catalog');
+      expect(steps.map((s) => s.args)).toEqual([
+         ['models', '--atlas', '/a/pose-atlas.json', '--engine', 'face-api', '--top', '0', '--catalog', '/a/catalog', '--catalog-limit', '12'],
+         ['models', '--atlas', '/a/pose-atlas.json', '--engine', 'yunet-sface', '--top', '0', '--catalog', '/a/catalog', '--catalog-limit', '12'],
+      ]);
+      expect(lf.parseLogLine('[   2.0s] face-api catalog 2/9: face found in 8 of 9 poses, recognised in 7  (1.2 s)'))
+         .toMatchObject({ type: 'trial', model: 'face-api', done: 2, total: 9, evaluated: 9 });
    });
 
    it('gives the time of each square, and the sum of the selected ones is the estimate of the job', () => {
