@@ -257,6 +257,20 @@ function toggleModel(id) {
    paintMatrix(); markCustom();
 }
 
+function removeRecipe(index) {
+   const [removed] = state.plan.cells.splice(index, 1);
+   if (state.info.tableCells.includes(removed.name)) {
+      (state.plan.removedRows ??= []).push(removed.name);
+   }
+   if (state.openRow === index) state.openRow = null;
+   else if (state.openRow > index) state.openRow--;
+   state.timing = null;
+   renderMatrix();
+   markCustom();
+   const buttons = $('matrix').querySelectorAll('button.danger');
+   (buttons[index] || buttons[index - 1] || $('addCell')).focus({ preventScroll: true });
+}
+
 function renderMatrix() {
    const plan = state.plan;
    const list = models();
@@ -269,10 +283,11 @@ function renderMatrix() {
          h('th', { scope: 'row' }, h('div', { class: 'recipe' },
             h('div', { class: 'what' }, h('b', {}, c.name), h('span', { class: 'muted small' }, recipeText(c))),
             h('input', { type: 'number', min: 1, step: 1, value: c.trials, 'aria-label': catalog ? 'Maximum Ghostyles' : `Random patterns of ${c.name}`, title: catalog ? 'Maximum Ghostyles to measure with each selected model' : 'How many random patterns of this recipe each selected model measures (--trials)', oninput: (e) => { c.trials = e.target.value === '' ? null : Number(e.target.value); markCustom(); } }),
-            catalog ? null : h('button', { type: 'button', class: 'ghost', 'aria-expanded': String(open), 'aria-label': `Options of ${c.name}`, title: 'Options', onclick: () => { state.openRow = open ? null : i; renderMatrix(); } }, open ? '▾' : '▸'))),
+            catalog ? null : h('button', { type: 'button', class: 'ghost', 'aria-expanded': String(open), 'aria-label': `Options of ${c.name}`, title: 'Options', onclick: () => { state.openRow = open ? null : i; renderMatrix(); } }, open ? '▾' : '▸'),
+            h('button', { type: 'button', class: 'ghost danger', 'aria-label': `Remove recipe ${c.name}`, title: 'Remove recipe from this plan', onclick: () => removeRecipe(i) }, '🗑︎'))),
          ...squares.map((square) => h('td', {}, square)));
       state.squares.push({ row, squares });
-      return open ? [row, h('tr', { class: 'options' }, h('td', { colspan: list.length + 1 }, renderOptions(c, i)))] : [row];
+      return open ? [row, h('tr', { class: 'options' }, h('td', { colspan: list.length + 1 }, renderOptions(c)))] : [row];
    });
    state.totals = list.map(() => h('td', { class: 'mono' }));
    $('matrix').replaceChildren(
@@ -314,7 +329,7 @@ function paintMatrix() {
    list.forEach((m, k) => {
       const on = plan.cells.filter((c) => c.models.includes(m.id)).length;
       const button = $('matrix').querySelector(`thead [data-model="${m.id}"] .model`);
-      if (button) button.setAttribute('aria-pressed', on === plan.cells.length ? 'true' : on ? 'mixed' : 'false');
+      if (button) button.setAttribute('aria-pressed', on && on === plan.cells.length ? 'true' : on ? 'mixed' : 'false');
       state.totals[k].textContent = !on ? '—' : timing ? duration(sumOf(timing.typical, m.id)) : '…';
    });
    paintEstimate(timing);
@@ -349,8 +364,7 @@ function setModels(list) {
 }
 
 /** The other options of a row, under it. */
-function renderOptions(c, i) {
-   const plan = state.plan;
+function renderOptions(c) {
    const isCustom = typeof c.recipe === 'object' && c.recipe !== null;
    const added = !(state.info.tableCells || []).includes(c.name);
    const again = () => { renderMatrix(); markCustom(); };
@@ -378,8 +392,7 @@ function renderOptions(c, i) {
    return h('div', { class: 'cell' },
       h('div', { class: 'head' },
          added ? h('input', { type: 'text', value: c.name, 'aria-label': 'name of the row', onchange: (e) => { c.name = e.target.value; again(); } }) : null,
-         recipeSelect,
-         added ? h('button', { type: 'button', class: 'ghost danger', onclick: () => { plan.cells.splice(i, 1); state.openRow = null; again(); } }, 'Remove the row') : null),
+         recipeSelect),
       isCustom ? h('textarea', {
          spellcheck: 'false', 'aria-label': 'custom recipe JSON',
          oninput: (e) => { try { c.recipe = JSON.parse(e.target.value); e.target.style.borderColor = ''; markCustom(); } catch { e.target.style.borderColor = 'var(--gm-tool-red)'; } },
@@ -400,7 +413,9 @@ function setupSettings() {
    $('addCell').addEventListener('click', () => {
       const [first] = state.plan.cells;
       const chosen = chosenModels();
-      state.plan.cells.push({ ...copy(state.info.cellDefaults), name: `my-recipe-${state.plan.cells.length + 1}`, models: chosen, ...(first && { seed: first.seed, trials: first.trials, prune: first.prune }) });
+      let number = state.plan.cells.length + 1;
+      while (state.plan.cells.some((row) => row.name === `my-recipe-${number}`)) number++;
+      state.plan.cells.push({ ...copy(state.info.cellDefaults), name: `my-recipe-${number}`, models: chosen, ...(first && { seed: first.seed, trials: first.trials, prune: first.prune }) });
       state.openRow = state.plan.cells.length - 1;
       renderMatrix(); markCustom();
    });

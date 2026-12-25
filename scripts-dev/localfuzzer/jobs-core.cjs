@@ -145,7 +145,8 @@ function runnablePlan(plan) {
 function tablePlan(plan) {
    const rows = clone(plan.cells).map((c) => ({ ...c, models: modelsOf(c) }));
    const { trials, prune } = { ...CELL_DEFAULTS, ...rows[0] };
-   const known = TABLE_CELLS.map((c) => rows.find((row) => row.name === c.name) ?? { ...clone(c), ...(c.recipe === CATALOG_RECIPE ? {} : { trials, prune }), models: [] });
+   const known = TABLE_CELLS.filter((c) => !plan.removedRows?.includes(c.name))
+      .map((c) => rows.find((row) => row.name === c.name) ?? { ...clone(c), ...(c.recipe === CATALOG_RECIPE ? {} : { trials, prune }), models: [] });
    return { ...clone(plan), cells: [...known, ...rows.filter((row) => !known.includes(row))] };
 }
 
@@ -242,6 +243,9 @@ function normalisePlan(raw, ctx) {
       };
    });
    const plan = { preset: PRESETS[raw.preset] ? raw.preset : 'custom', gpu: Boolean(raw.gpu), atlas, cells };
+   if (Array.isArray(raw.removedRows)) {
+      plan.removedRows = TABLE_CELLS.map((row) => row.name).filter((name) => raw.removedRows.includes(name) && !names.has(name));
+   }
    return { plan: errors.length ? null : plan, errors };
 }
 

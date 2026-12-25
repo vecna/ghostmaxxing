@@ -105,6 +105,29 @@ test('a job gets the selected squares only, and an empty table cannot start', as
    expect(plan.cells.filter((c) => c.models.length)).toMatchObject([{ name: 'circles-two', trials: 7, models: ['yunet-sface'] }]);
 });
 
+test('removing a recipe drops all its models and keeps the next options on the right row', async ({ page }) => {
+   const calls = await mockServer(page);
+   await page.goto(pagePath);
+   const rows = page.locator('#matrix tr[data-recipe]');
+   const first = await rows.first().getAttribute('data-recipe');
+   const second = await rows.nth(1).getAttribute('data-recipe');
+   await page.getByLabel(`Options of ${second}`, { exact: true }).click();
+   await page.getByLabel(`Remove recipe ${first}`, { exact: true }).click();
+   await expect(page.getByLabel(`Options of ${second}`, { exact: true })).toHaveAttribute('aria-expanded', 'true');
+   await page.getByLabel('Remove recipe existing-ghostyles').click();
+   await page.locator('#addCell').click();
+   await rows.last().getByRole('button', { name: /Remove recipe/ }).click();
+   await expect(page.locator('#matrix .options')).toHaveCount(0);
+   await page.locator('#file').setInputFiles({ name: 'v.mp4', mimeType: 'video/mp4', buffer: Buffer.from('video') });
+   await page.locator('#start').click();
+   await expect(page.locator('#planErrors')).toContainText('the test stops here');
+   const { plan } = lf.normalisePlan(calls.jobs[0].plan, { recipes, parseColour: parseCssColour, normaliseRecipe });
+   for (const name of [first, 'existing-ghostyles']) {
+      expect(plan.cells.some((row) => row.name === name)).toBe(false);
+      expect(lf.tablePlan(lf.runnablePlan(plan)).cells.some((row) => row.name === name)).toBe(false);
+   }
+});
+
 test('existing Ghostyles have a maximum, no other options, and can be selected for each model', async ({ page }) => {
    const calls = await mockServer(page);
    await page.goto(pagePath);
