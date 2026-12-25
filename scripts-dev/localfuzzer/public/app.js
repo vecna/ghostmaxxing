@@ -662,7 +662,7 @@ function receiptRows(jobId) {
 
 function updateFeedbackButton() {
    const button = $('feedbackSend');
-   if (button) button.disabled = state.feedbackBusy || !state.shareOptions.consent || !(state.shareOptions.aggregates || state.shareOptions.ghostyles);
+   if (button) button.disabled = state.feedbackBusy || !state.shareOptions.consent || !state.shareOptions.aggregates;
 }
 
 function feedbackPanel(job) {
@@ -676,7 +676,7 @@ function feedbackPanel(job) {
       h('label', { class: 'check consent' }, h('input', { type: 'checkbox', id: 'feedbackConsent', checked: state.shareOptions.consent, onchange: (e) => { state.shareOptions.consent = e.target.checked; updateFeedbackButton(); } }), ' I agree to publish this package in the Public Research beta. Will be visible by its public ID.'),
       h('div', { class: 'row' },
          h('button', { type: 'button', onclick: () => downloadFeedback(job) }, 'Download package to inspect'),
-         h('button', { type: 'button', class: 'primary', id: 'feedbackSend', disabled: state.feedbackBusy || !state.shareOptions.consent || !(state.shareOptions.aggregates || state.shareOptions.ghostyles), onclick: () => sendFeedback(job) }, 'Publish results'),
+         h('button', { type: 'button', class: 'primary', id: 'feedbackSend', disabled: state.feedbackBusy || !state.shareOptions.consent || !state.shareOptions.aggregates, onclick: () => sendFeedback(job) }, 'Publish results'),
          h('a', { href: researchUrl.href, target: '_blank', rel: 'noopener' }, 'Browse Public Research')),
       h('p', { class: 'muted small feedback-status', id: 'feedbackStatus', 'aria-live': 'polite' }),
       h('div', { id: 'feedbackReceipts' }, ...receiptRows(job.id)));

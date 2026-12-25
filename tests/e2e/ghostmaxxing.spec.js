@@ -353,10 +353,18 @@ test.describe('Ghostmaxxing tool', () => {
       await expect(page.locator('#gx-info-facts')).toContainText(uiText('gx_info_parent') + 'cheek-and-brow');
       await expect(page.locator('#gx-info-facts')).toContainText(uiText('gx_info_measured_showroom', { rate: 100, threshold: '0.60' }));
       await page.keyboard.press('Escape');
+   });
 
-      // On the band alone the model never sees red: less paint has nothing to keep, colours find nothing better.
-      await page.locator('#gx-next').click();
+   test('keeps the deck when customization cannot improve the Ghostyle', async ({ page }) => {
+      await page.addInitScript(() => localStorage.setItem('ghostmaxxing-swipe-coach-seen', 'true'));
+      await mockCatalog(page);
+      await mockApi(page);
+      await page.goto('/ghostyle-showroom.html?ghostyle=brow-only');
+      await redCheekModel(page);
+      await page.locator('#gx-start').click();
+      await expect.poll(async () => (await state(page)).phase, { timeout: 20000 }).toBe('deck');
       await expect.poll(async () => (await state(page)).ghostyle).toBe('brow-only');
+      const { deckSize } = await state(page);
       await expect(page.locator('#gx-publish')).toBeDisabled();
       await page.locator('#gx-open-mine').click();
       await page.locator('#gx-tests').fill('10');
@@ -365,7 +373,7 @@ test.describe('Ghostmaxxing tool', () => {
       await page.getByRole('radio', { name: /Colours/ }).check();
       await page.locator('#gx-mine-start').click();
       await expect(page.locator('#gx-mine-unavailable')).toHaveText(uiText('gx_mine_none', { tests: 10 }), { timeout: 30000 });
-      expect((await state(page)).deckSize).toBe(3);
+      expect((await state(page)).deckSize).toBe(deckSize);
    });
 
    test('unlocks the local colour search when an automatic measurement finishes without the API', async ({ page }) => {
@@ -601,6 +609,7 @@ test('opens a Showroom share link on a small screen', async ({ page }) => {
    await page.goto(`/ghostyle-showroom.html?ghostyle=${bundled[1]}`);
    await expect(page).toHaveURL(new RegExp(`ghostyle-showroom\\.html\\?ghostyle=${bundled[1]}$`));
    await expect(page.getByRole('heading', { name: 'Ghostyle Showroom' })).toBeVisible();
+   await page.evaluate(() => document.fonts.ready);
    const target = await page.locator('.gx-target').boundingBox();
    const text = await page.locator('.gx-invite__text').boundingBox();
    expect(target.y + target.height).toBeLessThanOrEqual(text.y);

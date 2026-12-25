@@ -13,7 +13,7 @@ body.projector-page { overflow: auto; }
 }
 .projector-steps { display: grid; gap: 10px; }
 .projector-card {
-  display: grid; gap: 7px; min-width: 0;
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 7px; min-width: 0;
   padding: clamp(8px, 1.4vw, 14px);
   border: 1px solid var(--gm-tool-line); border-radius: 6px;
   background: var(--gm-tool-panel);

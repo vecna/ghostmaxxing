@@ -43,7 +43,8 @@ test('the Ghostyle Fuzzer keeps a public receipt and checks recorded research af
    const job = {
       id: jobId, label: 'Fixture run', status: 'done', preset: 'quick', hasReport: true, atlasDirName: 'atlas', video: { original: 'local.mp4' },
       steps: [], commands: [], summary: {
-         generatedAt: receivedAt, threshold: 0.6, recipes: [], materialised: [],
+         generatedAt: receivedAt, threshold: 0.6, materialised: [],
+         recipes: [{ recipeId: 'deadbeef-g2', trials: 8, complete: 7, escape: 0.3, lostRate: 0.2, descriptorEscape: 0.1, descriptorEscapeDetected: 0.125, coverage: 0.1 }],
          atlas: { imprints: 12, yaw: [-30, 30], pitch: [-10, 10], pxPerCm: 1, sharpnessMedian: 2, cleanScoreMean: 0.9, noiseFloor: { median: 0.1, p90: 0.2 } },
       },
    };
@@ -68,12 +69,12 @@ test('the Ghostyle Fuzzer keeps a public receipt and checks recorded research af
    const archive = page.waitForEvent('download');
    await page.getByLabel('Download results').selectOption('ghostyles');
    expect((await archive).suggestedFilename()).toBe('ghostyles.zip');
-   const publish = page.getByRole('button', { name: 'Publish results' });
+   const publish = page.locator('#feedbackSend');
    await expect(publish).toBeDisabled();
    await page.getByLabel(/I agree to publish/).check();
    await expect(publish).toBeDisabled();
    await page.getByLabel(/Scores, seeds and colours/).check();
-   await expect(publish).toBeEnabled();
+   await expect(publish).toBeDisabled();
    await page.getByLabel(/Scores, seeds and colours/).uncheck();
    await expect(publish).toBeDisabled();
    await page.getByLabel('Trial counts and aggregate scores (required)').check();
@@ -82,7 +83,7 @@ test('the Ghostyle Fuzzer keeps a public receipt and checks recorded research af
    await expect(publish).toBeDisabled();
    await page.getByLabel(/I agree to publish/).check();
    const download = page.waitForEvent('download');
-   await page.getByRole('button', { name: 'Publish results' }).click();
+   await publish.click();
    expect((await download).suggestedFilename()).toBe(`ghostmaxxing-research-${id}.json`);
    await expect(page.getByRole('link', { name: `View submission ${id}` })).toHaveAttribute('href', `http://localhost:8080/research-submission.html?id=${id}`);
    await page.reload();

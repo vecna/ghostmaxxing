@@ -54,7 +54,7 @@ const FUZZ_CLI = path.join(ROOT, 'scripts-dev', 'ghostyle-fuzz.cjs');
 const RECIPES_DIR = path.join(ROOT, 'scripts-dev', 'ghostyle-fuzz', 'recipes');
 const PUBLIC_DIR = path.join(__dirname, 'public');
 /** The files of the site that the page uses, at the same paths as on the site. Fonts, tokens, bar and mark: nothing more. */
-const SHARED_FILES = /^\/(?:styles\/(?:tokens|tool-bar)\.css|styles\/vendor\/(?:[a-z-]+\.css|fonts\/[a-z0-9-]+\.woff2)|images\/logo\/mark-small-ondark\.svg)$/;
+const SHARED_FILES = /^\/(?:styles\/(?:tokens|tool-bar)\.css|styles\/vendor\/(?:[a-z-]+\.css|fonts\/[a-z0-9-]+\.woff2)|images\/logo\/mark-small-(?:ondark|onlight)\.svg)$/;
 const PORT = Number(process.env.LOCALFUZZER_PORT || 11111);
 const HOST = process.env.LOCALFUZZER_HOST || '127.0.0.1';
 const DATA = path.resolve(process.env.LOCALFUZZER_DATA || path.join(ROOT, 'scratch', 'localfuzzer'));

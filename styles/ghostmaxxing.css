@@ -89,10 +89,6 @@
   grid-area: 1 / 1; align-self: start; margin: .6rem 0 0;
   font: 700 1.4rem/1.1 var(--serif);
 }
-@media (max-height: 700px) {
-  .gx-target { align-self: start; margin-top: 2.5rem; width: min(50vw, 20vh); }
-  .gx-invite__purpose { font-size: 1.05rem; }
-}
 .gx-invite__text {
   grid-area: 1 / 1; align-self: end; display: grid; gap: 6px; justify-items: center;
   width: min(100% - 24px, 30rem); margin-bottom: 14px; padding: 12px;
@@ -105,6 +101,13 @@
 .gx-invite__hint { min-height: 1.3em; color: var(--gm-tool-muted); font-weight: 400; }
 .gx-invite__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
 .gx:not([data-phase="invite"]) #gx-start { display: none; }
+@media (max-height: 700px) {
+  .gx-invite { grid-template-rows: auto minmax(0, 1fr) auto; gap: 6px; overflow-y: auto; }
+  .gx-target { grid-area: 2 / 1; width: auto; height: min(100%, 50vw, 20vh); }
+  .gx-invite__text { grid-area: 3 / 1; }
+  .gx-invite__purpose { font-size: 1.05rem; }
+}
+
 
 .gx-coach {
   position: absolute; inset: auto 12px 12px; margin-inline: auto; max-width: 24rem;
