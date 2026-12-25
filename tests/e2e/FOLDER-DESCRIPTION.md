@@ -14,7 +14,7 @@ camera baseline test opens the Makeup Lab to verify the shared ID and preview.
 
 `ghostyle-player.spec.js` exercises the Ghostyle Editor with mocked models: the JSON text, the colour buttons, the brush, the eraser, the numbers of the 3D points, the zoom and the held picture, the upload of a Ghostyle and of a clip, the part of the picture and the result that a clip has, and the reading with the makeup guide. `helpers/reading-models.js` has the models with controlled distances that this test and `ghostmaxxing.spec.js` use.
 
-`ghostyle-transfer.spec.js` exercises Ghostyle Transfer with the bundled models: local photo loading, the four views, the colour buttons, the JSON export, the makeup of a synthetic face, the face position of the clean photo when the painted photo has no detection, and shared Lab face references.
+`ghostyle-transfer.spec.js` exercises Ghostyle Transfer with the bundled models: local photo loading, the four views, the colour buttons, the JSON export, the upload for a review, the makeup of a synthetic face, the face position of the clean photo when the painted photo has no detection, and the shared saved faces.
 
 `docs-guides.spec.js` builds the functional documentation and checks the two tool groups, the picture beside each tool, guide links and mobile path to Ghostyle Showroom.
 

@@ -1,7 +1,8 @@
 /**
  * @module ghostyle-player/submit
  * @description
- * The dialog that sends a Ghostyle for a review. It shows what the server
+ * The dialog that sends a Ghostyle for a review, in the Editor and in Ghostyle
+ * Transfer. It shows what the server
  * gets before the person sends it: the pattern without a face, the id, the
  * origin and the size of the file. The file has no picture and no face data.
  *

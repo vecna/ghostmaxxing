@@ -73,7 +73,7 @@ The interface strings for English, Italian and Portuguese are in `lab-js/i18n.js
 - The camera image, the face detection and the face comparison stay in the browser.
 - The models and the libraries are in `lab-js/vendor/`. The tools do not load them from a CDN.
 - Saved faces and upload receipts are in the browser `localStorage`. The start images of the faces and the captures of the Makeup Inspector are in IndexedDB. The faces, their images and the captures are deleted after 24 hours, unless the person changes it in [Saved Faces](https://ghostmaxxing.vecna.eu/saved-faces.html).
-- The Makeup Lab and the Ghostyle Editor can upload a clip to the server after consent. Ghostyle Showroom and the Ghostyle Editor can send a Ghostyle file, which has no picture. The Ghostyle Fuzzer can publish a summary or send selected face pictures for research after separate consent.
+- The Makeup Lab and the Ghostyle Editor can upload a clip to the server after consent. Ghostyle Showroom, the Ghostyle Editor and Ghostyle Transfer can send a Ghostyle file, which has no picture. The Ghostyle Fuzzer can publish a summary or send selected face pictures for research after separate consent.
 
 [Data protection](https://ghostmaxxing.vecna.eu/data-protection.html) lists what the server receives.
 

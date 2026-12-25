@@ -699,6 +699,7 @@ body {
 .home-faq summary { cursor: pointer; font-weight: 700; padding-block: 1rem; }
 .home-faq summary img { width: 2.25rem; height: auto; vertical-align: middle; margin-right: .8rem; }
 .home-faq details p { margin-top: 0; }
+.home-faq details p:last-child { margin-bottom: 1rem; }
 .story__meter-verdict { white-space: normal; }
 @media (max-width: 54rem) {
     .home-intro { grid-template-columns: 1fr; }

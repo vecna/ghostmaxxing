@@ -52,7 +52,7 @@
             <p id="clean-message" role="status"></p>
             <div class="transfer-reference">
               <p id="clean-match"></p>
-              <button id="save-transfer-face" type="button" disabled data-i18n="transfer_save">Save clean face to Lab</button>
+              <button id="save-transfer-face" type="button" disabled data-i18n="transfer_save">Add to Saved Faces</button>
             </div>
             <p id="transfer-save-status" role="status"></p>
           </div>
@@ -103,9 +103,25 @@
         <input id="transfer-sensitivity" type="range" min="0" max="100" value="60" disabled>
         <output id="transfer-sensitivity-value" for="transfer-sensitivity" aria-hidden="true">60</output>
         <button id="download-transfer" type="button" disabled data-i18n="transfer_download">Download Ghostyle .json</button>
+        <button id="upload-transfer" class="player-primary" type="button" disabled data-i18n="player_upload">Upload new Ghostyle</button>
       </div>
     </footer>
   </main>
+
+  <dialog id="ghostyle-upload" class="workshop-panel" aria-labelledby="ghostyle-upload-heading">
+    <button class="screen__close" type="button" data-close-panel aria-label="Close" data-i18n-aria-label="close_button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    <h1 id="ghostyle-upload-heading" data-i18n="player_upload">Upload new Ghostyle</h1>
+    <div class="ghostyle-upload">
+      <canvas id="ghostyle-upload-preview" width="360" height="360" aria-hidden="true"></canvas>
+      <div>
+        <dl id="ghostyle-upload-facts" class="ghostyle-upload__facts"></dl>
+        <p data-i18n="player_upload_content">The server gets this Ghostyle file only: no picture and no data of your face.</p>
+        <p data-i18n="player_upload_review">A person examines it. If it is accepted, everyone can use it in Ghostyle Showroom, and @ghostyles@ghostmaxxing.vecna.eu announces it on the Fediverse. You cannot delete it from here after you send it.</p>
+      </div>
+    </div>
+    <p id="ghostyle-upload-status" class="upload-status" role="status"></p>
+    <button id="ghostyle-upload-send" class="player-primary" type="button" data-i18n="player_upload_send">Send for a review</button>
+  </dialog>
   <script type="module" src="/lab-js/ghostyle-transfer/main.js"></script>
   <script type="module" src="/lab-js/saved-faces/link.js"></script>
 </body>
