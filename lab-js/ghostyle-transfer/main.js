@@ -1,8 +1,9 @@
 /**
  * @module ghostyle-transfer/main
  * @description Wires the page of Ghostyle Transfer: the two source photos,
- * the preview on a face, the view without a face, the list of colours and
- * the download. The photos stay in the browser.
+ * the preview on a face, the view without a face, the list of colours, the
+ * download and the upload for a review. The photos stay in the browser: the
+ * upload sends the Ghostyle file only.
  */
 import { APP_VERSION } from '../version.mjs';
 import { createFaceArchive, onFaceArchiveChange } from '../face-archive.js';
@@ -10,7 +11,10 @@ import { isFaceDescriptor } from '../face-descriptor.js';
 import { captureThumbnail } from '../face-thumbnails.js';
 import { createUvRenderer } from '../ghostyle3d-uv-renderer.js';
 import { stringifyGhostyle, validateGhostyle } from '../ghostyle-format.mjs';
+import { createGhostyleApi } from '../ghostmaxxing/api.js';
+import { publishGhostyle } from '../ghostmaxxing/publish.js';
 import { downloadGhostyle } from '../ghostyle-player/editor.js';
+import { createSubmitDialog } from '../ghostyle-player/submit.js';
 import { initI18n, t } from '../i18n.js';
 import { createNewFaceButton } from '../saved-faces/new-face.js';
 import { createFaceDetector, loadFaceMesh } from '../workshop/media.js';
@@ -119,6 +123,8 @@ function initTransfer() {
    const sensitivity = byId('transfer-sensitivity');
    const sensitivityValue = byId('transfer-sensitivity-value');
    const download = byId('download-transfer');
+   const upload = byId('upload-transfer');
+   const api = createGhostyleApi();
    const save = byId('save-transfer-face');
    // The "+" in the bar does the same work as this button.
    const newFaceButton = createNewFaceButton(() => void saveReference());
@@ -129,7 +135,10 @@ function initTransfer() {
    let atlas;
    let diff;
    let paint;
+   /** The Ghostyle on the page and its file text. `sent` marks one that waits for a review. */
    let result;
+   /** The result in the upload dialog. */
+   let offered;
    let generation = 0;
    let redraw = 0;
    let saving = false;
@@ -225,7 +234,7 @@ function initTransfer() {
       generation += 1;
       cancelAnimationFrame(redraw);
       result = null;
-      download.disabled = true;
+      download.disabled = upload.disabled = true;
       return generation;
    }
 
@@ -256,7 +265,7 @@ function initTransfer() {
             colours: new Set(polygons.map(polygon => polygon.index)).size,
             count: polygons.length,
          });
-         download.disabled = false;
+         download.disabled = upload.disabled = false;
       } catch (error) {
          result = null;
          renderPreview();
@@ -462,6 +471,25 @@ function initTransfer() {
       }
    }
 
+   const submitDialog = createSubmitDialog(byId('ghostyle-upload'), {
+      getAtlas: () => atlas,
+      logger: console,
+      send: async () => {
+         const sending = offered;
+         const sent = await publishGhostyle(sending.ghostyle, {
+            submit: api.submit,
+            // The file to download has the same id as the one that the server gets.
+            rename: id => {
+               sending.ghostyle = { ...sending.ghostyle, id };
+               sending.text = stringifyGhostyle(sending.ghostyle);
+               return sending.ghostyle;
+            },
+         });
+         sending.sent = true;
+         return sent;
+      },
+   });
+
    for (const [role, { input }] of Object.entries(slots)) {
       input.addEventListener('change', () => replacePhoto(role, input.files[0]));
    }
@@ -491,6 +519,15 @@ function initTransfer() {
    });
    download.addEventListener('click', () => {
       if (result) downloadGhostyle(result.text, result.ghostyle.id);
+   });
+   upload.addEventListener('click', () => {
+      if (!result) return;
+      if (result.sent) {
+         report(status, 'player_upload_again');
+         return;
+      }
+      offered = result;
+      submitDialog.open(result.ghostyle);
    });
    save.addEventListener('click', saveReference);
    onFaceArchiveChange(refreshMatches);

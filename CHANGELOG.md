@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Ghostyle Transfer: **Upload new Ghostyle**, next to the download, sends the
+  Ghostyle for a review, as in the Ghostyle Editor. It sends the file only, not
+  the photos. If the server refuses the id, the file to download gets the new
+  one too.
+- Ghostyle Transfer: **Save clean face to Lab** is now **Add to Saved Faces**,
+  and the messages about the distance say “saved face” in the place of “Lab
+  reference”.
 - Homepage: the FAQ says which face-recognition models the web tools and the
   Ghostyle Fuzzer use. Each name links to a page that describes the model.
 - `/docs/develop/recognition-models.html` has the specifications of the models,

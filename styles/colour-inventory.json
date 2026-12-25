@@ -1900,7 +1900,7 @@
       "name": "Ghostyle Transfer",
       "kind": "tool",
       "totals": {
-        "files": 7,
+        "files": 8,
         "literalColours": 3,
         "gmTokens": 18,
         "otherCustomProperties": 10
@@ -1958,7 +1958,7 @@
       "notDefinedForThisGroup": [],
       "notDefinedInTheRepository": [],
       "keywords": {
-        "currentcolor": 3,
+        "currentcolor": 4,
         "transparent": 15
       },
       "otherFunctions": {
@@ -1974,6 +1974,16 @@
         "color-mix(in srgb, var(--gm-tool-ground) 90%, transparent)": 1
       },
       "files": {
+        "ghostyle-transfer.html": {
+          "alsoIn": [],
+          "literals": {},
+          "defines": {},
+          "uses": {},
+          "keywords": {
+            "currentcolor": 1
+          },
+          "otherFunctions": {}
+        },
         "lab-js/face-thumbnails.js": {
           "alsoIn": [
             "Makeup Lab",

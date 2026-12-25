@@ -5,7 +5,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Ghostmaxxing 1.5.0\n"
-"POT-Creation-Date: 2026-12-24\n"
+"POT-Creation-Date: 2026-12-25\n"
 "Language-Team: NotYetExisting <translators at vecna dot eu>\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 
@@ -250,9 +250,9 @@ msgid "Painted photo"
 msgstr ""
 
 #. key: transfer_save
-#. it: Salva il volto pulito nel Lab
+#. it: Aggiungi a Saved Faces
 #: lab-js/i18n.js
-msgid "Save clean face to Lab"
+msgid "Add to Saved Faces"
 msgstr ""
 
 #. key: transfer_preview
@@ -412,39 +412,39 @@ msgid "Could not generate the Ghostyle."
 msgstr ""
 
 #. key: transfer_reference_empty
-#. it: Nessun riferimento salvato nel Lab.
+#. it: Nessun volto salvato con cui confrontare la foto.
 #: lab-js/i18n.js
-msgid "No Lab references saved."
+msgid "No saved faces to compare with."
 msgstr ""
 
 #. key: transfer_reference_unavailable
-#. it: Descrittore del volto per il Lab non disponibile.
+#. it: Descrittore del volto non disponibile.
 #: lab-js/i18n.js
-msgid "Lab face descriptor unavailable."
+msgid "Face descriptor unavailable."
 msgstr ""
 
 #. key: transfer_reference_matched
-#. it: Corrispondenza Lab #{id} · distanza {distance}
+#. it: Corrispondenza con il volto salvato #{id} · distanza {distance}
 #: lab-js/i18n.js
-msgid "Lab match #{id} · distance {distance}"
+msgid "Match with saved face #{id} · distance {distance}"
 msgstr ""
 
 #. key: transfer_reference_near
-#. it: Vicino al riferimento Lab #{id} · distanza {distance}
+#. it: Vicino al volto salvato #{id} · distanza {distance}
 #: lab-js/i18n.js
-msgid "Near Lab reference #{id} · distance {distance}"
+msgid "Near saved face #{id} · distance {distance}"
 msgstr ""
 
 #. key: transfer_reference_far
-#. it: Riferimento Lab più vicino #{id} · nessuna corrispondenza ({distance})
+#. it: Volto salvato più vicino #{id} · nessuna corrispondenza ({distance})
 #: lab-js/i18n.js
-msgid "Closest Lab reference #{id} · no match ({distance})"
+msgid "Closest saved face #{id} · no match ({distance})"
 msgstr ""
 
 #. key: transfer_reference_absent
-#. it: Descrittore del volto per il Lab non disponibile.
+#. it: Descrittore del volto non disponibile.
 #: lab-js/i18n.js
-msgid "Lab face descriptor unavailable."
+msgid "Face descriptor unavailable."
 msgstr ""
 
 #. key: player_desktop_code

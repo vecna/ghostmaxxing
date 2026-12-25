@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 import { createCanvas, loadImage } from '@napi-rs/canvas';
 import { parseGhostyle } from '../../lab-js/ghostyle-format.mjs';
-import { uiText } from './helpers/ui-text.js';
+import { uiText, uiTextLike } from './helpers/ui-text.js';
 
 const fixtures = 'tests/fixtures/synthetic-faces';
 const cleanPhoto = fixtures + '/figure3-clean.jpeg';
@@ -189,6 +189,54 @@ test('uses the face position of the clean photo when the makeup stops the detect
    await expect(page.locator('#transfer-status')).toHaveText(uiText('transfer_check_photos'));
 });
 
+test('sends the Ghostyle for a review, and downloads it with the id that the server accepted', async ({ page }) => {
+   const sent = [];
+   const answers = [
+      { status: 409, json: { ok: false, error: 'id_in_use' } },
+      { status: 202, json: { ok: true, submissionId: 'a'.repeat(24), status: 'pending' } },
+   ];
+   await page.route('**/api/ghostyle-submissions', route => {
+      if (route.request().method() === 'OPTIONS') return route.fallback();
+      sent.push(route.request().postDataJSON());
+      return route.fulfill({ ...answers[sent.length - 1], headers: { 'access-control-allow-origin': '*' } });
+   });
+   await page.goto('/ghostyle-transfer.html');
+   const upload = page.locator('#upload-transfer');
+   const dialog = page.locator('#ghostyle-upload');
+   const send = page.locator('#ghostyle-upload-send');
+   await expect(upload).toBeDisabled();
+   await page.locator('#clean-file').setInputFiles(cleanPhoto);
+   await page.locator('#painted-file').setInputFiles(await controlledPhoto());
+   await expect(upload).toBeEnabled({ timeout: 25_000 });
+   const before = await downloadGhostyle(page);
+
+   // The dialog shows the pattern before the person sends it.
+   await upload.click();
+   await expect(dialog.locator('#ghostyle-upload-facts')).toContainText(before.id);
+   for (const count of await countColours(dialog.locator('canvas'), controlledFills)) expect(count).toBeGreaterThan(50);
+   expect(sent).toEqual([]);
+   await send.click();
+   await expect(dialog.getByRole('status')).toHaveText(uiTextLike('gx_publish_renamed'));
+   await expect(send).toBeHidden();
+   expect(sent).toHaveLength(2);
+   const [first, accepted] = sent;
+   expect(first).toEqual(before);
+   expect(accepted.id).not.toBe(first.id);
+   expect(accepted).toEqual({ ...first, id: accepted.id });
+   await page.keyboard.press('Escape');
+   expect(await downloadGhostyle(page)).toEqual(accepted);
+
+   // The same Ghostyle is not sent again. A change makes a new one.
+   await upload.click();
+   await expect(page.locator('#transfer-status')).toHaveText(uiText('player_upload_again'));
+   await expect(dialog).toBeHidden();
+   await page.locator('.transfer-chip').first().click();
+   await upload.click();
+   await expect(dialog).toBeVisible();
+   await expect(send).toBeEnabled();
+   await expect(dialog.locator('#ghostyle-upload-facts')).not.toContainText(accepted.id);
+});
+
 test('recovers from an invalid photo on mobile and shares its saved reference with Lab', async ({ page }) => {
    await page.setViewportSize({ width: 390, height: 844 });
    await page.goto('/ghostyle-transfer.html');
@@ -200,7 +248,7 @@ test('recovers from an invalid photo on mobile and shares its saved reference wi
    })), archiveKey);
    const painted = page.getByRole('button', { name: 'Painted photo', exact: true });
    const download = page.getByRole('button', { name: 'Download Ghostyle .json' });
-   const save = page.getByRole('button', { name: 'Save clean face to Lab' });
+   const save = page.getByRole('button', { name: uiText('transfer_save') });
    await page.getByRole('button', { name: 'Clean photo', exact: true }).setInputFiles(cleanPhoto);
    await painted.setInputFiles({ name: 'invalid.png', mimeType: 'image/png', buffer: Buffer.from('invalid') });
    await expect(page.locator('#painted-message')).toHaveText(uiText('transfer_bad_photo'));

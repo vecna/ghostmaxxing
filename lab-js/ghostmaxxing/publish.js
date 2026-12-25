@@ -1,8 +1,8 @@
 /**
  * @module ghostmaxxing/publish
  * @description
- * Sends a Ghostyle of this session to the review queue, for the Showroom and
- * the Editor. The backend refuses an id that another Ghostyle has. The Ghostyle
+ * Sends a Ghostyle of this session to the review queue, for the Showroom, the
+ * Editor and Ghostyle Transfer. The backend refuses an id that another Ghostyle has. The Ghostyle
  * then gets another number, and the tool sends it again.
  */
 import { renumberGhostyleId } from '../ghostyle-id.mjs';
