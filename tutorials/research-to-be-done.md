@@ -209,6 +209,107 @@ On this computer the ONNX engines are faster. This does not say that they are fa
 
 **Questions to answer:** is a second model fast enough on a phone? Does a second model change what a person does with the makeup? Do SFace and ArcFace fail with the same patterns?
 
+## Commercial systems: which ones we can test
+
+**Question:** can we measure a Ghostyle with a system that is sold or used today, and not only with open models?
+
+**Status:** sources read on 25 December 2026. No system in the first four rows was tested. These are notes. They are not a plan to add a system to the Ghostyle Fuzzer.
+
+| System | Can we get it? | How a test is possible |
+|---|---|---|
+| **SAFR** (RealNetworks) | Yes, with a licence. A developer account has a [free trial of 30 days](https://safr.com/?p=3597). | On our computer. The [Embedded SDK](https://docs.real.com/esdk/jetson/SAFR_Embedded_SDK_Overview.html) has the model files, and one version is for [Linux x86](https://docs.real.com/guides/safrdocs/SAFR_System_Requirements.html). |
+| **Google Photos** | No. Google does not publish the model. | By hand only, with the face groups of an account. |
+| **Corsight** | No. We found no download and no trial. | Only with a customer or a laboratory that has it. |
+| **Oosto** (before: AnyVision), now part of [Metropolis](https://techcrunch.com/2025/01/20/sources-ai-vision-startup-metropolis-is-buying-oosto-formerly-known-as-anyvision-for-just-125m) | No. We found no download and no trial. | Only with a customer. |
+| **InsightFace, larger files** (`buffalo_l`) | Yes. The licence permits non-commercial research only. | With our scripts. It is an open model and not a system in use, but it is stronger than the files that we have. |
+
+**SAFR.** Its [developer terms](https://safr.com/safr-developer-terms/) do not permit distribution, reverse engineering, competitive analysis, or a use that harms the company commercially. The credentials cannot be in an open source project. We found no clause about the publication of test results. A lawyer must read the terms before a person accepts them. We do not know if the SDK gives a distance or only a match.
+
+**Google Photos.** The [policy of the API](https://developers.google.com/photos/support/api-policy) does not permit its use to make groups of faces, and the [Cloud Vision API](https://docs.cloud.google.com/vision/docs/detecting-faces) finds faces but does not recognise persons. A test by hand: put clean and painted generated faces in a new account, give a name to the group of each clean face, and look where the painted ones go. Google Takeout writes the [names in a JSON file](https://photostructure.com/guide/people/) for each photo. Google says that a group can also use [characteristics other than the face](https://support.google.com/photos/answer/6128838): use a different background and different clothes in each image. Do not use images of real persons. Read the terms of the account first. FaceNet is a published model of Google from 2015. We found no source that says that Google Photos uses it.
+
+**Corsight.** There are independent measurements, without makeup. The National Physical Laboratory of the United Kingdom tested the version of Essex Police: it [identified 89%](https://www.biometricupdate.com/202603/evaluations-of-corsight-live-facial-recognition-follow-essex-police-trial) of the persons on the list. NIST has a [page for an algorithm of 2022](https://face.nist.gov/frte/reportcards/11/corsight_003.html).
+
+**The larger files of InsightFace.** On 25 December 2026 they ran with our code, in a temporary copy. The table has 12 generated faces with 8 poses each, thus 96 images for each pattern, with digital paint. The threshold of each model accepts 5.5% of the wrong pairs of the same faces. The number is the images recognised, in percent.
+
+| Pattern | `buffalo_s`, in the Fuzzer | `buffalo_l` |
+|---|---|---|
+| panda | 3 | 3 |
+| tiger | 1 | 1 |
+| dazzle-false-jaw | 0 | 0 |
+| dazzle-broken-bridge | 56 | 82 |
+| dazzle-split-lines | 76 | 95 |
+
+The patterns that paint 73% of the face or more have the same effect on the two models. The other two paint 38% and 54%, and they have less effect on the larger one. Thus a result with a small open model can be too good. The larger files are 191 MB, and one image takes about 9 times longer.
+
+**Questions to answer:** can a researcher publish a measurement made with the SAFR trial? Does a customer of Corsight or of Oosto want to do a test with us? With 98 generated faces and with the five persons, is `buffalo_l` again stronger against the patterns that paint about half of the face?
+
+## Drones with face recognition
+
+**Question:** does a pattern that has an effect on a camera in front of the face also have an effect on a camera on a drone?
+
+**Status:** not measured. We read the sources and made one first measurement of small faces, without paint. In a short search we found no published test of makeup with images from a drone. Until there is a measurement, do not write on the site that a Ghostyle has an effect on a drone.
+
+### Which drones and which models
+
+| Source | What it says | What it does not say |
+|---|---|---|
+| [Contract of the US Air Force with RealNetworks](https://highergov.com/contract/FA864922P0006), October 2021, up to 729,056 dollars | Adapt SAFR to a small autonomous drone, for special operations and intelligence. | If the result is in use. |
+| [Calcalist](https://www.calcalistech.com/ctech/articles/0,7340,L-3884249,00.html), December 2020 | SightX, a company of Rafael and AnyVision, has drones that find persons and see if they have weapons. Face recognition comes later. | If face recognition was added. |
+| [The Intercept](https://theintercept.com/2025/11/21/fbi-ai-surveillance-drones-facial-recognition/), November 2025 | The FBI asks companies for information about drones with face recognition. | It is a request for information and not a purchase. |
+| [BRIAR](https://arxiv.org/abs/2211.01917v1), a research programme of the US intelligence agencies | A set of images from drones and from far cameras, to develop recognition. | Which product uses the results. |
+
+SAFR is the only model in this table that a person can ask for: read the section before this one. For Corsight and Google Photos, [the sources about Gaza](https://afsc.org/gaza-genocide-companies) describe cameras of soldiers and cameras at checkpoints. They do not describe drones.
+
+In France, the police must not use face recognition with images of drones, [in real time or later](https://cnil.fr/fr/les-drones-equipes-de-cameras-pour-la-securite-publique). The rules of other countries are to be read.
+
+### What is different from our measurements
+
+- **The face is small.** Width of the face in pixels = width of the image × 0.15 m ÷ (2 × distance × tan(angle of the lens ÷ 2)). The table is a calculation for an image of 3840 pixels and a face of 15 cm.
+
+| Distance | Wide lens, 70° | Zoom, 10° |
+|---|---|---|
+| 5 m | 82 | 658 |
+| 10 m | 41 | 329 |
+| 20 m | 21 | 165 |
+| 50 m | 8 | 66 |
+| 100 m | 4 | 33 |
+
+- **The detector makes the image smaller.** YuNet and SCRFD read 640 × 640 pixels here. An image of 3840 pixels becomes 6 times smaller, and the face too. A system for drones must cut the image into parts or use a larger input. We do not know what the products do.
+- **The camera is above.** Our generated faces have a pitch of 12° at most. From above, the forehead and the nose are in view, and the parts of a pattern under the mouth can be hidden. A hat hides more.
+- **A thin line can disappear.** On a face that is 24 pixels wide, a line of 1 cm is 1.6 pixels wide.
+- **The image has other defects:** movement, vibration, compression and air between the camera and the person.
+- **The face is not the only information.** The systems of BRIAR put together the face, the shape of the body and the walk ([FarSight](https://arxiv.org/abs/2505.04616)). Makeup changes the face only.
+
+### What the research says
+
+- **Recognition from a drone is difficult, and it becomes better.** The set [DroneSURF](https://research.iitj.ac.in/publication/dronesurf-benchmark-dataset-for-drone-based-face-recognition) has 200 videos of 58 persons. A [review of 2025](https://arxiv.org/abs/2511.17674) gives 99.13% for VGGFace on LFW, and 16.78% and 4.95% on the two parts of DroneSURF. A [test of 2026](https://arxiv.org/abs/2604.26598) gives 72.91% and 41.62% for AdaFace, for the correct person in the first place.
+- **The size is important.** In a [study of five systems of BRIAR](https://arxiv.org/abs/2409.01514), a head of less than 30 pixels gave about 76 times more wrong matches than a head of more than 90. The study found no clear difference between drones and near cameras on the ground, because the drones were very different from each other.
+- **Distance and angle stop the detection.** On the set DroneFace, a [test with RetinaFace](https://arxiv.org/abs/2011.07689) found all the faces up to 8.5 m when the camera had no angle. Then the result decreased with the distance and with the angle.
+
+### First measurement: small faces without paint
+
+98 generated faces with the head 12° down, in an image of 640 × 640 pixels, compared with the frontal image of the same person. The images are sharp: this is the easiest case. The width is the one of the box of YuNet. The number is how many of the 98 the model finds, then how many it recognises at its threshold.
+
+| Width of the face, in pixels | YuNet + SFace | SCRFD + ArcFace |
+|---|---|---|
+| 200, 96, 64, 48, 32 and 24 | 98, 98 | 98, 98 |
+| 16 | 90, 74 | 95, 95 |
+| 12 | 64, 4 | 82, 42 |
+
+A small face is thus not sufficient to stop these two models. face-api was not measured.
+
+### Experiment to do
+
+1. **Without a drone, small faces:** paint the Ghostyles on the generated faces, then make the face 64, 32, 24 and 16 pixels wide. Compare the large patterns with the thin lines.
+2. **Without a drone, from above:** record a person from a balcony or a pole at 3 m or more, at three distances, with and without a hat. The Ghostyle Fuzzer can read this video if the face is large enough for the atlas.
+3. **With a drone:** use a closed place, persons who gave their consent, and the flight rules of the country. No other person must be in the images. Record the height, the distance, the lens and the width of the face.
+4. Measure the clean face first in each position. If the model does not recognise the clean face, the position says nothing about the pattern.
+5. Delete the images and the descriptors after the measurement.
+
+**Report:** for each model and each position, the width of the face in pixels, the images where the face is found and the images recognised, clean and painted.
+
+**Questions to answer:** at which width does a thin line lose its effect? Which part of the face is the most important from above? Is a large pattern on the forehead and the nose sufficient?
+
 ## Least makeup
 
 **Statement on the homepage (first screen):** the aim is the least invasive makeup that works for each person.

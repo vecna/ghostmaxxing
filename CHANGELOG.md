@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- `tutorials/research-to-be-done.md` has two new sections of notes: which
+  commercial face-recognition systems we can test, and drones with face
+  recognition.
 - Ghostyle Transfer: **Upload new Ghostyle**, next to the download, sends the
   Ghostyle for a review, as in the Ghostyle Editor. It sends the file only, not
   the photos. If the server refuses the id, the file to download gets the new
