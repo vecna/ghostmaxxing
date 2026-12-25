@@ -13,6 +13,8 @@
  *   control     re-describe the clean frames: drift against the atlas
  *   runTrial    draw, paint and measure one trial
  *   materialise anchor picture + Ghostyle file of one trial
+ *   loadModel   load one recognition model and describe the clean frames with it
+ *   measurePattern  paint one trial or one Ghostyle file and measure it with that model
  *
  * Painting goes through the lab's own createUvRenderer (lab-js/
  * ghostyle3d-uv-renderer.js) and the composite is measured exactly like
@@ -29,6 +31,9 @@ import {
 import { FaceLandmarker, FilesetResolver } from '../../lab-js/vendor/tasks-vision@0.10.35.js';
 import { noFacePattern } from '../../lab-js/no-face.mjs';
 import { createUvRenderer } from '../../lab-js/ghostyle3d-uv-renderer.js';
+import { parseGhostyle } from '../../lab-js/ghostyle-format.mjs';
+import { DEFAULT_ENGINE, getEngine } from '../recognition-models/engines.mjs';
+import { boxOfMesh, createOnnxEngine } from '../recognition-models/onnx.mjs';
 import * as core from './fuzz-core.mjs';
 
 const UV_PATH = '/data/face_canonical_uv.json';
@@ -47,6 +52,9 @@ const S = {
    // The Ghostyle of the current trial. The renderer keeps one texture for
    // each Ghostyle object, so a new trial paints a new texture.
    ghostyle: null,
+   // The recognition model of loadModel: { describe, imprints }. The templates
+   // of the clean frames stay here, in memory.
+   model: null,
 };
 
 const statusEl = () => document.getElementById('status');
@@ -449,6 +457,80 @@ function contactSheet(rows) {
    return sheet.toDataURL('image/jpeg', 0.85);
 }
 
-window.fuzz = { init, scanFrames, analyse, skinSwatch, loadAtlas, control, runTrial, materialise };
+/**
+ * Load one recognition model of `scripts-dev/recognition-models/engines.mjs`
+ * and describe each clean frame of the atlas with it. The descriptors of one
+ * model say nothing to another model, thus each model has its own clean
+ * templates. They stay in this page: the answer has distances only.
+ *
+ * @param {{engine: string}} args
+ * @returns {Promise<{info: object, clean: {id: number, detection: string, nearestOther: ?number}[]}>}
+ *   `nearestOther`: distance to the nearest of the other clean poses.
+ */
+async function loadModel({ engine }) {
+   const rules = getEngine(engine);
+   let describeWith;
+   let info;
+   if (rules.id === DEFAULT_ENGINE) {
+      info = { backend: faceapi.tf && faceapi.tf.getBackend ? faceapi.tf.getBackend() : null };
+      describeWith = async (canvas) => {
+         const { result, detection } = await describe(canvas, true);
+         return { detection, score: result ? result.detection.score : null, descriptor: result ? Array.from(result.descriptor) : null };
+      };
+   } else {
+      const model = await createOnnxEngine(rules, { ortUrl: '/node_modules/onnxruntime-web/dist/', assetsUrl: '/scripts-dev/recognition-models/assets/' });
+      info = model.info;
+      describeWith = (canvas, i) => model.describe(canvas, boxOfMesh(S.frames[i].meshObjects, canvas.width, canvas.height));
+   }
+   const clean = [];
+   for (let i = 0; i < S.frames.length; i += 1) {
+      // The atlas already has the clean descriptors of face-api: a trial is measured with the same ones.
+      const { descriptor, detection } = rules.id === DEFAULT_ENGINE ? { descriptor: S.frames[i].descriptor, detection: 'ok' } : await describeWith(S.frames[i].canvas, i);
+      const { id, t, yaw, pitch } = S.atlas.imprints[i];
+      clean.push({ id, t, yaw, pitch, noise: null, detection, descriptor });
+      status(`${rules.id}: clean imprint ${id}`);
+   }
+   const found = clean.filter((imp) => imp.descriptor);
+   core.noiseFloor(found).forEach((noise, i) => { found[i].noise = noise; });
+   S.model = { describe: describeWith, clean, imprints: found };
+   return {
+      info,
+      clean: clean.map((imp) => {
+         const others = imp.descriptor ? found.filter((other) => other !== imp).map((other) => core.euclidean(imp.descriptor, other.descriptor)) : [];
+         return { id: imp.id, detection: imp.detection, nearestOther: others.length ? core.round(Math.min(...others), 4) : null };
+      }),
+   };
+}
+
+/**
+ * Paint one pattern on each frame and measure it with the model of
+ * `loadModel`. The pattern is a trial of the current recipe (`seed`) or a
+ * Ghostyle file (`url`). A pose where this model does not find the clean face
+ * is not measured.
+ *
+ * @param {{seed?: number, url?: string}} args
+ */
+async function measurePattern({ seed = null, url = null }) {
+   if (url) {
+      const response = await fetch(url, { cache: 'no-store' });
+      if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
+      S.ghostyle = parseGhostyle(await response.text());
+   } else {
+      S.ghostyle = trialGhostyle(core.drawTrial(seed, S.recipe, S.anchor, S.atlas.skinSwatch.lab));
+   }
+   const rows = [];
+   for (let i = 0; i < S.frames.length; i += 1) {
+      if (!S.model.clean[i].descriptor) continue;
+      const { descriptor, detection, score } = await S.model.describe(composite(i), i);
+      const row = core.profileRow(S.model.clean[i], descriptor, S.model.imprints, detection, score);
+      rows.push({ ...row, dPair: core.round(row.dPair, 4), dAtlas: core.round(row.dAtlas, 4) });
+   }
+   return rows;
+}
+
+/** The recipe of the next trials of measurePattern. */
+function setRecipe({ recipe, recipeId }) { S.recipe = recipe; S.recipeId = recipeId; }
+
+window.fuzz = { init, scanFrames, analyse, skinSwatch, loadAtlas, control, runTrial, materialise, loadModel, setRecipe, measurePattern };
 window.fuzzReady = true;
 status('harness loaded, waiting for the CLI');

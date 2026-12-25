@@ -166,6 +166,13 @@
     "section": "develop"
   },
   {
+    "source": "develop-recognition-models.body.html",
+    "output": "docs/develop/recognition-models.html",
+    "title": "Ghostyles and other recognition models",
+    "description": "The same makeup patterns measured with three face-recognition models: face-api, YuNet with SFace, and SCRFD with ArcFace.",
+    "section": "develop"
+  },
+  {
     "source": "maintain.body.html",
     "output": "docs/maintain/index.html",
     "title": "Maintain",

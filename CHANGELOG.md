@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+- `ghostyle-fuzz.cjs models` measures the trials of the Ghostyle Fuzzer, or the
+  Ghostyles of the gallery, with other recognition models: YuNet with SFace and
+  SCRFD with ArcFace. Each model has its own threshold and its own clean images.
+  The report then has one table for each model, with no mean and no common
+  ranking. The search uses face-api only, as before. The Docker image does not
+  have the other models, and its report does not change.
+- New page `/docs/develop/recognition-models.html`: the same patterns with three
+  models, on five persons and on generated faces. The small patterns of the
+  Ghostyle Fuzzer have an effect on face-api only. The guides of the Ghostyle
+  Fuzzer link to it.
+- The threshold of SCRFD with ArcFace is 1.24 in the place of 1.093. InsightFace
+  publishes none: with 1.24 the model has the same false match rate as the other
+  two on the generated faces.
 - `false-positives.cjs --engine`: the script can measure a face set with two
   other recognition models, YuNet with SFace and SCRFD with ArcFace. It tells if
   a Ghostyle has an effect on more than face-api. Without the option the numbers
@@ -14,8 +27,8 @@
   set that gave it. Each model has its own threshold.
 - `false-positives.cjs measure --ghostyles all,controls` measures all the
   Ghostyles and five controls: a large opaque patch and four random patterns
-  with the recipes of the Ghostyle Fuzzer. The first results with three models
-  are in `tutorials/research-to-be-done.md`, section "Transfer to other models".
+  with the recipes of the Ghostyle Fuzzer. The results with three models
+  are in `/docs/develop/recognition-models.html`.
 - `onnxruntime-web` is a new development dependency, for `scripts-dev/` only.
 - Makeup Lab has the face check on the camera image, with the result in words.
   If the standard detection finds no face, the lab does the approximate

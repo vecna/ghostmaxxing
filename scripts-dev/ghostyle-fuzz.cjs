@@ -8,7 +8,8 @@
  * from a recipe (for example three 5 × 2 cm bands at 80 % opacity, colours of
  * maximum contrast with the skin), paints each one on every pose through the
  * MediaPipe mesh and measures how far face-api moves from the clean face.
- * `report` aggregates every trial into one HTML page.
+ * `models` measures the best trials, or the Ghostyles of the gallery, with other
+ * recognition models. `report` aggregates every trial into one HTML page.
  *
  * Everything runs in a headless Chromium on a harness page
  * (scripts-dev/ghostyle-fuzz/harness.html) with the lab's own vendored
@@ -19,11 +20,12 @@
  *   node scripts-dev/ghostyle-fuzz.cjs atlas  --video tests/fixtures/my-moving-face.mp4
  *   node scripts-dev/ghostyle-fuzz.cjs trial  --atlas scratch/fuzz/my-moving-face/pose-atlas.json \
  *                                             --recipe scripts-dev/ghostyle-fuzz/recipes/three-bands.json --trials 50
+ *   node scripts-dev/ghostyle-fuzz.cjs models --atlas scratch/fuzz/my-moving-face/pose-atlas.json
  *   node scripts-dev/ghostyle-fuzz.cjs report --atlas scratch/fuzz/my-moving-face/pose-atlas.json
  *
  * Documentation: /docs/guides/localfuzzer.html and
- * /docs/guides/localfuzzer-report.html. Results describe face-api in this lab
- * only; they do not establish protection against other systems.
+ * /docs/guides/localfuzzer-report.html. Results describe the measured models in
+ * this lab only; they do not establish protection against other systems.
  *
  * History:
  *   1.0.0  2026-10-20  First version: atlas, trial, report.
@@ -50,13 +52,15 @@ const { spawnSync } = require('node:child_process');
 const { pathToFileURL } = require('node:url');
 const { chromium } = require('@playwright/test');
 const { buildReportHtml } = require('./ghostyle-fuzz/report.cjs');
+const { resolveGhostyles } = require('./ghostyle-list.cjs');
 
 const { version: VERSION } = require('../package.json');
 const TOOL = `ghostyle-fuzz ${VERSION}`;
 const ROOT = path.resolve(__dirname, '..');
 const HARNESS_PATH = '/scripts-dev/ghostyle-fuzz/harness.html';
 const DEFAULT_OUTPUT_ROOT = path.join(ROOT, 'scratch', 'fuzz');
-const COMMANDS = ['atlas', 'trial', 'report', 'compare'];
+const COMMANDS = ['atlas', 'trial', 'models', 'report', 'compare'];
+const OTHER_MODELS = ['yunet-sface', 'scrfd-arcface'];
 
 /** Pure helpers shared with the harness page (ES module). */
 let core = null;
@@ -89,6 +93,7 @@ Search for Ghostyles by random trial over the head poses of one video.
 Usage:
   node scripts-dev/ghostyle-fuzz.cjs atlas   --video <file> [options]
   node scripts-dev/ghostyle-fuzz.cjs trial   --atlas <pose-atlas.json> --recipe <recipe.json> [options]
+  node scripts-dev/ghostyle-fuzz.cjs models  --atlas <pose-atlas.json> [options]
   node scripts-dev/ghostyle-fuzz.cjs report  --atlas <pose-atlas.json> [--output <file.html>]
   node scripts-dev/ghostyle-fuzz.cjs compare --atlas <a.json> --atlas <b.json> [...] [--output <file.txt>]
 
@@ -129,6 +134,18 @@ trial (the fuzzer; appends to <atlas dir>/trials.ndjson):
   The four options above are the recipe keys color, overlap, zones, pairedSeeds;
   a recipe that already sets one of them to another value is an error.
   Ctrl-C stops after the current trial and still materialises the top.
+
+models (the same patterns with other recognition models; appends to <atlas dir>/models.ndjson):
+  --atlas <file>          A pose-atlas.json written by atlas
+  --engine <id,id>        The models: yunet-sface, scrfd-arcface, face-api
+                          (default: yunet-sface,scrfd-arcface). Each model has its own threshold and its
+                          own clean templates, thus each one is a separate measurement. The first two
+                          need their files: node scripts-dev/recognition-models/setup.mjs <id>
+  --top <k>               The best k trials of each recipe, selected with face-api (default: 20)
+  --all                   Each trial of each recipe
+  --ghostyles <id,id>     Also Ghostyles of the gallery, or "all" for each of them. "controls" adds the
+                          patterns that check a measurement. With --top 0, only these.
+  Not in the Docker image, which does not have the models.
 
 report:
   --atlas <file>          A pose-atlas.json
@@ -185,6 +202,9 @@ function parseArgs(argv) {
       trials: 1,
       seed: null,
       top: 20,
+      all: false,
+      engines: OTHER_MODELS,
+      ghostyles: [],
       prune: true,
       pruneSubset: 12,
       pruneMargin: 0.15,
@@ -214,6 +234,7 @@ function parseArgs(argv) {
       if (arg === '--headed') { options.headed = true; continue; }
       if (arg === '--gpu') { options.gpu = true; continue; }
       if (arg === '--force') { options.force = true; continue; }
+      if (arg === '--all') { options.all = true; continue; }
       if (arg === '--no-prune') { options.prune = false; continue; }
       if (arg === '--no-overlap') { options.noOverlap = true; continue; }
       if (arg === '--paired') { options.paired = true; continue; }
@@ -252,6 +273,8 @@ function parseArgs(argv) {
             options.seed = seed;
             break;
          }
+         case '--engine': options.engines = [...new Set(value.split(',').map((id) => id.trim()).filter(Boolean))]; break;
+         case '--ghostyles': options.ghostyles = value.split(',').map((id) => id.trim()).filter(Boolean); break;
          case '--top': options.top = parseNumber(arg, value, { integer: true }); break;
          case '--prune-subset': options.pruneSubset = parseNumber(arg, value, { min: 2, integer: true }); break;
          case '--prune-margin': options.pruneMargin = parseNumber(arg, value); break;
@@ -260,11 +283,12 @@ function parseArgs(argv) {
    }
    if (!options.command) throw new Error(`A subcommand is required: ${COMMANDS.join(', ')}.\n${usage()}`);
    // Options that belong to one sub-command only, and pairs that exclude each other.
-   const onlyWith = { '--color': 'trial', '--no-overlap': 'trial', '--zones': 'trial', '--paired': 'trial', '--out-root': 'atlas', '--summary-json': 'report' };
+   const onlyWith = { '--color': 'trial', '--no-overlap': 'trial', '--zones': 'trial', '--paired': 'trial', '--out-root': 'atlas', '--summary-json': 'report', '--engine': 'models', '--ghostyles': 'models', '--all': 'models' };
    for (const [opt, command] of Object.entries(onlyWith)) {
       if (seen.has(opt) && options.command !== command) throw new Error(`${opt} is only valid with the ${command} sub-command.`);
    }
    if (seen.has('--color') && seen.has('--paired')) throw new Error('--color and --paired exclude each other: a forced colour draws no palette, so there is nothing to pair.');
+   if (seen.has('--all') && seen.has('--top')) throw new Error('--all and --top exclude each other.');
    if (seen.has('--out-root') && seen.has('--output')) throw new Error('--out-root and --output exclude each other: --output names the atlas directory itself.');
    if (options.command === 'atlas') {
       if (!options.video) throw new Error('atlas needs --video <file>.');
@@ -837,6 +861,91 @@ function loadTrials(dir) {
    return { runs, trials, recipeOf: new Map(runs.map((r) => [r.runId, r.recipe])) };
 }
 
+// ---------------------------------------------------------------------------
+// models
+// ---------------------------------------------------------------------------
+
+const loadEngines = () => import(pathToFileURL(path.join(__dirname, 'recognition-models', 'engines.mjs')).href);
+const loadModelFiles = () => import(pathToFileURL(path.join(__dirname, 'recognition-models', 'models.mjs')).href);
+
+/** How many poses a model still recognises, of the poses where it finds the clean face. */
+const countText = (scores) => `face found in ${scores.imprints - scores.lost} of ${scores.imprints} poses, recognised in ${core.recognisedPoses(scores)}`;
+
+/**
+ * Measure patterns with other recognition models, on the frames of one atlas.
+ * The trials are the ones that face-api measured: this command does not search.
+ * models.ndjson has distances and counts, and no descriptor.
+ */
+async function models(options) {
+   readAtlas(options.atlas);
+   const dir = path.dirname(options.atlas);
+   const { getEngine, DEFAULT_ENGINE } = await loadEngines();
+   const { checkModels } = await loadModelFiles();
+   const engines = options.engines.map((id) => ({ rules: getEngine(id), files: checkModels(id) }));
+   if (!engines.length) throw new Error('--engine needs one model or more');
+   if (engines.some(({ rules }) => rules.id !== DEFAULT_ENGINE) && !fs.existsSync(path.join(ROOT, 'node_modules', 'onnxruntime-web'))) {
+      throw new Error('onnxruntime-web is not installed. It is a development dependency: run npm ci. The Docker image does not have it.');
+   }
+   const { trials, recipeOf } = loadTrials(dir);
+   const byRecipe = new Map();
+   for (const line of trials) byRecipe.set(line.recipeId, [...(byRecipe.get(line.recipeId) || []), line]);
+   const patterns = [...byRecipe.entries()].flatMap(([recipeId, list]) => {
+      const chosen = options.all ? list : core.selectTop(list.filter((line) => !line.pruned), options.top);
+      return chosen.map((line) => ({ pattern: { recipeId, seed: line.seed }, recipe: recipeOf.get(line.runId) }));
+   }).concat(resolveGhostyles(options.ghostyles).map(({ id, url }) => ({ pattern: { ghostyle: id }, url })));
+   if (!patterns.length) throw new Error('nothing to measure: run trial first, or select Ghostyles with --ghostyles');
+
+   const ndjson = path.join(dir, 'models.ndjson');
+   const server = await startServer({ '/__atlas/': dir });
+   let harness = null;
+   try {
+      harness = await openHarness(options, server.baseUrl);
+      const first = patterns.find((item) => item.recipe) || { recipe: null, pattern: { recipeId: null } };
+      await harness.call('loadAtlas', { atlasUrl: '/__atlas/pose-atlas.json', recipe: first.recipe, recipeId: first.pattern.recipeId });
+      for (const { rules, files } of engines) {
+         const { info, clean } = await harness.call('loadModel', { engine: rules.id });
+         const found = clean.filter((imp) => imp.detection !== 'lost');
+         const summary = { imprints: clean.length, found: found.length, recognised: found.filter((imp) => imp.nearestOther !== null && imp.nearestOther <= rules.matchThreshold).length };
+         progress(`${rules.name}, threshold ${rules.matchThreshold}: clean face found in ${summary.found} of ${summary.imprints} poses; ${summary.recognised} are recognised from another clean pose`);
+         const header = { type: 'model', engine: rules.id, name: rules.name, files, tool: TOOL, startedAt: new Date().toISOString(), info, threshold: rules.matchThreshold, thresholdFrom: rules.matchThresholdFrom, clean: summary, cleanPoses: clean };
+         fs.appendFileSync(ndjson, `${JSON.stringify(header)}\n`);
+         for (const [k, { pattern, recipe, url }] of patterns.entries()) {
+            if (recipe) await harness.call('setRecipe', { recipe, recipeId: pattern.recipeId });
+            const rows = await harness.call('measurePattern', url ? { url } : { seed: pattern.seed });
+            const scores = core.scoreProfile(rows, rules.matchThreshold);
+            fs.appendFileSync(ndjson, `${JSON.stringify({ type: 'pattern', engine: rules.id, pattern, scores, rows })}\n`);
+            progress(`${rules.id} ${k + 1}/${patterns.length} ${pattern.ghostyle || `${pattern.recipeId} seed ${pattern.seed}`}: ${countText(scores)}`);
+         }
+      }
+      out(`models   : ${patterns.length} pattern(s), ${engines.map(({ rules }) => rules.id).join(', ')} -> ${displayPath(ndjson)}`);
+      out(`next     : node scripts-dev/ghostyle-fuzz.cjs report --atlas ${displayPath(options.atlas)}`);
+   } finally {
+      if (harness) await harness.close();
+      await server.close();
+   }
+}
+
+/**
+ * The measurements of models.ndjson, one entry for each model: the latest line
+ * of each pattern. Lines from before the latest header of a model stay valid
+ * only if its threshold is the same.
+ */
+function loadModelResults(dir) {
+   const results = new Map();
+   for (const line of readNdjson(path.join(dir, 'models.ndjson'))) {
+      if (line.type === 'model') {
+         const previous = results.get(line.engine);
+         results.set(line.engine, { ...line, patterns: previous && previous.threshold === line.threshold ? previous.patterns : new Map() });
+      } else if (line.type === 'pattern' && results.has(line.engine)) {
+         results.get(line.engine).patterns.set(line.pattern.ghostyle || `${line.pattern.recipeId}#${line.pattern.seed}`, line);
+      }
+   }
+   return [...results.values()].map(({ engine, name, threshold, thresholdFrom, clean, patterns }) => ({
+      engine, name, threshold, thresholdFrom, clean,
+      patterns: [...patterns.values()].map(({ pattern, scores, rows }) => ({ ...pattern, scores, rows: rows.map(({ id, yaw, detection, dAtlas }) => ({ id, yaw, detection, dAtlas })) })),
+   }));
+}
+
 const mean = (xs) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
 const pctText = (v, digits = 1) => (v === null || v === undefined || Number.isNaN(v) ? '—' : `${(100 * v).toFixed(digits)}%`);
 function table(rows, header) {
@@ -939,6 +1048,7 @@ function report(options) {
          noiseFloor: atlasData.noiseFloor,
          imprints: atlasData.imprints.map((imp) => ({ id: imp.id, t: imp.t, yaw: imp.yaw, pitch: imp.pitch, roll: imp.roll, bin: imp.bin, noise: imp.noise, width: imp.width, height: imp.height })),
       },
+      models: loadModelResults(dir),
       runs: runs.map(({ runId, startedAt, masterSeed, trials: n, recipeId, backend, gpu, controlDrift, geometryVersion = 1 }) => ({ runId, startedAt, masterSeed, trials: n, recipeId, backend, gpu, controlDrift, geometryVersion })),
       trials,
    };
@@ -1098,6 +1208,7 @@ async function main() {
    progress(`${TOOL}: ${options.command}`);
    if (options.command === 'atlas') await atlas(options);
    if (options.command === 'trial') await trial(options);
+   if (options.command === 'models') await models(options);
    if (options.command === 'report') report(options);
    if (options.command === 'compare') compare(options);
    progress('done');

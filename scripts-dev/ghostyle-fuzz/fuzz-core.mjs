@@ -960,6 +960,11 @@ export function scoreProfile(rows, threshold = MATCH_THRESHOLD) {
    };
 }
 
+/** Number of poses where the model still recognises the person: the face is found and dAtlas is at or below the threshold. */
+export function recognisedPoses(scores) {
+   return scores.imprints - Math.round(scores.escapeRate * scores.imprints);
+}
+
 /** worstCase as a sortable number: all lost beats everything. */
 export function worstCaseValue(scores) {
    if (scores.allLost) return Infinity;

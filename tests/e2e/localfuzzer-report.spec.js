@@ -106,3 +106,43 @@ test('anchor preview draws grouped mesh fragments and masks the face openings', 
   await expect(paint.locator('path')).toHaveAttribute('d', 'M 20,20 40,20 40,35 20,35 Z M 60,20 80,20 80,35 60,35 Z');
   await expect(paint.locator('path')).toHaveAttribute('fill-opacity', '0.8');
 });
+
+/** The two patterns of recipe-one with another model. Row = [detection, distance]. */
+function otherModel(engine, threshold, byName) {
+  const rowsOf = (list) => list.map(([detection, dAtlas], id) => ({ id, yaw: id ? 5 : -5, detection, dAtlas }));
+  const patterns = Object.entries(byName).map(([name, list]) => {
+    const lost = list.filter(([detection]) => detection === 'lost').length;
+    const escaped = list.filter(([detection, distance]) => detection === 'lost' || distance > threshold).length;
+    const pattern = /^\d+$/.test(name) ? { recipeId: 'recipe-one', seed: Number(name) } : { ghostyle: name };
+    return { ...pattern, rows: rowsOf(list), scores: { imprints: list.length, lost, escapeRate: escaped / list.length } };
+  });
+  return { engine, name: engine, threshold, thresholdFrom: 'a test', clean: { imprints: 2, found: 2 }, patterns };
+}
+
+test('each recognition model has its own table and its own threshold', async ({ page }) => {
+  const data = reportFixture();
+  // The same distance, 1.0: recognised at the threshold 1.128, not recognised at the threshold 0.9.
+  data.models = [
+    otherModel('model-a', 1.128, { 10: [['ok', 1], ['ok', 1]], 11: [['ok', 1], ['lost', null]], tiger: [['ok', 1.2], ['ok', 1.3]] }),
+    otherModel('model-b', 0.9, { 10: [['ok', 1], ['ok', 0.2]] }),
+  ];
+  await page.setContent(buildReportHtml(data));
+  const table = (engine) => page.locator(`#models [data-engine="${engine}"] tbody tr`);
+  const cells = async (engine) => (await table(engine).allTextContents()).map((text) => text.replace(/yaw.*$/, ''));
+  // The pattern that the model recognises least is first.
+  expect(await cells('model-a')).toEqual(['tiger2 of 20 of 2', 'seed 111 of 21 of 2', 'seed 102 of 22 of 2']);
+  expect(await cells('model-b')).toEqual(['seed 102 of 21 of 2']);
+  // face-api has the same patterns, from the trials of the search.
+  expect(await cells('face-api')).toEqual(['seed 111 of 20 of 2', 'seed 102 of 21 of 2']);
+  await expect(table('model-a').nth(1).locator('svg.strip rect')).toHaveCount(2);
+  await table('model-b').first().click();
+  await expect(page.locator('#trialTitle')).toContainText('#10');
+  await page.locator('#recipe').selectOption('recipe-two');
+  expect(await cells('model-b')).toEqual([]);
+  expect(await cells('model-a')).toEqual(['tiger2 of 20 of 2']);
+});
+
+test('a report without measurements of other models has no section for them', async ({ page }) => {
+  await page.setContent(buildReportHtml(reportFixture()));
+  await expect(page.locator('#models')).toHaveCount(0);
+});

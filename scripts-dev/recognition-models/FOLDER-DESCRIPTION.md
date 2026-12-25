@@ -1,6 +1,6 @@
 # scripts-dev/recognition-models
 
-The recognition models that the maintenance scripts can use in addition to face-api. They answer one question: does a Ghostyle have an effect on other models too? `scripts-dev/false-positives.cjs --engine <id>` uses them. The tools and the site do not.
+The recognition models that the maintenance scripts can use in addition to face-api. They answer one question: does a Ghostyle have an effect on other models too? `scripts-dev/false-positives.cjs --engine <id>` and `scripts-dev/ghostyle-fuzz.cjs models` use them. The tools and the site do not. Results: `/docs/develop/recognition-models.html`.
 
 An engine is a detector and a recognition model that work together:
 

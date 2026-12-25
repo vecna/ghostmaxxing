@@ -11,6 +11,8 @@
  *   4. Fuzz matrix    trials × imprints, colour = dAtlas
  *   5. What matters   one trial feature against one score, with Pearson r
  *   6. Compare        dAtlas profiles of up to four ticked trials
+ *   7. Models         the same patterns with each recognition model, one table
+ *                     for each model; only after the `models` command
  *
  * The colours are the tokens of styles/tokens.css, the bar is
  * styles/tool-bar.css and the no-face stripes are lab-js/no-face.mjs: their
@@ -53,6 +55,17 @@ const noFaceSource = () => read('lab-js/no-face.mjs').replace(/^export /gm, '').
 
 /** The same module for this file, which is CommonJS. */
 const noFace = new Function(`${noFaceSource()}\nreturn { noFaceSvgPattern };`)();
+
+/** The section of the recognition models. Without measurements of `ghostyle-fuzz.cjs models` the page has no section. */
+const modelsSection = (models) => (!models || !models.length ? '' : `
+<section>
+  <div class="panel">
+    <h2>7 · Recognition models</h2>
+    <p class="sub">The same patterns, measured with each model. Each table is a separate measurement: the model has its own threshold and its own clean images of this face. Do not compare a distance of one model with a distance of another one. The search used face-api only. A pose is <i>recognised</i> when the model finds the face and the distance to the nearest clean pose is at or below its threshold. The strip has one cell for each pose, from left to right by yaw: red, recognised; green, face found and not recognised; stripes, no face found.</p>
+    <div class="models" id="models"></div>
+  </div>
+</section>
+`);
 
 function buildReportHtml(data) {
    return `<!doctype html>
@@ -102,6 +115,11 @@ code, .mono { font-family: var(--mono); font-size: 12px; }
 .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; color: var(--gm-tool-muted); font-size: 12px; margin-top: 6px; }
 .legend span::before { content: ""; display: inline-block; width: 16px; height: 3px; margin-right: 5px; vertical-align: middle; background: var(--c); }
 .legend .area::before { width: 12px; height: 12px; }
+.models { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 20px; }
+.models h3 { font: 700 15px/1.25 var(--sans); margin: 0 0 4px; }
+.models p { margin: 0 0 8px; color: var(--gm-tool-muted); font-size: 13px; }
+.models .strip { width: 96px; height: 12px; }
+.models td:first-child { white-space: normal; overflow-wrap: anywhere; min-width: 96px; max-width: 150px; }
 canvas { max-width: 100%; image-rendering: pixelated; }
 .empty { color: var(--gm-tool-muted); padding: 20px 0; }
 a { color: var(--gm-tool-text); }
@@ -134,6 +152,7 @@ a { color: var(--gm-tool-text); }
   .print-recipe .tablewrap { max-height: none; overflow: visible; }
   .print-recipe th { position: static; }
   .print-recipe th:last-child, .print-recipe td:last-child { display: none; }
+  .print-recipe .models td:last-child, .print-recipe .models th:last-child { display: table-cell; }
   .print-recipe svg { max-height: 185mm; }
   .print-recipe img.print-canvas { max-width: 100%; height: auto; image-rendering: pixelated; }
   .print-guide { break-inside: avoid; background: var(--gm-cream); border: 1px solid var(--gm-green-soft); border-left-width: 4px; }
@@ -234,7 +253,7 @@ ${toolBarCss()}
     </div>
   </div>
 </section>
-
+${modelsSection(data.models)}
 </div>
 <div class="print-report" id="printReport" aria-label="Printable report with every recipe"></div>
 
@@ -264,6 +283,7 @@ const PRINT_GUIDANCE = {
   matrix: ['4 · Fuzz matrix', 'The rows are trials and the columns are clean imprints. The colours are those of the pose map. A green or striped row is a trial that works on many poses. A red column is a pose that defeats many Ghostyles. A grey or empty cell is not an escape.'],
   features: ['5 · What matters', 'Each point is one complete trial. The view compares one property of the Ghostyle with one result. Pearson r is between −1 and +1. It shows that two values change together in this recipe. It does not show a cause. With few trials, r is not stable.'],
   compare: ['6 · Compare', 'The lines show a maximum of four trials on the timeline of the video. Compare where each dAtlas line goes above the threshold and where the face is lost. This view compares Ghostyles in one atlas. Do not compare the escape rates of atlases that have different poses or a different number of imprints.'],
+  models: ['7 · Recognition models', 'Each table is one model with its own threshold and its own clean images of the face. The patterns are the same in each table, and the search selected them with face-api only. Recognised is the number of poses where the model finds the face and the distance is at or below its threshold. A smaller number is a stronger pattern for that model. Do not compare a distance of one model with a distance of another one.'],
 };
 
 const fmt = (v, d = 3) => (v === null || v === undefined || Number.isNaN(v) ? '—' : Number(v).toFixed(d));
@@ -642,6 +662,62 @@ function renderCompare() {
   box.appendChild(legend);
 }
 
+// ---- 7. models -------------------------------------------------------------
+/** One cell for each pose, by yaw. The colours are only the result: the distances of two models have different scales. */
+function poseStrip(rows, threshold) {
+  const sorted = rows.slice().sort((a, b) => a.yaw - b.yaw);
+  const svg = el('svg', { viewBox: '0 0 96 12', class: 'strip', preserveAspectRatio: 'none', role: 'img' });
+  const w = 96 / Math.max(1, sorted.length);
+  sorted.forEach((row, i) => {
+    const lost = row.detection === 'lost';
+    const cell = el('rect', { x: i * w, y: 0, width: Math.max(0.6, w - 0.4), height: 12, fill: lost ? 'url(#no-face-fine)' : row.dAtlas > threshold ? 'var(--gm-tool-green)' : 'var(--gm-tool-red)' }, svg);
+    el('title', {}, cell).textContent = 'yaw ' + row.yaw + '° · ' + (lost ? 'no face found' : 'distance ' + row.dAtlas + (row.dAtlas > threshold ? ', not recognised' : ', recognised'));
+  });
+  return svg;
+}
+function renderModels() {
+  const box = document.getElementById('models');
+  if (!box) return;
+  box.innerHTML = '';
+  const shown = new Map(visibleTrials().map((t) => [t.seed, t]));
+  const others = DATA.models.filter((m) => m.engine !== 'face-api');
+  const seeds = new Set(others.flatMap((m) => m.patterns.filter((p) => p.recipeId === state.recipe).map((p) => p.seed)));
+  // face-api measured the trials of the search: the same patterns, from the trial log.
+  const own = DATA.models.find((m) => m.engine === 'face-api');
+  const faceApi = { engine: 'face-api', name: 'face-api', threshold: TH, thresholdFrom: 'the match threshold of the tools', clean: { imprints: A.imprints.length, found: A.imprints.length },
+    patterns: [...shown.values()].filter((t) => seeds.has(t.seed)).map((t) => ({ recipeId: t.recipeId, seed: t.seed, scores: t.scores, rows: t.rows })).concat(own ? own.patterns.filter((p) => p.ghostyle) : []) };
+  for (const model of [faceApi, ...others]) {
+    const patterns = model.patterns.filter((p) => p.ghostyle || (p.recipeId === state.recipe && shown.has(p.seed)))
+      .map((p) => ({ ...p, recognised: p.scores.imprints - Math.round(p.scores.escapeRate * p.scores.imprints), found: p.scores.imprints - p.scores.lost }))
+      .sort((a, b) => (a.recognised / a.scores.imprints - b.recognised / b.scores.imprints) || (a.found - b.found));
+    const part = document.createElement('div');
+    part.dataset.engine = model.engine;
+    const title = document.createElement('h3'); title.textContent = model.name;
+    const about = document.createElement('p');
+    about.textContent = 'Threshold ' + model.threshold + ': ' + model.thresholdFrom + '. Clean face found in ' + model.clean.found + ' of ' + model.clean.imprints + ' poses.';
+    const wrap = document.createElement('div'); wrap.className = 'tablewrap';
+    const table = document.createElement('table');
+    table.innerHTML = '<thead><tr><th class="l">pattern</th><th>face found</th><th>recognised</th><th class="l">poses</th></tr></thead>';
+    const tbody = document.createElement('tbody');
+    for (const p of patterns.slice(0, 100)) {
+      const tr = document.createElement('tr');
+      const trial = p.ghostyle ? null : shown.get(p.seed);
+      if (trial && trial === state.selected) tr.className = 'sel';
+      const cell = (text, cls) => { const td = document.createElement('td'); td.textContent = text; if (cls) td.className = cls; tr.appendChild(td); return td; };
+      cell(p.ghostyle || 'seed ' + p.seed, 'mono l');
+      cell(p.found + ' of ' + p.scores.imprints);
+      cell(p.recognised + ' of ' + p.scores.imprints);
+      cell('', 'l').appendChild(poseStrip(p.rows, model.threshold));
+      if (trial) tr.addEventListener('click', () => select(trial));
+      tbody.appendChild(tr);
+    }
+    table.appendChild(tbody);
+    wrap.appendChild(table);
+    part.append(title, about, patterns.length ? wrap : Object.assign(document.createElement('p'), { textContent: 'No pattern of this recipe was measured with this model.' }));
+    box.appendChild(part);
+  }
+}
+
 // ---- print: every recipe, with the reading guide once ----------------------
 function printGuide(title, copy) {
   const note = document.createElement('aside');
@@ -717,13 +793,13 @@ function buildPrintReport() {
 }
 
 // ---- wiring ----------------------------------------------------------------
-function select(t) { state.selected = t; renderScatter(); renderBoard(); renderDetail(); }
+function select(t) { state.selected = t; renderScatter(); renderBoard(); renderDetail(); renderModels(); }
 function renderAll() {
   const trials = visibleTrials();
   document.getElementById('counts').textContent = trials.length + ' trials shown · ' + DATA.trials.filter((t) => t.recipeId === state.recipe).length + ' for this recipe · ' + DATA.trials.length + ' in total';
   if (!state.selected || !trials.includes(state.selected)) state.selected = trials.slice().sort(sorters.escapeRate)[0] || null;
   for (const t of [...state.compare]) if (!trials.includes(t)) state.compare.delete(t);
-  renderSummary(); renderScatter(); renderBoard(); renderDetail(); renderMatrix(); renderFeatures(); renderCompare();
+  renderSummary(); renderScatter(); renderBoard(); renderDetail(); renderMatrix(); renderFeatures(); renderCompare(); renderModels();
 }
 const recipes = [...new Set(DATA.trials.map((t) => t.recipeId))];
 const recipeSel = document.getElementById('recipe');

@@ -104,6 +104,12 @@
             <p>To compare videos, use <strong>Compare selected</strong> in the fuzzer page, with the same seeds. Check the conditions in the first table.</p>
           </section>
 
+          <section id="models">
+            <h2>7 · Recognition models</h2>
+            <p>Each table is one model with its own threshold and its own clean images of the face. The patterns are the same in each table, and the search selected them with face-api only. Recognised is the number of poses where the model finds the face and the distance is at or below its threshold. A smaller number is a stronger pattern for that model. Do not compare a distance of one model with a distance of another one.</p>
+            <p>This part is there only after the command <code>ghostyle-fuzz.cjs models</code>, which needs a checkout of the repository. The Docker image does not have the other models. Read <a href="/docs/develop/recognition-models.html">Ghostyles and other recognition models</a> for the command and the results.</p>
+          </section>
+
           <section id="print">
             <h2>Print the report</h2>
             <p>The printed report or PDF shows all the recipes, one after the other. The reading notes are below the first recipe only. In the print dialog, enable background graphics to keep the colours.</p>
@@ -113,6 +119,7 @@
             <h2>Limits of the report</h2>
             <ul>
               <li>It cannot score a pose where face-api does not recognise the clean face.</li>
+              <li>The search uses face-api only. A Ghostyle that escapes face-api can be recognised by <a href="/docs/develop/recognition-models.html">other models</a>.</li>
               <li>Lost rate and descriptor escape are two different failures. Do not add them into one claim.</li>
               <li>The general limits are in <a href="/docs/understand/#limits">why a result is not a guarantee</a>.</li>
             </ul>
@@ -135,6 +142,7 @@
             <a href="#matrix">Fuzz matrix</a>
             <a href="#what-matters">What matters</a>
             <a href="#compare">Compare</a>
+            <a href="#models">Recognition models</a>
             <a href="#print">Print</a>
             <a href="#limits">Limits</a>
           </nav>

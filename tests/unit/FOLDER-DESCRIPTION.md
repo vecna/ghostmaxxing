@@ -14,6 +14,8 @@ These files are excluded from code2prompt because they are test implementation d
 
 `false-positives-stats.test.js` tests the pure statistics of the false-positive analysis (`scripts-dev/false-positives/stats.mjs`) on a small set of invented descriptors: the four results of a search, the search in the gallery, the relation between the false match rate and the gallery size, the rules of the engine, the calibrated threshold, and the summary of a full analysis.
 
+`ghostyle-fuzz-models.test.js` tests `ghostyle-fuzz.cjs models`: the count of the recognised poses with the threshold of each model, the list of the Ghostyles, the refused options, and which measurement the report uses. It needs no model file.
+
 `recognition-models.test.js` tests the engines of `scripts-dev/recognition-models/` with invented model output: the detections, the selection of the face on the mesh, the alignment, the templates of length 1, the download with its SHA-256 check, and the refusal to measure real persons with an engine that is not face-api. It needs no model file.
 
 `extension-frames.test.js` tests the pure rules of the research browser extension (`extension/lib/frames.js`): the same constants, cut and head angles as the Ghostyle Fuzzer, which faces of a capture are new, the slots of the popup, and the manifest with `source: "film"`. `extension-build.test.js` tests the package (`scripts-dev/extension-build.cjs`): the permissions of the manifest, the official MediaPipe files, the colours against `styles/tokens.css`, and a zip that is the same each time.

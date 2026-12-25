@@ -1,0 +1,163 @@
+      <section class="content-page__header-area gm-prose" aria-labelledby="page-title">
+        <span class="content-page__kicker">Develop · Ghostyle Fuzzer</span>
+        <h1 id="page-title">Ghostyles and other recognition models</h1>
+        <p class="content-page__lead">The same makeup patterns, measured with three face-recognition models.</p>
+        <p class="content-page__deck"><strong>The small patterns that the Ghostyle Fuzzer finds with face-api do not work against the two other models.</strong> The three Ghostyles that cover most of the face have an effect on all three. A Ghostyle is a digital makeup pattern that you can try on your face.</p>
+      </section>
+
+      <div class="docs-reader">
+        <article class="docs-article gm-prose">
+          <section id="models">
+            <h2>The three models</h2>
+            <p>Each measurement uses a detector, which finds the face, and a recognition model, which compares it. The tools of Ghostmaxxing use face-api only.</p>
+            <table>
+              <thead><tr><th>Name here</th><th>Detector and recognition model</th><th>Match threshold</th><th>Origin of the threshold</th></tr></thead>
+              <tbody>
+                <tr><td>face-api</td><td>TinyFaceDetector and FaceRecognitionNet</td><td>0.60</td><td>The <a href="/docs/glossary/#match-threshold">match threshold</a> of the tools</td></tr>
+                <tr><td>SFace</td><td>YuNet and SFace</td><td>1.128</td><td>Published by <a href="https://github.com/opencv/opencv_zoo/tree/main/models/face_recognition_sface">OpenCV Zoo</a></td></tr>
+                <tr><td>ArcFace</td><td>SCRFD and ArcFace, from the <code>buffalo_s</code> package of <a href="https://github.com/deepinsight/insightface">InsightFace</a></td><td>1.24</td><td>Calculated, because InsightFace publishes none. On our generated faces it gives the same rate of false matches as the other two: 5.4% to 5.6%.</td></tr>
+              </tbody>
+            </table>
+            <p><strong>Each model has its own scale. Do not compare a distance of one model with a distance of another one.</strong> The tables below give a result for each model at its own threshold.</p>
+            <p>We checked the thresholds with the clean faces of five persons: 6974 comparisons between two different persons. At or below the threshold there were 5.5% of them for face-api, 0.01% for SFace and 0.07% for ArcFace. Thus SFace and ArcFace separate these persons much better than face-api. A system with one of these models can use a higher threshold and recognise more.</p>
+          </section>
+
+          <section id="persons">
+            <h2>Results with five persons</h2>
+            <p>Five videos of 13 to 32 seconds show five persons who turn the head. The Ghostyle Fuzzer made an atlas of clean poses from each video: 15 to 34 poses for each person, 133 in total. Each pattern was painted on each pose. A pose is <em>recognised</em> if the model finds the face and the distance to the nearest clean pose is at or below its threshold.</p>
+            <p><strong>Limits of these numbers.</strong> The paint is digital. Five persons are few. The clean image and the painted image come from the same video, with the same light and the same camera: this is the easiest case for a model.</p>
+            <p>Poses recognised, in percent. Mean of the five persons, and the lowest and the highest person. A smaller number is a stronger pattern.</p>
+            <table>
+              <thead><tr><th>Pattern</th><th>Face painted</th><th>face-api</th><th>SFace</th><th>ArcFace</th></tr></thead>
+              <tbody>
+                <tr><td><code>fuzz-three-bands-opaque-1044</code></td><td>18</td><td>8 (0&#8211;13)</td><td>92 (77&#8211;100)</td><td>100</td></tr>
+                <tr><td><code>fuzz-six-thin-lines-1068</code></td><td>17</td><td>22 (10&#8211;38)</td><td>96 (86&#8211;100)</td><td>100</td></tr>
+                <tr><td><code>fuzz-six-thin-lines-1058</code></td><td>13</td><td>51 (19&#8211;73)</td><td>97 (90&#8211;100)</td><td>100</td></tr>
+                <tr><td><code>little-mouse</code></td><td>31</td><td>62 (50&#8211;87)</td><td>92 (75&#8211;97)</td><td>99 (96&#8211;100)</td></tr>
+                <tr><td><code>dazzle-split-lines</code></td><td>38</td><td>3 (0&#8211;15)</td><td>26 (7&#8211;47)</td><td>86 (73&#8211;94)</td></tr>
+                <tr><td><code>dazzle-broken-bridge</code></td><td>54</td><td>10 (0&#8211;19)</td><td>13 (0&#8211;27)</td><td>52 (27&#8211;77)</td></tr>
+                <tr><td><code>tiger</code></td><td>73</td><td>21 (3&#8211;38)</td><td>20 (0&#8211;47)</td><td>28 (0&#8211;83)</td></tr>
+                <tr><td><code>panda</code></td><td>85</td><td>26 (13&#8211;38)</td><td>23 (0&#8211;56)</td><td>13 (0&#8211;33)</td></tr>
+                <tr><td><code>dazzle-false-jaw</code></td><td>97</td><td>5 (0&#8211;19)</td><td>5 (0&#8211;23)</td><td>6 (0&#8211;17)</td></tr>
+                <tr><td><code>control-random-bands-1</code></td><td>13</td><td>26 (0&#8211;36)</td><td>98 (92&#8211;100)</td><td>99 (96&#8211;100)</td></tr>
+                <tr><td><code>control-random-bands-2</code></td><td>14</td><td>79 (67&#8211;89)</td><td>98 (90&#8211;100)</td><td>100</td></tr>
+                <tr><td><code>control-random-lines-1</code></td><td>14</td><td>45 (27&#8211;60)</td><td>99 (96&#8211;100)</td><td>100</td></tr>
+                <tr><td><code>control-random-lines-2</code></td><td>15</td><td>91 (85&#8211;93)</td><td>100</td><td>100</td></tr>
+                <tr><td><code>control-opaque-patch</code></td><td>64</td><td>1 (0&#8211;4)</td><td>7 (0&#8211;21)</td><td>57 (32&#8211;85)</td></tr>
+              </tbody>
+            </table>
+            <p>&ldquo;Face painted&rdquo; is the part of the face oval with paint on it, in percent, on a frontal face. The <code>control</code> patterns are not Ghostyles. The four random patterns have the recipes of the three <code>fuzz</code> Ghostyles, and nothing selected them. The opaque patch is a black ellipse on the centre of the face.</p>
+            <ul>
+              <li><strong>Small patterns:</strong> the three <code>fuzz</code> Ghostyles have an effect on face-api. SFace recognises 92% to 97% of the poses, and ArcFace recognises all of them. With the random patterns, SFace recognises 98% to 100% and ArcFace 99% to 100%.</li>
+              <li><strong>Large patterns:</strong> <code>panda</code>, <code>tiger</code> and <code>dazzle-false-jaw</code> paint 73% of the face or more. On average, each model recognises 28% of the poses or less.</li>
+              <li><strong>Between the two:</strong> <code>dazzle-split-lines</code> is the strongest Ghostyle against face-api, but ArcFace recognises 86% of the poses.</li>
+              <li><strong>The area is not sufficient:</strong> ArcFace recognises 57% of the poses with the opaque patch, which paints 64% of the face. The eyes and the mouth stay clear.</li>
+              <li><strong>One person is not all persons:</strong> with <code>tiger</code>, ArcFace recognises 0% of the poses of one person and 83% of another one.</li>
+            </ul>
+            <p>Poses where the detector finds the face, in percent. Mean of the five persons, and the lowest and the highest person. For face-api: the standard detection, then the approximate detection.</p>
+            <table>
+              <thead><tr><th>Pattern</th><th>Face painted</th><th>face-api</th><th>SFace (YuNet)</th><th>ArcFace (SCRFD)</th></tr></thead>
+              <tbody>
+                <tr><td><code>fuzz-three-bands-opaque-1044</code></td><td>18</td><td>22 (11&#8211;37)</td><td>97 (88&#8211;100)</td><td>100</td></tr>
+                <tr><td><code>fuzz-six-thin-lines-1068</code></td><td>17</td><td>53 (21&#8211;73)</td><td>100</td><td>100</td></tr>
+                <tr><td><code>fuzz-six-thin-lines-1058</code></td><td>13</td><td>54 (19&#8211;73)</td><td>99 (96&#8211;100)</td><td>100</td></tr>
+                <tr><td><code>little-mouse</code></td><td>31</td><td>69 (54&#8211;97)</td><td>99 (96&#8211;100)</td><td>99 (97&#8211;100)</td></tr>
+                <tr><td><code>dazzle-split-lines</code></td><td>38</td><td>21 (0&#8211;57)</td><td>62 (33&#8211;87)</td><td>89 (73&#8211;97)</td></tr>
+                <tr><td><code>dazzle-broken-bridge</code></td><td>54</td><td>37 (23&#8211;57)</td><td>41 (20&#8211;68)</td><td>79 (60&#8211;96)</td></tr>
+                <tr><td><code>tiger</code></td><td>73</td><td>56 (13&#8211;100)</td><td>52 (7&#8211;82)</td><td>94 (87&#8211;100)</td></tr>
+                <tr><td><code>panda</code></td><td>85</td><td>59 (42&#8211;90)</td><td>60 (31&#8211;77)</td><td>92 (83&#8211;100)</td></tr>
+                <tr><td><code>dazzle-false-jaw</code></td><td>97</td><td>13 (6&#8211;20)</td><td>13 (4&#8211;33)</td><td>64 (50&#8211;93)</td></tr>
+                <tr><td><code>control-random-bands-1</code></td><td>13</td><td>39 (7&#8211;53)</td><td>99 (96&#8211;100)</td><td>100</td></tr>
+                <tr><td><code>control-random-bands-2</code></td><td>14</td><td>86 (73&#8211;96)</td><td>100</td><td>100</td></tr>
+                <tr><td><code>control-random-lines-1</code></td><td>14</td><td>51 (27&#8211;73)</td><td>99 (96&#8211;100)</td><td>100</td></tr>
+                <tr><td><code>control-random-lines-2</code></td><td>15</td><td>94 (85&#8211;100)</td><td>100</td><td>100</td></tr>
+                <tr><td><code>control-opaque-patch</code></td><td>64</td><td>11 (0&#8211;30)</td><td>36 (0&#8211;59)</td><td>81 (63&#8211;93)</td></tr>
+              </tbody>
+            </table>
+            <p>Without paint, each detector finds the face in all the poses.</p>
+          </section>
+
+          <section id="search">
+            <h2>A search with one model does not find patterns for the others</h2>
+            <p>The Ghostyle Fuzzer made 60 random patterns for each person, with two recipes: three opaque bands of 5 × 2 cm, and six thin lines of 5 × 1 cm. The seeds were fixed before the measurement. Then the three models measured each of the 300 patterns. For each person we took the 6 patterns that face-api recognised least.</p>
+            <p>Poses recognised, in percent. Mean of the five persons.</p>
+            <table>
+              <thead><tr><th>Patterns</th><th>face-api</th><th>SFace</th><th>ArcFace</th></tr></thead>
+              <tbody>
+                <tr><td>The 6 best against face-api</td><td>25.5</td><td>96.7</td><td>99.9</td></tr>
+                <tr><td>The other 54</td><td>76.9</td><td>98.1</td><td>99.9</td></tr>
+              </tbody>
+            </table>
+            <p>The best patterns against face-api are not better than the others against ArcFace, and the difference for SFace changes direction from person to person. For one person, the lowest result of a single pattern was 3.8% for face-api, 61.5% for SFace and 91.2% for ArcFace.</p>
+            <p>Thus a search with three models and these two recipes has almost nothing to select for ArcFace. The next search needs more paint or other shapes.</p>
+          </section>
+
+          <section id="generated">
+            <h2>Results with generated faces</h2>
+            <p><strong>Limit of these numbers.</strong> The faces are generated, and generated faces are more alike than real faces. Use this table to compare the patterns, not to know how a system works with real persons.</p>
+            <p>The <a href="/research-false-positives.html">research on false positives</a> has 98 generated faces, each with one frontal image and eight other poses. Here the model compares each pose with the frontal image only: 784 comparisons for each row.</p>
+            <p>Images recognised, in percent. A smaller number is a stronger pattern.</p>
+            <table>
+              <thead><tr><th>Pattern</th><th>Face painted</th><th>face-api</th><th>SFace</th><th>ArcFace</th></tr></thead>
+              <tbody>
+                <tr><td>Clean face</td><td>0</td><td>100</td><td>100</td><td>100</td></tr>
+                <tr><td><code>fuzz-three-bands-opaque-1044</code></td><td>18</td><td>0</td><td>97</td><td>100</td></tr>
+                <tr><td><code>fuzz-six-thin-lines-1068</code></td><td>17</td><td>5</td><td>96</td><td>100</td></tr>
+                <tr><td><code>fuzz-six-thin-lines-1058</code></td><td>13</td><td>74</td><td>98</td><td>100</td></tr>
+                <tr><td><code>little-mouse</code></td><td>31</td><td>40</td><td>74</td><td>78</td></tr>
+                <tr><td><code>dazzle-split-lines</code></td><td>38</td><td>0</td><td>16</td><td>72</td></tr>
+                <tr><td><code>dazzle-broken-bridge</code></td><td>54</td><td>0</td><td>2</td><td>48</td></tr>
+                <tr><td><code>tiger</code></td><td>73</td><td>3</td><td>1</td><td>0</td></tr>
+                <tr><td><code>panda</code></td><td>85</td><td>1</td><td>7</td><td>3</td></tr>
+                <tr><td><code>dazzle-false-jaw</code></td><td>97</td><td>0</td><td>1</td><td>1</td></tr>
+                <tr><td><code>control-random-bands-1</code></td><td>13</td><td>14</td><td>95</td><td>100</td></tr>
+                <tr><td><code>control-random-bands-2</code></td><td>14</td><td>88</td><td>96</td><td>100</td></tr>
+                <tr><td><code>control-random-lines-1</code></td><td>14</td><td>62</td><td>94</td><td>100</td></tr>
+                <tr><td><code>control-random-lines-2</code></td><td>15</td><td>75</td><td>94</td><td>99</td></tr>
+                <tr><td><code>control-opaque-patch</code></td><td>64</td><td>0</td><td>1</td><td>27</td></tr>
+              </tbody>
+            </table>
+            <p>The result is the same as with the five persons: the small patterns have an effect on face-api only, and <code>panda</code>, <code>tiger</code> and <code>dazzle-false-jaw</code> have an effect on the three models.</p>
+          </section>
+
+          <section id="limits">
+            <h2>What these results do not say</h2>
+            <ul>
+              <li>They do not describe a commercial or police system. SFace and ArcFace are here in small, open versions. A larger model can recognise more.</li>
+              <li>No match is not the end of a search. A system can show the nearest faces of a list with no threshold. With <code>panda</code>, ArcFace found the face in most of the poses, and in 84% of those the nearest of the five persons was the correct one.</li>
+              <li>They do not describe real makeup. Nobody painted these patterns on a face for this measurement.</li>
+              <li>The general limits are in <a href="/docs/understand/#limits">why a result is not a guarantee</a>.</li>
+            </ul>
+          </section>
+
+          <section id="repeat">
+            <h2>Do the measurement again</h2>
+            <p>You need a checkout of the repository. The Docker image does not have the other models. The files of InsightFace are for non-commercial research only.</p>
+            <pre><code>npm ci
+node scripts-dev/recognition-models/setup.mjs yunet-sface scrfd-arcface
+node scripts-dev/ghostyle-fuzz.cjs atlas --video &lt;video&gt; --output &lt;folder&gt;
+node scripts-dev/ghostyle-fuzz.cjs trial --atlas &lt;folder&gt;/pose-atlas.json --recipe scripts-dev/ghostyle-fuzz/recipes/three-bands-opaque.json --seed 101 --trials 30 --no-prune --paired
+node scripts-dev/ghostyle-fuzz.cjs models --atlas &lt;folder&gt;/pose-atlas.json --all
+node scripts-dev/ghostyle-fuzz.cjs models --atlas &lt;folder&gt;/pose-atlas.json --top 0 --ghostyles all,controls --engine face-api,yunet-sface,scrfd-arcface
+node scripts-dev/ghostyle-fuzz.cjs report --atlas &lt;folder&gt;/pose-atlas.json</code></pre>
+            <p>Do the <code>trial</code> command again with the recipe <code>six-thin-lines.json</code>. The report then has one table for each model. The atlas has images and face descriptors of the person: keep it on your computer and delete it after the measurement.</p>
+            <p>For the generated faces, read <a href="/docs/maintain/#false-positives">false-positives.cjs</a>. The models are in <a href="https://github.com/vecna/ghostmaxxing/tree/main/scripts-dev/recognition-models"><code>scripts-dev/recognition-models/</code></a>.</p>
+          </section>
+
+          <nav class="docs-next" aria-label="Continue reading">
+            <a class="docs-link" href="/docs/guides/localfuzzer-report.html">&#8592; Read a Ghostyle Fuzzer report</a>
+          </nav>
+        </article>
+
+        <aside class="docs-toc">
+          <h2>On this page</h2>
+          <nav>
+            <a href="#models">The three models</a>
+            <a href="#persons">Five persons</a>
+            <a href="#search">Search with one model</a>
+            <a href="#generated">Generated faces</a>
+            <a href="#limits">Limits</a>
+            <a href="#repeat">Do it again</a>
+          </nav>
+        </aside>
+      </div>

@@ -81,11 +81,12 @@ export const ENGINES = {
       models: ['scrfd.onnx', 'arcface.onnx'],
       detector: { family: 'scrfd', file: 'scrfd.onnx', inputSize: 640, scoreThreshold: 0.5, nmsThreshold: 0.4, channels: 'rgb', mean: 127.5, scale: 1 / 128 },
       recogniser: { file: 'arcface.onnx', inputSize: 112, channels: 'rgb', mean: 127.5, scale: 1 / 127.5 },
-      // InsightFace publishes no threshold for this model.
+      // InsightFace publishes no threshold for this model. With 1.24 it has the same false match rate as
+      // the other two at their thresholds: 5.5 % on the synthetic face set 0.1.
       publishedThreshold: null,
-      matchThreshold: 1.093,
-      matchThresholdFrom: '1 false match in 1000 comparisons on the synthetic face set 0.1',
-      thresholds: [1.093, 1.05, 1, 0.95, 0.9],
+      matchThreshold: 1.24,
+      matchThresholdFrom: 'calculated: the same false match rate as face-api at 0.60, on the synthetic face set 0.1',
+      thresholds: [1.24, 1.2, 1.15, 1.1, 1.05],
       ...UNIT_SCALE,
    },
 };

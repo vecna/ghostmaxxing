@@ -56,6 +56,7 @@ const http = require('node:http');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { chromium } = require('@playwright/test');
+const { resolveGhostyles } = require('./ghostyle-list.cjs');
 
 const { version: VERSION } = require('../package.json');
 const TOOL = `false-positives ${VERSION}`;
@@ -63,7 +64,6 @@ const ROOT = path.resolve(__dirname, '..');
 const HARNESS_PATH = '/scripts-dev/false-positives/harness.html';
 const DEFAULT_DATASET = path.resolve(ROOT, '..', 'gstmxx-backend', 'storage', 'research', 'false-positives', 'v0.1');
 const DEFAULT_PAGE = path.join(ROOT, 'research-false-positives.html');
-const CONTROLS = path.join(__dirname, 'false-positives', 'controls');
 const DEFAULT_GHOSTYLES = ['fuzz-three-bands-opaque-1044', 'fuzz-six-thin-lines-1068', 'fuzz-six-thin-lines-1058'];
 const COMMANDS = ['probe', 'measure', 'analyse', 'page'];
 const PUBLIC_RESULTS = 'results.public.json';
@@ -278,26 +278,6 @@ async function loadDataset(folder) {
 function writeResult(file, value, { pretty = true, isPrivate = false } = {}) {
    writeJson(file, value, pretty);
    if (isPrivate) { try { fs.chmodSync(file, 0o600); } catch { /* a file system without modes */ } }
-}
-
-/**
- * The Ghostyles to paint. `all` is each Ghostyle of ghostyles.json. `controls`
- * is each pattern of scripts-dev/false-positives/controls/: they are not in
- * the gallery, because they are there to check the measurement.
- */
-function resolveGhostyles(ids) {
-   const list = readJson(path.join(ROOT, 'ghostyles.json')).map(({ id, url }) => ({ id, file: url }));
-   const controls = fs.readdirSync(CONTROLS).filter((name) => name.endsWith('.json')).sort()
-      .map((name) => ({ id: name.slice(0, -5), file: path.relative(ROOT, path.join(CONTROLS, name)).split(path.sep).join('/') }));
-   const groups = { all: list, controls };
-   const chosen = ids.flatMap((id) => {
-      if (Object.hasOwn(groups, id)) return groups[id];
-      const entry = [...list, ...controls].find((g) => g.id === id);
-      if (!entry) throw new Error(`Ghostyle ${id} is not in ghostyles.json and is not a control`);
-      return [entry];
-   });
-   const unique = new Map(chosen.map((entry) => [entry.id, entry]));
-   return [...unique.values()].map(({ id, file }) => ({ id, name: id, file, url: `/${file}` }));
 }
 
 // ---------------------------------------------------------------------------
