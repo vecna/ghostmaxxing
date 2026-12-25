@@ -9,8 +9,8 @@
  *
  * Without the name of an engine it prints the list with the licences and
  * downloads nothing. The files of InsightFace are for non-commercial research
- * only. Do not commit the files, and do not put them on the site or in the
- * Docker image.
+ * only. Do not commit the files, and do not put them on the site. The Docker
+ * image has YuNet and SFace: never put the files of InsightFace in it.
  */
 
 import { ENGINES, ENGINE_IDS, getEngine } from './engines.mjs';

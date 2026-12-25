@@ -3,6 +3,7 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import lf from '../../scripts-dev/localfuzzer/jobs-core.cjs';
 import { normaliseRecipe, parseCssColour } from '../../scripts-dev/ghostyle-fuzz/fuzz-core.mjs';
+import { ENGINE_IDS } from '../../scripts-dev/recognition-models/engines.mjs';
 
 const recipesDir = resolve(process.cwd(), 'scripts-dev/ghostyle-fuzz/recipes');
 const recipes = Object.fromEntries(readdirSync(recipesDir).filter((f) => f.endsWith('.json')).map((f) => [f, JSON.parse(readFileSync(resolve(recipesDir, f), 'utf8'))]));
@@ -63,6 +64,56 @@ describe('localfuzzer core: presets and plans', () => {
    });
 });
 
+describe('localfuzzer core: the table of recipes and models', () => {
+   const cells = [{ name: 'a', models: ['scrfd-arcface', 'face-api'] }, { name: 'b', models: [] }, { name: 'c' }];
+
+   it('has the models that the measurement code has', () => {
+      expect(lf.MODEL_IDS).toEqual(ENGINE_IDS);
+   });
+
+   it('runs row by row and model by model, and not the rows without a model', () => {
+      const { plan, errors } = lf.normalisePlan({ cells }, ctx);
+      expect(errors).toEqual([]);
+      expect(lf.experimentsOf(plan)).toEqual([{ cell: 0, model: 'face-api' }, { cell: 0, model: 'scrfd-arcface' }, { cell: 2, model: 'face-api' }]);
+      expect(lf.runnablePlan(plan).cells.map((c) => c.name)).toEqual(['a', 'c']);
+   });
+
+   it('refuses a plan with no experiment, and a model that it does not know', () => {
+      expect(lf.normalisePlan({ cells: [cells[1]] }, ctx).errors).toHaveLength(1);
+      expect(lf.normalisePlan({ cells: [{ name: 'a', models: ['pico'] }] }, ctx).errors[0]).toMatch(/pico/);
+   });
+
+   it('offers each bundled recipe, and keeps the rows of the plan', () => {
+      const plan = lf.normalisePlan({ cells: [{ name: 'bands-white', trials: 7, paired: false, color: 'red' }, { name: 'mine', models: ['yunet-sface'] }] }, ctx).plan;
+      const table = lf.tablePlan(plan);
+      expect(table.cells).toHaveLength(lf.TABLE_CELLS.length + 1);
+      expect(table.cells.filter((c) => c.models.length)).toEqual(plan.cells);
+      expect(lf.normalisePlan(table, ctx).errors).toEqual([]);
+      expect(lf.tablePlan(table)).toEqual(table);
+      // Two recipes are the same when only the name is different.
+      const drawn = (c) => {
+         const { name, ...recipe } = normaliseRecipe({ ...recipes[c.recipe], ...(c.color && { color: parseCssColour(c.color) && c.color }), ...(c.noOverlap && { overlap: false }), ...(c.zones && { zones: c.zones }) });
+         return JSON.stringify({ ...recipe, color: recipe.color && parseCssColour(recipe.color), zones: [...(recipe.zones || [])].sort() });
+      };
+      const offered = new Set(lf.TABLE_CELLS.map(drawn));
+      for (const recipe of Object.keys(recipes)) expect(offered.has(drawn({ recipe })), recipe).toBe(true);
+   });
+
+   it('gives the time of each square, and the sum of the selected ones is the estimate of the job', () => {
+      const plan = lf.tablePlan(lf.normalisePlan({ cells }, ctx).plan);
+      const times = lf.tableSeconds(plan, { imprints: 25 });
+      const selected = lf.experimentsOf(plan).reduce((sum, e) => sum + times.cells[e.cell][e.model], times.fixed);
+      expect(Math.abs(selected - lf.estimateRemaining(plan, { stepIndex: 0, progress: { imprints: 25 } }))).toBeLessThanOrEqual(3);
+      const [first] = times.cells;
+      expect(first['face-api']).toBeGreaterThan(first['scrfd-arcface']);
+      expect(first['scrfd-arcface']).toBeGreaterThan(first['yunet-sface']);
+      // More patterns, more time. A measured speed replaces the default one.
+      plan.cells[0].trials *= 2;
+      expect(lf.tableSeconds(plan, { imprints: 25 }).cells[0]['yunet-sface']).toBeGreaterThan(first['yunet-sface'] * 1.5);
+      expect(lf.tableSeconds(plan, { imprints: 25, speeds: { 'yunet-sface': 3 } }).cells[0]['yunet-sface']).toBeGreaterThan(first['face-api']);
+   });
+});
+
 describe('localfuzzer core: command lines', () => {
    const paths = { video: '/data/jobs/j/video.mp4', atlasDir: '/data/jobs/j/atlas', summaryJson: '/data/jobs/j/summary.json', recipePath: (c) => `/r/${typeof c.recipe === 'string' ? c.recipe : 'custom.json'}` };
 
@@ -77,6 +128,14 @@ describe('localfuzzer core: command lines', () => {
       expect(steps[0].args).toEqual(['atlas', '--video', paths.video, '--output', paths.atlasDir, '--sample-fps', '10', '--bin', '15', '--max-imprints', '30', '--candidates', '4', '--anchor-window', '0-2', '--max-gap', '1', '--gpu']);
       expect(steps[1].args).toEqual(['trial', '--atlas', '/data/jobs/j/atlas/pose-atlas.json', '--recipe', '/r/three-bands.json', '--trials', '7', '--seed', '5', '--top', '3', '--no-prune', '--color', 'red', '--no-overlap', '--zones', 'eyes,nose-cheeks', '--gpu']);
       expect(steps[2].args).toEqual(['report', '--atlas', '/data/jobs/j/atlas/pose-atlas.json', '--summary-json', paths.summaryJson]);
+   });
+
+   it('gives one run to each model of a recipe, with the same patterns', () => {
+      const { plan } = lf.normalisePlan({ cells: [{ name: 'x', trials: 7, seed: 5, top: 3, models: ['face-api', 'yunet-sface'] }] }, ctx);
+      const [, first, second] = lf.buildSteps(plan, paths);
+      expect([first, second].map((s) => [s.kind, s.cell, s.model])).toEqual([['trial', 0, 'face-api'], ['trial', 0, 'yunet-sface']]);
+      expect(first.args).not.toContain('--engine');
+      expect(second.args).toEqual(['trial', '--engine', 'yunet-sface', '--atlas', '/data/jobs/j/atlas/pose-atlas.json', '--recipe', '/r/three-bands.json', '--trials', '7', '--seed', '5', '--top', '3', '--paired']);
    });
 
    it('passes the prune options and --paired when set', () => {
@@ -98,6 +157,8 @@ describe('localfuzzer core: progress and time', () => {
          .toEqual({ type: 'trial', done: 1, total: 2, seed: 7, pruned: false, escape: 0.4, seconds: 33.5 });
       expect(lf.parseLogLine('[  171.0s] trial 30/400 seed 30: pruned after 12 imprints  (14.2 s)'))
          .toEqual({ type: 'trial', done: 30, total: 400, seed: 30, pruned: true, evaluated: 12, seconds: 14.2 });
+      expect(lf.parseLogLine('[    5.2s] scrfd-arcface trial 1/6 seed 1: face found in 8 of 9 poses, recognised in 7  coverage 14.1%  (1.2 s)'))
+         .toEqual({ type: 'trial', model: 'scrfd-arcface', done: 1, total: 6, seed: 1, evaluated: 9, seconds: 1.2 });
       expect(lf.parseLogLine('[   75.3s] materialising 5 trial(s)')).toEqual({ type: 'materialise', count: 5 });
       expect(lf.parseLogLine('anything else')).toBeNull();
    });
@@ -111,6 +172,15 @@ describe('localfuzzer core: progress and time', () => {
       expect(lf.secondsPerEval(st)).toBeCloseTo(180 / 90);
       expect(st.costShare).toBeCloseTo(4.5);
       expect(lf.secondsPerEval({})).toBe(lf.DEFAULT_SECONDS_PER_EVAL);
+   });
+
+   it('keeps the speed of each model apart', () => {
+      const st = {};
+      for (let i = 0; i < 4; i += 1) lf.applyProgress(st, { type: 'trial', model: 'yunet-sface', done: i + 1, total: 4, evaluated: 10, seconds: 1 });
+      expect(lf.secondsPerEval(st, 'yunet-sface')).toBeCloseTo(0.1);
+      expect(lf.secondsPerEval(st)).toBe(lf.DEFAULT_SECONDS_PER_EVAL);
+      expect(lf.secondsPerEval({}, 'yunet-sface', lf.measuredSpeeds(st))).toBeCloseTo(0.1);
+      expect(st.current).toEqual({ phase: 'trial', done: 4, total: 4 });
    });
 
    it('estimates less time as the job advances, and nothing for finished cells', () => {

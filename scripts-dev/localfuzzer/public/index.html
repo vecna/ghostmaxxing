@@ -21,7 +21,7 @@
 </header>
 
 <div class="wrap intro">
-  <p class="sub">Upload a video of one face turning its head. The fuzzer paints random Ghostyles on every pose and measures how far face-api moves from the clean face. The video and full report stay on this machine. After a completed job, you can publish its experiment settings and aggregate results in the Public Research beta.</p>
+  <p class="sub">Upload a video of one face turning its head. The fuzzer paints random Ghostyles on every pose. For each recognition model that you select, it measures in how many poses the model still recognises the face. The video and full report stay on this machine. After a completed job, you can publish its experiment settings and aggregate results in the Public Research beta.</p>
   <p class="sub"><a href="https://ghostmaxxing.vecna.eu/docs/guides/localfuzzer.html" target="_blank" rel="noopener">How to use it</a> · <a href="https://ghostmaxxing.vecna.eu/docs/guides/localfuzzer-report.html" target="_blank" rel="noopener">How to read the report</a></p>
   <p class="facts mono" id="facts"></p>
   <div id="warnings"></div>
@@ -44,18 +44,16 @@
     <h3>Preset</h3>
     <div class="presets" id="presets"></div>
 
+    <h3>Recipes and models</h3>
+    <p class="muted small">A square is one experiment: the random patterns of a recipe, measured with a model. Click a square to select it or to remove it. Click the name of a model to select all its recipes. The time changes with the selection.</p>
+    <div class="tablewrap"><table class="matrix" id="matrix"></table></div>
+    <button type="button" id="addCell">+ Add a recipe</button>
+
     <details id="settings">
-      <summary>Settings: every option of <code>atlas</code>, <code>trial</code> and <code>report</code></summary>
+      <summary>Settings: the atlas, the machine and the commands</summary>
       <div class="settings-body">
         <h4>atlas <span class="muted">(once per video: the clean poses everything is measured against)</span></h4>
         <div class="grid" id="atlasFields"></div>
-
-        <h4>trial cells <span class="muted">(one fuzzer run each: a recipe and its options; they run in order)</span></h4>
-        <div id="cells"></div>
-        <button type="button" id="addCell">+ Add a cell</button>
-
-        <h4>report</h4>
-        <p class="muted small">Runs after every cell (so results show up while the job goes on) and at the end; it has nothing to set here. <code>--output</code> and <code>--summary-json</code> are managed by the service.</p>
 
         <h4>machine</h4>
         <label class="check"><input type="checkbox" id="gpu"> <code>--gpu</code>: use a GPU instead of swiftshader. Only if the container has a GPU passed through; otherwise Chromium falls back or fails.</label>
@@ -70,7 +68,7 @@
     </details>
 
     <div id="planErrors" class="errors" hidden></div>
-    <div class="row start">
+    <div class="row start" id="startBar">
       <button type="button" id="start" class="primary" disabled>Start</button>
       <span id="estimate" class="muted"></span>
     </div>
@@ -105,7 +103,7 @@
 </main>
 
 <footer class="wrap muted small">
-  Every number is face-api's, measured here with the lab's own models. "Escaped" means escaped <i>this</i> detector on <i>this</i> face; it is not a claim of protection against other systems.
+  Every number is of one recognition model, measured here. "Escaped" means that <i>this</i> model did not find or did not recognise <i>this</i> face; it is not a claim of protection against other systems.
 </footer>
 <script src="app.js"></script>
 </body>

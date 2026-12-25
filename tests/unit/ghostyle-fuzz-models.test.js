@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -56,7 +56,11 @@ describe('ghostyle-fuzz.cjs models and report', () => {
    it('refuses a model that it does not know, and an atlas with nothing to measure', () => {
       expect(run('models', '--atlas', atlasFile(), '--engine', 'pico').stderr).toMatch(/unknown engine pico/);
       expect(run('models', '--atlas', atlasFile(), '--engine', 'face-api').stderr).toMatch(/nothing to measure/);
-      expect(run('trial', '--atlas', atlasFile(), '--recipe', 'x', '--engine', 'face-api').stderr).toMatch(/only valid with the models/);
+      const trial = (...args) => run('trial', '--atlas', atlasFile(), '--recipe', 'scripts-dev/ghostyle-fuzz/recipes/three-bands.json', ...args).stderr;
+      expect(trial('--engine', 'pico')).toMatch(/unknown engine pico/);
+      expect(trial('--engine', 'yunet-sface,scrfd-arcface')).toMatch(/one --engine/);
+      expect(trial('--engine', 'yunet-sface', '--prune-margin', '0.1')).toMatch(/--prune-margin/);
+      expect(run('report', '--atlas', atlasFile(), '--engine', 'face-api').stderr).toMatch(/--engine/);
       expect(run('models', '--atlas', atlasFile(), '--all', '--top', '3').stderr).toMatch(/exclude each other/);
    });
 
@@ -80,5 +84,25 @@ describe('ghostyle-fuzz.cjs models and report', () => {
       const seen = Object.fromEntries(data.models.map((model) => [model.engine, Object.fromEntries(model.patterns.map((item) => [item.ghostyle, recognisedPoses(item.scores)]))]));
       expect(seen).toEqual({ 'scrfd-arcface': { tiger: 1 }, 'yunet-sface': { panda: 1, tiger: 0 } });
       expect(data.models.map((model) => model.threshold)).toEqual([1.24, 1.128]);
+   });
+
+   it('gives the summary and the files of a recipe that only another model measured', () => {
+      const threshold = 1.128;
+      const line = (seed, distances) => {
+         const rows = distances.map((dAtlas, id) => ({ id, yaw: id, detection: 'ok', dAtlas, dPair: dAtlas }));
+         return { type: 'pattern', engine: 'yunet-sface', pattern: { recipeId: 'r-1', seed }, scores: scoreProfile(rows, threshold), coverage: 0.2, palette: { colours: [{ hex: '#ff0000' }] }, rows, ms: 500 };
+      };
+      const lines = [{ type: 'model', engine: 'yunet-sface', name: 'YuNet and SFace', threshold, thresholdFrom: 'a test', clean: { imprints: 2, found: 2, recognised: 2 } }, line(1, [1, 1.2]), line(2, [1.2, 1.2])];
+      writeFileSync(path.join(dir, 'models.ndjson'), lines.map((item) => JSON.stringify(item)).join('\n'));
+      const folder = path.join(dir, 'runs', 'r-1-2-yunet-sface');
+      mkdirSync(folder, { recursive: true });
+      for (const name of ['anchor-overlay.jpg', 'fuzz-r-2.json']) writeFileSync(path.join(folder, name), '');
+      const result = run('report', '--atlas', atlasFile(), '--summary-json', path.join(dir, 'summary.json'));
+      expect(result.status, result.stderr).toBe(0);
+      const summary = JSON.parse(readFileSync(path.join(dir, 'summary.json'), 'utf8'));
+      expect(summary.recipes).toEqual([]);
+      const [model] = summary.models;
+      expect(model.recipes).toMatchObject([{ recipeId: 'r-1', trials: 2, escape: 0.75, secondsPerTrial: 0.5, best: { seed: 2 } }]);
+      expect(model.materialised).toMatchObject([{ seed: 2, palette: ['#ff0000'], files: { ghostyle: 'runs/r-1-2-yunet-sface/fuzz-r-2.json' } }]);
    });
 });

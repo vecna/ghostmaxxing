@@ -15,5 +15,6 @@
 !docker/
 **/node_modules
 **/.DS_Store
-# Downloaded recognition models: they are not part of the image.
+# Model files on this computer. The Dockerfile downloads YuNet and SFace. The
+# files of InsightFace are for non-commercial research only: never in the image.
 scripts-dev/recognition-models/assets/

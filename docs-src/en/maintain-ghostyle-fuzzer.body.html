@@ -30,12 +30,20 @@ Silicon.</li>
 unprivileged <code>node</code> user;</li>
           <li>the repository source required by <code>scripts-dev/localfuzzer/server.cjs</code>,
           <code>scripts-dev/ghostyle-fuzz.cjs</code>, the browser harness, recipes, models, UV
-data, and report generator.</li>
+data, and report generator;</li>
+          <li>YuNet and SFace in <code>scripts-dev/recognition-models/assets/</code>, and the three files of <code>onnxruntime-web</code> that run them. Their licences are in <code>docker/licences/</code>.</li>
           </ul>
+          <h2 id="recognition-models">Recognition models</h2>
+          <p>The Dockerfile downloads YuNet and SFace with <code>ADD --checksum</code>. The addresses and the SHA-256 are those of <code>models.lock.json</code>, and a unit test compares them: change the two files together. <code>.dockerignore</code> keeps the model files of your computer out of the image.</p>
+          <p><strong>Do not put the files of InsightFace in the image.</strong> The licence permits non-commercial research only. The page downloads them after a click of the person: <code>scripts-dev/localfuzzer/model-files.cjs</code> does it on the server, checks the SHA-256 and writes them to <code>RECOGNITION_MODELS_DIR</code>, which is <code>/data/models</code> in the image. The smoke test stops if the image has one of these files. It does not start the download.</p>
+          <p>Without Docker, the files go to <code>scripts-dev/recognition-models/assets/</code>, and the page offers the download of YuNet and SFace too.</p>
+          <p>Each square of the table is one run of <code>ghostyle-fuzz.cjs trial --engine &lt;model&gt;</code>. face-api writes <code>trials.ndjson</code>, the other models write <code>models.ndjson</code>. The atlas is always of face-api. <code>jobs-core.cjs</code> has the rows of the table (<code>TABLE_CELLS</code>), the presets and the estimate of the time.</p>
           <p>The build sets <code>NPM_CONFIG_OMIT=dev</code> and runs <code>npm ci --omit=dev</code>. Vitest,
 JSDoc, jsdom, canvas, and other website/test tooling are not installed in the
 runtime image. This separation is intentional; the report generator and local
-service use the production Playwright dependency only.</p>
+service use the production Playwright dependency only. A first build stage
+installs all the dependencies and gives three files of <code>onnxruntime-web</code>, a
+development dependency, to the image.</p>
           <p>The container listens on port <code>11111</code>, stores mutable state beneath <code>/data</code>,
 and starts:</p>
 <pre class="docs-pre"><code>tini -- docker/entrypoint.sh npm run localfuzzer
@@ -66,7 +74,7 @@ bash docker/smoke-test.sh ghostmaxxing-local tests/fixtures/my-moving-face.mp4
           </code></pre>
           <p>The build verifies the fuzzer version, <code>tini</code>, <code>setpriv</code>, ffprobe, zip, and the
 installed Chromium shell. The smoke test starts the exact image, uploads the
-fixture, runs a small multi-cell job, checks the summary, WebGL backend,
+fixture, runs a small job with face-api and with YuNet and SFace, checks the summary, WebGL backend,
 download, signal handling, and restart path, then cleans up its test container
 and temporary data.</p>
           <p>To exercise the service manually after a successful build:</p>
@@ -133,7 +141,7 @@ service, recipe, model, or report files invalidate the final source layer.</p>
 confirm that it is not ignored and that the Docker workflow path filters include
 the change where appropriate.</p>
           <h2 id="runtime-data-and-permissions">Runtime data and permissions</h2>
-          <p><code>/data</code> contains settings, uploads, job state, videos, clean atlas frames,
+          <p><code>/data</code> contains settings, downloaded models, uploads, job state, videos, clean atlas frames,
 descriptors, generated Ghostyles, reports, logs, and comparisons. Treat the
 volume as sensitive biometric-adjacent data.</p>
           <p>The entrypoint supports a root-owned new volume because Docker commonly creates
@@ -154,6 +162,7 @@ full fuzz job works. That is the smoke test's role.</p>
           <li>Run unit tests for fuzzer and local-service plan logic.</li>
           <li>Build the image locally with <code>--pull</code>.</li>
           <li>Run <code>docker/smoke-test.sh</code> against the local image.</li>
+          <li>In a new container, select <strong>Download</strong> under InsightFace and run one experiment with it. Then make the container again with the same volume: the model must be there.</li>
           <li>Stop a manual job during a trial and confirm it exits after that trial and
 resumes from the next seed.</li>
           <li>Inspect the image for both target platforms in CI.</li>
@@ -170,6 +179,7 @@ command and report behaviour still match the image.</li>
           <nav>
             <a href="#image-and-platforms">Image and platforms</a>
             <a href="#what-the-image-contains">What the image contains</a>
+            <a href="#recognition-models">Recognition models</a>
             <a href="#pull-and-inspect">Pull and inspect</a>
             <a href="#rebuild-locally">Rebuild locally</a>
             <a href="#compose-build-and-run">Compose build and run</a>

@@ -140,7 +140,14 @@ describe('recognition models: engines', () => {
       }
    });
 
-   it('keeps the model files out of Git and out of the Docker image', () => {
+   it('has in the Docker image the files of YuNet and SFace, the same as in the lock, and no other model file', () => {
+      const lock = JSON.parse(readFileSync('scripts-dev/recognition-models/models.lock.json', 'utf8'));
+      const added = [...readFileSync('Dockerfile', 'utf8').matchAll(/^ADD .*--checksum=sha256:([0-9a-f]{64}) \\\n\s+(\S+) \\\n\s+(\S+)$/gm)].map(([, hash, url, target]) => ({ hash, url, target }));
+      expect(added).toEqual(ENGINES['yunet-sface'].models.map((file) => ({ hash: lock[file].sha256, url: lock[file].sources[0].url, target: `scripts-dev/recognition-models/assets/${file}` })));
+      expect(readFileSync('Dockerfile', 'utf8').match(/^ADD /gm)).toHaveLength(added.length);
+   });
+
+   it('keeps the model files of this computer out of Git and out of the Docker image', () => {
       expect(readFileSync('.gitignore', 'utf8').split('\n')).toContain('/scripts-dev/recognition-models/assets/');
       const docker = readFileSync('.dockerignore', 'utf8').split('\n');
       // The last rule that applies to a path wins.
@@ -189,7 +196,7 @@ describe('recognition models: download', () => {
       };
       await installModels('scrfd-arcface', { assets, lock, download });
       expect(asked).toEqual(['https://one.test/a', 'https://two.test/models.zip', 'https://one.test/b']);
-      expect(checkModels('scrfd-arcface', { assets, lock })).toEqual([{ file: 'scrfd.onnx', sha256: sha256(detector) }, { file: 'arcface.onnx', sha256: sha256(recogniser) }]);
+      expect(checkModels('scrfd-arcface', { folders: [assets], lock })).toEqual([{ file: 'scrfd.onnx', sha256: sha256(detector) }, { file: 'arcface.onnx', sha256: sha256(recogniser) }]);
       // A second run downloads nothing.
       await installModels('scrfd-arcface', { assets, lock, download });
       expect(asked).toHaveLength(3);
@@ -200,11 +207,22 @@ describe('recognition models: download', () => {
       expect(readdirSync(assets)).toEqual([]);
    });
 
+   it('finds a file in the second folder, and downloads only what no folder has', async () => {
+      const [first, second] = ['one', 'two'].map((name) => path.join(assets, name));
+      mkdirSync(first);
+      writeFileSync(path.join(first, 'scrfd.onnx'), detector);
+      const asked = [];
+      await installModels('scrfd-arcface', { assets: second, folders: [first, second], lock, download: async (url, onBytes) => { asked.push(url); onBytes(1, 2); return recogniser; }, onBytes: (state) => asked.push(state) });
+      expect(asked).toEqual(['https://one.test/b', { file: 'arcface.onnx', received: 1, total: 2 }]);
+      expect(readdirSync(second)).toEqual(['arcface.onnx']);
+      expect(checkModels('scrfd-arcface', { folders: [first, second], lock })).toHaveLength(2);
+   });
+
    it('refuses to measure with a file that is not there or was changed', () => {
-      expect(() => checkModels('scrfd-arcface', { assets, lock })).toThrow(/setup\.mjs scrfd-arcface/);
+      expect(() => checkModels('scrfd-arcface', { folders: [assets], lock })).toThrow(/setup\.mjs scrfd-arcface/);
       writeFileSync(path.join(assets, 'scrfd.onnx'), 'changed');
-      expect(() => checkModels('scrfd-arcface', { assets, lock })).toThrow(/not the one of models\.lock\.json/);
-      expect(checkModels('face-api', { assets, lock })).toEqual([]);
+      expect(() => checkModels('scrfd-arcface', { folders: [assets], lock })).toThrow(/not the one of models\.lock\.json/);
+      expect(checkModels('face-api', { folders: [assets], lock })).toEqual([]);
    });
 
    it('refuses an archive without the file', () => {

@@ -142,6 +142,28 @@ test('each recognition model has its own table and its own threshold', async ({ 
   expect(await cells('model-a')).toEqual(['tiger2 of 20 of 2']);
 });
 
+test('a recipe that face-api did not measure has the part of the other models only', async ({ page }) => {
+  const data = reportFixture();
+  const model = otherModel('model-a', 1.128, { 5: [['ok', 1.2], ['ok', 1]], 6: [['ok', 1], ['ok', 1]] });
+  model.patterns = model.patterns.map((pattern) => ({ ...pattern, recipeId: 'recipe-three', files: pattern.seed === 5 ? { sheet: 'sheet.jpg', ghostyle: 'fuzz-5.json' } : null }));
+  data.models = [model];
+  await page.setContent(buildReportHtml(data));
+  await expect(page.locator('#scatter')).toBeVisible();
+  await page.locator('#recipe').selectOption('recipe-three');
+  await expect(page.locator('#noTrials')).toBeVisible();
+  await expect(page.locator('#scatter')).toBeHidden();
+  await expect(page.locator('#matrix')).toBeHidden();
+  const rows = page.locator('#models [data-engine="model-a"] tbody tr');
+  await expect(rows.first()).toContainText('seed 5');
+  await expect(rows.first().getByRole('link', { name: '.json' })).toHaveAttribute('href', 'fuzz-5.json');
+  await rows.nth(1).click();
+  await expect(rows.nth(1)).toHaveClass('sel');
+  await expect(page.locator('#models [data-engine="face-api"] table')).toHaveCount(0);
+  await page.locator('#recipe').selectOption('recipe-two');
+  await expect(page.locator('#noTrials')).toBeHidden();
+  await expect(page.locator('#scatter')).toBeVisible();
+});
+
 test('a report without measurements of other models has no section for them', async ({ page }) => {
   await page.setContent(buildReportHtml(reportFixture()));
   await expect(page.locator('#models')).toHaveCount(0);

@@ -62,24 +62,45 @@
             <h2>Run a job</h2>
             <div class="docs-step-list">
               <div class="docs-step"><span class="docs-step__number">01</span><div><h3>Give the video to the page</h3><p>The page copies the video into the Docker data volume on your computer and examines it.</p></div></div>
-              <div class="docs-step"><span class="docs-step__number">02</span><div><h3>Select the Quick preset first</h3><p>Quick uses fewer poses and fewer trials. Use it to check the video and the duration. Then use Standard or Deep, which can take hours.</p></div></div>
+              <div class="docs-step"><span class="docs-step__number">02</span><div><h3>Select the Quick preset first</h3><p>A preset selects recipes in the <a href="#table">table</a>. Quick uses fewer poses and fewer recipes. Use it to check the video and the duration. Then use Standard or Deep, which can take hours.</p></div></div>
               <p>Standard and Deep run <code>circles-four</code> (two disks and two rings) and <code>circles-three</code> (two disks and one ring) as separate recipes. Each outer diameter varies from 2 to 5.5 cm. The ring width is 20% of its outer diameter. The circles fit inside the face outline on the reference frame and do not overlap. They use the opaque bands’ colour palette. Deep also includes <code>circles-two</code> (one disk and one ring), <code>one-long-band</code> and <code>bands-no-eyes</code>.</p>
-              <div class="docs-step"><span class="docs-step__number">03</span><div><h3>Read the plan</h3><p>The page shows the commands that it will run. If you change the advanced settings, you change the meaning of the numbers.</p></div></div>
-              <div class="docs-step"><span class="docs-step__number">04</span><div><h3>Start the job and keep Docker on</h3><p>The job first makes the <a href="/docs/glossary/#atlas">atlas</a> of the clean poses. Then it tests each recipe. The page runs one job at a time.</p></div></div>
+              <div class="docs-step"><span class="docs-step__number">03</span><div><h3>Select the experiments and read the time</h3><p>Change the selection in the <a href="#table">table of recipes and models</a>. The time below the table changes with each click.</p></div></div>
+              <div class="docs-step"><span class="docs-step__number">04</span><div><h3>Start the job and keep Docker on</h3><p>The job first makes the <a href="/docs/glossary/#atlas">atlas</a> of the clean poses. Then it does the experiments, row by row. The page runs one job at a time.</p></div></div>
               <div class="docs-step"><span class="docs-step__number">05</span><div><h3>Read the report and download</h3><p>Open the report, or download the Ghostyles or the logs. <strong>Run again on this video</strong> uses the same atlas again.</p></div></div>
             </div>
             <p>A seed gives the same Ghostyle only with the same recipe and the same atlas. The first seed is <code>1</code>. Before, it was <code>1000</code>: to compare a new job with an old job, set <strong>seed</strong> to <code>1000</code>.</p>
             <p>The id of a Ghostyle has the recipe, its options and the seed, such as <code>fuzz-three-bands-white-1</code>.</p>
           </section>
 
+          <section id="table">
+            <h2>Recipes and models</h2>
+            <p>Each row of the table is a recipe: the shapes to paint, their size, their colours and where they go. Each column is a face-recognition model. A square is one experiment: the random patterns of the recipe, measured with the model.</p>
+            <ul>
+              <li><strong>Click a square</strong> to select it or to remove it. The square shows its time.</li>
+              <li><strong>Click the name of a model</strong> to select all its recipes. Then you can remove some of them, one by one. Click the name again to remove them all.</li>
+              <li><strong>Change the number</strong> in the left column to measure more or fewer random patterns of that recipe.</li>
+              <li><strong>Open the options</strong> of a row with the arrow: seed, colours, zones of the face. If you change them, you change the meaning of the numbers.</li>
+            </ul>
+            <p>The time is an estimate. It is better after the first job, when the page knows the speed of your computer.</p>
+            <table>
+              <thead><tr><th>Column</th><th>What it is</th><th>Files</th></tr></thead>
+              <tbody>
+                <tr><td>face-api</td><td>The model of the Ghostmaxxing tools. It is the slowest one.</td><td>In the image</td></tr>
+                <tr><td>YuNet + SFace</td><td>YuNet finds the face and SFace compares it. They are from OpenCV Zoo.</td><td>In the image</td></tr>
+                <tr><td>InsightFace</td><td>SCRFD finds the face and ArcFace compares it.</td><td>Select <strong>Download</strong> one time (16 MB)</td></tr>
+              </tbody>
+            </table>
+            <p>The licence of InsightFace permits non-commercial research only, thus its files are not in the image. When you select <strong>Download</strong>, your computer gets the files from Hugging Face, or from GitHub if the first one does not answer. The files stay in the Docker data volume, also with a new container.</p>
+            <p>A seed is the same pattern for each model. Each model has its own threshold and its own clean images of the face: compare the number of recognised poses, and do not compare the distances. Most of the small patterns that have an effect on face-api have no effect on the other two: read <a href="/docs/develop/recognition-models.html">Ghostyles and other recognition models</a>. The same page has the <a href="/docs/develop/recognition-models.html#specifications">specifications, the known weaknesses and the research that compares these models</a>.</p>
+          </section>
+
           <section id="outputs">
             <h2>What you get</h2>
             <ul>
-              <li><strong>Report (HTML):</strong> compares the recipes and the trials. <strong>It contains an image of the face.</strong></li>
-              <li><strong>Ghostyles archive:</strong> the Ghostyle <code>.json</code> files, with images of each Ghostyle on each pose. <strong>It contains face images.</strong></li>
+              <li><strong>Report (HTML):</strong> compares the recipes and the trials, with one table for each model. <strong>It contains an image of the face.</strong></li>
+              <li><strong>Ghostyles archive:</strong> the Ghostyle <code>.json</code> files of the ten best patterns for each model, with images of each Ghostyle on each pose. <strong>It contains face images.</strong></li>
               <li><strong>Logs archive:</strong> the data to repeat or examine the job. <strong>It contains face descriptors and frames.</strong></li>
             </ul>
-            <p>The fuzzer searches with one recognition model, face-api. <a href="/docs/develop/recognition-models.html">Ghostyles and other recognition models</a> shows what two other models do with the same patterns.</p>
             <p>When you delete a job, the page deletes its folder from the Docker data volume. The files that you downloaded stay where you saved them.</p>
             <p>To see a Ghostyle on the live camera, <a href="/docs/guides/ghostyle-player.html#source">load the file in the Ghostyle Editor</a>.</p>
           </section>
@@ -90,6 +111,8 @@
               <li><strong>The page does not open.</strong> Run <code>docker ps</code>, then <code>docker logs ghostmaxxing</code>. Make sure that Docker is on and that port 11111 is free.</li>
               <li><strong>&ldquo;name is already in use&rdquo;.</strong> The container exists. Run <code>docker start ghostmaxxing</code>.</li>
               <li><strong>The browser in the container stops during a long job.</strong> Make sure that you made the container with <code>--shm-size=1g</code>.</li>
+              <li><strong>The download of InsightFace fails.</strong> The computer must reach huggingface.co or github.com. Select <strong>Try again</strong>. The other models work without it.</li>
+              <li><strong>InsightFace finds no face in a clean video.</strong> Its detector does not find a face that is wider than about half of the long side of the video. Record the video from a larger distance.</li>
               <li><strong>The atlas fails or has few poses.</strong> Record a new video: larger and sharper face, stable light, slower turns.</li>
               <li><strong>The computer becomes slow.</strong> The fuzzer uses much processor time. Run Quick first. In Docker Desktop, you can give more processors to Docker.</li>
             </ul>
@@ -97,6 +120,7 @@
 
           <section id="feedback">
             <h2>Optional: publish a summary</h2>
+            <p>The summary has the results of face-api only. A job without a square of face-api has no summary to publish.</p>
             <p>After a completed job, select trial counts and aggregate scores to download a package or publish it to <a href="/research.html">Public Research</a>. You can also include the scores, seeds and colours of up to five top Ghostyles with escape above 80%. Publishing requires the consent checkbox. Videos, face images and descriptors are not included.</p>
             <p>The summary has the settings, the statistics of the poses and the scores. It has no video, no face images and no descriptors. <a href="/data-protection.html#fuzzer">Data protection</a> gives the full list. <strong>A published summary is public and you cannot delete it.</strong></p>
             <p>After you publish, the page shows a link with the identifier of your submission. <strong>Check research use</strong> shows if a study uses it.</p>
@@ -129,6 +153,7 @@
             <a href="#start">Start the fuzzer</a>
             <a href="#video">Record the video</a>
             <a href="#run">Run a job</a>
+            <a href="#table">Recipes and models</a>
             <a href="#outputs">What you get</a>
             <a href="#problems">Problems</a>
             <a href="#feedback">Publish a summary</a>
