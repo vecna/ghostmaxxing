@@ -26,7 +26,7 @@ pre.log { max-height: 340px; white-space: pre-wrap; word-break: break-word; }
 .panel { background: var(--gm-tool-panel); border: 1px solid var(--gm-tool-line); border-radius: 8px; padding: 16px; margin-bottom: 18px; min-width: 0; }
 .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .row.between { justify-content: space-between; }
-.row.start { margin-top: 14px; }
+.row.start { position: sticky; bottom: 0; z-index: 1; flex-wrap: nowrap; margin: 14px -16px -16px; padding: 12px 16px; background: var(--gm-tool-panel); border-top: 1px solid var(--gm-tool-line); border-radius: 0 0 8px 8px; }
 button, input, select, textarea { font: inherit; color: inherit; }
 button { background: var(--gm-tool-panel-raised); border: 1px solid var(--gm-tool-line); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
 button:hover:not(:disabled) { border-color: var(--gm-tool-text); }
@@ -92,6 +92,44 @@ summary { cursor: pointer; font-weight: 700; }
 table { border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; width: 100%; }
 th, td { padding: 5px 8px; border-bottom: 1px solid var(--gm-tool-line); text-align: right; white-space: nowrap; }
 th:first-child, td:first-child { text-align: left; }
+.matrix { margin-bottom: 10px; }
+.matrix th, .matrix td { text-align: center; vertical-align: middle; padding: 4px; }
+.matrix th:first-child { text-align: left; font-weight: 400; min-width: 280px; }
+.matrix thead th { vertical-align: top; white-space: normal; min-width: 128px; max-width: 190px; padding-bottom: 8px; font-weight: 400; }
+.matrix thead th:first-child { max-width: none; vertical-align: bottom; }
+.matrix thead span, .matrix thead .bar { display: block; margin-top: 4px; }
+.matrix thead .recipe span { display: inline; }
+.matrix .error { color: var(--gm-tool-red); overflow-wrap: anywhere; }
+.matrix .model { width: 100%; font-weight: 700; }
+.matrix .model[aria-pressed=true] { background: var(--gm-tool-text); color: var(--gm-tool-ground); border-color: var(--gm-tool-text); }
+.matrix .model[aria-pressed=mixed] { border-color: var(--gm-tool-text); }
+.matrix .download { margin-top: 6px; border-color: var(--gm-tool-yellow); }
+.recipe { display: flex; gap: 8px; align-items: center; }
+.recipe .what { flex: 1; min-width: 0; white-space: normal; }
+.recipe .what span { display: block; }
+.recipe input { width: 76px; text-align: right; }
+.recipe button { padding: 4px 8px; }
+.square { width: 100%; min-width: 88px; font: 400 12.5px/1.4 var(--mono); color: var(--gm-tool-muted); background: transparent; }
+.square[aria-pressed=true] { background: var(--gm-tool-green); border-color: var(--gm-tool-green); color: var(--gm-tool-ground); font-weight: 700; }
+.square[aria-pressed=true]::before { content: "✓ "; }
+.matrix tr.off .what { color: var(--gm-tool-muted); }
+.matrix .options td { text-align: left; white-space: normal; }
+.matrix .options .cell { margin: 0; }
+.matrix tfoot th, .matrix tfoot td { border-bottom: 0; padding-top: 8px; }
+@media (max-width: 700px) {
+  .matrix:not(:has(.download)) { table-layout: fixed; }
+  .matrix th, .matrix td { padding: 4px 2px; }
+  .matrix th:first-child { min-width: 0; width: 116px; }
+  .matrix thead th { min-width: 0; }
+  .matrix thead th:has(.download) { min-width: 150px; }
+  .matrix .model { padding: 6px 1px; font-size: 11.5px; }
+  .matrix .recipe { flex-wrap: wrap; }
+  .matrix .recipe .what { flex-basis: 100%; }
+  .matrix .recipe input { width: 60px; }
+  .square { min-width: 0; padding: 6px 2px; font-size: 11.5px; }
+  .matrix .options .cell { max-width: calc(100vw - 70px); }
+}
+.results td + td, .results th + th { border-left: 1px solid var(--gm-tool-line); }
 .split { display: inline-flex; width: 90px; height: 8px; background: var(--gm-tool-panel-raised); border-radius: 4px; overflow: hidden; vertical-align: middle; margin-right: 6px; }
 .split i { flex: none; height: 100%; }
 .split i.l { background: var(--gm-no-face-fine); }

@@ -6,8 +6,10 @@
  *
  * An engine is a detector and a recognition model that work together. The
  * default is `face-api`, the model of the tools. The other two are ONNX
- * models. They are not in the repository, on the site or in the Docker image:
- * `setup.mjs` downloads them.
+ * models. They are not in the repository or on the site: `setup.mjs` downloads
+ * them. The Docker image has the files of `yunet-sface`. It does not have the
+ * files of `scrfd-arcface`, which are for non-commercial research only: the
+ * person downloads them from the page of the Ghostyle Fuzzer.
  *
  * Distances. `face-api` keeps its own scale. A template of an ONNX engine has
  * length 1, thus the Euclidean distance is `sqrt(2 - 2 * cosine)`: the order
@@ -41,6 +43,8 @@ const UNIT_SCALE = { histogram: { min: 0, max: 2, step: 0.02 }, curve: { from: 0
  * What the statistics (`false-positives/stats.mjs`) must know about an engine.
  * @property {string} id Also the part of the file names: `measurements.<id>.json`.
  * @property {string} name
+ * @property {string} label Short name, for the head of a column.
+ * @property {string} detail One more fact for the head of a column.
  * @property {?number} publishedThreshold The threshold that the authors of the model publish, or null.
  * @property {number} matchThreshold A distance at or below it is a match.
  * @property {string} matchThresholdFrom Where `matchThreshold` comes from.
@@ -54,6 +58,8 @@ export const ENGINES = {
    'face-api': {
       id: 'face-api',
       name: 'face-api: TinyFaceDetector and FaceRecognitionNet',
+      label: 'face-api',
+      detail: 'the model of the tools',
       models: [],
       publishedThreshold: MATCH_THRESHOLD,
       matchThreshold: MATCH_THRESHOLD,
@@ -65,6 +71,8 @@ export const ENGINES = {
    'yunet-sface': {
       id: 'yunet-sface',
       name: 'YuNet and SFace',
+      label: 'YuNet + SFace',
+      detail: 'OpenCV Zoo',
       models: ['yunet.onnx', 'sface.onnx'],
       // YuNet reads BGR values from 0 to 255. SFace reads RGB values from 0 to 255.
       detector: { family: 'yunet', file: 'yunet.onnx', inputSize: 640, scoreThreshold: 0.6, nmsThreshold: 0.4, channels: 'bgr', mean: 0, scale: 1 },
@@ -78,6 +86,8 @@ export const ENGINES = {
    'scrfd-arcface': {
       id: 'scrfd-arcface',
       name: 'SCRFD 500MF and ArcFace MobileFaceNet (InsightFace buffalo_s)',
+      label: 'InsightFace',
+      detail: 'SCRFD + ArcFace',
       models: ['scrfd.onnx', 'arcface.onnx'],
       detector: { family: 'scrfd', file: 'scrfd.onnx', inputSize: 640, scoreThreshold: 0.5, nmsThreshold: 0.4, channels: 'rgb', mean: 127.5, scale: 1 / 128 },
       recogniser: { file: 'arcface.onnx', inputSize: 112, channels: 'rgb', mean: 127.5, scale: 1 / 127.5 },

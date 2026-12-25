@@ -24,6 +24,7 @@ on:
       - scripts-dev/localfuzzer/**
       - scripts-dev/ghostyle-fuzz.cjs
       - scripts-dev/ghostyle-fuzz/**
+      - scripts-dev/recognition-models/**
       - lab-js/**
       - styles/**
       - data/**
@@ -73,7 +74,7 @@ jobs:
       - name: Image size
         run: docker image ls localfuzzer:test
 
-      - name: Smoke test (upload, two-cell job, results, downloads, graceful stop)
+      - name: Smoke test (models, upload, job, results, downloads, graceful stop)
         run: bash docker/smoke-test.sh localfuzzer:test tests/fixtures/my-moving-face.mp4
 
   publish:

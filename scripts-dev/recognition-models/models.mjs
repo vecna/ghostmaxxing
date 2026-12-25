@@ -2,9 +2,12 @@
  * @module recognition-models/models
  * @description
  * The model files of the ONNX engines on the disk, for Node.js. The files are
- * in `assets/`, which Git and Docker ignore. `models.lock.json` has the
- * SHA-256, the licence and the sources of each file. A file with another
- * SHA-256 is refused: the results of two different models are not comparable.
+ * in `assets/`, which Git ignores. `RECOGNITION_MODELS_DIR` is a second folder
+ * for the files that a person downloads: the Docker image has the files of
+ * `yunet-sface` in `assets/`, and this folder is in its data volume.
+ * `models.lock.json` has the SHA-256, the licence and the sources of each
+ * file. A file with another SHA-256 is refused: the results of two different
+ * models are not comparable.
  */
 
 import { createHash } from 'node:crypto';
@@ -17,6 +20,13 @@ import { getEngine } from './engines.mjs';
 const FOLDER = path.dirname(fileURLToPath(import.meta.url));
 export const ASSETS = path.join(FOLDER, 'assets');
 
+/** The folder where a download goes. */
+export const downloadFolder = () => (process.env.RECOGNITION_MODELS_DIR ? path.resolve(process.env.RECOGNITION_MODELS_DIR) : ASSETS);
+/** The folders where a model file can be, in the order of the search. */
+export const modelFolders = () => [...new Set([ASSETS, downloadFolder()])];
+/** The path of a model file, or null when no folder has it. */
+export const findModel = (file, folders = modelFolders()) => folders.map((folder) => path.join(folder, file)).find((target) => fs.existsSync(target)) ?? null;
+
 export const readLock = () => JSON.parse(fs.readFileSync(path.join(FOLDER, 'models.lock.json'), 'utf8'));
 export const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex');
 
@@ -24,13 +34,13 @@ export const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex'
  * Check the files of an engine before a measurement.
  *
  * @param {string} id
- * @param {{assets?: string, lock?: object}} [options]
+ * @param {{folders?: string[], lock?: object}} [options]
  * @returns {{file: string, sha256: string}[]} The models, to write in the measurement.
  */
-export function checkModels(id, { assets = ASSETS, lock = readLock() } = {}) {
+export function checkModels(id, { folders = modelFolders(), lock = readLock() } = {}) {
    return getEngine(id).models.map((file) => {
-      const target = path.join(assets, file);
-      if (!fs.existsSync(target)) throw new Error(`the model file ${file} is not there. Run: node scripts-dev/recognition-models/setup.mjs ${id}`);
+      const target = findModel(file, folders);
+      if (!target) throw new Error(`the model file ${file} is not there. Run: node scripts-dev/recognition-models/setup.mjs ${id}`);
       const found = sha256(fs.readFileSync(target));
       if (found !== lock[file].sha256) throw new Error(`the model file ${file} is not the one of models.lock.json. Delete it and run: node scripts-dev/recognition-models/setup.mjs ${id}`);
       return { file, sha256: found };
@@ -70,26 +80,34 @@ export function unzipEntry(zip, name) {
 }
 
 /**
- * Download the files of an engine that are not in `assets/`. Each source is
- * tried in order. A file is written only if its SHA-256 is the one of the lock.
+ * Download the files of an engine that no folder has. Each source is tried in
+ * order. A file is written only if its SHA-256 is the one of the lock.
  *
  * @param {string} id
- * @param {{assets?: string, lock?: object, download?: (url: string) => Promise<Buffer>, log?: (line: string) => void}} [options]
+ * @param {object} [options]
+ * @param {?string} [options.assets] The folder where the files go: `downloadFolder()` when it is not given.
+ * @param {string[]} [options.folders] The folders that can already have a file.
+ * @param {object} [options.lock]
+ * @param {(url: string, onBytes: (received: number, total: ?number) => void) => Promise<Buffer>} [options.download]
+ * @param {(line: string) => void} [options.log]
+ * @param {(state: {file: string, received: number, total: ?number}) => void} [options.onBytes]
  */
-export async function installModels(id, { assets = ASSETS, lock = readLock(), download = downloadFile, log = () => {} } = {}) {
-   fs.mkdirSync(assets, { recursive: true });
+export async function installModels(id, { assets = null, folders = assets ? [assets] : modelFolders(), lock = readLock(), download = downloadFile, log = () => {}, onBytes = () => {} } = {}) {
+   const into = assets ?? downloadFolder();
+   fs.mkdirSync(into, { recursive: true });
    const archives = new Map();
    for (const file of getEngine(id).models) {
       const entry = lock[file];
-      const target = path.join(assets, file);
-      if (fs.existsSync(target) && sha256(fs.readFileSync(target)) === entry.sha256) { log(`${file}: already there. Licence: ${entry.license}`); continue; }
+      const target = path.join(into, file);
+      const present = findModel(file, folders);
+      if (present && sha256(fs.readFileSync(present)) === entry.sha256) { log(`${file}: already there. Licence: ${entry.license}`); continue; }
       const problems = [];
       let bytes = null;
       for (const source of entry.sources) {
          try {
             if (!archives.has(source.url)) {
                log(`${file}: download from ${new URL(source.url).host}`);
-               const content = await download(source.url);
+               const content = await download(source.url, (received, total) => onBytes({ file, received, total }));
                if (source.entry) archives.set(source.url, content);
                else bytes = content;
             }
@@ -108,8 +126,12 @@ export async function installModels(id, { assets = ASSETS, lock = readLock(), do
    }
 }
 
-async function downloadFile(url) {
+async function downloadFile(url, onBytes) {
    const response = await fetch(url, { signal: AbortSignal.timeout(600000) });
    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-   return Buffer.from(await response.arrayBuffer());
+   const total = Number(response.headers.get('content-length')) || null;
+   const chunks = [];
+   let received = 0;
+   for await (const chunk of response.body) { chunks.push(chunk); received += chunk.length; onBytes(received, total); }
+   return Buffer.concat(chunks);
 }

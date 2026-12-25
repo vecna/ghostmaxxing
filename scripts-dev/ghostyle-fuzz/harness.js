@@ -405,19 +405,19 @@ async function runTrial({ seed, subset = [], prune = null }) {
 }
 
 /** Anchor frame with the overlay, and the Ghostyle file, for one trial. */
-async function materialise({ seed, measured = null, rows = [] }) {
+async function materialise({ seed, measured = null, rows = [], threshold = core.MATCH_THRESHOLD }) {
    const draw = core.drawTrial(seed, S.recipe, S.anchor, S.atlas.skinSwatch.lab);
    S.ghostyle = trialGhostyle(draw, measured);
    const canvas = composite(S.anchor.index);
    show(canvas, `materialised seed ${seed}`);
-   return { ghostyle: S.ghostyle, jpeg: canvas.toDataURL('image/jpeg', 0.9), sheet: contactSheet(rows) };
+   return { ghostyle: S.ghostyle, jpeg: canvas.toDataURL('image/jpeg', 0.9), sheet: contactSheet(rows, threshold) };
 }
 
 /**
  * Every imprint with the overlay, face-cropped, in a grid, labelled with
  * pose and result: the evidence that the overlay follows the skin.
  */
-function contactSheet(rows) {
+function contactSheet(rows, threshold) {
    const byId = new Map(rows.map((row) => [row.id, row]));
    const imprints = S.atlas.imprints;
    const cellW = 220;
@@ -444,7 +444,7 @@ function contactSheet(rows) {
       ctx.drawImage(frame, cx - size / 2, cy - (size * 1.1) / 2, size, size * 1.1, x + 5, y + 5, side, side * 1.1);
       const row = byId.get(imp.id);
       const verdict = !row ? '' : row.detection === 'lost' ? 'no face found' : `dAtlas ${row.dAtlas.toFixed(2)}${row.detection === 'weak' ? ' (weak)' : ''}`;
-      const escaped = row && core.escapes(row);
+      const escaped = row && core.escapes(row, threshold);
       ctx.font = '12px ui-monospace, monospace';
       ctx.fillStyle = '#fff1cf'; // --gm-tool-text
       ctx.fillText(`#${imp.id} ${imp.t.toFixed(1)}s yaw ${imp.yaw.toFixed(0)} pitch ${imp.pitch.toFixed(0)}`, x + 6, y + side * 1.1 + 20);
@@ -478,7 +478,7 @@ async function loadModel({ engine }) {
          return { detection, score: result ? result.detection.score : null, descriptor: result ? Array.from(result.descriptor) : null };
       };
    } else {
-      const model = await createOnnxEngine(rules, { ortUrl: '/node_modules/onnxruntime-web/dist/', assetsUrl: '/scripts-dev/recognition-models/assets/' });
+      const model = await createOnnxEngine(rules, { ortUrl: '/node_modules/onnxruntime-web/dist/', assetsUrl: '/__models/' });
       info = model.info;
       describeWith = (canvas, i) => model.describe(canvas, boxOfMesh(S.frames[i].meshObjects, canvas.width, canvas.height));
    }
@@ -509,23 +509,30 @@ async function loadModel({ engine }) {
  * is not measured.
  *
  * @param {{seed?: number, url?: string}} args
+ * @returns {Promise<{rows: object[], coverage: ?number, palette: ?object, ms: number}>} `coverage` and
+ *   `palette` are those of the draw: a Ghostyle file has none.
  */
 async function measurePattern({ seed = null, url = null }) {
+   const started = performance.now();
+   let draw = null;
    if (url) {
       const response = await fetch(url, { cache: 'no-store' });
       if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
       S.ghostyle = parseGhostyle(await response.text());
    } else {
-      S.ghostyle = trialGhostyle(core.drawTrial(seed, S.recipe, S.anchor, S.atlas.skinSwatch.lab));
+      draw = core.drawTrial(seed, S.recipe, S.anchor, S.atlas.skinSwatch.lab);
+      S.ghostyle = trialGhostyle(draw);
    }
    const rows = [];
    for (let i = 0; i < S.frames.length; i += 1) {
       if (!S.model.clean[i].descriptor) continue;
-      const { descriptor, detection, score } = await S.model.describe(composite(i), i);
+      const canvas = composite(i);
+      const { descriptor, detection, score } = await S.model.describe(canvas, i);
       const row = core.profileRow(S.model.clean[i], descriptor, S.model.imprints, detection, score);
       rows.push({ ...row, dPair: core.round(row.dPair, 4), dAtlas: core.round(row.dAtlas, 4) });
+      show(canvas, `${url ?? `seed ${seed}`} · imprint ${row.id} (yaw ${row.yaw}°) · ${detection}${descriptor ? ` · dAtlas ${row.dAtlas}` : ''}`);
    }
-   return rows;
+   return { rows, coverage: draw ? draw.coverage : null, palette: draw ? draw.palette : null, ms: Math.round(performance.now() - started) };
 }
 
 /** The recipe of the next trials of measurePattern. */

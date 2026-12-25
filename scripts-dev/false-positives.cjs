@@ -319,7 +319,9 @@ async function measure(options) {
    }
    if (!faceApi && options.compositesGiven && options.composites > 0) throw new Error('--composites is for face-api only: the painted images are the same for each engine');
    if (!faceApi) options.composites = 0;
-   const models = faceApi ? [] : (await loadModels()).checkModels(engine.id);
+   const { checkModels, ASSETS } = await loadModels();
+   // The harness of this script reads the model files from assets/ only.
+   const models = faceApi ? [] : checkModels(engine.id, { folders: [ASSETS] });
    // A painted picture of a real person is a new picture of that person: it is not saved.
    if (real && options.compositesGiven && options.composites > 0) throw new Error('--composites is for synthetic face sets only: no painted picture of a real person is saved');
    if (real) options.composites = 0;

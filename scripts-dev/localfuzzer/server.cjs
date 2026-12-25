@@ -4,9 +4,9 @@
  *
  *   npm run localfuzzer            → http://127.0.0.1:11111
  *
- * Upload a video, pick a preset (or edit every option of atlas and trial),
- * and the job runs in a queue, one at a time: atlas, one trial run per
- * "cell" (recipe + options), a report after each cell and at the end. The page
+ * Upload a video, select the experiments in the table of recipes and models,
+ * and the job runs in a queue, one at a time: atlas, one trial run for each
+ * experiment, a report after each one and at the end. The page
  * shows progress, an estimate of the time left, the log, the results and the
  * Ghostyles to download. Everything lives under the data directory. Two
  * things can leave the machine, each one only after an explicit choice of the
@@ -22,6 +22,9 @@
  *   LOCALFUZZER_MAX_UPLOAD_MB  default 4096
  *   LOCALFUZZER_ALLOWED_HOSTS  extra Host header names accepted, comma-separated
  *                              (default: localhost, 127.0.0.1, [::1])
+ *   RECOGNITION_MODELS_DIR     where the page puts the model files that it downloads
+ *                              (default: scripts-dev/recognition-models/assets; the image
+ *                              uses /data/models)
  *   LOCALFUZZER_FEEDBACK_URL   anonymous beta intake endpoint
  *                              (default: https://ghostmaxxing.vecna.eu/api/fuzzer-results)
  *   LOCALFUZZER_FACE_SETS_URL  intake of the face sets for research
@@ -43,6 +46,7 @@ const { pathToFileURL } = require('node:url');
 const lf = require('./jobs-core.cjs');
 const feedbackCore = require('./feedback-core.cjs');
 const faceSetCore = require('./face-set-core.cjs');
+const { createModelFiles } = require('./model-files.cjs');
 
 const { version: VERSION } = require('../../package.json');
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -69,6 +73,7 @@ if (!['http:', 'https:'].includes(new URL(FACE_SETS_URL).protocol)) throw new Er
 const HAS_FFMPEG = spawnSync('ffmpeg', ['-version'], { stdio: 'ignore' }).status === 0;
 
 let fuzzCore = null; // fuzz-core.mjs, loaded at start
+let modelFiles = null; // model-files.cjs, made at start
 let toolVersion = '?';
 const HAS_ZIP = spawnSync('zip', ['-v'], { stdio: 'ignore' }).status === 0;
 
@@ -105,6 +110,12 @@ function bundledRecipes() {
       if (json) out[f] = json;
    }
    return out;
+}
+
+/** The default of the person, with each row of the table. */
+function savedSettings() {
+   const saved = readJson(SETTINGS_FILE);
+   return saved && saved.plan ? { ...saved, plan: lf.tablePlan(saved.plan) } : saved;
 }
 
 function planContext() {
@@ -227,31 +238,53 @@ function createJob({ label, plan, video, probe, reuseAtlasFrom }) {
    return job;
 }
 
-/** How many trials of a cell are already in trials.ndjson (a prefix of the seed range). */
-function trialsAlreadyDone(job, cellIndex) {
+/**
+ * How many trials of an experiment are already in the log of its model (a
+ * prefix of the seed range): trials.ndjson for face-api, models.ndjson for the
+ * other models. A step from before the table has no model: it is of face-api.
+ */
+function trialsAlreadyDone(job, { cell: cellIndex, model = lf.SEARCH_MODEL }) {
    const cell = job.plan.cells[cellIndex];
-   const ndjson = path.join(jobDir(job.id), job.atlasDirName, 'trials.ndjson');
+   const search = model === lf.SEARCH_MODEL;
+   const ndjson = path.join(jobDir(job.id), job.atlasDirName, search ? 'trials.ndjson' : 'models.ndjson');
    if (!fs.existsSync(ndjson)) return 0;
    const recipeJson = typeof cell.recipe === 'string' ? readJson(path.join(RECIPES_DIR, cell.recipe)) : cell.recipe;
    const recipeId = fuzzCore.trialRecipeId(effectiveCellRecipe(cell, recipeJson), job.geometryVersion);
    const seeds = new Set();
    for (const line of fs.readFileSync(ndjson, 'utf8').split('\n')) {
       if (!line.includes(recipeId)) continue;
-      try { const d = JSON.parse(line); if (d.type === 'trial' && d.recipeId === recipeId) seeds.add(d.seed); } catch { /* partial last line */ }
+      try {
+         const d = JSON.parse(line);
+         if (search ? d.type === 'trial' && d.recipeId === recipeId : d.type === 'pattern' && d.engine === model && d.pattern.recipeId === recipeId) seeds.add(search ? d.seed : d.pattern.seed);
+      } catch { /* partial last line */ }
    }
    let done = 0;
    while (done < cell.trials && seeds.has((cell.seed + done) >>> 0)) done += 1;
    return done;
 }
 
+/** What the latest jobs measured on this computer, with the same choice of processor or GPU: seconds for one pose, by model, and the speed of the atlas. */
+function knownSpeeds(gpu) {
+   const speeds = {};
+   for (const job of [...jobs.values()].sort((a, b) => a.createdAt.localeCompare(b.createdAt))) {
+      if (Boolean(job.plan.gpu) !== Boolean(gpu)) continue;
+      Object.assign(speeds, lf.measuredSpeeds(job.progress || {}));
+      const [atlas] = job.steps;
+      if (atlas.startedAt && atlas.endedAt && atlas.status === 'done') {
+         speeds.atlas = (Date.parse(atlas.endedAt) - Date.parse(atlas.startedAt)) / 1000 / lf.atlasSeconds(job.plan, (job.video.probe && job.video.probe.duration) || 30, { imprints: job.progress.imprints });
+      }
+   }
+   return speeds;
+}
+
 function jobEta(job) {
    if (['done', 'failed', 'cancelled'].includes(job.status)) return 0;
-   return lf.estimateRemaining(job.plan, { stepIndex: job.stepIndex, progress: job.progress }, job.video.probe && job.video.probe.duration);
+   return lf.estimateRemaining(job.plan, { stepIndex: job.stepIndex, progress: job.progress }, (job.video.probe && job.video.probe.duration) || undefined, knownSpeeds(job.plan.gpu));
 }
 
 function jobPercent(job) {
    if (job.status === 'done') return 100;
-   const total = lf.estimateRemaining(job.plan, { stepIndex: 0, progress: { imprints: job.progress.imprints, evals: job.progress.evals, seconds: job.progress.seconds, trialsSeen: job.progress.trialsSeen, costShare: job.progress.costShare } }, job.video.probe && job.video.probe.duration);
+   const total = lf.estimateRemaining(job.plan, { stepIndex: 0, progress: { imprints: job.progress.imprints, evals: job.progress.evals, seconds: job.progress.seconds, trialsSeen: job.progress.trialsSeen, costShare: job.progress.costShare, models: job.progress.models } }, (job.video.probe && job.video.probe.duration) || undefined, knownSpeeds(job.plan.gpu));
    return Math.max(0, Math.min(99, Math.round(100 * (1 - jobEta(job) / total))));
 }
 
@@ -268,11 +301,14 @@ function publicJob(job, { full = false } = {}) {
       current: job.progress.current || null, percent: jobPercent(job), etaSeconds: jobEta(job),
       startsInSeconds: position ? ahead.reduce((s, j) => s + jobEta(j), 0) : null, queuePosition: position,
       secondsPerEval: job.progress.evals >= 30 ? Math.round(1000 * job.progress.seconds / job.progress.evals) / 1000 : null,
+      models: [...new Set(lf.experimentsOf(job.plan).map((e) => e.model))],
       headline: summary && summary.materialised && summary.materialised[0] ? { seed: summary.materialised[0].seed, recipeId: summary.materialised[0].recipeId, scores: summary.materialised[0].scores, coverage: summary.materialised[0].coverage } : null,
+      headlines: ((summary && summary.models) || []).flatMap(({ engine, materialised: [best] }) => (best ? [{ engine, seed: best.seed, recipeId: best.recipeId, scores: best.scores, coverage: best.coverage }] : [])),
       hasReport: Boolean(summary),
    };
    if (full) {
       out.plan = job.plan;
+      out.table = lf.tablePlan(job.plan);
       out.summary = summary;
       out.commands = job.steps.map((s) => lf.commandLine(s.args.map((a) => (a.startsWith(DATA) ? `$DATA${a.slice(DATA.length)}` : a.startsWith(ROOT) ? path.relative(ROOT, a) : a))));
    }
@@ -284,7 +320,10 @@ function feedbackPayload(job, body = {}) {
    if (body.includeAggregates !== true) throw new Error('select trial counts and aggregate scores');
    const summary = readJson(summaryFile(job.id));
    if (!summary) throw new Error('the job has no result summary yet');
-   const recipes = job.plan.cells.map((cell) => {
+   // The package has the numbers of face-api: the backend does not know the other models.
+   const shared = lf.experimentsOf(job.plan).filter(({ model }) => model === lf.SEARCH_MODEL).map((e) => job.plan.cells[e.cell]);
+   if (!shared.length) throw new Error('this job has no result of face-api: the package has only these');
+   const recipes = shared.map((cell) => {
       const raw = typeof cell.recipe === 'string' ? readJson(path.join(RECIPES_DIR, cell.recipe)) : cell.recipe;
       const definition = effectiveCellRecipe(cell, raw);
       const recipeId = fuzzCore.trialRecipeId(definition, job.geometryVersion ?? 1);
@@ -551,7 +590,7 @@ async function runJob(job) {
       }
       if (step.kind === 'trial') {
          const cell = job.plan.cells[step.cell];
-         offset = trialsAlreadyDone(job, step.cell);
+         offset = trialsAlreadyDone(job, step);
          if (offset >= cell.trials) { step.status = 'done'; step.note = 'trials already in the log'; continue; }
          if (offset) {
             args = args.slice();
@@ -698,11 +737,12 @@ function streamArchive(res, job, what) {
    if (what === 'ghostyles') {
       fs.writeFileSync(path.join(dir, 'README.txt'), ghostylesReadme(job));
       const summary = readJson(summaryFile(job.id));
-      const folders = (summary?.materialised || []).slice().sort((x, y) => y.scores.escapeRate - x.scores.escapeRate).slice(0, 10)
+      const folders = [summary?.materialised, ...(summary?.models || []).map((model) => model.materialised)]
+         .flatMap((list) => (list || []).slice().sort((x, y) => y.scores.escapeRate - x.scores.escapeRate).slice(0, 10))
          .map((item) => item.folder).filter((folder) => typeof folder === 'string' && /^runs\/[a-zA-Z0-9._-]+$/.test(folder));
       entries = ['README.txt', 'summary.json', `${a}/report.html`, `${a}/anchor.png`, ...folders.map((folder) => `${a}/${folder}`)];
    } else {
-      entries = ['job.json', 'job.log', 'summary.json', 'recipes', `${a}/pose-atlas.json`, `${a}/trials.ndjson`];
+      entries = ['job.json', 'job.log', 'summary.json', 'recipes', `${a}/pose-atlas.json`, `${a}/trials.ndjson`, `${a}/models.ndjson`];
    }
    entries = entries.filter((e) => fs.existsSync(path.join(dir, e)));
    if (!entries.length) { fail(res, 404, 'nothing to download yet'); return; }
@@ -720,12 +760,13 @@ function ghostylesReadme(job) {
       `Ghostyles from the Ghostyle Fuzzer — job ${job.id}: ${job.label}`,
       `video ${job.video.original}, preset ${job.plan.preset}, ${job.status}${job.finishedAt ? ` at ${job.finishedAt}` : ''}`,
       '',
-      'Every number here is face-api\'s, measured on this video with the lab\'s own models. "Escaped" means escaped',
-      'this detector on this face; it is not a claim of protection against other face-recognition systems.',
+      'Every number here is of one recognition model on this video. "Escaped" means that this model did not find the face,',
+      'or did not recognise it; it is not a claim of protection against other face-recognition systems.',
       '',
       'Contents',
       `  ${job.atlasDirName}/report.html    open in a browser: every trial, sortable, with the evasion profile`,
-      `  ${job.atlasDirName}/runs/<recipe-id>-<seed>/`,
+      `  ${job.atlasDirName}/runs/<recipe-id>-<seed>/            the best patterns against face-api`,
+      `  ${job.atlasDirName}/runs/<recipe-id>-<seed>-<model>/    the best patterns against another model`,
       '      fuzz-<recipe>-<options>-<seed>.json the Ghostyle (JSON); its "measured" field has the scores, "generator" the command that reproduces it',
       '      anchor-overlay.jpg        the frontal frame with the overlay',
       '      poses-overlay.jpg         every head pose with the overlay and its result',
@@ -737,11 +778,13 @@ function ghostylesReadme(job) {
       '(see https://ghostmaxxing.vecna.eu/docs/guides/localfuzzer-report.html and https://ghostmaxxing.vecna.eu/docs/develop/ghostyle-authoring.html).',
       '',
       'escape = lost + descriptor: "lost" is the share of poses where the detector found no face, "descriptor" the',
-      'share where a face was found but its descriptor is > 0.60 from every clean pose (the identity moved).',
+      'share where a face was found but its descriptor is above the threshold from every clean pose (the identity moved).',
+      'Each model has its own threshold (0.60 for face-api): do not compare a distance of one model with one of another.',
    ];
-   if (summary && summary.materialised && summary.materialised.length) {
-      lines.push('', 'Best Ghostyles (escape = lost + descriptor, face covered)');
-      for (const m of summary.materialised.slice(0, 15)) lines.push(`  ${m.folder}  ${(100 * m.scores.escapeRate).toFixed(0)}% = ${(100 * m.scores.lostRate).toFixed(0)}% + ${(100 * m.scores.descriptorEscape).toFixed(0)}%, covered ${(100 * m.coverage).toFixed(0)}%`);
+   for (const [name, list] of [['face-api', summary?.materialised], ...(summary?.models || []).map((model) => [model.name, model.materialised])]) {
+      if (!list || !list.length) continue;
+      lines.push('', `Best Ghostyles against ${name} (escape = lost + descriptor, face covered)`);
+      for (const m of list.slice(0, 15)) lines.push(`  ${m.folder}  ${(100 * m.scores.escapeRate).toFixed(0)}% = ${(100 * m.scores.lostRate).toFixed(0)}% + ${(100 * m.scores.descriptorEscape).toFixed(0)}%, covered ${(100 * m.coverage).toFixed(0)}%`);
    }
    return `${lines.join('\n')}\n`;
 }
@@ -776,9 +819,10 @@ async function handleApi(req, res, url) {
    if (parts[1] === 'info' && method === 'GET') {
       send(res, 200, {
          version: VERSION, tool: toolVersion, dataDir: DATA, cpus: os.cpus().length, arch: process.arch, memoryGb: Math.round(os.totalmem() / 1024 ** 3),
-         presets: Object.fromEntries(Object.entries(lf.PRESETS).map(([k, p]) => [k, { label: p.label, description: p.description, plan: p.plan }])),
-         recipes: bundledRecipes(), zones: lf.ZONES, atlasDefaults: lf.ATLAS_DEFAULTS, cellDefaults: lf.CELL_DEFAULTS,
-         settings: readJson(SETTINGS_FILE), warnings: machineWarnings(), running: current ? current.job.id : null,
+         presets: Object.fromEntries(Object.entries(lf.PRESETS).map(([k, p]) => [k, { label: p.label, description: p.description, plan: lf.tablePlan(p.plan) }])),
+         recipes: bundledRecipes(), tableCells: lf.TABLE_CELLS.map((c) => c.name), zones: lf.ZONES, atlasDefaults: lf.ATLAS_DEFAULTS, cellDefaults: lf.CELL_DEFAULTS,
+         models: modelFiles.list(),
+         settings: savedSettings(), warnings: machineWarnings(), running: current ? current.job.id : null,
          feedback: { consentVersion: feedbackCore.CONSENT_VERSION, endpoint: FEEDBACK_URL },
          faceSets: { consentVersion: faceSetCore.CONSENT_VERSION, endpoint: FACE_SETS_URL, maxFrames: faceSetCore.MAX_FRAMES },
       });
@@ -798,18 +842,32 @@ async function handleApi(req, res, url) {
       const body = await readBody(req);
       const { plan, errors } = lf.normalisePlan(body.plan, planContext());
       if (errors.length) { send(res, 400, { error: 'invalid plan', errors }); return; }
-      const duration = Number(body.duration) || 30;
-      const seconds = (imprints) => lf.estimateRemaining(plan, { stepIndex: 0, progress: { imprints } }, duration);
-      const steps = lf.buildSteps(plan, {
+      const videoSeconds = Number(body.duration) || 30;
+      const speeds = knownSpeeds(plan.gpu);
+      const at = (factor) => lf.expectedImprints(plan, factor);
+      const seconds = (imprints) => lf.estimateRemaining(plan, { stepIndex: 0, progress: { imprints } }, videoSeconds, speeds);
+      const table = (imprints) => lf.tableSeconds(plan, { imprints, videoSeconds, speeds });
+      const steps = lf.buildSteps(lf.runnablePlan(plan), {
          video: '$DATA/jobs/<job>/video/<video>', atlasDir: '$DATA/jobs/<job>/<atlas>', summaryJson: '$DATA/jobs/<job>/summary.json',
          recipePath: (cell, i) => (typeof cell.recipe === 'string' ? `scripts-dev/ghostyle-fuzz/recipes/${cell.recipe}` : `$DATA/jobs/<job>/recipes/${i + 1}-${slug(cell.name)}.json`),
       });
       send(res, 200, {
-         plan, trials: plan.cells.reduce((s, c) => s + c.trials, 0),
-         estimate: { low: seconds(lf.expectedImprints(plan, 0.55)), typical: seconds(lf.expectedImprints(plan)), high: seconds(lf.expectedImprints(plan, 1.7)) },
+         plan, trials: lf.experimentsOf(plan).reduce((s, e) => s + plan.cells[e.cell].trials, 0),
+         estimate: { low: seconds(at(0.55)), typical: seconds(at(1)), high: seconds(at(1.7)) },
+         // Each square of the table, selected or not: the page adds them when a square changes.
+         table: { low: table(at(0.55)), typical: table(at(1)), high: table(at(1.7)) },
          commands: steps.map((s) => lf.commandLine(s.args)),
       });
       return;
+   }
+   if (parts[1] === 'models') {
+      if (parts.length === 2 && method === 'GET') { send(res, 200, { models: modelFiles.list() }); return; }
+      if (parts[3] === 'install' && method === 'POST') {
+         if (!modelFiles.has(parts[2])) { fail(res, 404, 'no such model'); return; }
+         if (!modelFiles.isReady(parts[2])) modelFiles.install(parts[2]); // it never rejects: the state has the error
+         send(res, 202, { models: modelFiles.list() });
+         return;
+      }
    }
    if (parts[1] === 'upload' && method === 'PUT') { await handleUpload(req, res, url); return; }
    if (parts[1] === 'compare' && method === 'POST') {
@@ -833,8 +891,11 @@ async function handleApi(req, res, url) {
       }
       if (method === 'POST') {
          const body = await readBody(req);
-         const { plan, errors } = lf.normalisePlan(body.plan, planContext());
+         const { plan: table, errors } = lf.normalisePlan(body.plan, planContext());
          if (errors.length) { send(res, 400, { error: 'invalid plan', errors }); return; }
+         const plan = lf.runnablePlan(table);
+         const missing = modelFiles.list().filter(({ id, state }) => state !== 'ready' && lf.experimentsOf(plan).some((e) => e.model === id));
+         if (missing.length) { send(res, 400, { error: 'invalid plan', errors: missing.map(({ label }) => `${label}: the files of the model are not on this computer. Download them, or remove its experiments.`) }); return; }
          let video; let probe; let reuseAtlasFrom = null;
          if (body.fromJob) {
             const src = jobs.get(body.fromJob);
@@ -852,7 +913,7 @@ async function handleApi(req, res, url) {
             fs.rmSync(`${file}.json`, { force: true });
          }
          const job = createJob({ label: String(body.label || '').trim().slice(0, 80), plan, video, probe, reuseAtlasFrom });
-         log(`job ${job.id} queued (${plan.preset}, ${plan.cells.length} cell(s))`);
+         log(`job ${job.id} queued (${plan.preset}, ${lf.experimentsOf(plan).length} experiment(s))`);
          setImmediate(pump);
          send(res, 201, publicJob(job, { full: true }));
          return;
@@ -987,6 +1048,11 @@ function handle(req, res) {
 
 async function main() {
    fuzzCore = await import(pathToFileURL(path.join(ROOT, 'scripts-dev', 'ghostyle-fuzz', 'fuzz-core.mjs')).href);
+   const fromModels = (name) => import(pathToFileURL(path.join(ROOT, 'scripts-dev', 'recognition-models', name)).href);
+   modelFiles = createModelFiles({
+      engines: (await fromModels('engines.mjs')).ENGINES, files: await fromModels('models.mjs'), log,
+      hasRuntime: () => fs.existsSync(path.join(ROOT, 'node_modules', 'onnxruntime-web', 'dist', 'ort.wasm.min.mjs')),
+   });
    const v = spawnSync(process.execPath, [FUZZ_CLI, '--version'], { encoding: 'utf8' });
    toolVersion = String(v.stdout || '').trim() || '?';
    for (const d of [DATA, JOBS_DIR, UPLOADS_DIR, COMPARE_DIR]) fs.mkdirSync(d, { recursive: true });

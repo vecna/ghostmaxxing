@@ -15,8 +15,8 @@ Ghostyles over the head poses of one video. User documentation:
   render loop; it exposes `window.fuzz` (scan, analyse, skin swatch, load
   atlas, control, run trial, materialise, load model, measure pattern) and uses the lab's vendored face-api,
   MediaPipe and `ghostyle3d-uv-renderer.js`.
-- `report.cjs` — builds the self-contained `report.html` from the atlas and
-  `trials.ndjson`.
+- `report.cjs` — builds the self-contained `report.html` from the atlas,
+  `trials.ndjson` (face-api) and `models.ndjson` (the other models).
 - `recipes/` — recipes. `three-bands.json`: three 5 × 2 cm bands at 80 %
   opacity, four colours of maximum luminance contrast with the skin;
   `four-lines.json`: four 6 × 1 cm lines at 90 %. The others vary one thing at
@@ -33,11 +33,13 @@ Ghostyles over the head poses of one video. User documentation:
   runs a small matrix of recipes and options on each with paired seeds, then
   `report` and `compare`; packs the logs for sharing.
 
-`ghostyle-fuzz.cjs models` measures the same patterns with other recognition
-models of `scripts-dev/recognition-models/` and writes `models.ndjson` beside
-the atlas. Each model has its own threshold and its own clean templates, which
-stay in the browser page. The report then has one table for each model. The
-search itself uses face-api only, and the Docker image does not have the other
-models.
+The other recognition models are in `scripts-dev/recognition-models/`.
+`ghostyle-fuzz.cjs trial --engine <id>` measures the random patterns of a recipe
+with one of them: a seed is the same pattern as with face-api. It writes the
+best ones for this model to `runs/<recipe-id>-<seed>-<id>/`. `ghostyle-fuzz.cjs
+models` measures patterns that exist: the trials of face-api, or Ghostyles of
+the gallery. The two commands write `models.ndjson` beside the atlas. Each model
+has its own threshold and its own clean templates, which stay in the browser
+page. The report then has one table for each model.
 
 Outputs go to `scratch/fuzz/<video-stem>/` by default, which git ignores.

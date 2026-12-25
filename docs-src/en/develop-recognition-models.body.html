@@ -132,7 +132,7 @@
 
           <section id="repeat">
             <h2>Do the measurement again</h2>
-            <p>You need a checkout of the repository. The Docker image does not have the other models. The files of InsightFace are for non-commercial research only.</p>
+            <p>To measure random patterns on your own video, use the <a href="/docs/guides/localfuzzer.html#table">table of recipes and models</a> of the Ghostyle Fuzzer. To measure the Ghostyles of the gallery too, you need a checkout of the repository and these commands. The files of InsightFace are for non-commercial research only.</p>
             <pre><code>npm ci
 node scripts-dev/recognition-models/setup.mjs yunet-sface scrfd-arcface
 node scripts-dev/ghostyle-fuzz.cjs atlas --video &lt;video&gt; --output &lt;folder&gt;

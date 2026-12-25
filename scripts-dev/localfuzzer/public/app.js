@@ -5,6 +5,8 @@
 const $ = (id) => document.getElementById(id);
 const state = {
    info: null, upload: null, fromJob: null, preset: 'quick', plan: null,
+   timing: null, // the seconds of each square of the table, from /api/preview
+   squares: [], totals: [], openRow: null, modelsTimer: null,
    jobs: [], selected: new Set(), detailId: null, logFrom: 0, previewTimer: null, previewSeq: 0,
    shareOptions: { aggregates: false, ghostyles: false, consent: false }, feedbackBusy: false, receipts: [],
    face: null, // the face-set panel of the open job: { jobId, data, consent, consentError, picked, agree, link, busy, message }
@@ -147,39 +149,65 @@ const ATLAS_FIELDS = [
 function presetChoices() {
    const out = Object.entries(state.info.presets).map(([key, p]) => ({ key, label: p.label, description: p.description, plan: p.plan }));
    if (state.info.settings && state.info.settings.plan) out.push({ key: 'mine', label: 'My default', description: `Saved ${when(state.info.settings.savedAt)}.`, plan: state.info.settings.plan });
-   out.push({ key: 'custom', label: 'Custom', description: 'Whatever the settings below say.', plan: null });
+   out.push({ key: 'custom', label: 'Custom', description: 'What the table and the settings below say.', plan: null });
    return out;
 }
+
+const copy = (value) => JSON.parse(JSON.stringify(value));
+const models = () => state.info.models || [];
+const isReady = (id) => models().some((m) => m.id === id && m.state === 'ready');
+
+/**
+ * The plan of a preset for the table. A preset selects the recipes, and it
+ * keeps the models that the table has now: at the start, each model whose
+ * files are on this computer. "My default" and an earlier job have their own models.
+ */
+function planFor(plan, chosen) {
+   const out = copy(plan);
+   for (const c of out.cells) c.models = (c.models || ['face-api']).length ? (chosen || c.models || ['face-api']).filter(isReady) : [];
+   return out;
+}
+const chosenModels = () => {
+   const used = models().map((m) => m.id).filter((id) => isReady(id) && state.plan && state.plan.cells.some((c) => c.models.includes(id)));
+   return used.length ? used : models().map((m) => m.id).filter(isReady);
+};
 
 function renderPresets() {
    const box = $('presets');
    box.replaceChildren(...presetChoices().map((p) => h('label', { class: `preset${state.preset === p.key ? ' on' : ''}` },
       h('input', { type: 'radio', name: 'preset', value: p.key, checked: state.preset === p.key, onchange: () => choosePreset(p.key) }),
       h('b', {}, p.label), h('div', { class: 'muted small' }, p.description), h('span', { class: 'eta', id: `eta-${p.key}` }))));
-   for (const p of presetChoices()) if (p.plan) estimateFor(p.key, p.plan);
+   for (const p of presetChoices()) if (p.plan) estimateFor(p.key, planFor(p.plan, p.key === 'mine' ? null : chosenModels()));
 }
+
+const previewOf = (plan) => api('POST', '/api/preview', { plan, duration: videoSeconds() });
+const videoSeconds = () => { const video = state.upload || (state.fromJob && state.fromJob.video); return (video && video.probe && video.probe.duration) || null; };
 
 async function estimateFor(key, plan) {
    try {
-      const e = await api('POST', '/api/preview', { plan, duration: state.upload && state.upload.probe ? state.upload.probe.duration : null });
+      const e = await previewOf(plan);
       const el = $(`eta-${key}`);
-      if (el) el.textContent = `${e.trials} trials · ${duration(e.estimate.low)}–${duration(e.estimate.high)}`;
+      if (el) el.textContent = `${duration(e.estimate.low)}–${duration(e.estimate.high)}`;
    } catch { /* shown when selected */ }
 }
 
 function choosePreset(key) {
-   state.preset = key;
    const p = presetChoices().find((x) => x.key === key);
-   if (p && p.plan) state.plan = JSON.parse(JSON.stringify(p.plan));
-   renderPresets(); renderSettings(); schedulePreview();
+   if (p && p.plan) state.plan = planFor(p.plan, key === 'mine' ? null : chosenModels());
+   state.preset = key;
+   state.openRow = null;
+   renderPresets(); renderPlan(); schedulePreview();
 }
 
 function markCustom() {
-   if (state.preset !== 'custom') { state.preset = 'custom'; state.plan.preset = 'custom'; renderPresets(); }
+   if (state.preset !== 'custom') {
+      state.preset = 'custom'; state.plan.preset = 'custom';
+      for (const input of document.querySelectorAll('#presets input')) { input.checked = input.value === 'custom'; input.closest('.preset').classList.toggle('on', input.checked); }
+   }
    schedulePreview();
 }
 
-function renderSettings() {
+function renderPlan() {
    const plan = state.plan;
    $('atlasFields').replaceChildren(...ATLAS_FIELDS.map(([key, label, flag, help, o]) => h('label', {},
       h('span', {}, label, ' ', h('code', {}, flag)),
@@ -189,24 +217,150 @@ function renderSettings() {
          oninput: (e) => { plan.atlas[key] = o.text ? (e.target.value.trim() || null) : (e.target.value === '' ? null : Number(e.target.value)); markCustom(); },
       }),
       h('span', { class: 'help' }, help))));
-   $('cells').replaceChildren(...plan.cells.map((c, i) => renderCell(c, i)));
    $('gpu').checked = Boolean(plan.gpu);
+   renderMatrix();
 }
 
-function renderCell(c, i) {
+// ---- the table: recipes × models ---------------------------------------------
+
+/** What a recipe paints, in a few words: the recipe file, then the options of the row. */
+function recipeText(c) {
+   const r = typeof c.recipe === 'object' && c.recipe ? c.recipe : state.info.recipes[c.recipe];
+   if (!r) return '';
+   const palette = r.palette || {};
+   const colour = c.color || r.color;
+   const zones = c.zones || r.zones;
+   return [
+      r.shape === 'circles' ? `${r.count ? `${r.count} circles` : 'circles'} of ${r.minDiameterCm}–${r.maxDiameterCm} cm` : `${r.count} ${r.count === 1 ? 'line' : 'lines'} of ${r.lengthCm}×${r.widthCm} cm`,
+      colour ? `only ${colour}` : palette.quantile === 0 ? 'any colour' : palette.contrast === 'perceptual' ? 'colours by perceived difference' : null,
+      r.opacity === 1 ? 'opaque' : null,
+      zones ? `on ${zones.join(', ')}` : null,
+      c.noOverlap || r.overlap === false ? 'no overlap' : null,
+   ].filter(Boolean).join(', ');
+}
+
+function setSquare(i, id, on) {
+   const c = state.plan.cells[i];
+   c.models = models().map((m) => m.id).filter((x) => (x === id ? on : c.models.includes(x)));
+}
+
+function toggleSquare(i, id) {
+   setSquare(i, id, !state.plan.cells[i].models.includes(id));
+   paintMatrix(); markCustom();
+}
+
+/** The name of a model selects each recipe for it. When all of them are selected, it removes them. */
+function toggleModel(id) {
+   const all = state.plan.cells.every((c) => c.models.includes(id));
+   state.plan.cells.forEach((c, i) => setSquare(i, id, !all));
+   paintMatrix(); markCustom();
+}
+
+function renderMatrix() {
    const plan = state.plan;
-   const recipes = Object.keys(state.info.recipes);
+   const list = models();
+   state.squares = [];
+   const rows = plan.cells.flatMap((c, i) => {
+      const squares = list.map((m) => h('button', { type: 'button', class: 'square', 'data-model': m.id, 'aria-label': `${c.name} with ${m.label}`, disabled: m.state !== 'ready', onclick: () => toggleSquare(i, m.id) }));
+      const open = state.openRow === i;
+      const row = h('tr', { 'data-recipe': c.name },
+         h('th', { scope: 'row' }, h('div', { class: 'recipe' },
+            h('div', { class: 'what' }, h('b', {}, c.name), h('span', { class: 'muted small' }, recipeText(c))),
+            h('input', { type: 'number', min: 1, step: 1, value: c.trials, 'aria-label': `Random patterns of ${c.name}`, title: 'How many random patterns of this recipe each selected model measures (--trials)', oninput: (e) => { c.trials = e.target.value === '' ? null : Number(e.target.value); markCustom(); } }),
+            h('button', { type: 'button', class: 'ghost', 'aria-expanded': String(open), 'aria-label': `Options of ${c.name}`, title: 'Options', onclick: () => { state.openRow = open ? null : i; renderMatrix(); } }, open ? '▾' : '▸'))),
+         ...squares.map((square) => h('td', {}, square)));
+      state.squares.push({ row, squares });
+      return open ? [row, h('tr', { class: 'options' }, h('td', { colspan: list.length + 1 }, renderOptions(c, i)))] : [row];
+   });
+   state.totals = list.map(() => h('td', { class: 'mono' }));
+   $('matrix').replaceChildren(
+      h('thead', {}, h('tr', {},
+         h('th', { scope: 'col' }, h('div', { class: 'recipe' }, h('span', { class: 'what' }, 'Recipe'), h('span', { class: 'muted small' }, 'random patterns'))),
+         ...list.map((m) => h('th', { scope: 'col', 'data-model': m.id }, ...renderModelHead(m))))),
+      h('tbody', {}, ...rows),
+      h('tfoot', {}, h('tr', {}, h('th', { scope: 'row' }, 'Time of the selected squares'), ...state.totals)));
+   paintMatrix();
+}
+
+function renderModelHead(m) {
+   const name = h('button', { type: 'button', class: 'model', disabled: m.state !== 'ready', title: `${m.name}. Threshold ${m.threshold}: ${m.thresholdFrom}. Click: select all the recipes, or remove them.`, onclick: () => toggleModel(m.id) }, m.label);
+   const mb = (n) => `${(n / 1e6).toFixed(0)} MB`;
+   const licence = m.licences.length ? `Licence: ${m.licences.join('; ').replace(/^InsightFace: /, '')}.` : '';
+   const get = (label) => h('button', { type: 'button', class: 'download', onclick: () => installModel(m.id) }, label);
+   const below = m.state === 'ready' ? [h('span', { class: 'muted small' }, m.detail)]
+      : m.state === 'downloading' ? [h('div', { class: 'bar' }, h('i', { style: `width:${100 * m.received / m.expected}%` })), h('span', { class: 'muted small', 'aria-live': 'polite' }, `downloading, ${mb(m.received)} of ${mb(m.expected)}`)]
+      : [h('span', { class: 'muted small' }, m.detail), m.bytes || m.state === 'failed' ? get(m.state === 'failed' ? 'Try again' : `Download, ${mb(m.bytes)}`) : null,
+         h('span', { class: 'muted small' }, `${licence} If you download the files, you accept it. They come from ${m.hosts.join(' or ')}.`), m.error ? h('span', { class: 'small error' }, m.error) : null];
+   return [name, ...below];
+}
+
+/** The selection, the times and the totals, without a new table: a square keeps the focus of the keyboard. */
+function paintMatrix() {
+   const plan = state.plan;
+   const list = models();
+   const timing = state.timing && state.timing.typical.cells.length === plan.cells.length ? state.timing : null;
+   plan.cells.forEach((c, i) => {
+      const { row, squares } = state.squares[i];
+      row.classList.toggle('off', !c.models.length);
+      squares.forEach((square, k) => {
+         const id = list[k].id;
+         const on = c.models.includes(id);
+         square.setAttribute('aria-pressed', String(on));
+         square.textContent = square.disabled ? '—' : timing ? duration(timing.typical.cells[i][id]) : '…';
+      });
+   });
+   list.forEach((m, k) => {
+      const on = plan.cells.filter((c) => c.models.includes(m.id)).length;
+      const button = $('matrix').querySelector(`thead [data-model="${m.id}"] .model`);
+      if (button) button.setAttribute('aria-pressed', on === plan.cells.length ? 'true' : on ? 'mixed' : 'false');
+      state.totals[k].textContent = !on ? '—' : timing ? duration(sumOf(timing.typical, m.id)) : '…';
+   });
+   paintEstimate(timing);
+   updateStart();
+}
+
+/** Seconds of the selected squares: of one model, or of all of them. */
+const sumOf = (times, id = null) => state.plan.cells.reduce((sum, c, i) => sum + c.models.filter((x) => !id || x === id).reduce((s, x) => s + times.cells[i][x], 0), 0);
+
+function paintEstimate(timing) {
+   const experiments = state.plan.cells.reduce((n, c) => n + c.models.length, 0);
+   const patterns = state.plan.cells.reduce((n, c) => n + c.models.length * (c.trials || 0), 0);
+   if (!experiments || !timing) { $('estimate').textContent = experiments ? '' : 'Select at least one square of the table.'; return; }
+   const total = (key) => duration(timing[key].fixed + sumOf(timing[key]));
+   $('estimate').replaceChildren(h('b', { id: 'total' }, `About ${total('typical')}`), ` for ${experiments} experiment${experiments === 1 ? '' : 's'} (${patterns} patterns to measure) and the atlas. From ${total('low')} to ${total('high')}: it depends on the number of head poses in the video.`);
+}
+
+async function installModel(id) {
+   try { setModels((await api('POST', `/api/models/${id}/install`)).models); } catch (e) { showErrors([e.message]); }
+}
+
+/** New states of the models. While a download runs, ask again after a second. */
+function setModels(list) {
+   state.info.models = list;
+   renderMatrix();
+   clearTimeout(state.modelsTimer);
+   if (list.some((m) => m.state === 'downloading')) {
+      state.modelsTimer = setTimeout(async () => {
+         try { setModels((await api('GET', '/api/models')).models); } catch { state.modelsTimer = setTimeout(() => setModels(list), 3000); }
+      }, 1000);
+   }
+}
+
+/** The other options of a row, under it. */
+function renderOptions(c, i) {
+   const plan = state.plan;
    const isCustom = typeof c.recipe === 'object' && c.recipe !== null;
+   const added = !(state.info.tableCells || []).includes(c.name);
+   const again = () => { renderMatrix(); markCustom(); };
    const num = (key, label, flag, attrs = {}) => h('label', { title: flag }, label, h('input', { type: 'number', ...attrs, value: c[key], oninput: (e) => { c[key] = e.target.value === '' ? null : Number(e.target.value); markCustom(); } }));
    const recipeSelect = h('select', {
+      'aria-label': 'recipe',
       onchange: (e) => {
-         if (e.target.value === '__custom__') c.recipe = JSON.parse(JSON.stringify(state.info.recipes[isCustom ? 'three-bands.json' : c.recipe] || state.info.recipes['three-bands.json']));
+         if (e.target.value === '__custom__') c.recipe = copy(state.info.recipes[isCustom ? 'three-bands.json' : c.recipe] || state.info.recipes['three-bands.json']);
          else c.recipe = e.target.value;
-         renderSettings(); markCustom();
+         again();
       },
-   }, ...recipes.map((r) => h('option', { value: r, selected: !isCustom && c.recipe === r }, r.replace(/\.json$/, ''))), h('option', { value: '__custom__', selected: isCustom }, 'custom recipe (JSON)…'));
-   const r = isCustom ? c.recipe : state.info.recipes[c.recipe];
-   const recipeText = r ? `${r.count} × ${r.lengthCm}×${r.widthCm} cm, opacity ${r.opacity}${r.color ? `, colour ${r.color}` : ''}${r.zones ? `, zones ${r.zones.join('+')}` : ''}${r.overlap === false ? ', no overlap' : ''}` : '';
+   }, ...Object.keys(state.info.recipes).map((r) => h('option', { value: r, selected: !isCustom && c.recipe === r }, r.replace(/\.json$/, ''))), h('option', { value: '__custom__', selected: isCustom }, 'custom recipe (JSON)…'));
    const zoneBoxes = state.info.zones.map((z) => h('label', {}, h('input', {
       type: 'checkbox', checked: !c.zones || c.zones.includes(z),
       onchange: (e) => {
@@ -219,27 +373,22 @@ function renderCell(c, i) {
    // --color and --paired exclude each other: setting one clears the other, on screen too.
    const pairedBox = h('input', { type: 'checkbox', checked: c.paired, onchange: (e) => { c.paired = e.target.checked; if (c.paired) { c.color = null; colourInput.value = ''; } markCustom(); } });
    const colourInput = h('input', { type: 'text', value: c.color || '', placeholder: 'palette', oninput: (e) => { c.color = e.target.value.trim() || null; if (c.color) { c.paired = false; pairedBox.checked = false; } markCustom(); } });
-   const pairedLabel = h('label', { title: '--paired: palette from its own random stream, so a seed gives the same strokes on every video' }, pairedBox, 'paired');
    return h('div', { class: 'cell' },
       h('div', { class: 'head' },
-         h('b', {}, `${i + 1}.`),
-         h('input', { type: 'text', value: c.name, 'aria-label': 'cell name', oninput: (e) => { c.name = e.target.value; markCustom(); } }),
-         recipeSelect, h('span', { class: 'muted small' }, recipeText),
-         h('span', { style: 'flex:1' }),
-         h('button', { type: 'button', class: 'ghost', disabled: i === 0, title: 'move up', onclick: () => { [plan.cells[i - 1], plan.cells[i]] = [plan.cells[i], plan.cells[i - 1]]; renderSettings(); markCustom(); } }, '↑'),
-         h('button', { type: 'button', class: 'ghost danger', disabled: plan.cells.length === 1, onclick: () => { plan.cells.splice(i, 1); renderSettings(); markCustom(); } }, 'Remove')),
+         added ? h('input', { type: 'text', value: c.name, 'aria-label': 'name of the row', onchange: (e) => { c.name = e.target.value; again(); } }) : null,
+         recipeSelect,
+         added ? h('button', { type: 'button', class: 'ghost danger', onclick: () => { plan.cells.splice(i, 1); state.openRow = null; again(); } }, 'Remove the row') : null),
       isCustom ? h('textarea', {
          spellcheck: 'false', 'aria-label': 'custom recipe JSON',
          oninput: (e) => { try { c.recipe = JSON.parse(e.target.value); e.target.style.borderColor = ''; markCustom(); } catch { e.target.style.borderColor = 'var(--gm-tool-red)'; } },
       }, JSON.stringify(c.recipe, null, 2)) : null,
       h('div', { class: 'opts' },
-         num('trials', 'trials', '--trials', { min: 1, step: 1 }),
-         num('seed', 'seed', '--seed: trial k uses seed + k. Keep the same seed across jobs to compare the same designs on several videos.', { min: 0, step: 1 }),
-         num('top', 'top', '--top: trials materialised as Ghostyles at the end (Pareto front first); also the bar pruning compares against', { min: 0, step: 1 }),
-         h('label', { title: 'uncheck = --no-prune: sweep every imprint of every trial' }, h('input', { type: 'checkbox', checked: c.prune, onchange: (e) => { c.prune = e.target.checked; renderSettings(); markCustom(); } }), 'prune'),
+         num('seed', 'seed', '--seed: pattern k uses seed + k, and a seed is the same pattern for each model. Keep the same seed across jobs to compare the same designs on several videos.', { min: 0, step: 1 }),
+         num('top', 'top', '--top: the best patterns that each model writes as Ghostyles at the end (Pareto front first); for face-api, also the bar that pruning compares against', { min: 0, step: 1 }),
+         h('label', { title: 'face-api only. Uncheck = --no-prune: sweep every imprint of every trial. The other models are fast and always sweep every imprint.' }, h('input', { type: 'checkbox', checked: c.prune, onchange: (e) => { c.prune = e.target.checked; again(); } }), 'prune (face-api)'),
          c.prune ? num('pruneSubset', 'subset', '--prune-subset: imprints swept before a trial may be abandoned', { min: 2, step: 1 }) : null,
          c.prune ? num('pruneMargin', 'margin', '--prune-margin: escapeRate slack before abandoning', { min: 0, step: 0.01 }) : null,
-         pairedLabel,
+         h('label', { title: '--paired: palette from its own random stream, so a seed gives the same strokes on every video' }, pairedBox, 'paired'),
          h('label', { title: '--color: one colour on every stroke instead of the skin-contrast palette (CSS name, #rgb, #rrggbb, rgb(r,g,b)); excludes paired' }, 'colour', colourInput),
          h('label', { title: '--no-overlap: strokes must not overlap one another' }, h('input', { type: 'checkbox', checked: c.noOverlap, onchange: (e) => { c.noOverlap = e.target.checked; markCustom(); } }), 'no overlap'),
          h('span', { class: 'zones', title: '--zones: where stroke centres may fall' }, 'zones:', ...zoneBoxes)));
@@ -247,9 +396,11 @@ function renderCell(c, i) {
 
 function setupSettings() {
    $('addCell').addEventListener('click', () => {
-      const last = state.plan.cells[state.plan.cells.length - 1];
-      state.plan.cells.push({ ...JSON.parse(JSON.stringify(state.info.cellDefaults)), name: `cell-${state.plan.cells.length + 1}`, seed: last ? last.seed : state.info.cellDefaults.seed });
-      renderSettings(); markCustom();
+      const [first] = state.plan.cells;
+      const chosen = chosenModels();
+      state.plan.cells.push({ ...copy(state.info.cellDefaults), name: `my-recipe-${state.plan.cells.length + 1}`, models: chosen, ...(first && { seed: first.seed, trials: first.trials, prune: first.prune }) });
+      state.openRow = state.plan.cells.length - 1;
+      renderMatrix(); markCustom();
    });
    $('gpu').addEventListener('change', (e) => { state.plan.gpu = e.target.checked; markCustom(); });
    $('saveDefault').addEventListener('click', async () => {
@@ -262,7 +413,7 @@ function setupSettings() {
    });
 }
 
-// ---- preview: validation, commands, estimate ---------------------------------
+// ---- preview: validation, commands, times --------------------------------------
 
 function showErrors(errors) {
    const box = $('planErrors');
@@ -278,25 +429,25 @@ function schedulePreview() {
 async function preview() {
    const seq = ++state.previewSeq;
    try {
-      const p = await api('POST', '/api/preview', { plan: state.plan, duration: state.upload && state.upload.probe ? state.upload.probe.duration : null });
+      const p = await previewOf(state.plan);
       if (seq !== state.previewSeq) return;
       state.planValid = true; showErrors([]);
       $('commands').textContent = p.commands.join('\n');
-      const e = p.estimate;
-      $('estimate').textContent = `${p.trials} trials in ${state.plan.cells.length} cell(s). Estimated ${duration(e.low)}–${duration(e.high)} on this machine (typical ${duration(e.typical)}); the estimate sharpens once the atlas is built.`;
+      state.timing = p.table;
    } catch (err) {
       if (seq !== state.previewSeq) return;
       state.planValid = false;
-      showErrors(err.data && err.data.errors ? err.data.errors : [err.message]);
-      $('estimate').textContent = '';
+      // An empty table is not an error: the line of the estimate says what to do.
+      showErrors(state.plan.cells.some((c) => c.models.length) ? (err.data && err.data.errors ? err.data.errors : [err.message]) : []);
    }
-   updateStart();
+   paintMatrix();
 }
 
 function updateStart() {
    const hasVideo = (state.upload && state.upload.uploadId) || state.fromJob;
-   $('start').disabled = !hasVideo || !state.planValid;
-   $('start').title = !hasVideo ? 'Upload a video first' : !state.planValid ? 'Fix the settings first' : '';
+   const hasExperiment = state.plan.cells.some((c) => c.models.length);
+   $('start').disabled = !hasVideo || !hasExperiment || !state.planValid;
+   $('start').title = !hasVideo ? 'Upload a video first' : !hasExperiment ? 'Select at least one square of the table' : !state.planValid ? 'Fix the settings first' : '';
 }
 
 async function start() {
@@ -330,6 +481,10 @@ function statusLine(j) {
    return j.status;
 }
 
+/** Only the trials of face-api can be compared or shared: a job can have none. */
+const hasFaceApi = (job) => (job.models || ['face-api']).includes('face-api');
+const modelLabel = (id) => (models().find((m) => m.id === id) || { label: id }).label;
+
 function renderJobs() {
    renderState();
    const box = $('jobs');
@@ -337,12 +492,13 @@ function renderJobs() {
    box.replaceChildren(...state.jobs.map((j) => {
       const hl = j.headline;
       return h('div', { class: `job${state.detailId === j.id ? ' selected' : ''}` },
-         h('input', { type: 'checkbox', title: 'select for compare', disabled: !j.imprints, checked: state.selected.has(j.id), onchange: (e) => { if (e.target.checked) state.selected.add(j.id); else state.selected.delete(j.id); $('compareBtn').disabled = state.selected.size < 2; } }),
+         h('input', { type: 'checkbox', title: 'select for compare', disabled: !j.imprints || !hasFaceApi(j), checked: state.selected.has(j.id), onchange: (e) => { if (e.target.checked) state.selected.add(j.id); else state.selected.delete(j.id); $('compareBtn').disabled = state.selected.size < 2; } }),
          h('div', {},
             h('div', { class: 'name' }, j.label, h('span', { class: `pill ${j.status}` }, j.status)),
             h('div', { class: 'meta' }, `${j.video.original} · ${j.preset} · ${j.imprints ? `${j.imprints} imprints · ` : ''}created ${when(j.createdAt)}`),
             h('div', { class: 'meta' }, statusLine(j)),
-            hl ? h('div', { class: 'meta' }, `best so far: seed ${hl.seed} (${hl.recipeId}) escapes ${pct(hl.scores.escapeRate)} = ${pct(hl.scores.lostRate)} lost + ${pct(hl.scores.descriptorEscape)} identity moved, face covered ${pct(hl.coverage)}`) : null),
+            hl ? h('div', { class: 'meta' }, `best so far: seed ${hl.seed} (${hl.recipeId}) escapes ${pct(hl.scores.escapeRate)} = ${pct(hl.scores.lostRate)} lost + ${pct(hl.scores.descriptorEscape)} identity moved, face covered ${pct(hl.coverage)}`) : null,
+            ...(j.headlines || []).map((best) => h('div', { class: 'meta' }, `best against ${modelLabel(best.engine)}: seed ${best.seed} (${best.recipeId}) escapes ${pct(best.scores.escapeRate)}, face covered ${pct(best.coverage)}`))),
          h('div', { class: 'actions' },
             h('button', { type: 'button', onclick: () => openDetail(j.id) }, j.status === 'done' ? 'View results' : 'View progress'),
             ['queued', 'running'].includes(j.status) ? h('button', { type: 'button', class: 'danger', onclick: () => act(j, 'cancel', `Cancel "${j.label}"? A running job stops after its current trial; results so far are kept.`) }, 'Cancel') : null,
@@ -496,7 +652,7 @@ function feedbackPanel(job) {
    const researchUrl = new URL('/research.html', state.info.feedback.endpoint);
    return h('section', { class: 'feedback-box' },
       h('h3', {}, 'Share results with Public Research'),
-      h('p', { class: 'small' }, 'Choose what to include. Trial counts and aggregate scores are required and include runtime details and recipe parameters.'),
+      h('p', { class: 'small' }, 'Choose what to include. Trial counts and aggregate scores are required and include runtime details and recipe parameters. The package has the results of face-api only.'),
       h('label', { class: 'check' }, h('input', { type: 'checkbox', id: 'feedbackAggregates', checked: state.shareOptions.aggregates, onchange: (e) => { state.shareOptions.aggregates = e.target.checked; updateFeedbackButton(); } }), ' Trial counts and aggregate scores (required)'),
       h('label', { class: 'check' }, h('input', { type: 'checkbox', id: 'feedbackGhostyles', checked: state.shareOptions.ghostyles, onchange: (e) => { state.shareOptions.ghostyles = e.target.checked; updateFeedbackButton(); } }), ' Scores, seeds and colours for up to five top Ghostyles with escape above 80%'),
       h('p', { class: 'small' }, h('b', {}, 'These data do not include:'), ' videos, face images or biometric descriptors. They stay on your device. Ghostyle files and custom labels are not included.'),
@@ -652,6 +808,36 @@ function mountFacePanel(job) {
    }).catch((error) => { if (state.face === face) { face.message = `Could not load: ${error.message}.`; renderFacePanel(job); } });
 }
 
+/** The same table as at the start, with the results: a recipe against a model. */
+function resultMatrix(s) {
+   const columns = [{ label: 'face-api', recipes: s.recipes }, ...(s.models || []).map((m) => ({ label: modelLabel(m.engine), recipes: m.recipes }))].filter((column) => column.recipes.length);
+   if (!columns.length) return [];
+   const ids = [...new Set(columns.flatMap((column) => column.recipes.map((r) => r.recipeId)))];
+   return [
+      h('h3', {}, 'Results'),
+      h('p', { class: 'muted small' }, 'Escape: the poses where the model finds no face, or does not recognise it. First the mean of all the patterns, then the best pattern. Each column is a separate measurement, with the threshold of that model.'),
+      h('div', { class: 'tablewrap' }, h('table', { class: 'results' },
+         h('thead', {}, h('tr', {}, h('th', {}, 'recipe'), ...columns.map((column) => h('th', {}, column.label)))),
+         h('tbody', {}, ...ids.map((id) => h('tr', {}, h('td', {}, id), ...columns.map((column) => {
+            const r = column.recipes.find((x) => x.recipeId === id);
+            return h('td', {}, r ? `${pct(r.escape)}, best ${r.best ? pct(r.best.scores.escapeRate) : '—'}` : '—');
+         })))))),
+   ];
+}
+
+function ghostyleCard(job, m) {
+   const url = (file, download) => fileUrl(job, `${job.atlasDirName}/${file}`, download);
+   return h('div', { class: 'card' },
+      h('a', { href: url(m.files.sheet), target: '_blank', rel: 'noopener', title: 'every pose with this overlay' }, h('img', { src: url(m.files.image), alt: `anchor frame with Ghostyle seed ${m.seed}`, loading: 'lazy' })),
+      h('div', { class: 'body' },
+         h('b', {}, `escape ${pct(m.scores.escapeRate)}`), h('span', {}, splitBar(m.scores), `${pct(m.scores.lostRate)} lost + ${pct(m.scores.descriptorEscape)} identity`),
+         h('span', { class: 'muted' }, `${m.recipeId} · seed ${m.seed}`), h('span', { class: 'muted' }, `face covered ${pct(m.coverage)} · worst ${m.scores.allLost ? 'all lost' : m.scores.worstCase}`),
+         h('div', { class: 'links' },
+            h('a', { href: url(m.files.ghostyle, true) }, 'Ghostyle .json'),
+            h('a', { href: url(m.files.sheet), target: '_blank', rel: 'noopener' }, 'all poses'),
+            h('a', { href: url(m.files.csv, true) }, 'CSV'))));
+}
+
 function renderDetail(job) {
    $('detailTitle').replaceChildren(h('code', {}, job.label), document.createTextNode(` · ${job.status}`));
    const s = job.summary;
@@ -667,7 +853,7 @@ function renderDetail(job) {
          if (what) { const link = h('a', { href: `/api/jobs/${encodeURIComponent(job.id)}/download?what=${what}` }); document.body.append(link); link.click(); link.remove(); }
       } },
          h('option', { value: '', selected: true }, '⬇ Download'),
-         job.hasReport ? h('option', { value: 'ghostyles' }, 'Top 10 Ghostyles') : null,
+         job.hasReport ? h('option', { value: 'ghostyles' }, 'Top 10 Ghostyles of each model') : null,
          h('option', { value: 'logs' }, 'Logs')),
       h('button', { type: 'button', onclick: () => rerun(job) }, 'Run again on this video…')));
    body.push(h('h3', {}, 'Steps'), h('ul', { class: 'steps' }, ...job.steps.map((st) => h('li', { class: st.status }, st.title, st.note ? h('span', { class: 'muted' }, ` (${st.note})`) : null))));
@@ -676,26 +862,18 @@ function renderDetail(job) {
       body.push(h('h3', {}, 'The video, as face-api sees it'), h('p', { class: 'small' },
          `${a.imprints} imprints (clean poses), yaw ${a.yaw.map((v) => v.toFixed(0)).join('..')}°, pitch ${a.pitch.map((v) => v.toFixed(0)).join('..')}°; face scale ${a.pxPerCm.toFixed(1)} px/cm; sharpness ${Math.round(a.sharpnessMedian)}; clean detection score ${a.cleanScoreMean.toFixed(2)}; noise between neighbouring poses ${a.noiseFloor.median} (p90 ${a.noiseFloor.p90}, the identity threshold is ${s.threshold}); ${a.unrecognisedBins} pose(s) seen but never recognised clean.`),
          h('p', { class: 'muted small' }, 'Sharper, larger faces let the overlays move the identity; blurry or small faces mostly make the detector lose the face. Escape rates of videos with different numbers of imprints are not on the same scale: compare videos with "Compare selected".'));
-      body.push(h('h3', {}, 'Results per cell'), h('div', { class: 'legend' }, h('span', { style: '--c:var(--gm-no-face-fine)' }, 'no face found'), h('span', { style: '--c:var(--gm-tool-green)' }, 'face found, identity moved > 0.60')),
+      body.push(...resultMatrix(s));
+      if (s.recipes.length) body.push(h('h3', {}, 'face-api: face lost and identity moved'), h('div', { class: 'legend' }, h('span', { style: '--c:var(--gm-no-face-fine)' }, 'no face found'), h('span', { style: '--c:var(--gm-tool-green)' }, 'face found, identity moved > 0.60')),
          h('div', { class: 'tablewrap' }, h('table', {},
             h('thead', {}, h('tr', {}, ...['recipe', 'trials', 'escape (mean)', '', '= lost', '+ identity', 'identity | detected', 'face covered', 'best'].map((t) => h('th', {}, t)))),
             h('tbody', {}, ...s.recipes.map((r) => h('tr', {},
                h('td', {}, r.recipeId), h('td', {}, `${r.complete}/${r.trials}`), h('td', {}, pct(r.escape, 1)), h('td', {}, splitBar({ lostRate: r.lostRate, descriptorEscape: r.descriptorEscape })),
                h('td', {}, pct(r.lostRate, 1)), h('td', {}, pct(r.descriptorEscape, 1)), h('td', {}, pct(r.descriptorEscapeDetected, 1)), h('td', {}, pct(r.coverage, 1)),
                h('td', {}, r.best ? `seed ${r.best.seed}: ${pct(r.best.scores.escapeRate)}` : '—')))))));
-      const top = s.materialised.slice(0, 24);
-      if (top.length) {
-         body.push(h('h3', {}, `Ghostyles (${s.materialised.length} materialised, best first)`), h('div', { class: 'cards' }, ...top.map((m) => h('div', { class: 'card' },
-            h('a', { href: fileUrl(job, `${job.atlasDirName}/${m.files.sheet}`), target: '_blank', rel: 'noopener', title: 'every pose with this overlay' }, h('img', { src: fileUrl(job, `${job.atlasDirName}/${m.files.image}`), alt: `anchor frame with Ghostyle seed ${m.seed}`, loading: 'lazy' })),
-            h('div', { class: 'body' },
-               h('b', {}, `escape ${pct(m.scores.escapeRate)}`), h('span', {}, splitBar(m.scores), `${pct(m.scores.lostRate)} lost + ${pct(m.scores.descriptorEscape)} identity`),
-               h('span', { class: 'muted' }, `${m.recipeId} · seed ${m.seed}`), h('span', { class: 'muted' }, `face covered ${pct(m.coverage)} · worst ${m.scores.allLost ? 'all lost' : m.scores.worstCase}`),
-               h('div', { class: 'links' },
-                  h('a', { href: fileUrl(job, `${job.atlasDirName}/${m.files.ghostyle}`, true) }, 'Ghostyle .json'),
-                  h('a', { href: fileUrl(job, `${job.atlasDirName}/${m.files.sheet}`), target: '_blank', rel: 'noopener' }, 'all poses'),
-                  h('a', { href: fileUrl(job, `${job.atlasDirName}/${m.files.csv}`, true) }, 'CSV')))))));
+      for (const { title, list } of [{ title: 'Ghostyles against face-api', list: s.materialised }, ...(s.models || []).map((m) => ({ title: `Ghostyles against ${modelLabel(m.engine)}`, list: m.materialised }))]) {
+         if (list.length) body.push(h('h3', {}, `${title} (${list.length}, best first)`), h('div', { class: 'cards' }, ...list.slice(0, 24).map((m) => ghostyleCard(job, m))));
       }
-      if (job.status === 'done') body.push(feedbackPanel(job));
+      if (job.status === 'done') body.push(s.recipes.length || hasFaceApi(job) ? feedbackPanel(job) : h('p', { class: 'muted small' }, 'Public Research takes the results of face-api only. This job has none.'));
       if (state.info.faceSets) body.push(h('section', { class: 'feedback-box face-box', id: 'facePanel' }));
    }
    body.push(h('details', { class: 'commands' }, h('summary', {}, 'Commands run by this job'), h('pre', {}, job.commands.join('\n'))));
@@ -727,7 +905,8 @@ async function refreshDetail(force) {
 
 function rerun(job) {
    state.fromJob = job; state.upload = null;
-   state.plan = JSON.parse(JSON.stringify(job.plan));
+   state.plan = planFor(job.table || job.plan, null);
+   state.openRow = null;
    state.preset = Object.keys(state.info.presets).includes(job.plan.preset) ? job.plan.preset : 'custom';
    $('label').value = `${job.label} (again)`;
    const p = job.video.probe || {};
@@ -736,8 +915,7 @@ function rerun(job) {
    showDrop('done');
    $('fromJobNote').hidden = false;
    $('fromJobNote').textContent = 'Same video as that job. If the atlas settings stay the same, its atlas is reused (no rebuild), so the results of both jobs are measured against the same clean poses.';
-   renderPresets(); renderSettings(); schedulePreview();
-   $('settings').open = true;
+   renderPresets(); renderPlan(); schedulePreview();
    $('new').scrollIntoView({ behavior: 'smooth' });
 }
 
@@ -747,9 +925,10 @@ async function boot() {
    state.info = await api('GET', '/api/info');
    renderInfo();
    state.preset = state.info.settings && state.info.settings.plan ? 'mine' : 'quick';
-   state.plan = JSON.parse(JSON.stringify(state.preset === 'mine' ? state.info.settings.plan : state.info.presets.quick.plan));
+   state.plan = state.preset === 'mine' ? planFor(state.info.settings.plan, null) : planFor(state.info.presets.quick.plan, chosenModels());
    setupUpload(); setupSettings();
-   renderPresets(); renderSettings(); preview();
+   renderPresets(); renderPlan(); preview();
+   if (models().some((m) => m.state === 'downloading')) setModels(models());
    $('start').addEventListener('click', start);
    $('compareBtn').addEventListener('click', compare);
    $('compareClose').addEventListener('click', () => { $('compareOut').hidden = true; });

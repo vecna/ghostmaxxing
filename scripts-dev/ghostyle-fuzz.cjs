@@ -60,6 +60,8 @@ const ROOT = path.resolve(__dirname, '..');
 const HARNESS_PATH = '/scripts-dev/ghostyle-fuzz/harness.html';
 const DEFAULT_OUTPUT_ROOT = path.join(ROOT, 'scratch', 'fuzz');
 const COMMANDS = ['atlas', 'trial', 'models', 'report', 'compare'];
+/** The model of trials.ndjson. The other models write to models.ndjson. */
+const SEARCH_MODEL = 'face-api';
 const OTHER_MODELS = ['yunet-sface', 'scrfd-arcface'];
 
 /** Pure helpers shared with the harness page (ES module). */
@@ -112,6 +114,10 @@ atlas (once per video):
   --force                 Replace an existing atlas (its trials no longer match it)
 
 trial (the fuzzer; appends to <atlas dir>/trials.ndjson):
+  --engine <id>           The model that measures the patterns: face-api (default), yunet-sface or
+                          scrfd-arcface. A seed gives the same pattern with each model. The last two
+                          append to models.ndjson, sweep every imprint (no pruning) and need their
+                          files: node scripts-dev/recognition-models/setup.mjs <id>
   --atlas <file>          A pose-atlas.json written by atlas
   --recipe <file>         Recipe JSON (see scripts-dev/ghostyle-fuzz/recipes/)
   --trials <n>            Number of trials (default: 1)
@@ -135,7 +141,7 @@ trial (the fuzzer; appends to <atlas dir>/trials.ndjson):
   a recipe that already sets one of them to another value is an error.
   Ctrl-C stops after the current trial and still materialises the top.
 
-models (the same patterns with other recognition models; appends to <atlas dir>/models.ndjson):
+models (patterns that exist, with other recognition models; appends to <atlas dir>/models.ndjson):
   --atlas <file>          A pose-atlas.json written by atlas
   --engine <id,id>        The models: yunet-sface, scrfd-arcface, face-api
                           (default: yunet-sface,scrfd-arcface). Each model has its own threshold and its
@@ -145,7 +151,6 @@ models (the same patterns with other recognition models; appends to <atlas dir>/
   --all                   Each trial of each recipe
   --ghostyles <id,id>     Also Ghostyles of the gallery, or "all" for each of them. "controls" adds the
                           patterns that check a measurement. With --top 0, only these.
-  Not in the Docker image, which does not have the models.
 
 report:
   --atlas <file>          A pose-atlas.json
@@ -283,10 +288,11 @@ function parseArgs(argv) {
    }
    if (!options.command) throw new Error(`A subcommand is required: ${COMMANDS.join(', ')}.\n${usage()}`);
    // Options that belong to one sub-command only, and pairs that exclude each other.
-   const onlyWith = { '--color': 'trial', '--no-overlap': 'trial', '--zones': 'trial', '--paired': 'trial', '--out-root': 'atlas', '--summary-json': 'report', '--engine': 'models', '--ghostyles': 'models', '--all': 'models' };
+   const onlyWith = { '--color': 'trial', '--no-overlap': 'trial', '--zones': 'trial', '--paired': 'trial', '--out-root': 'atlas', '--summary-json': 'report', '--ghostyles': 'models', '--all': 'models' };
    for (const [opt, command] of Object.entries(onlyWith)) {
       if (seen.has(opt) && options.command !== command) throw new Error(`${opt} is only valid with the ${command} sub-command.`);
    }
+   if (seen.has('--engine') && !['trial', 'models'].includes(options.command)) throw new Error('--engine is only valid with the trial and models sub-commands.');
    if (seen.has('--color') && seen.has('--paired')) throw new Error('--color and --paired exclude each other: a forced colour draws no palette, so there is nothing to pair.');
    if (seen.has('--all') && seen.has('--top')) throw new Error('--all and --top exclude each other.');
    if (seen.has('--out-root') && seen.has('--output')) throw new Error('--out-root and --output exclude each other: --output names the atlas directory itself.');
@@ -304,6 +310,12 @@ function parseArgs(argv) {
    if (options.command === 'trial') {
       if (!options.recipe) throw new Error('trial needs --recipe <recipe.json>.');
       if (!fs.existsSync(options.recipe)) throw new Error(`No such file: ${options.recipe}`);
+      if (!seen.has('--engine')) options.engines = [SEARCH_MODEL];
+      if (options.engines.length !== 1) throw new Error('trial takes one --engine: run it again for each model.');
+      if (options.engines[0] !== SEARCH_MODEL) {
+         const pruning = ['--prune-subset', '--prune-margin'].find((opt) => seen.has(opt));
+         if (pruning) throw new Error(`${pruning} is for ${SEARCH_MODEL} only: the other models sweep every imprint.`);
+      }
    }
    return options;
 }
@@ -396,7 +408,7 @@ function extractFrames(video, dir, frameNumbers) {
 }
 
 // ---------------------------------------------------------------------------
-// Static server: the repository, plus /__atlas/ and /__work/
+// Static server: the repository, plus /__atlas/, /__work/ and /__models/
 // ---------------------------------------------------------------------------
 
 const MIME = {
@@ -405,17 +417,22 @@ const MIME = {
    '.wasm': 'application/wasm', '.task': 'application/octet-stream', '.tflite': 'application/octet-stream', '.map': 'application/json',
 };
 
+/**
+ * @param {Object<string, string|function(string): ?string>} mounts By URL prefix: a folder, or a
+ *   function that gives the path of a file name, null when there is none.
+ */
 async function startServer(mounts) {
+   const resolveFile = (pathname) => {
+      const [prefix, mount] = Object.entries(mounts).find(([start]) => pathname.startsWith(start)) ?? ['/', ROOT];
+      const name = pathname.slice(prefix.length);
+      if (typeof mount === 'function') return mount(name);
+      const target = path.resolve(mount, name);
+      return target.startsWith(mount) ? target : null;
+   };
    const server = http.createServer((req, res) => {
       try {
-         const url = new URL(req.url, 'http://local');
-         let pathname = decodeURIComponent(url.pathname);
-         let base = ROOT;
-         for (const [prefix, dir] of Object.entries(mounts)) {
-            if (pathname.startsWith(prefix)) { base = dir; pathname = pathname.slice(prefix.length - 1); break; }
-         }
-         const target = path.resolve(base, `.${pathname}`);
-         if (!target.startsWith(base)) { res.writeHead(403).end(); return; }
+         const target = resolveFile(decodeURIComponent(new URL(req.url, 'http://local').pathname));
+         if (!target) { res.writeHead(404).end(); return; }
          fs.stat(target, (err, stat) => {
             if (err || !stat.isFile()) { res.writeHead(404).end(); return; }
             res.writeHead(200, {
@@ -728,13 +745,54 @@ function readNdjson(file) {
    });
 }
 
-function profileCsv(rows) {
+function profileCsv(rows, threshold = core.MATCH_THRESHOLD) {
    const header = ['id', 't', 'yaw', 'pitch', 'detection', 'score', 'dPair', 'dAtlas', 'nearestId', 'noise', 'escaped'];
-   const lines = rows.map((r) => header.map((key) => (key === 'escaped' ? core.escapes(r) : (r[key] ?? ''))).join(','));
+   const lines = rows.map((r) => header.map((key) => (key === 'escaped' ? core.escapes(r, threshold) : (r[key] ?? ''))).join(','));
    return `${header.join(',')}\n${lines.join('\n')}\n`;
 }
 
+function describeRecipe(recipe) {
+   const dimensions = recipe.shape === 'circles'
+      ? `${recipe.count ?? 'mixed'} circles, diameter ${recipe.minDiameterCm} to ${recipe.maxDiameterCm} cm`
+      : `${recipe.count} × ${recipe.shape} ${recipe.lengthCm}×${recipe.widthCm} cm`;
+   const colours = recipe.color ? `colour ${recipe.color} (forced)` : `palette ${recipe.palette.size} (${recipe.palette.contrast}${recipe.pairedSeeds ? ', paired seeds' : ''})`;
+   const constraints = [recipe.overlap === false ? 'no overlap' : null, recipe.zones ? `zones ${recipe.zones.join('+')}` : null].filter(Boolean).join(', ');
+   return `${dimensions}, opacity ${recipe.opacity}, ${colours}${constraints ? `, ${constraints}` : ''}`;
+}
+
+/** Ctrl-C stops a run after the current trial, thus the run can still write its best patterns. */
+function stopOnInterrupt() {
+   const state = { stop: false, off: () => process.off('SIGINT', onSigint) };
+   const onSigint = () => { if (state.stop) process.exit(130); state.stop = true; progress('Ctrl-C: stopping after the current trial (again to quit now)'); };
+   process.on('SIGINT', onSigint);
+   return state;
+}
+
+/** The files of a pattern that a run keeps: the Ghostyle, two images and a table with one line for each pose. */
+async function writePattern(harness, folder, { seed, rows, threshold = core.MATCH_THRESHOLD, measured, details }) {
+   const made = await harness.call('materialise', { seed, measured, rows, threshold });
+   fs.mkdirSync(folder, { recursive: true });
+   fs.writeFileSync(path.join(folder, 'anchor-overlay.jpg'), Buffer.from(made.jpeg.split(',')[1], 'base64'));
+   fs.writeFileSync(path.join(folder, 'poses-overlay.jpg'), Buffer.from(made.sheet.split(',')[1], 'base64'));
+   fs.writeFileSync(path.join(folder, `${made.ghostyle.id}.json`), core.stringifyGhostyle(made.ghostyle));
+   fs.writeFileSync(path.join(folder, 'evasion-profile.csv'), profileCsv(rows, threshold));
+   fs.writeFileSync(path.join(folder, 'trial.json'), `${JSON.stringify(details, null, 1)}\n`);
+}
+
+/** The files of writePattern, with the paths that `rel` gives, or null when the run did not keep the pattern. */
+function patternFiles(folder, rel) {
+   if (!fs.existsSync(path.join(folder, 'anchor-overlay.jpg'))) return null;
+   const ghostyle = ghostyleFile(folder);
+   return {
+      image: rel(path.join(folder, 'anchor-overlay.jpg')),
+      ghostyle: ghostyle && rel(path.join(folder, ghostyle)),
+      csv: rel(path.join(folder, 'evasion-profile.csv')),
+      sheet: rel(path.join(folder, 'poses-overlay.jpg')),
+   };
+}
+
 async function trial(options) {
+   if (options.engines[0] !== SEARCH_MODEL) { await trialWithModel(options); return; }
    const atlasData = readAtlas(options.atlas);
    const dir = path.dirname(options.atlas);
    const recipe = recipeWithOverrides(options);
@@ -743,19 +801,12 @@ async function trial(options) {
    const masterSeed = options.seed ?? crypto.randomBytes(4).readUInt32BE(0);
    const runId = `${new Date().toISOString().replace(/[-:]/g, '').replace(/\..*/, '')}-${masterSeed}`;
    const ndjson = path.join(dir, 'trials.ndjson');
-   const colours = recipe.color ? `colour ${recipe.color} (forced)` : `palette ${recipe.palette.size} (${recipe.palette.contrast}${recipe.pairedSeeds ? ', paired seeds' : ''})`;
-   const constraints = [recipe.overlap === false ? 'no overlap' : null, recipe.zones ? `zones ${recipe.zones.join('+')}` : null].filter(Boolean).join(', ');
-   const dimensions = recipe.shape === 'circles'
-      ? `${recipe.count ?? "mixed"} circles, diameter ${recipe.minDiameterCm} to ${recipe.maxDiameterCm} cm`
-      : `${recipe.count} × ${recipe.shape} ${recipe.lengthCm}×${recipe.widthCm} cm`;
-   progress(`recipe ${recipeId}: ${dimensions}, opacity ${recipe.opacity}, ${colours}${constraints ? `, ${constraints}` : ''}`);
+   progress(`recipe ${recipeId}: ${describeRecipe(recipe)}`);
    progress(`master seed ${masterSeed}${options.seed === null ? ' (random; pass --seed to repeat)' : ''}, ${options.trials} trial(s)`);
 
    const server = await startServer({ '/__atlas/': dir });
    let harness = null;
-   let stop = false;
-   const onSigint = () => { if (stop) process.exit(130); stop = true; progress('Ctrl-C: stopping after the current trial (again to quit now)'); };
-   process.on('SIGINT', onSigint);
+   const interrupt = stopOnInterrupt();
    try {
       harness = await openHarness(options, server.baseUrl);
       const loaded = await harness.call('loadAtlas', { atlasUrl: '/__atlas/pose-atlas.json', recipe, recipeId });
@@ -772,7 +823,7 @@ async function trial(options) {
       const subset = options.prune && atlasData.imprints.length > options.pruneSubset ? core.stratifiedSubset(atlasData.imprints, options.pruneSubset) : [];
       const completed = [];
       const all = [];
-      for (let k = 0; k < options.trials && !stop; k += 1) {
+      for (let k = 0; k < options.trials && !interrupt.stop; k += 1) {
          const seed = core.trialSeed(masterSeed, k);
          let prune = null;
          if (subset.length && options.top > 0 && completed.length >= options.top) {
@@ -797,8 +848,6 @@ async function trial(options) {
       const front = core.paretoFront(completed);
       if (top.length) progress(`materialising ${top.length} trial(s)`);
       for (const line of top) {
-         const folder = path.join(dir, 'runs', `${recipeId}-${line.seed}`);
-         fs.mkdirSync(folder, { recursive: true });
          const measured = {
             tool: TOOL,
             run: runId,
@@ -815,12 +864,7 @@ async function trial(options) {
             pareto: front.has(line),
             note: 'This lab only, not a claim of protection.',
          };
-         const made = await harness.call('materialise', { seed: line.seed, measured, rows: line.rows });
-         fs.writeFileSync(path.join(folder, 'anchor-overlay.jpg'), Buffer.from(made.jpeg.split(',')[1], 'base64'));
-         fs.writeFileSync(path.join(folder, 'poses-overlay.jpg'), Buffer.from(made.sheet.split(',')[1], 'base64'));
-         fs.writeFileSync(path.join(folder, `${made.ghostyle.id}.json`), core.stringifyGhostyle(made.ghostyle));
-         fs.writeFileSync(path.join(folder, 'evasion-profile.csv'), profileCsv(line.rows));
-         fs.writeFileSync(path.join(folder, 'trial.json'), `${JSON.stringify({ ...line, recipe, atlas: displayPath(options.atlas) }, null, 1)}\n`);
+         await writePattern(harness, path.join(dir, 'runs', `${recipeId}-${line.seed}`), { seed: line.seed, rows: line.rows, measured, details: { ...line, recipe, atlas: displayPath(options.atlas) } });
       }
 
       out();
@@ -834,7 +878,7 @@ async function trial(options) {
       }
       out(`next     : node scripts-dev/ghostyle-fuzz.cjs report --atlas ${displayPath(options.atlas)}`);
    } finally {
-      process.off('SIGINT', onSigint);
+      interrupt.off();
       if (harness) await harness.close();
       await server.close();
    }
@@ -865,27 +909,116 @@ function loadTrials(dir) {
 // models
 // ---------------------------------------------------------------------------
 
+const ORT_FILE = path.join(ROOT, 'node_modules', 'onnxruntime-web', 'dist', 'ort.wasm.min.mjs');
 const loadEngines = () => import(pathToFileURL(path.join(__dirname, 'recognition-models', 'engines.mjs')).href);
 const loadModelFiles = () => import(pathToFileURL(path.join(__dirname, 'recognition-models', 'models.mjs')).href);
 
 /** How many poses a model still recognises, of the poses where it finds the clean face. */
 const countText = (scores) => `face found in ${scores.imprints - scores.lost} of ${scores.imprints} poses, recognised in ${core.recognisedPoses(scores)}`;
 
+/** The rules and the checked files of the models of a run. It stops here when something is not installed. */
+async function selectModels(ids) {
+   const { getEngine, DEFAULT_ENGINE } = await loadEngines();
+   const { checkModels } = await loadModelFiles();
+   const engines = ids.map((id) => ({ rules: getEngine(id), files: checkModels(id) }));
+   if (!engines.length) throw new Error('--engine needs one model or more');
+   if (engines.some(({ rules }) => rules.id !== DEFAULT_ENGINE) && !fs.existsSync(ORT_FILE)) {
+      throw new Error('onnxruntime-web is not installed. It is a development dependency: run npm ci.');
+   }
+   return engines;
+}
+
+/** The folders that the harness needs to measure with a model. */
+async function modelMounts(dir) {
+   const { findModel, readLock } = await loadModelFiles();
+   const lock = readLock();
+   return { '/__atlas/': dir, '/__models/': (name) => (Object.hasOwn(lock, name) ? findModel(name) : null) };
+}
+
+/** Load a model in the harness, describe the clean poses with it, and write the header of its measurements. */
+async function startModel(harness, ndjson, { rules, files }, run = {}) {
+   const { info, clean } = await harness.call('loadModel', { engine: rules.id });
+   const found = clean.filter((imp) => imp.detection !== 'lost');
+   const summary = { imprints: clean.length, found: found.length, recognised: found.filter((imp) => imp.nearestOther !== null && imp.nearestOther <= rules.matchThreshold).length };
+   progress(`${rules.name}, threshold ${rules.matchThreshold}: clean face found in ${summary.found} of ${summary.imprints} poses; ${summary.recognised} are recognised from another clean pose`);
+   const header = { type: 'model', engine: rules.id, name: rules.name, files, tool: TOOL, startedAt: new Date().toISOString(), info, threshold: rules.matchThreshold, thresholdFrom: rules.matchThresholdFrom, clean: summary, cleanPoses: clean, ...run };
+   fs.appendFileSync(ndjson, `${JSON.stringify(header)}\n`);
+   if (!summary.found) throw new Error(`${rules.name} finds no face in the clean poses of this atlas.`);
+}
+
+async function measureWithModel(harness, ndjson, rules, pattern, url = null) {
+   const { rows, coverage, palette, ms } = await harness.call('measurePattern', url ? { url } : { seed: pattern.seed });
+   const line = { type: 'pattern', engine: rules.id, pattern, scores: core.scoreProfile(rows, rules.matchThreshold), ...(coverage !== null && { coverage, palette }), rows, ms };
+   fs.appendFileSync(ndjson, `${JSON.stringify(line)}\n`);
+   return line;
+}
+
 /**
- * Measure patterns with other recognition models, on the frames of one atlas.
- * The trials are the ones that face-api measured: this command does not search.
- * models.ndjson has distances and counts, and no descriptor.
+ * `trial --engine` with a model that is not face-api: the random patterns of
+ * one recipe, measured with this model only. The best ones are the best for
+ * this model. The other models have no part in the choice.
+ */
+async function trialWithModel(options) {
+   readAtlas(options.atlas);
+   const dir = path.dirname(options.atlas);
+   const [engine] = await selectModels(options.engines);
+   const { rules } = engine;
+   const recipe = recipeWithOverrides(options);
+   const recipeId = core.trialRecipeId(recipe);
+   const masterSeed = options.seed ?? crypto.randomBytes(4).readUInt32BE(0);
+   const ndjson = path.join(dir, 'models.ndjson');
+   progress(`recipe ${recipeId}: ${describeRecipe(recipe)}`);
+   progress(`master seed ${masterSeed}${options.seed === null ? ' (random; pass --seed to repeat)' : ''}, ${options.trials} trial(s) with ${rules.name}`);
+   const server = await startServer(await modelMounts(dir));
+   const interrupt = stopOnInterrupt();
+   let harness = null;
+   try {
+      harness = await openHarness(options, server.baseUrl);
+      const loaded = await harness.call('loadAtlas', { atlasUrl: '/__atlas/pose-atlas.json', recipe, recipeId });
+      progress(`atlas loaded: ${loaded.imprints} imprints`);
+      await startModel(harness, ndjson, engine, { recipeId, recipe, masterSeed, trials: options.trials, geometryVersion: core.BAND_GEOMETRY_VERSION });
+      for (let k = 0; k < options.trials && !interrupt.stop; k += 1) {
+         const line = await measureWithModel(harness, ndjson, rules, { recipeId, seed: core.trialSeed(masterSeed, k) });
+         progress(`${rules.id} trial ${k + 1}/${options.trials} seed ${line.pattern.seed}: ${countText(line.scores)}  coverage ${(100 * line.coverage).toFixed(1)}%  (${(line.ms / 1000).toFixed(1)} s)`);
+      }
+      // With the patterns of the runs before this one: a run that continues another one has the best of the two.
+      const patterns = loadModelResults(dir).find((model) => model.engine === rules.id).patterns.filter((line) => line.recipeId === recipeId);
+      const top = core.selectTop(patterns, options.top);
+      if (top.length) progress(`materialising ${top.length} trial(s)`);
+      for (const { files, ...line } of top) {
+         const { imprints, lost } = line.scores;
+         // Not `escape_rate`: the tools show that field as a result of face-api.
+         const measured = {
+            tool: TOOL, model: rules.name, threshold: rules.matchThreshold,
+            poses: imprints, face_found: imprints - lost, recognised: core.recognisedPoses(line.scores), coverage: line.coverage,
+            note: 'This model on this face only, not a claim of protection.',
+         };
+         await writePattern(harness, modelFolder(dir, rules.id, line), { seed: line.seed, rows: line.rows, threshold: rules.matchThreshold, measured, details: { engine: rules.id, ...line, recipe, atlas: displayPath(options.atlas) } });
+      }
+      out();
+      out(`log      : ${displayPath(ndjson)}`);
+      if (top.length) out(`best     : seed ${top[0].seed}  ${countText(top[0].scores)}`);
+      out(`next     : node scripts-dev/ghostyle-fuzz.cjs report --atlas ${displayPath(options.atlas)}`);
+   } finally {
+      interrupt.off();
+      if (harness) await harness.close();
+      await server.close();
+   }
+}
+
+/** The folder of a pattern that a model other than face-api selected. */
+const modelFolder = (dir, engine, { recipeId, seed }) => path.join(dir, 'runs', `${recipeId}-${seed}-${engine}`);
+
+/**
+ * Measure patterns that exist with other recognition models, on the frames of
+ * one atlas: trials that face-api measured, and Ghostyles of the gallery. This
+ * command does not draw new patterns. models.ndjson has distances and counts,
+ * and no descriptor.
  */
 async function models(options) {
    readAtlas(options.atlas);
    const dir = path.dirname(options.atlas);
-   const { getEngine, DEFAULT_ENGINE } = await loadEngines();
-   const { checkModels } = await loadModelFiles();
-   const engines = options.engines.map((id) => ({ rules: getEngine(id), files: checkModels(id) }));
-   if (!engines.length) throw new Error('--engine needs one model or more');
-   if (engines.some(({ rules }) => rules.id !== DEFAULT_ENGINE) && !fs.existsSync(path.join(ROOT, 'node_modules', 'onnxruntime-web'))) {
-      throw new Error('onnxruntime-web is not installed. It is a development dependency: run npm ci. The Docker image does not have it.');
-   }
+   const engines = await selectModels(options.engines);
    const { trials, recipeOf } = loadTrials(dir);
    const byRecipe = new Map();
    for (const line of trials) byRecipe.set(line.recipeId, [...(byRecipe.get(line.recipeId) || []), line]);
@@ -896,25 +1029,19 @@ async function models(options) {
    if (!patterns.length) throw new Error('nothing to measure: run trial first, or select Ghostyles with --ghostyles');
 
    const ndjson = path.join(dir, 'models.ndjson');
-   const server = await startServer({ '/__atlas/': dir });
+   const server = await startServer(await modelMounts(dir));
    let harness = null;
    try {
       harness = await openHarness(options, server.baseUrl);
       const first = patterns.find((item) => item.recipe) || { recipe: null, pattern: { recipeId: null } };
       await harness.call('loadAtlas', { atlasUrl: '/__atlas/pose-atlas.json', recipe: first.recipe, recipeId: first.pattern.recipeId });
-      for (const { rules, files } of engines) {
-         const { info, clean } = await harness.call('loadModel', { engine: rules.id });
-         const found = clean.filter((imp) => imp.detection !== 'lost');
-         const summary = { imprints: clean.length, found: found.length, recognised: found.filter((imp) => imp.nearestOther !== null && imp.nearestOther <= rules.matchThreshold).length };
-         progress(`${rules.name}, threshold ${rules.matchThreshold}: clean face found in ${summary.found} of ${summary.imprints} poses; ${summary.recognised} are recognised from another clean pose`);
-         const header = { type: 'model', engine: rules.id, name: rules.name, files, tool: TOOL, startedAt: new Date().toISOString(), info, threshold: rules.matchThreshold, thresholdFrom: rules.matchThresholdFrom, clean: summary, cleanPoses: clean };
-         fs.appendFileSync(ndjson, `${JSON.stringify(header)}\n`);
+      for (const engine of engines) {
+         const { rules } = engine;
+         await startModel(harness, ndjson, engine);
          for (const [k, { pattern, recipe, url }] of patterns.entries()) {
             if (recipe) await harness.call('setRecipe', { recipe, recipeId: pattern.recipeId });
-            const rows = await harness.call('measurePattern', url ? { url } : { seed: pattern.seed });
-            const scores = core.scoreProfile(rows, rules.matchThreshold);
-            fs.appendFileSync(ndjson, `${JSON.stringify({ type: 'pattern', engine: rules.id, pattern, scores, rows })}\n`);
-            progress(`${rules.id} ${k + 1}/${patterns.length} ${pattern.ghostyle || `${pattern.recipeId} seed ${pattern.seed}`}: ${countText(scores)}`);
+            const line = await measureWithModel(harness, ndjson, rules, pattern, url);
+            progress(`${rules.id} ${k + 1}/${patterns.length} ${pattern.ghostyle || `${pattern.recipeId} seed ${pattern.seed}`}: ${countText(line.scores)}`);
          }
       }
       out(`models   : ${patterns.length} pattern(s), ${engines.map(({ rules }) => rules.id).join(', ')} -> ${displayPath(ndjson)}`);
@@ -942,7 +1069,7 @@ function loadModelResults(dir) {
    }
    return [...results.values()].map(({ engine, name, threshold, thresholdFrom, clean, patterns }) => ({
       engine, name, threshold, thresholdFrom, clean,
-      patterns: [...patterns.values()].map(({ pattern, scores, rows }) => ({ ...pattern, scores, rows: rows.map(({ id, yaw, detection, dAtlas }) => ({ id, yaw, detection, dAtlas })) })),
+      patterns: [...patterns.values()].map(({ pattern, scores, rows, coverage = null, palette = null, ms = null }) => ({ ...pattern, scores, rows, coverage, palette, ms })),
    }));
 }
 
@@ -991,6 +1118,36 @@ function printRecipeSummary(rows) {
    out('descr|detected = the same over detected imprints only; face covered = share of the face oval under the strokes (means over complete sweeps).');
 }
 
+/** The best patterns first, for one model. */
+const byResult = (a, b) => (b.scores.escapeRate - a.scores.escapeRate) || (core.worstCaseValue(b.scores) - core.worstCaseValue(a.scores));
+
+/** One line for each recipe that a model measured, with the means over its patterns. */
+function modelRecipeRows(model) {
+   const byRecipe = new Map();
+   for (const line of model.patterns) if (line.recipeId) byRecipe.set(line.recipeId, [...(byRecipe.get(line.recipeId) || []), line]);
+   return [...byRecipe].map(([recipeId, lines]) => {
+      const [best] = lines.slice().sort(byResult);
+      const timed = lines.filter((line) => line.ms !== null);
+      return {
+         recipeId, trials: lines.length,
+         escape: mean(lines.map((line) => line.scores.escapeRate)),
+         lostRate: mean(lines.map((line) => line.scores.lostRate)),
+         descriptorEscape: mean(lines.map((line) => line.scores.descriptorEscape)),
+         secondsPerTrial: timed.length ? mean(timed.map((line) => line.ms)) / 1000 : null,
+         best: { seed: best.seed, scores: best.scores, coverage: best.coverage },
+      };
+   });
+}
+
+function printModelSummary(model) {
+   const rows = modelRecipeRows(model);
+   if (!rows.length) return;
+   out(`${model.name}, threshold ${model.threshold}`);
+   out(table(rows.map((r) => [r.recipeId, r.trials, pctText(r.escape), pctText(r.lostRate), pctText(r.descriptorEscape), `${r.best.seed} (${pctText(r.best.scores.escapeRate, 0)})`]),
+      ['recipe', 'trials', 'escape', '= lost', '+ descriptor', 'best seed']));
+   out();
+}
+
 /** Name of the Ghostyle file in a trial folder, or null. */
 function ghostyleFile(folder) {
    try {
@@ -1009,13 +1166,6 @@ function report(options) {
    const rel = (file) => path.relative(path.dirname(outputFile), file).split(path.sep).join('/');
    const { runs, trials: loaded, recipeOf } = loadTrials(dir);
    const trials = loaded.map((line) => {
-      const folder = path.join(dir, 'runs', `${line.recipeId}-${line.seed}`);
-      const files = fs.existsSync(path.join(folder, 'anchor-overlay.jpg')) ? {
-         image: rel(path.join(folder, 'anchor-overlay.jpg')),
-         ghostyle: ghostyleFile(folder) && rel(path.join(folder, ghostyleFile(folder))),
-         csv: rel(path.join(folder, 'evasion-profile.csv')),
-         sheet: rel(path.join(folder, 'poses-overlay.jpg')),
-      } : null;
       return {
          recipeId: line.recipeId,
          recipe: recipeOf.get(line.runId),
@@ -1028,9 +1178,10 @@ function report(options) {
          geometryVersion: line.geometryVersion ?? 1,
          strokes: line.strokes.map(({ uvPolygon, uvPolygons, ...rest }) => rest),
          rows: line.rows,
-         files,
+         files: patternFiles(path.join(dir, 'runs', `${line.recipeId}-${line.seed}`), rel),
       };
    });
+   const modelResults = loadModelResults(dir);
    const data = {
       tool: TOOL,
       generatedAt: new Date().toISOString(),
@@ -1048,7 +1199,14 @@ function report(options) {
          noiseFloor: atlasData.noiseFloor,
          imprints: atlasData.imprints.map((imp) => ({ id: imp.id, t: imp.t, yaw: imp.yaw, pitch: imp.pitch, roll: imp.roll, bin: imp.bin, noise: imp.noise, width: imp.width, height: imp.height })),
       },
-      models: loadModelResults(dir),
+      models: modelResults.map(({ patterns, ...model }) => ({
+         ...model,
+         patterns: patterns.map(({ palette, ms, rows, ...line }) => ({
+            ...line,
+            rows: rows.map(({ id, yaw, detection, dAtlas }) => ({ id, yaw, detection, dAtlas })),
+            files: line.ghostyle ? null : patternFiles(modelFolder(dir, model.engine, line), rel),
+         })),
+      })),
       runs: runs.map(({ runId, startedAt, masterSeed, trials: n, recipeId, backend, gpu, controlDrift, geometryVersion = 1 }) => ({ runId, startedAt, masterSeed, trials: n, recipeId, backend, gpu, controlDrift, geometryVersion })),
       trials,
    };
@@ -1056,8 +1214,8 @@ function report(options) {
    fs.writeFileSync(outputFile, buildReportHtml(data));
    const summaryRows = recipeSummaryRows(loaded);
    out();
-   printRecipeSummary(summaryRows);
-   out();
+   if (summaryRows.length) { printRecipeSummary(summaryRows); out(); }
+   for (const model of modelResults) printModelSummary(model);
    out(`report   : ${displayPath(outputFile)}  (${trials.length} trial(s), ${runs.length} run(s))`);
    if (options.summaryJson) {
       // Machine-readable twin of the printed summary, for wrappers (scripts-dev/localfuzzer).
@@ -1084,9 +1242,19 @@ function report(options) {
                recipeId: t.recipeId, geometryVersion: t.geometryVersion, seed: t.seed, pruned: t.pruned, scores: t.scores, coverage: t.coverage,
                palette: t.palette.colours.map((c) => c.hex),
                folder: atlasRel(folder),
-               files: { image: atlasRel(path.join(folder, 'anchor-overlay.jpg')), ghostyle: ghostyleFile(folder) && atlasRel(path.join(folder, ghostyleFile(folder))), csv: atlasRel(path.join(folder, 'evasion-profile.csv')), sheet: atlasRel(path.join(folder, 'poses-overlay.jpg')) },
+               files: patternFiles(folder, atlasRel),
             };
-         }).sort((a, b) => (b.scores.escapeRate - a.scores.escapeRate) || (core.worstCaseValue(b.scores) - core.worstCaseValue(a.scores))),
+         }).sort(byResult),
+         // The other models. Each one has its own threshold: do not put two of them in one list.
+         models: modelResults.map((model) => ({
+            engine: model.engine, name: model.name, threshold: model.threshold, thresholdFrom: model.thresholdFrom, clean: model.clean,
+            recipes: modelRecipeRows(model),
+            materialised: model.patterns.filter((line) => line.recipeId).flatMap((line) => {
+               const folder = modelFolder(dir, model.engine, line);
+               const files = patternFiles(folder, atlasRel);
+               return files ? [{ recipeId: line.recipeId, seed: line.seed, scores: line.scores, coverage: line.coverage, palette: line.palette?.colours.map((c) => c.hex) ?? [], folder: atlasRel(folder), files }] : [];
+            }).sort(byResult),
+         })),
       };
       fs.mkdirSync(path.dirname(options.summaryJson), { recursive: true });
       fs.writeFileSync(options.summaryJson, `${JSON.stringify(summary, null, 1)}\n`);

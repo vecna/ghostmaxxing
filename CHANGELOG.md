@@ -2,12 +2,26 @@
 
 ## Unreleased
 
+- Ghostyle Fuzzer: the page has a table of recipes and models. A square is one
+  experiment. The name of a model selects all its recipes, and the number in the
+  left column is the number of random patterns. Each square shows its time, and
+  the total changes with each click. Before, a job used face-api only.
+- The Docker image of the Ghostyle Fuzzer has YuNet and SFace. The page
+  downloads InsightFace (SCRFD and ArcFace) with one click, after it shows the
+  licence. The files go to the data volume.
+- `ghostyle-fuzz.cjs trial --engine <model>` measures the random patterns of a
+  recipe with one model, without trials of face-api, and writes the best ones
+  for that model as Ghostyles. The report and the summary have each model.
+  Public Research takes the results of face-api only, as before.
+- Ghostyle Fuzzer: the estimate of the time uses the speed that the earlier jobs
+  measured on the same computer. The estimate of the atlas was too long.
+- `docker/smoke-test.sh` looks for the current names of the Ghostyle files. It
+  looked for the names of an older version.
 - `ghostyle-fuzz.cjs models` measures the trials of the Ghostyle Fuzzer, or the
   Ghostyles of the gallery, with other recognition models: YuNet with SFace and
   SCRFD with ArcFace. Each model has its own threshold and its own clean images.
   The report then has one table for each model, with no mean and no common
-  ranking. The search uses face-api only, as before. The Docker image does not
-  have the other models, and its report does not change.
+  ranking.
 - New page `/docs/develop/recognition-models.html`: the same patterns with three
   models, on five persons and on generated faces. The small patterns of the
   Ghostyle Fuzzer have an effect on face-api only. The guides of the Ghostyle
@@ -19,8 +33,7 @@
   other recognition models, YuNet with SFace and SCRFD with ArcFace. It tells if
   a Ghostyle has an effect on more than face-api. Without the option the numbers
   are the same as before. `scripts-dev/recognition-models/setup.mjs` downloads
-  the model files, which are not in the repository, on the site or in the Docker
-  image. The script refuses real persons with these two models: an older backend
+  the model files, which are not in the repository or on the site. The script refuses real persons with these two models: an older backend
   does not delete the files of these models when a person deletes a face set.
 - `false-positives.cjs analyse` writes `calibration` in the results: the
   threshold with not more than 1 false match in 1000 comparisons, and the face

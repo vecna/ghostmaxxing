@@ -2,7 +2,7 @@
 
 The local fuzzer web service: `npm run localfuzzer` serves a page on
 http://127.0.0.1:11111 that wraps `scripts-dev/ghostyle-fuzz.cjs` (upload a
-video, pick a preset or edit every option of atlas/trial/report, queue, watch,
+video, select the experiments in the table of recipes and models, queue, watch,
 download the Ghostyles). It is what the Docker image runs (`Dockerfile`,
 `docker/`). User documentation: `/docs/guides/localfuzzer.html` and
 `/docs/guides/localfuzzer-report.html`; image maintainer notes:
@@ -12,9 +12,13 @@ download the Ghostyles). It is what the Docker image runs (`Dockerfile`,
   the job queue (one job at a time, resumed after a restart), the fuzzer as a
   child process, progress from its log lines, cancel/resume/delete, downloads,
   compare, the Host and header guards.
-- `jobs-core.cjs` — pure helpers: presets, plan validation (the CLI's own
-  incompatibilities), plan → command lines, progress parsing, time estimate.
-  Unit tests: `tests/unit/localfuzzer-core.test.js`.
+- `jobs-core.cjs` — pure helpers: presets, the rows of the table, plan
+  validation (the CLI's own incompatibilities), plan → command lines (one for
+  each recipe with each model), progress parsing, time of each square and of
+  the job. Unit tests: `tests/unit/localfuzzer-core.test.js`.
+- `model-files.cjs` — which recognition models can run now, and the download of
+  the files of the others after a click on the page. Unit tests:
+  `tests/unit/localfuzzer-models.test.js`.
 - `feedback-core.cjs` — the explicit allow-list for public experiment submissions;
   it builds a package without video, frames, descriptors, skin measurements,
   local paths, file names, labels, logs, or generated source.
@@ -31,7 +35,8 @@ download the Ghostyles). It is what the Docker image runs (`Dockerfile`,
   framework; it publishes after explicit consent and checks research use when
   requested; it sends face pictures only after the person sees them and agrees
   to the consent text of the backend). Browser tests with a mocked server:
-  `tests/e2e/research.spec.js`, `tests/e2e/localfuzzer-face-set.spec.js`.
+  `tests/e2e/research.spec.js`, `tests/e2e/localfuzzer-face-set.spec.js`,
+  `tests/e2e/localfuzzer-table.spec.js`.
 
 Data goes to `$LOCALFUZZER_DATA` (default `scratch/localfuzzer/`, `/data` in
 the image); one folder per job. `<job>/face-set/` has the cut pictures and

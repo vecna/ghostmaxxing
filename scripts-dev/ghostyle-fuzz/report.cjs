@@ -11,8 +11,11 @@
  *   4. Fuzz matrix    trials × imprints, colour = dAtlas
  *   5. What matters   one trial feature against one score, with Pearson r
  *   6. Compare        dAtlas profiles of up to four ticked trials
- *   7. Models         the same patterns with each recognition model, one table
- *                     for each model; only after the `models` command
+ *   7. Models         one table for each recognition model; only when there is a
+ *                     model other than face-api
+ *
+ * Views 1 to 6 are of the face-api trials. A recipe that only the other models
+ * measured has view 7 only.
  *
  * The colours are the tokens of styles/tokens.css, the bar is
  * styles/tool-bar.css and the no-face stripes are lab-js/no-face.mjs: their
@@ -56,12 +59,12 @@ const noFaceSource = () => read('lab-js/no-face.mjs').replace(/^export /gm, '').
 /** The same module for this file, which is CommonJS. */
 const noFace = new Function(`${noFaceSource()}\nreturn { noFaceSvgPattern };`)();
 
-/** The section of the recognition models. Without measurements of `ghostyle-fuzz.cjs models` the page has no section. */
+/** The section of the recognition models. Without measurements of a model other than face-api the page has no section. */
 const modelsSection = (models) => (!models || !models.length ? '' : `
 <section>
   <div class="panel">
     <h2>7 · Recognition models</h2>
-    <p class="sub">The same patterns, measured with each model. Each table is a separate measurement: the model has its own threshold and its own clean images of this face. Do not compare a distance of one model with a distance of another one. The search used face-api only. A pose is <i>recognised</i> when the model finds the face and the distance to the nearest clean pose is at or below its threshold. The strip has one cell for each pose, from left to right by yaw: red, recognised; green, face found and not recognised; stripes, no face found.</p>
+    <p class="sub">Each table is a separate measurement: the model has its own threshold and its own clean images of this face. Do not compare a distance of one model with a distance of another one. A seed is the same pattern in each table, and the first one is the best for that model only. Click a pattern to find it in the other tables. A pose is <i>recognised</i> when the model finds the face and the distance to the nearest clean pose is at or below its threshold. The strip has one cell for each pose, from left to right by yaw: red, recognised; green, face found and not recognised; stripes, no face found.</p>
     <div class="models" id="models"></div>
   </div>
 </section>
@@ -115,6 +118,7 @@ code, .mono { font-family: var(--mono); font-size: 12px; }
 .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; color: var(--gm-tool-muted); font-size: 12px; margin-top: 6px; }
 .legend span::before { content: ""; display: inline-block; width: 16px; height: 3px; margin-right: 5px; vertical-align: middle; background: var(--c); }
 .legend .area::before { width: 12px; height: 12px; }
+[hidden] { display: none !important; }
 .models { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 20px; }
 .models h3 { font: 700 15px/1.25 var(--sans); margin: 0 0 4px; }
 .models p { margin: 0 0 8px; color: var(--gm-tool-muted); font-size: 13px; }
@@ -171,7 +175,7 @@ ${toolBarCss()}
   <div class="tool-bar__state"><span id="reportState"></span></div>
 </header>
 <div class="intro">
-  <p class="sub">Random Ghostyles swept over the pose atlas of one video. Every distance is face-api's, measured in this lab with its own models; "escaped" means escaped <i>this</i> detector on <i>this</i> face, not protection against other systems. <a href="https://ghostmaxxing.vecna.eu/docs/guides/localfuzzer-report.html">How to read this report</a>.</p>
+  <p class="sub">Random Ghostyles swept over the pose atlas of one video. In parts 1 to 6 every distance is face-api's, measured in this lab with its own models; "escaped" means escaped <i>this</i> detector on <i>this</i> face, not protection against other systems. <a href="https://ghostmaxxing.vecna.eu/docs/guides/localfuzzer-report.html">How to read this report</a>.</p>
   <div class="facts" id="facts"></div>
 </div>
 
@@ -181,8 +185,9 @@ ${toolBarCss()}
     <label><input type="checkbox" id="showPruned"> include pruned trials</label>
     <span id="counts"></span>
   </div>
+  <p class="sub" id="noTrials" hidden>face-api did not measure this recipe, thus parts 1 to 6 are empty and are not on the page. Part 7 has the other models.</p>
   <div class="facts" id="summary" style="margin-bottom:12px"></div>
-  <div class="grid2">
+  <div class="grid2 trials-part">
     <div class="panel">
       <h2>1 · Two criteria</h2>
       <p class="sub">X: share of imprints that escape (face lost, or dAtlas &gt; threshold). Y: worst case, the smallest dAtlas over all imprints: one recognised frame is enough for a camera. Highlighted: the Pareto front, trials no other trial beats on both. Click a point.</p>
@@ -196,7 +201,7 @@ ${toolBarCss()}
   </div>
 </section>
 
-<section>
+<section class="trials-part">
   <div class="panel">
     <h2>3 · Trial <span id="trialTitle" class="mono"></span></h2>
     <div class="detail">
@@ -225,7 +230,7 @@ ${toolBarCss()}
   </div>
 </section>
 
-<section>
+<section class="trials-part">
   <div class="panel">
     <h2>4 · Fuzz matrix</h2>
     <p class="sub">Rows: trials (best first). Columns: imprints. Colour: dAtlas, same scale as the pose map. Green or striped rows are good trials; red columns are poses that defeat every trial. Click a row.</p>
@@ -238,7 +243,7 @@ ${toolBarCss()}
   </div>
 </section>
 
-<section>
+<section class="trials-part">
   <div class="grid2">
     <div class="panel">
       <h2>5 · What matters</h2>
@@ -272,7 +277,8 @@ const COMPARE_LINES = [
   { colour: 'var(--mark)', dash: '6 4' }, { colour: 'var(--mark-3)', dash: '6 4' },
 ];
 const lineSwatch = (line) => (line.dash === 'none' ? line.colour : 'repeating-linear-gradient(90deg, ' + line.colour + ' 0 5px, transparent 5px 8px)');
-const state = { recipe: null, showPruned: false, sort: 'escapeRate', selected: null, compare: new Set() };
+DATA.models ??= [];
+const state = { recipe: null, showPruned: false, sort: 'escapeRate', selected: null, seed: null, compare: new Set() };
 
 const PRINT_GUIDANCE = {
   scatter: ['1 · Two criteria', 'Each point is one trial. The two axes are the escape rate and the worst case. The escape rate is the part of the clean poses that escaped. The worst case is the smallest dAtlas of the trial. Higher and more to the right is stronger in this test. The line is the Pareto front: the trials that no other trial beats on the two numbers.'],
@@ -283,7 +289,7 @@ const PRINT_GUIDANCE = {
   matrix: ['4 · Fuzz matrix', 'The rows are trials and the columns are clean imprints. The colours are those of the pose map. A green or striped row is a trial that works on many poses. A red column is a pose that defeats many Ghostyles. A grey or empty cell is not an escape.'],
   features: ['5 · What matters', 'Each point is one complete trial. The view compares one property of the Ghostyle with one result. Pearson r is between −1 and +1. It shows that two values change together in this recipe. It does not show a cause. With few trials, r is not stable.'],
   compare: ['6 · Compare', 'The lines show a maximum of four trials on the timeline of the video. Compare where each dAtlas line goes above the threshold and where the face is lost. This view compares Ghostyles in one atlas. Do not compare the escape rates of atlases that have different poses or a different number of imprints.'],
-  models: ['7 · Recognition models', 'Each table is one model with its own threshold and its own clean images of the face. The patterns are the same in each table, and the search selected them with face-api only. Recognised is the number of poses where the model finds the face and the distance is at or below its threshold. A smaller number is a stronger pattern for that model. Do not compare a distance of one model with a distance of another one.'],
+  models: ['7 · Recognition models', 'Each table is one model with its own threshold and its own clean images of the face. A seed is the same pattern in each table. Recognised is the number of poses where the model finds the face and the distance is at or below its threshold. The first pattern of a table is the best one for that model only. A smaller number is a stronger pattern for that model. Do not compare a distance of one model with a distance of another one.'],
 };
 
 const fmt = (v, d = 3) => (v === null || v === undefined || Number.isNaN(v) ? '—' : Number(v).toFixed(d));
@@ -365,7 +371,7 @@ function renderSummary() {
 
 // ---- header --------------------------------------------------------------
 function renderFacts() {
-  document.getElementById('reportState').textContent = A.source.file + ' · ' + DATA.trials.length + ' trials';
+  document.getElementById('reportState').textContent = A.source.file + ' · ' + DATA.trials.length + ' trials' + DATA.models.filter((m) => m.engine !== 'face-api').map((m) => ', ' + m.patterns.length + ' with ' + m.engine).join('');
   const s = A.skinSwatch;
   const gaps = A.presence.gaps.length ? A.presence.gaps.map((g) => g.from.toFixed(1) + '–' + g.to.toFixed(1) + 's').join(', ') : 'none';
   const items = [
@@ -675,45 +681,58 @@ function poseStrip(rows, threshold) {
   });
   return svg;
 }
+const MODEL_ROWS = 20;
 function renderModels() {
   const box = document.getElementById('models');
   if (!box) return;
   box.innerHTML = '';
-  const shown = new Map(visibleTrials().map((t) => [t.seed, t]));
+  const ofRecipe = (p) => p.recipeId === state.recipe;
+  const trials = new Map(visibleTrials().map((t) => [t.seed, t]));
   const others = DATA.models.filter((m) => m.engine !== 'face-api');
-  const seeds = new Set(others.flatMap((m) => m.patterns.filter((p) => p.recipeId === state.recipe).map((p) => p.seed)));
-  // face-api measured the trials of the search: the same patterns, from the trial log.
+  const seeds = new Set(others.flatMap((m) => m.patterns.filter(ofRecipe).map((p) => p.seed)));
+  // face-api has its trials in another list. When the other models have a part of its patterns, the table has the same part.
   const own = DATA.models.find((m) => m.engine === 'face-api');
   const faceApi = { engine: 'face-api', name: 'face-api', threshold: TH, thresholdFrom: 'the match threshold of the tools', clean: { imprints: A.imprints.length, found: A.imprints.length },
-    patterns: [...shown.values()].filter((t) => seeds.has(t.seed)).map((t) => ({ recipeId: t.recipeId, seed: t.seed, scores: t.scores, rows: t.rows })).concat(own ? own.patterns.filter((p) => p.ghostyle) : []) };
-  for (const model of [faceApi, ...others]) {
-    const patterns = model.patterns.filter((p) => p.ghostyle || (p.recipeId === state.recipe && shown.has(p.seed)))
+    patterns: [...trials.values()].filter((t) => !seeds.size || seeds.has(t.seed)).concat(own ? own.patterns.filter((p) => p.ghostyle) : []) };
+  const measured = (m) => m.patterns.some((p) => p.ghostyle || ofRecipe(p));
+  for (const model of [faceApi, ...others].sort((x, y) => measured(y) - measured(x))) {
+    const patterns = model.patterns.filter((p) => p.ghostyle || ofRecipe(p))
       .map((p) => ({ ...p, recognised: p.scores.imprints - Math.round(p.scores.escapeRate * p.scores.imprints), found: p.scores.imprints - p.scores.lost }))
-      .sort((a, b) => (a.recognised / a.scores.imprints - b.recognised / b.scores.imprints) || (a.found - b.found));
+      .sort((a, b) => (a.recognised / a.scores.imprints - b.recognised / b.scores.imprints) || (a.found - b.found) || sorters.worstCase(a, b));
+    const isSelected = (p) => !p.ghostyle && p.seed === state.seed;
+    const shown = patterns.filter((p, i) => i < MODEL_ROWS || isSelected(p));
+    const drawn = patterns.filter((p) => !p.ghostyle);
     const part = document.createElement('div');
     part.dataset.engine = model.engine;
+    const line = (text) => Object.assign(document.createElement('p'), { textContent: text });
     const title = document.createElement('h3'); title.textContent = model.name;
-    const about = document.createElement('p');
-    about.textContent = 'Threshold ' + model.threshold + ': ' + model.thresholdFrom + '. Clean face found in ' + model.clean.found + ' of ' + model.clean.imprints + ' poses.';
+    part.append(title, line('Threshold ' + model.threshold + ': ' + model.thresholdFrom + '. Clean face found in ' + model.clean.found + ' of ' + model.clean.imprints + ' poses.'));
+    if (!patterns.length) { part.append(line('This recipe was not measured with this model.')); box.appendChild(part); continue; }
+    if (drawn.length) part.append(line(drawn.length + ' random patterns: on average, ' + pct(1 - avg(drawn.map((p) => p.scores.escapeRate))) + ' of the poses are recognised.' + (shown.length < patterns.length ? ' The table has the ' + MODEL_ROWS + ' best patterns.' : '')));
     const wrap = document.createElement('div'); wrap.className = 'tablewrap';
     const table = document.createElement('table');
-    table.innerHTML = '<thead><tr><th class="l">pattern</th><th>face found</th><th>recognised</th><th class="l">poses</th></tr></thead>';
+    table.innerHTML = '<thead><tr><th class="l">pattern</th><th>face found</th><th>recognised</th><th class="l">poses</th><th class="l">files</th></tr></thead>';
     const tbody = document.createElement('tbody');
-    for (const p of patterns.slice(0, 100)) {
+    for (const p of shown) {
       const tr = document.createElement('tr');
-      const trial = p.ghostyle ? null : shown.get(p.seed);
-      if (trial && trial === state.selected) tr.className = 'sel';
-      const cell = (text, cls) => { const td = document.createElement('td'); td.textContent = text; if (cls) td.className = cls; tr.appendChild(td); return td; };
+      if (isSelected(p)) tr.className = 'sel';
+      const cell = (content, cls) => { const td = document.createElement('td'); td.append(content); if (cls) td.className = cls; tr.appendChild(td); };
       cell(p.ghostyle || 'seed ' + p.seed, 'mono l');
       cell(p.found + ' of ' + p.scores.imprints);
       cell(p.recognised + ' of ' + p.scores.imprints);
-      cell('', 'l').appendChild(poseStrip(p.rows, model.threshold));
-      if (trial) tr.addEventListener('click', () => select(trial));
+      cell(poseStrip(p.rows, model.threshold), 'l');
+      const files = document.createElement('span');
+      for (const [label, href] of p.files ? [['images', p.files.sheet], ['.json', p.files.ghostyle]] : []) files.append(Object.assign(document.createElement('a'), { href, textContent: label }), ' ');
+      cell(files, 'l');
+      if (!p.ghostyle) tr.addEventListener('click', (event) => {
+        if (event.target.tagName === 'A') return;
+        if (trials.has(p.seed)) select(trials.get(p.seed)); else { state.seed = p.seed; renderModels(); }
+      });
       tbody.appendChild(tr);
     }
     table.appendChild(tbody);
     wrap.appendChild(table);
-    part.append(title, about, patterns.length ? wrap : Object.assign(document.createElement('p'), { textContent: 'No pattern of this recipe was measured with this model.' }));
+    part.append(wrap);
     box.appendChild(part);
   }
 }
@@ -793,15 +812,19 @@ function buildPrintReport() {
 }
 
 // ---- wiring ----------------------------------------------------------------
-function select(t) { state.selected = t; renderScatter(); renderBoard(); renderDetail(); renderModels(); }
+function select(t) { state.selected = t; state.seed = t.seed; renderScatter(); renderBoard(); renderDetail(); renderModels(); }
 function renderAll() {
   const trials = visibleTrials();
-  document.getElementById('counts').textContent = trials.length + ' trials shown · ' + DATA.trials.filter((t) => t.recipeId === state.recipe).length + ' for this recipe · ' + DATA.trials.length + ' in total';
+  const ofRecipe = DATA.trials.some((t) => t.recipeId === state.recipe);
+  document.getElementById('noTrials').hidden = ofRecipe;
+  document.querySelectorAll('.screen-report .trials-part').forEach((part) => { part.hidden = !ofRecipe; });
+  document.getElementById('counts').textContent = !ofRecipe ? '' : trials.length + ' trials shown · ' + DATA.trials.filter((t) => t.recipeId === state.recipe).length + ' for this recipe · ' + DATA.trials.length + ' in total';
   if (!state.selected || !trials.includes(state.selected)) state.selected = trials.slice().sort(sorters.escapeRate)[0] || null;
+  state.seed = state.selected ? state.selected.seed : null;
   for (const t of [...state.compare]) if (!trials.includes(t)) state.compare.delete(t);
   renderSummary(); renderScatter(); renderBoard(); renderDetail(); renderMatrix(); renderFeatures(); renderCompare(); renderModels();
 }
-const recipes = [...new Set(DATA.trials.map((t) => t.recipeId))];
+const recipes = [...new Set([...DATA.trials, ...DATA.models.flatMap((m) => m.patterns.filter((p) => p.recipeId))].map((t) => t.recipeId))];
 const recipeSel = document.getElementById('recipe');
 recipeSel.innerHTML = recipes.map((r) => '<option>' + r + '</option>').join('');
 state.recipe = recipes[0] || null;
