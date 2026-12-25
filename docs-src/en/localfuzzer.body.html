@@ -91,7 +91,7 @@
               </tbody>
             </table>
             <p>The licence of InsightFace permits non-commercial research only, thus its files are not in the image. When you select <strong>Download</strong>, your computer gets the files from Hugging Face, or from GitHub if the first one does not answer. The files stay in the Docker data volume, also with a new container.</p>
-            <p>A seed is the same pattern for each model. Each model has its own threshold and its own clean images of the face: compare the number of recognised poses, and do not compare the distances. Most of the small patterns that have an effect on face-api have no effect on the other two: read <a href="/docs/develop/recognition-models.html">Ghostyles and other recognition models</a>.</p>
+            <p>A seed is the same pattern for each model. Each model has its own threshold and its own clean images of the face: compare the number of recognised poses, and do not compare the distances. Most of the small patterns that have an effect on face-api have no effect on the other two: read <a href="/docs/develop/recognition-models.html">Ghostyles and other recognition models</a>. The same page has the <a href="/docs/develop/recognition-models.html#specifications">specifications, the known weaknesses and the research that compares these models</a>.</p>
           </section>
 
           <section id="outputs">
@@ -112,6 +112,7 @@
               <li><strong>&ldquo;name is already in use&rdquo;.</strong> The container exists. Run <code>docker start ghostmaxxing</code>.</li>
               <li><strong>The browser in the container stops during a long job.</strong> Make sure that you made the container with <code>--shm-size=1g</code>.</li>
               <li><strong>The download of InsightFace fails.</strong> The computer must reach huggingface.co or github.com. Select <strong>Try again</strong>. The other models work without it.</li>
+              <li><strong>InsightFace finds no face in a clean video.</strong> Its detector does not find a face that is wider than about half of the long side of the video. Record the video from a larger distance.</li>
               <li><strong>The atlas fails or has few poses.</strong> Record a new video: larger and sharper face, stable light, slower turns.</li>
               <li><strong>The computer becomes slow.</strong> The fuzzer uses much processor time. Run Quick first. In Docker Desktop, you can give more processors to Docker.</li>
             </ul>

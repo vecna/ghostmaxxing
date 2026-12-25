@@ -120,6 +120,44 @@
             <p>The result is the same as with the five persons: the small patterns have an effect on face-api only, and <code>panda</code>, <code>tiger</code> and <code>dazzle-false-jaw</code> have an effect on the three models.</p>
           </section>
 
+          <section id="specifications">
+            <h2>Specifications and published comparisons</h2>
+            <p>The numbers in this table are from the authors of the models. Each one comes from a different test: do not compare a row with another row.</p>
+            <table>
+              <thead><tr><th>Model</th><th>What it does</th><th>Published result</th><th>Specification</th></tr></thead>
+              <tbody>
+                <tr><td>TinyFaceDetector (face-api)</td><td>Finds the face. A second network finds 68 points.</td><td>Its author publishes no result on a public test. It learned from about 14,000 images.</td><td><a href="https://github.com/justadudewhohacks/face-api.js#models-face-detection">face-api.js</a></td></tr>
+                <tr><td>FaceRecognitionNet (face-api)</td><td>Compares faces with 128 numbers. It is the model of dlib.</td><td>99.38% on LFW, a test with photos of public figures. It learned from about 3 million images of 7485 persons.</td><td><a href="https://github.com/davisking/dlib-models#dlib_face_recognition_resnet_model_v1datbz2">dlib-models</a></td></tr>
+                <tr><td>YuNet</td><td>Finds the face and five points.</td><td>Average precision on WIDER FACE: 88.4 easy, 86.6 medium, 75.0 hard. It is for faces of about 10 to 300 pixels.</td><td><a href="https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet">OpenCV Zoo</a>, <a href="https://link.springer.com/article/10.1007/s11633-023-1423-y">article</a></td></tr>
+                <tr><td>SFace</td><td>Compares faces with 128 numbers.</td><td>99.40% on LFW.</td><td><a href="https://github.com/opencv/opencv_zoo/tree/main/models/face_recognition_sface">OpenCV Zoo</a>, <a href="https://arxiv.org/abs/2205.12010">article</a></td></tr>
+                <tr><td>SCRFD 500MF</td><td>Finds the face and five points.</td><td>Average precision on WIDER FACE, with images of 640 × 480: 91.0 easy, 88.4 medium, 69.5 hard.</td><td><a href="https://github.com/deepinsight/insightface/tree/master/detection/scrfd">InsightFace</a>, <a href="https://arxiv.org/abs/2105.04714">article</a></td></tr>
+                <tr><td>ArcFace, MobileFaceNet of <code>buffalo_s</code></td><td>Compares faces with 512 numbers.</td><td>99.70% on LFW.</td><td><a href="https://github.com/deepinsight/insightface/tree/master/model_zoo">InsightFace model zoo</a>, <a href="https://arxiv.org/abs/1801.07698">article</a></td></tr>
+              </tbody>
+            </table>
+            <p>LFW does not separate a good model from a very good one: <a href="/docs/develop/makeup-inspector.html#it-is-saturated">all the results are near 99%</a>.</p>
+
+            <h3>Known weaknesses</h3>
+            <ul>
+              <li><strong>face-api and a tilted head:</strong> face-api does not put the face straight before the comparison. The other two do. On 10 clean generated faces with a tilt of 30 degrees, face-api recognised 5 and the other two recognised 10. At 45 degrees, face-api recognised none and the other two all of them.</li>
+              <li><strong>face-api and other persons:</strong> it matches two different persons more often than the other two, as the <a href="#models">first section</a> shows.</li>
+              <li><strong>YuNet and much paint:</strong> the patterns that cover most of the face stop YuNet almost as often as the detector of face-api. SCRFD finds the face more often.</li>
+              <li><strong>SCRFD and a large face:</strong> it reads an image of 640 × 640 pixels. On 10 clean generated faces, it found all of them up to a width of 300 pixels and none from 360. A face that is wider than half of the long side of the video can thus be lost without makeup. In the five videos of this page the face was 103 to 284 pixels wide.</li>
+              <li><strong>ArcFace and different groups of persons:</strong> InsightFace publishes how many pairs of the same person this file recognises when it accepts one wrong pair in a million: 80.5% for its Caucasian set, 73.4% South Asian, 69.4% African and 51.0% East Asian. On the full set, the larger <code>buffalo_l</code> recognises 91% and this file 72%.</li>
+            </ul>
+
+            <h3>Research that compares models</h3>
+            <ul>
+              <li><strong>The same test for the three recognition models:</strong> the authors of DeepFace compared recognition models with several detectors on LFW (<a href="https://doi.org/10.17671/gazibtd.1399077">article</a>, <a href="https://github.com/serengil/deepface/tree/master/benchmarks">tables</a>). With YuNet as the detector, with alignment and the cosine distance, ArcFace is correct in 96.7% of the pairs, the model of dlib in 91.6% and SFace in 91.0%. Their ArcFace is a different file from the one here. The tables also show how much a result changes with the detector.</li>
+              <li><strong>Objects on the face:</strong> <a href="https://openaccess.thecvf.com/content/CVPR2021/papers/Tong_FaceSec_A_Fine-Grained_Robustness_Evaluation_Framework_for_Face_Recognition_Systems_CVPR_2021_paper.pdf">FaceSec</a> (2021) tested stickers, glasses and masks against VGGFace, FaceNet and ArcFace. ArcFace was the strongest. To know the type of network helped the attack more than to know its training images.</li>
+              <li><strong>Attacks from one model to another:</strong> <a href="https://arxiv.org/abs/2007.04118">RobFR</a> (2020) has 15 models and two commercial services. Attacks move between models with similar training, such as ArcFace and CosFace. It uses small digital changes, not makeup.</li>
+              <li><strong>Usual makeup:</strong> <a href="https://arxiv.org/abs/2412.02479">OODFace</a> (2024) has 19 open models and three commercial services. Usual makeup, added by software, changes the results little: MobileFaceNet stays at 99.0% on LFW. Age changes them most.</li>
+              <li><strong>Makeup against ArcFace:</strong> <a href="https://arxiv.org/abs/2109.06467">Guetta and others</a> (2021) put real makeup on 20 persons. In the video frames with a face, a large ArcFace model identified them in 47.6% without makeup, in 33.7% with random makeup and in 1.2% with makeup that an algorithm selected against a different model, FaceNet. Thus a pattern can move from one model to another. The random patterns that the Ghostyle Fuzzer selected with face-api did not.</li>
+              <li><strong>Part of the face covered:</strong> <a href="https://doi.org/10.6028/NIST.IR.8311">NISTIR 8311</a> (2020) tested 89 commercial algorithms with digital masks. In a comparison of two images of the same person, the best ones failed in 0.3% of the cases without a mask and in about 5% with it. Many others failed in 20% to 50%. Black masks and masks that cover more of the nose gave more errors.</li>
+              <li><strong>Commercial systems today:</strong> NIST publishes continuous results for the <a href="https://pages.nist.gov/frvt/html/frvt11.html">comparison of two images</a> and for the <a href="https://pages.nist.gov/frvt/html/frvt1N.html">search in a gallery</a>. The small open models of this page are not a measure of these systems.</li>
+            </ul>
+            <p>The technical analysis for the other tools of Ghostmaxxing is in <a href="https://github.com/vecna/ghostmaxxing/blob/main/tutorials/research-to-be-done.md#other-recognition-models-in-the-web-tools"><code>tutorials/research-to-be-done.md</code></a>.</p>
+          </section>
+
           <section id="limits">
             <h2>What these results do not say</h2>
             <ul>
@@ -156,6 +194,7 @@ node scripts-dev/ghostyle-fuzz.cjs report --atlas &lt;folder&gt;/pose-atlas.json
             <a href="#persons">Five persons</a>
             <a href="#search">Search with one model</a>
             <a href="#generated">Generated faces</a>
+            <a href="#specifications">Specifications and research</a>
             <a href="#limits">Limits</a>
             <a href="#repeat">Do it again</a>
           </nav>

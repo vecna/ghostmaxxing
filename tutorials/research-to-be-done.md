@@ -76,7 +76,7 @@ Publish measurements before quoting estimates on the homepage.
 
 **Statement on the homepage:** a pattern that works on your face is a guide for real makeup against face recognition.
 
-**Status:** measured on 24 December 2026 with digital paint, on five persons (133 poses) and on the 98 generated faces of version 0.1. The method, the numbers and the limits are in [Ghostyles and other recognition models](/docs/develop/recognition-models.html). The short result: the small patterns that the Ghostyle Fuzzer finds with face-api do not work against YuNet with SFace, or SCRFD with ArcFace. Three Ghostyles that paint 73% of the face or more have an effect on the three models.
+**Status:** measured on 24 December 2026 with digital paint, on five persons (133 poses) and on the 98 generated faces of version 0.1. The method, the numbers and the limits are in [Ghostyles and other recognition models](/docs/develop/recognition-models.html). The technical differences between the models are in the next section. The short result: the small patterns that the Ghostyle Fuzzer finds with face-api do not work against YuNet with SFace, or SCRFD with ArcFace. Three Ghostyles that paint 73% of the face or more have an effect on the three models.
 
 **Experiment to do:**
 
@@ -89,6 +89,125 @@ Publish measurements before quoting estimates on the homepage.
 **Report:** for each model, at its own threshold, the poses where the face is found and the poses recognised. Do not compare the distances of two models and do not calculate a mean of the models.
 
 **Question to answer:** how much paint is necessary, and where, for an effect on models that are not face-api?
+
+## Other recognition models in the web tools
+
+**Question to decide:** can the web tools (Makeup Lab, Makeup Inspector, Ghostyle Showroom, Ghostyle Editor, Video Analyser) compare a face with more models than face-api?
+
+**Status:** technical analysis of 25 December 2026. Nothing is built. The web tools use face-api only. The Ghostyle Fuzzer and the scripts can use two more engines, `yunet-sface` and `scrfd-arcface`. An engine is a detector and a recognition model that work together. The code is in `scripts-dev/recognition-models/`. The specifications of the authors and the published comparisons are in [Ghostyles and other recognition models](/docs/develop/recognition-models.html#specifications). This section has the numbers of our code, our files and our measurements.
+
+### How each engine works
+
+| | `face-api` | `yunet-sface` | `scrfd-arcface` |
+|---|---|---|---|
+| Detector | TinyFaceDetector | YuNet, file `2023mar` | SCRFD 500MF |
+| Input of the detector | 416 × 416 | 640 × 640, fixed in the file | 640 × 640, other sizes are possible |
+| Lowest detection score | 0.5, then a second try at 0.1 in some tools | 0.6, one try | 0.5, one try |
+| Points of the face | 68, from a third network | 5, from the detector | 5, from the detector |
+| Crop for the recognition model | a square around the eyes and the mouth, without rotation | rotation, scale and shift that put the five points in a fixed place | the same five fixed places as SFace |
+| Input of the recognition model | 150 × 150 | 112 × 112 | 112 × 112 |
+| Values of the pixels | the library changes them | YuNet: BGR from 0 to 255. SFace: RGB from 0 to 255 | SCRFD: RGB, minus 127.5, divided by 128. ArcFace: RGB, minus 127.5, divided by 127.5 |
+| Descriptor | 128 numbers, the length is not 1 | 128 numbers, made to length 1 | 512 numbers, made to length 1 |
+| Match | Euclidean distance at or below 0.60 | at or below 1.128, the same as a cosine similarity of 0.363 or more | at or below 1.24, the same as a cosine similarity of 0.231 or more |
+| Origin of the threshold | dlib | OpenCV Zoo | calculated in this project, because InsightFace publishes none |
+| Runtime | face-api.js, on the GPU with WebGL | onnxruntime-web, on the processor | onnxruntime-web, on the processor |
+| Licence | MIT for face-api.js, public domain for the recognition model of dlib | MIT and Apache 2.0 | non-commercial research only |
+
+A wrong value in this table gives no error message. With the wrong order of the colours, or without the alignment, a model gives a descriptor that looks correct and compares badly.
+
+### What is the same
+
+- **The steps:** detection, points, crop, descriptor, distance. A module with one interface can have the three engines. `createOnnxEngine` in `onnx.mjs` has it already: `describe(canvas)` gives the detection, the score and the descriptor.
+- **The crop of SFace and ArcFace:** the size and the five fixed places are the same. One crop is sufficient for the two models if they use the points of the same detector.
+- **The type of training of SFace and ArcFace:** the two losses work with angles between descriptors. The model of face-api comes from dlib and learned with distances. OpenCV Zoo and InsightFace call their two files MobileFaceNet, but the networks are not equal: the SFace file has 27 convolutions and no residual addition, the ArcFace file has 49 and 12.
+- **MediaPipe:** most of the web tools already load its face mesh. It can give the five points and tell if a person is there, but a system with YuNet or SCRFD does not have these points: a test with them is not a test of that system. It is not a recognition model.
+
+SFace and ArcFace are thus not two fully independent opinions. Nobody measured in this project if a pattern for one of them works on the other.
+
+### What is different
+
+**Small patterns.** The Ghostyles that paint 13% to 18% of the face have an effect on face-api. SFace recognises 92% to 97% of the same poses, and ArcFace all of them.
+
+**The detector.** With much paint, SCRFD finds the face much more often than the other two: with `dazzle-false-jaw`, in 64% of the poses, and the other two in 13%. A pattern can thus stop one system at the detection and a second system only at the comparison, or never.
+
+**Different persons.** On 6974 comparisons between two different persons of five, the distance was at or below the threshold in 5.5% for face-api, 0.01% for SFace and 0.07% for ArcFace.
+
+**A tilted head.** face-api does not rotate the crop. The other two do. The table has the clean images of the 10 generated faces in `tests/fixtures/synthetic-faces/`, with the face at 200 pixels, compared with the same image without the tilt.
+
+| Tilt | face-api: found, recognised | YuNet + SFace | SCRFD + ArcFace |
+|---|---|---|---|
+| 10° | 9, 9 | 10, 10 | 10, 10 |
+| 20° | 10, 10 | 10, 10 | 10, 10 |
+| 30° | 8, 5 | 10, 10 | 10, 10 |
+| 45° | 6, 0 | 10, 10 | 10, 10 |
+
+**The size of the face.** The same 10 clean images, with the face at different widths in an image of 640 × 640 pixels. The number is how many faces the detector finds.
+
+| Width of the face | TinyFaceDetector | YuNet | SCRFD, input 640 | SCRFD, input 320 |
+|---|---|---|---|---|
+| 24 | 0 | 10 | 10 | not measured |
+| 48 to 200 | 10 | 10 | 10 | not measured |
+| 300 | 10 | 10 | 10 | 10 |
+| 320 | not measured | 10 | 9 | 10 |
+| 340 | not measured | 10 | 6 | 10 |
+| 360 | not measured | 10 | 0 | 10 |
+| 400 | 10 | 10 | 0 | 10 |
+| 500 | 8 | 10 | 0 | 10 |
+| 600 | 4 | 10 | 0 | 10 |
+
+SCRFD with an input of 640 does not find a clean face that is wider than about half of the long side of the image. The score decreases before that: the median is 0.86 at 240 pixels and 0.79 at 300. In the five videos of the published measurement, the face was 103 to 284 pixels wide in the same scale, thus below the limit. A person near a phone or a laptop can be above it. Then "no face found" is a result of the size and not of the makeup. The authors of YuNet give a range of about 10 to 300 pixels, but YuNet found these 10 faces up to 600.
+
+### Size and time
+
+| | Library | Models | Library and models, with gzip |
+|---|---|---|---|
+| `face-api` | 1.3 MB | 7.0 MB | 4.9 MB |
+| `yunet-sface` | 11.3 MB | 38.9 MB | 39.0 MB |
+| `scrfd-arcface` | 11.3 MB | 16.1 MB | 17.8 MB |
+
+OpenCV Zoo also has SFace with 8-bit weights: 10.7 MB (`face_recognition_sface_2021dec_int8bq.onnx`), with almost the same published accuracy. Nobody tried it here.
+
+Median times for one image of 512 × 384, in milliseconds. The computer is a server with an Intel Xeon at 2.3 GHz and no GPU, with Chromium. The ONNX engines use one thread.
+
+| | Detector | Recognition model | All the steps |
+|---|---|---|---|
+| `yunet-sface` | 35 | 47 | 91 |
+| `scrfd-arcface` | 62 (18 with an input of 320) | 32 | 100 |
+| `face-api`, WebGL without a GPU | 330 | not measured alone | 573 |
+
+On this computer the ONNX engines are faster. This does not say that they are faster on a computer with a GPU: there face-api runs on the GPU. The only time of a real GPU in this file is 91 ms for the standard detection of face-api (section on the approximate detection). Nobody measured the ONNX engines on a phone.
+
+### What the web tools take from face-api today
+
+1. **The threshold 0.60.** `lab-js/workshop/recognition.js` has the constant. `realtime/realtime.js`, `video-loader/analysis.js`, `loader.js` and `realtime/realtime-gallery.js` have their own copy. The texts in `i18n.js` and `agent/src/reference.mjs` have the number too.
+2. **The saved faces.** The record in `localStorage` has one model for all the faces (`FACE_DESCRIPTOR_MODEL`). With another model id, the tools read an empty archive, and the next save writes over the old faces. A descriptor of SFace has 128 numbers, the same as face-api: `isFaceDescriptor` accepts it, and the distance between the two is a number without meaning. The model id must be beside each descriptor.
+3. **The 68 points.** The quality check of the clean face (`realtime/realtime-capture.js`: roll, yaw, position in the frame), the preview in Ghostyle Editor, and the tracking in Ghostyle Showroom when the mesh does not load. YuNet and SCRFD give five points. The MediaPipe mesh can take this work.
+4. **The approximate detection.** The second try at 0.1 is a rule for the scores of TinyFaceDetector. A score of 0.1 has another meaning for the other detectors.
+5. **The scales on the screen.** The margin of 0.05 above the threshold ("near"), the noise floor, the graph and the radial plot are for distances of face-api. Each model needs its own values.
+6. **The sessions of Video Analyser.** A session has one threshold (`faceDistanceThreshold`) and the name of the face-api library. With a second model, each distance needs its model and its threshold beside it.
+
+### Proposal
+
+1. Begin with `yunet-sface`. The licences permit its distribution. The files of InsightFace cannot be on the site or in the extension. To download them from another host in a web tool, rule 7 of `AGENTS.md` must change, and the person must see the licence first.
+2. Keep face-api as the default. Load the second model only when a person asks for it, and give the size before the download.
+3. Begin with a check of one frame ("compare this frame with another model") in Makeup Lab and in Ghostyle Showroom, and not with a continuous reading. It needs no new graph.
+4. Move `engines.mjs` and `onnx.mjs` from `scripts-dev/` to `lab-js/`, and run the engine in a Web Worker: one thread of the processor works for about 0.1 seconds for each image, and the page must not stop.
+5. Give one result for each model, at its own threshold: face not found, match or non-match. Do not show two distances on one scale. Do not calculate a mean.
+6. Save one descriptor for each model in the same saved face. An old saved face has face-api only: the tool asks for a new clean image.
+
+### Experiment to do
+
+1. Measure the time, the memory and the download on two phones and two laptops, in Chrome, Firefox and Safari. Compare one thread, more threads and WebGPU. More threads need a page with cross-origin isolation, and neither the development server nor the backend sends the headers for it.
+2. Measure the painted poses again with SCRFD at 640 and then, if there is no face, at 320. Count how many "face not found" become a face. If the number is not small, change the engine and measure the published tables again.
+3. With clean videos of five persons or more, measure the noise floor of each model: the distance between clean poses of the same person.
+4. Check the threshold 1.24 with real persons. It comes from generated faces.
+5. Try the SFace file with 8-bit weights, and the YuNet file with a free input size (`face_detection_yunet_2026may.onnx`). Compare the descriptors and the results with those of the current files.
+6. Search patterns with SFace and measure them with ArcFace, and the opposite. The Ghostyle Fuzzer does this: select the two models for the same recipe.
+7. Compare the random search with a guided one. [Guetta and others](https://arxiv.org/abs/2109.06467) used an algorithm to select natural makeup against FaceNet, and it worked against ArcFace on 20 persons with real makeup. The random search of the Ghostyle Fuzzer with face-api did not give patterns for ArcFace. Find which of the two causes this: the model that selects, or the type of search.
+
+**Report:** a table with one row for each device and one column for each engine. For the patterns, the poses found and the poses recognised, for each model.
+
+**Questions to answer:** is a second model fast enough on a phone? Does a second model change what a person does with the makeup? Do SFace and ArcFace fail with the same patterns?
 
 ## Least makeup
 

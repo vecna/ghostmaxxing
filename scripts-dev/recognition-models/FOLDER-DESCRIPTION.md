@@ -8,6 +8,8 @@ An engine is a detector and a recognition model that work together:
 - `yunet-sface`: YuNet (MIT licence) and SFace (Apache 2.0 licence), from OpenCV Zoo.
 - `scrfd-arcface`: SCRFD 500MF and ArcFace MobileFaceNet, from the `buffalo_s` package of InsightFace. The licence permits non-commercial research only.
 
+Limit: SCRFD with an input of 640 does not find a clean face that is wider than about half of the long side of the image. The measurements, the differences between the engines and a proposal for the web tools are in `tutorials/research-to-be-done.md`, section "Other recognition models in the web tools".
+
 Files:
 
 - `engines.mjs`: pure data. For each engine: its id, its names, its model files, the published threshold, the thresholds of the tables and the scale of the histograms.

@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- `/docs/develop/recognition-models.html` has the specifications of the models,
+  their known weaknesses and links to the research that compares them. The guide
+  of the Ghostyle Fuzzer links to it.
+- `tutorials/research-to-be-done.md` has the technical analysis of YuNet with
+  SFace and of InsightFace for the web tools: how each model works, what is the
+  same as face-api, size, time, and what must change in the tools.
 - Ghostyle Fuzzer: the page has a table of recipes and models. A square is one
   experiment. The name of a model selects all its recipes, and the number in the
   left column is the number of random patterns. Each square shows its time, and
