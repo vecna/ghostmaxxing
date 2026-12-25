@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.5.1 (25 December 2026)
 
 - `tutorials/research-to-be-done.md` has two new sections of notes: which
   commercial face-recognition systems we can test, and drones with face
