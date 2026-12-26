@@ -78,12 +78,14 @@ Publish measurements before quoting estimates on the homepage.
 
 **Status:** measured on 24 December 2026 with digital paint, on five persons (133 poses) and on the 98 generated faces of version 0.1. The method, the numbers and the limits are in [Ghostyles and other recognition models](/docs/develop/recognition-models.html). The technical differences between the models are in the next section. The short result: the small patterns that the Ghostyle Fuzzer finds with face-api do not work against YuNet with SFace, or SCRFD with ArcFace. Three Ghostyles that paint 73% of the face or more have an effect on the three models.
 
+On 26 December 2026, 31 test patterns were measured on 20 generated faces, also with the larger files of InsightFace. The report is [Claude Opus science](https://github.com/vecna/ghostmaxxing/blob/main/tutorials/claude-opus-science.md). It answers a part of experiment 2: with the same painted area, only the centre of the face has an effect on InsightFace, and light and dark areas in the opposite order have more effect than more paint.
+
 **Experiment to do:**
 
 1. Find the smallest painted area that has an effect on the three models. Write recipes for the Ghostyle Fuzzer with 60, 90 and 120 cm² of paint, in the place of 30 cm². Run `trial --no-prune`, then `models --all`. With 30 cm², ArcFace recognised at least 91% of the poses with each of 300 patterns, thus a search has nothing to select.
 2. Separate the area from the position and the shape. Measure patterns with the same area on the eyes and brows, on the nose, and on the jaw. The opaque patch paints 64% of the face, and ArcFace recognised 57% of the poses; `panda` paints 85%, and it recognised 13%.
 3. Compare with clean images from another day, with another light and another camera. The clean images of the five persons come from the same video as the painted ones: this is the easiest case for a model.
-4. Paint `panda` or `tiger` on two persons or more with real makeup and measure with the three models.
+4. Paint `panda`, `tiger` or `science-negative-centre` on two persons or more with real makeup and measure with the three models.
 5. Do it again with 10 persons or more.
 
 **Report:** for each model, at its own threshold, the poses where the face is found and the poses recognised. Do not compare the distances of two models and do not calculate a mean of the models.

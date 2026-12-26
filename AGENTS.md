@@ -34,7 +34,7 @@ If Playwright does not find its browser, set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PAT
 | `ghostyles/`, `ghostyles.json` | Ghostyles (JSON files) and their list | Yes. The format is in `lab-js/ghostyle-format.mjs` |
 | `styles/`, `pages-js/` | Styles and scripts of the site pages | Yes |
 | `docs-src/en/*.body.html`, `pages.json` | Source of the documentation | Yes |
-| `tutorials/` | `brand-voice.md` (names, writing rules), `seo.md`, `research-to-be-done.md` | Yes |
+| `tutorials/` | `brand-voice.md` (names, writing rules), `seo.md`, `research-to-be-done.md`, `claude-opus-science.md` (a report: 31 patterns measured with four models) | Yes |
 | `scripts-dev/` | Maintenance scripts | Yes. Document each change in `docs-src/en/maintain.body.html` |
 | `tests/unit/`, `tests/e2e/` | Tests | Yes |
 | `agent/` | MCP server for AI agents, a separate npm package. It is not this file: this file is for agents that change the repository | Yes. Run `npm run agent:test` |
