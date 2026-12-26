@@ -6401,6 +6401,7 @@
       "number": 39,
       "viewBox": "0 0 64 64",
       "usedBy": [
+        "scripts-dev/localfuzzer/public/index.html",
         "visual-styleguide.html"
       ],
       "colours": 3,
