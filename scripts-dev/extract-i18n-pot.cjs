@@ -87,8 +87,20 @@ function buildCsv(messages) {
    return `${rows.map((row) => row.map(escapeCsv).join('|')).join('\n')}\n`;
 }
 
-fs.mkdirSync(translationsDir, { recursive: true });
-const messages = extractMessages(fs.readFileSync(i18nPath, 'utf8'));
-fs.writeFileSync(potPath, buildPot(messages));
-fs.writeFileSync(csvPath, buildCsv(messages));
-console.log(`Wrote ${Object.keys(messages).length} strings to ${path.relative(root, potPath)} and ${path.relative(root, csvPath)}.`);
+/** Read only the requested group for an offline, English-language tool. */
+function englishMessages(prefix) {
+   const messages = extractMessages(fs.readFileSync(i18nPath, 'utf8'));
+   return Object.fromEntries(Object.entries(messages)
+      .filter(([key]) => key.startsWith(prefix))
+      .map(([key, value]) => [key.slice(prefix.length), value.en]));
+}
+
+module.exports = { englishMessages };
+
+if (require.main === module) {
+   fs.mkdirSync(translationsDir, { recursive: true });
+   const messages = extractMessages(fs.readFileSync(i18nPath, 'utf8'));
+   fs.writeFileSync(potPath, buildPot(messages));
+   fs.writeFileSync(csvPath, buildCsv(messages));
+   console.log(`Wrote ${Object.keys(messages).length} strings to ${path.relative(root, potPath)} and ${path.relative(root, csvPath)}.`);
+}

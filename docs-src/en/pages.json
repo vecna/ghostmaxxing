@@ -35,7 +35,7 @@
     "source": "localfuzzer-report.body.html",
     "output": "docs/guides/localfuzzer-report.html",
     "title": "Read a Ghostyle Fuzzer report",
-    "description": "The numbers and the views of a Ghostyle Fuzzer report: escape rate, lost rate, dAtlas, pose map, fuzz matrix.",
+    "description": "Follow the samples in your video. Compare generated patterns and existing Ghostyles by pose, time and recognition model.",
     "section": "tools",
     "mainClass": "docs-main--guide"
   },

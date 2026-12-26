@@ -24,6 +24,256 @@ export const localeFlags = {
 export const LOCALE_STORAGE_KEY = 'ghostmaxxing-locale';
 
 export const messages = {
+   fuzzer_action_open: {
+      en: "Open the full report",
+      it: "Apri il report completo",
+      pt: "Abrir o relatório completo",
+   },
+   fuzzer_action_rebuild: {
+      en: "Rebuild report",
+      it: "Rigenera il report",
+      pt: "Gerar novo relatório",
+   },
+   fuzzer_action_help: {
+      en: "Use the saved measurements without running the tests again.",
+      it: "Usa le misure salvate senza ripetere i test.",
+      pt: "Usa as medições guardadas sem repetir os testes.",
+   },
+   fuzzer_action_pending: {
+      en: "Rebuilding the report…",
+      it: "Rigenerazione del report…",
+      pt: "A gerar o relatório…",
+   },
+   fuzzer_action_ready: {
+      en: "Report ready. Open it again or reload its tab.",
+      it: "Report pronto. Riaprilo o ricarica la scheda.",
+      pt: "Relatório pronto. Volte a abri-lo ou atualize o separador.",
+   },
+   fuzzer_action_failed: {
+      en: "Could not rebuild the report.",
+      it: "Impossibile rigenerare il report.",
+      pt: "Não foi possível gerar o relatório.",
+   },
+   fuzzer_report_video: {
+      en: "Your video",
+      it: "Il tuo video",
+      pt: "O seu vídeo",
+   },
+   fuzzer_report_motion: {
+      en: "How did your head move?",
+      it: "Come hai mosso la testa?",
+      pt: "Como moveu a cabeça?",
+   },
+   fuzzer_report_replay: {
+      en: "Replay video",
+      it: "Riproduci il video",
+      pt: "Reproduzir o vídeo",
+   },
+   fuzzer_report_previous: {
+      en: "Previous sample",
+      it: "Campione precedente",
+      pt: "Amostra anterior",
+   },
+   fuzzer_report_next: {
+      en: "Next sample",
+      it: "Campione successivo",
+      pt: "Amostra seguinte",
+   },
+   fuzzer_report_replay_samples: {
+      en: "Replay samples",
+      it: "Riproduci i campioni",
+      pt: "Reproduzir as amostras",
+   },
+   fuzzer_report_pause: {
+      en: "Pause samples",
+      it: "Pausa sui campioni",
+      pt: "Pausar as amostras",
+   },
+   fuzzer_report_show: {
+      en: "Show all {n} samples",
+      it: "Mostra tutti i campioni ({n})",
+      pt: "Mostrar todas as amostras ({n})",
+   },
+   fuzzer_report_hide: {
+      en: "Hide samples",
+      it: "Nascondi i campioni",
+      pt: "Ocultar as amostras",
+   },
+   fuzzer_report_details: {
+      en: "Video and analysis details",
+      it: "Dettagli sul video e sull’analisi",
+      pt: "Detalhes do vídeo e da análise",
+   },
+   fuzzer_report_results: {
+      en: "What happened to each picture?",
+      it: "Cosa è successo a ogni foto?",
+      pt: "O que aconteceu a cada fotografia?",
+   },
+   fuzzer_report_all: {
+      en: "All recipes ({n})",
+      it: "Tutte le ricette ({n})",
+      pt: "Todas as receitas ({n})",
+   },
+   fuzzer_report_existing: {
+      en: "Existing Ghostyles",
+      it: "Ghostyle esistenti",
+      pt: "Ghostyles existentes",
+   },
+   fuzzer_report_patterns: {
+      en: "Patterns",
+      it: "Trucchi",
+      pt: "Padrões",
+   },
+   fuzzer_report_model: {
+      en: "Model",
+      it: "Modello",
+      pt: "Modelo",
+   },
+   fuzzer_report_board: {
+      en: "Which patterns worked on more samples?",
+      it: "Quali trucchi hanno funzionato su più campioni?",
+      pt: "Que padrões funcionaram em mais amostras?",
+   },
+   fuzzer_report_stopped: {
+      en: "include trials stopped early",
+      it: "includi le prove interrotte",
+      pt: "incluir testes interrompidos",
+   },
+   fuzzer_report_selected: {
+      en: "Selected pattern",
+      it: "Trucco selezionato",
+      pt: "Padrão selecionado",
+   },
+   fuzzer_report_when: {
+      en: "When did the model recognise you?",
+      it: "Quando ti ha riconosciuto il modello?",
+      pt: "Quando é que o modelo o reconheceu?",
+   },
+   fuzzer_report_posemap: {
+      en: "Which head positions made a difference?",
+      it: "Quali posizioni della testa hanno fatto la differenza?",
+      pt: "Que posições da cabeça fizeram a diferença?",
+   },
+   fuzzer_report_matrix: {
+      en: "Which poses were hardest to disguise?",
+      it: "In quali pose è stato più difficile evitare il riconoscimento?",
+      pt: "Em que poses foi mais difícil evitar o reconhecimento?",
+   },
+   fuzzer_report_properties: {
+      en: "How do pattern properties relate to the scores?",
+      it: "Che relazione c’è tra le proprietà del trucco e i risultati?",
+      pt: "Como se relacionam as propriedades do padrão com os resultados?",
+   },
+   fuzzer_report_outcomes: {
+      en: "Why did each pattern escape?",
+      it: "Perché ogni trucco ha evitato il riconoscimento?",
+      pt: "Porque é que cada padrão evitou o reconhecimento?",
+   },
+   fuzzer_report_compare: {
+      en: "Compare patterns over time",
+      it: "Confronta i trucchi nel tempo",
+      pt: "Comparar padrões ao longo do tempo",
+   },
+   fuzzer_report_final: {
+      en: "Which patterns also held up in their weakest pose?",
+      it: "Quali trucchi hanno funzionato anche nella posa peggiore?",
+      pt: "Que padrões funcionaram mesmo na pior pose?",
+   },
+   fuzzer_report_match: {
+      en: "Match",
+      it: "Corrispondenza",
+      pt: "Correspondência",
+   },
+   fuzzer_report_near: {
+      en: "No match, near the line",
+      it: "Nessuna corrispondenza, vicino alla soglia",
+      pt: "Sem correspondência, perto do limiar",
+   },
+   fuzzer_report_far: {
+      en: "No match",
+      it: "Nessuna corrispondenza",
+      pt: "Sem correspondência",
+   },
+   fuzzer_report_absent: {
+      en: "No face found",
+      it: "Nessun volto trovato",
+      pt: "Nenhum rosto encontrado",
+   },
+   fuzzer_report_missing: {
+      en: "No measurement",
+      it: "Nessuna misura",
+      pt: "Sem medição",
+   },
+   fuzzer_report_candidates: {
+      en: "Research candidate",
+      it: "Candidata per la ricerca",
+      pt: "Candidata à investigação",
+   },
+   fuzzer_report_original: {
+      en: "Original video",
+      it: "Video originale",
+      pt: "Vídeo original",
+   },
+   fuzzer_report_sample: {
+      en: "Sample",
+      it: "Campione",
+      pt: "Amostra",
+   },
+   fuzzer_report_nearest: {
+      en: "Nearest sample",
+      it: "Campione più vicino",
+      pt: "Amostra mais próxima",
+   },
+   fuzzer_report_yaw: {
+      en: "Head turn",
+      it: "Rotazione della testa",
+      pt: "Rotação da cabeça",
+   },
+   fuzzer_report_pitch: {
+      en: "Chin up or down",
+      it: "Mento in alto o in basso",
+      pt: "Queixo para cima ou para baixo",
+   },
+   fuzzer_report_roll: {
+      en: "Head tilt",
+      it: "Inclinazione della testa",
+      pt: "Inclinação da cabeça",
+   },
+   fuzzer_report_yaw_help: {
+      en: "Turn your head from side to side. A negative angle means your nose points left in the picture. A positive angle means it points right.",
+      it: "Gira la testa di lato. Un angolo negativo indica che nella foto il naso punta a sinistra. Un angolo positivo indica che punta a destra.",
+      pt: "Vire a cabeça para o lado. Um ângulo negativo indica que o nariz aponta para a esquerda na fotografia. Um ângulo positivo indica que aponta para a direita.",
+   },
+   fuzzer_report_pitch_help: {
+      en: "Lift or lower your chin. Positive angles mean up. Negative angles mean down.",
+      it: "Alza o abbassa il mento. Gli angoli positivi indicano il mento alzato. Quelli negativi indicano il mento abbassato.",
+      pt: "Levante ou baixe o queixo. Os ângulos positivos indicam o queixo levantado. Os negativos indicam o queixo baixo.",
+   },
+   fuzzer_report_roll_help: {
+      en: "Tilt your head towards a shoulder. A positive angle means clockwise in the picture.",
+      it: "Inclina la testa verso una spalla. Un angolo positivo indica il senso orario nella foto.",
+      pt: "Incline a cabeça para um ombro. Um ângulo positivo indica o sentido dos ponteiros do relógio na fotografia.",
+   },
+   fuzzer_report_average: {
+      en: "Compare averages by recipe",
+      it: "Confronta le medie per ricetta",
+      pt: "Comparar as médias por receita",
+   },
+   fuzzer_report_time: {
+      en: "Video time",
+      it: "Tempo nel video",
+      pt: "Tempo no vídeo",
+   },
+   fuzzer_report_legend: {
+      en: "The Fuzzer tested each makeup pattern on selected pictures from your video.",
+      it: "Il Fuzzer ha provato ogni trucco su alcune immagini selezionate dal tuo video.",
+      pt: "O Fuzzer testou cada padrão de maquilhagem em imagens selecionadas do seu vídeo.",
+   },
+   fuzzer_report_scan: {
+      en: "It grouped similar head positions and chose one picture from each group it could use. These are your samples.",
+      it: "Ha raggruppato le posizioni simili della testa e scelto una foto per ogni gruppo utilizzabile. Queste foto sono i tuoi campioni.",
+      pt: "Agrupou posições semelhantes da cabeça e escolheu uma imagem de cada grupo utilizável. Estas imagens são as suas amostras.",
+   },
    tool_guide: {
       en: "Read the guide ↗",
       it: "Leggi la guida ↗",

@@ -471,7 +471,18 @@ function formatDuration(seconds) {
    return `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')} min`;
 }
 
+/** Read the HTML generator version. Older reports put it only in the embedded data. */
+function reportVersions(head, installed) {
+   const saved = /<meta name="ghostyle-fuzz-version" content="([^"]+)"/.exec(head)?.[1]
+      ?? /id="data">\s*\{(?:"catalog":(?:true|false),)?"tool":"ghostyle-fuzz ([^"]+)"/.exec(head)?.[1];
+   const release = /^\d+\.\d+\.\d+$/;
+   const reportVersion = release.test(saved) ? saved : null;
+   const newer = reportVersion && release.test(installed) && installed.localeCompare(reportVersion, 'en', { numeric: true }) > 0;
+   return { reportVersion, reportUpdateVersion: newer ? installed : null };
+}
+
 module.exports = {
+   reportVersions,
    ZONES, MODEL_IDS, SEARCH_MODEL, CATALOG_RECIPE, ATLAS_DEFAULTS, CELL_DEFAULTS, PRESETS, STANDARD_CELLS, TABLE_CELLS, DEFAULT_SECONDS_PER_EVAL, DEFAULT_IMPRINTS,
    presetPlan, tablePlan, runnablePlan, experimentsOf, normalisePlan, expectedImprints, buildSteps, reportArgs, commandLine, parseLogLine, applyProgress,
    secondsPerEval, measuredSpeeds, atlasSeconds, tableSeconds, estimateRemaining, formatDuration,

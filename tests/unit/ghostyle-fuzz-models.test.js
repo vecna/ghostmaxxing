@@ -168,6 +168,43 @@ describe('ghostyle-fuzz.cjs models and report', () => {
       expect(data.models.map((model) => model.threshold)).toEqual([1.24, 1.128]);
    });
 
+   it('rebuilds only HTML from a copied atlas and protects the old report if results disappear', () => {
+      const atlas = JSON.parse(readFileSync(atlasFile(), 'utf8'));
+      const folder = path.join(dir, 'atlas');
+      mkdirSync(folder);
+      mkdirSync(path.join(dir, 'video'));
+      writeFileSync(path.join(dir, 'video', 'local.mp4'), '');
+      atlas.source.file = 'old-job/video/old.mp4';
+      atlas.presence.samples = [{ t: 0, present: true, yaw: -5, pitch: 0, roll: 0 }];
+      atlas.imprints[0].descriptor = [12345];
+      const rows = atlas.imprints.map(({ id, yaw }) => ({ id, yaw, detection: 'ok', dAtlas: 0.6, dPair: 0.65 }));
+      const header = { type: 'model', engine: 'face-api', threshold: 0.6, clean: { imprints: 2, found: 2 } };
+      const line = { type: 'pattern', engine: header.engine, pattern: { ghostyle: 'tiger' }, scores: scoreProfile(rows), rows };
+      const files = {
+         'job.json': JSON.stringify({ status: 'done', atlasDirName: 'atlas', video: { name: 'local.mp4' } }),
+         'summary.json': JSON.stringify({ atlas: { imprints: 2 }, recipes: [], models: [{ ...header, ghostyles: [{ id: 'tiger' }] }] }),
+         'atlas/pose-atlas.json': JSON.stringify(atlas),
+         'atlas/models.ndjson': [header, line].map((item) => JSON.stringify(item)).join('\n'),
+      };
+      for (const [file, text] of Object.entries(files)) writeFileSync(path.join(dir, file), text);
+      const rebuild = () => run('report', '--rebuild', '--atlas', path.join(folder, 'pose-atlas.json'));
+      const result = rebuild();
+      expect(result.status, result.stderr).toBe(0);
+      const report = path.join(folder, 'report.html');
+      const html = readFileSync(report, 'utf8');
+      const version = JSON.parse(readFileSync('package.json', 'utf8')).version;
+      expect(html.slice(0, 512)).toContain(`<meta name="ghostyle-fuzz-version" content="${version}">`);
+      const data = JSON.parse(/<script type="application\/json" id="data">(.*?)<\/script>/s.exec(html)[1]);
+      expect(data.video).toBe('../video/local.mp4');
+      expect(data.atlas.presence.samples).toEqual(atlas.presence.samples);
+      expect(data.atlas.imprints[0]).not.toHaveProperty('descriptor');
+      expect(data.models[0].patterns[0].rows[0].dPair).toBe(0.65);
+      for (const [file, text] of Object.entries(files)) expect(readFileSync(path.join(dir, file), 'utf8')).toBe(text);
+      writeFileSync(path.join(folder, 'models.ndjson'), JSON.stringify(header));
+      expect(rebuild().status).not.toBe(0);
+      expect(readFileSync(report, 'utf8')).toBe(html);
+   });
+
    it('gives the summary and the files of a recipe that only another model measured', () => {
       const threshold = 1.128;
       const line = (seed, distances) => {

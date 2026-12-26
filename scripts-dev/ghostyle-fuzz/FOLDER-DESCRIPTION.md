@@ -15,8 +15,9 @@ Ghostyles over the head poses of one video. User documentation:
   render loop; it exposes `window.fuzz` (scan, analyse, skin swatch, load
   atlas, control, run trial, materialise, load model, measure pattern) and uses the lab's vendored face-api,
   MediaPipe and `ghostyle3d-uv-renderer.js`.
-- `report.cjs` — builds the self-contained `report.html` from the atlas,
-  `trials.ndjson` (face-api) and `models.ndjson` (the other models).
+- `report.cjs` — builds `report.html` with local media links from the atlas,
+  `trials.ndjson` (face-api) and `models.ndjson` (all catalogue measurements and other model results).
+- `report-view.js` and `report.css` — embedded browser code and styles for the shared video timeline, samples, ranking, model selector, pattern details, comparisons and print view.
 - `recipes/` — recipes. `three-bands.json`: three 5 × 2 cm bands at 80 %
   opacity, four colours of maximum luminance contrast with the skin;
   `four-lines.json`: four 6 × 1 cm lines at 90 %. The others vary one thing at

@@ -53,6 +53,8 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const FUZZ_CLI = path.join(ROOT, 'scripts-dev', 'ghostyle-fuzz.cjs');
 const RECIPES_DIR = path.join(ROOT, 'scripts-dev', 'ghostyle-fuzz', 'recipes');
 const PUBLIC_DIR = path.join(__dirname, 'public');
+const rebuilding = new Set();
+const reportActions = require('../extract-i18n-pot.cjs').englishMessages('fuzzer_action_');
 /** The files of the site that the page uses, at the same paths as on the site. Fonts, tokens, bar and mark: nothing more. */
 const SHARED_FILES = /^\/(?:styles\/(?:tokens|tool-bar)\.css|styles\/vendor\/(?:[a-z-]+\.css|fonts\/[a-z0-9-]+\.woff2)|images\/logo\/mark-small-(?:ondark|onlight)\.svg)$/;
 const PORT = Number(process.env.LOCALFUZZER_PORT || 11111);
@@ -288,8 +290,24 @@ function jobPercent(job) {
    return Math.max(0, Math.min(99, Math.round(100 * (1 - jobEta(job) / total))));
 }
 
+/** Read a bounded prefix on detail requests. A rebuild leaves summary.json unchanged. */
+function reportVersions(file) {
+   let fd;
+   try {
+      fd = fs.openSync(file, 'r');
+      const head = Buffer.allocUnsafe(65536);
+      const size = fs.readSync(fd, head, 0, head.length, 0);
+      return lf.reportVersions(head.toString('utf8', 0, size), VERSION);
+   } catch {
+      return { reportVersion: null, reportUpdateVersion: null };
+   } finally {
+      if (fd !== undefined) fs.closeSync(fd);
+   }
+}
+
 function publicJob(job, { full = false } = {}) {
    const summary = readJson(summaryFile(job.id));
+   const report = path.join(jobDir(job.id), job.atlasDirName, 'report.html');
    const queue = [...jobs.values()].filter((j) => j.status === 'queued').sort((a, b) => a.createdAt.localeCompare(b.createdAt));
    const position = job.status === 'queued' ? queue.indexOf(job) + 1 : null;
    const ahead = [...jobs.values()].filter((j) => j.status === 'running' || (j.status === 'queued' && queue.indexOf(j) < queue.indexOf(job)));
@@ -304,9 +322,10 @@ function publicJob(job, { full = false } = {}) {
       models: [...new Set(lf.experimentsOf(job.plan).map((e) => e.model))],
       headline: summary && summary.materialised && summary.materialised[0] ? { seed: summary.materialised[0].seed, recipeId: summary.materialised[0].recipeId, scores: summary.materialised[0].scores, coverage: summary.materialised[0].coverage } : null,
       headlines: ((summary && summary.models) || []).flatMap(({ engine, materialised: [best] }) => (best ? [{ engine, seed: best.seed, recipeId: best.recipeId, scores: best.scores, coverage: best.coverage }] : [])),
-      hasReport: Boolean(summary),
+      hasReport: fs.existsSync(report),
    };
    if (full) {
+      if (out.hasReport) Object.assign(out, reportVersions(report));
       out.plan = job.plan;
       out.table = lf.tablePlan(job.plan);
       out.summary = summary;
@@ -527,7 +546,7 @@ const children = new Set(); // detached fuzzer processes: never left behind if t
 function killGroup(child) { try { process.kill(-child.pid, 'SIGKILL'); } catch { try { child.kill('SIGKILL'); } catch { /* gone */ } } }
 process.on('exit', () => { for (const c of children) killGroup(c); });
 
-function runFuzzer(job, args, onLine) {
+function runFuzzer(job, args, onLine, { logOutput = true } = {}) {
    return new Promise((resolve) => {
       // Own process group: a SIGTERM/SIGINT sent to the group of npm or the server (docker stop, Ctrl-C) does not
       // reach the fuzzer directly; the server sends it SIGINT itself, so it finishes its trial and writes its top.
@@ -537,7 +556,7 @@ function runFuzzer(job, args, onLine) {
       if (current && current.job === job) current.child = child;
       const tail = [];
       const take = (stream) => readline.createInterface({ input: stream }).on('line', (line) => {
-         appendLog(job.id, line);
+         if (logOutput) appendLog(job.id, line);
          tail.push(line); if (tail.length > 30) tail.shift();
          if (onLine) onLine(line);
       });
@@ -694,7 +713,7 @@ function cancelJob(job) {
 // HTTP
 // ---------------------------------------------------------------------------
 
-const MIME = { '.woff2': 'font/woff2', '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.svg': 'image/svg+xml', '.csv': 'text/csv; charset=utf-8', '.txt': 'text/plain; charset=utf-8', '.log': 'text/plain; charset=utf-8', '.ndjson': 'application/x-ndjson', '.mp4': 'video/mp4', '.ico': 'image/x-icon' };
+const MIME = { '.woff2': 'font/woff2', '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.svg': 'image/svg+xml', '.csv': 'text/csv; charset=utf-8', '.txt': 'text/plain; charset=utf-8', '.log': 'text/plain; charset=utf-8', '.ndjson': 'application/x-ndjson', '.mp4': 'video/mp4', '.webm': 'video/webm', '.mov': 'video/quicktime', '.m4v': 'video/mp4', '.ico': 'image/x-icon' };
 
 function send(res, status, body, headers = {}) {
    const isJson = typeof body !== 'string' && !Buffer.isBuffer(body);
@@ -713,13 +732,33 @@ function readBody(req, limit = 2 * 1024 * 1024) {
    });
 }
 
-function serveFile(res, file, { download = null, csp = true } = {}) {
+function serveFile(res, file, { download = null, csp = true, videoRequest = null } = {}) {
    fs.stat(file, (err, stat) => {
       if (err || !stat.isFile()) { fail(res, 404, 'not found'); return; }
       const headers = { 'Content-Type': MIME[path.extname(file).toLowerCase()] || 'application/octet-stream', 'Content-Length': stat.size, 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' };
       if (csp) headers['Content-Security-Policy'] = `default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' ${feedbackEndpoint.origin}; frame-ancestors 'none'`;
       if (download) headers['Content-Disposition'] = `attachment; filename="${download.replace(/"/g, '')}"`;
+      if (videoRequest) {
+         headers['Accept-Ranges'] = 'bytes';
+         const range = /^bytes=(\d*)-(\d*)$/.exec(videoRequest.headers.range || '');
+         if (range && (range[1] || range[2])) {
+            const start = range[1] ? Number(range[1]) : Math.max(0, stat.size - Number(range[2]));
+            const end = range[1] && range[2] ? Math.min(stat.size - 1, Number(range[2])) : stat.size - 1;
+            if (start > end) {
+               res.writeHead(416, { 'Content-Range': `bytes */${stat.size}` });
+               res.end();
+               return;
+            }
+            headers['Content-Range'] = `bytes ${start}-${end}/${stat.size}`;
+            headers['Content-Length'] = end - start + 1;
+            res.writeHead(206, headers);
+            if (videoRequest.method === 'HEAD') res.end();
+            else fs.createReadStream(file, { start, end }).pipe(res);
+            return;
+         }
+      }
       res.writeHead(200, headers);
+      if (videoRequest?.method === 'HEAD') { res.end(); return; }
       fs.createReadStream(file).pipe(res);
    });
 }
@@ -822,7 +861,7 @@ async function handleApi(req, res, url) {
          presets: Object.fromEntries(Object.entries(lf.PRESETS).map(([k, p]) => [k, { label: p.label, description: p.description, plan: lf.tablePlan(p.plan) }])),
          recipes: bundledRecipes(), tableCells: lf.TABLE_CELLS.map((c) => c.name), zones: lf.ZONES, atlasDefaults: lf.ATLAS_DEFAULTS, cellDefaults: lf.CELL_DEFAULTS,
          models: modelFiles.list(),
-         settings: savedSettings(), warnings: machineWarnings(), running: current ? current.job.id : null,
+         reportActions, settings: savedSettings(), warnings: machineWarnings(), running: current ? current.job.id : null,
          feedback: { consentVersion: feedbackCore.CONSENT_VERSION, endpoint: FEEDBACK_URL },
          faceSets: { consentVersion: faceSetCore.CONSENT_VERSION, endpoint: FACE_SETS_URL, maxFrames: faceSetCore.MAX_FRAMES },
       });
@@ -923,6 +962,22 @@ async function handleApi(req, res, url) {
       const job = jobs.get(parts[2]);
       if (!job) { fail(res, 404, 'no such job'); return; }
       const action = parts[3];
+      if (rebuilding.has(job.id) && (method === 'DELETE' || action === 'report')) {
+         fail(res, 409, 'The report is being rebuilt.');
+         return;
+      }
+      if (action === 'report' && method === 'POST' && parts.length === 4) {
+         if (job.status !== 'done') { fail(res, 409, 'Select a completed job.'); return; }
+         rebuilding.add(job.id);
+         try {
+            const result = await runFuzzer(job, ['report', '--atlas', atlasJson(job), '--rebuild'], null, { logOutput: false });
+            if (result.code !== 0) { fail(res, 422, result.tail.at(-1) || 'The report could not be rebuilt.'); return; }
+            send(res, 200, { ok: true });
+         } finally {
+            rebuilding.delete(job.id);
+         }
+         return;
+      }
       if (!action && method === 'GET') { send(res, 200, publicJob(job, { full: true })); return; }
       if (!action && method === 'DELETE') {
          if (current && current.job === job) { fail(res, 409, 'the job is running: cancel it first'); return; }
@@ -1034,7 +1089,8 @@ function handle(req, res) {
       const file = job && inside(jobDir(job.id), m[2]);
       // The receipt of a face set has the delete token: it is not a file of the page.
       if (!file || file === faceSetReceiptFile(job)) { fail(res, 404, 'not found'); return; }
-      serveFile(res, file, { csp: false, download: url.searchParams.get('download') ? path.basename(file) : null });
+      const videoRequest = file === path.join(jobDir(job.id), 'video', job.video.name) ? req : null;
+      serveFile(res, file, { csp: false, videoRequest, download: url.searchParams.get('download') ? path.basename(file) : null });
       return;
    }
    if (p === '/' || p === '/index.html') { serveFile(res, path.join(PUBLIC_DIR, 'index.html')); return; }

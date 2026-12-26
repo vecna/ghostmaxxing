@@ -10,7 +10,7 @@ download the Ghostyles). It is what the Docker image runs (`Dockerfile`,
 
 - `server.cjs` — zero-dependency HTTP server: uploads (checked with ffprobe),
   the job queue (one job at a time, resumed after a restart), the fuzzer as a
-  child process, progress from its log lines, cancel/resume/delete, downloads,
+  child process, progress from its log lines, cancel/resume/delete, report rebuilds from saved measurements, video byte ranges, downloads,
   compare, the Host and header guards.
 - `jobs-core.cjs` — pure helpers: presets, the rows of the table, plan
   validation (the CLI's own incompatibilities), plan → command lines (one for

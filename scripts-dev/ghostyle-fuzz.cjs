@@ -52,6 +52,7 @@ const { spawnSync } = require('node:child_process');
 const { pathToFileURL } = require('node:url');
 const { chromium } = require('@playwright/test');
 const { buildReportHtml } = require('./ghostyle-fuzz/report.cjs');
+const { selectFrames } = require('./localfuzzer/face-set-core.cjs');
 const { resolveGhostyles, snapshotGhostyles } = require('./ghostyle-list.cjs');
 
 const { version: VERSION } = require('../package.json');
@@ -155,6 +156,7 @@ models (patterns that exist, with other recognition models; appends to <atlas di
   --catalog-limit <n>     Maximum Ghostyles in that snapshot (default: 100).
 
 report:
+  --rebuild               Check a completed local job against its saved summary and replace only report.html
   --atlas <file>          A pose-atlas.json
   --output <file>         Report file (default: <atlas dir>/report.html)
   --summary-json <file>   Also write the summary below, and the materialised
@@ -243,6 +245,7 @@ function parseArgs(argv) {
       if (arg === '--headed') { options.headed = true; continue; }
       if (arg === '--gpu') { options.gpu = true; continue; }
       if (arg === '--force') { options.force = true; continue; }
+      if (arg === '--rebuild') { options.rebuild = true; continue; }
       if (arg === '--all') { options.all = true; continue; }
       if (arg === '--no-prune') { options.prune = false; continue; }
       if (arg === '--no-overlap') { options.noOverlap = true; continue; }
@@ -293,6 +296,9 @@ function parseArgs(argv) {
       }
    }
    if (!options.command) throw new Error(`A subcommand is required: ${COMMANDS.join(', ')}.\n${usage()}`);
+   if (options.rebuild && (options.command !== 'report' || options.output || options.summaryJson)) {
+      throw new Error('--rebuild is only for report --atlas, without --output or --summary-json.');
+   }
    // Options that belong to one sub-command only, and pairs that exclude each other.
    const onlyWith = { '--color': 'trial', '--no-overlap': 'trial', '--zones': 'trial', '--paired': 'trial', '--out-root': 'atlas', '--summary-json': 'report', '--ghostyles': 'models', '--catalog': 'models', '--catalog-limit': 'models', '--all': 'models' };
    for (const [opt, command] of Object.entries(onlyWith)) {
@@ -1174,6 +1180,27 @@ function ghostyleFile(folder) {
    }
 }
 
+/** Refuse to replace a finished job's report with a partial set of measurements. */
+function checkRebuild(job, dir, imprints, trials, models) {
+   if (job?.status !== 'done' || job.atlasDirName !== path.basename(dir)) throw new Error('Select the atlas of a completed job.');
+   const summary = JSON.parse(fs.readFileSync(path.join(dir, '..', 'summary.json'), 'utf8'));
+   const complete = (recipes, patterns) => (recipes || []).every((r) =>
+      patterns.filter((p) => p.recipeId === r.recipeId).length === r.trials);
+   if (summary.atlas.imprints !== imprints.length || !complete(summary.recipes, trials) ||
+       !(summary.models || []).every((expected) => {
+          const model = models.find((m) => m.engine === expected.engine);
+          return model && model.threshold === expected.threshold && complete(expected.recipes, model.patterns)
+             && (expected.ghostyles || []).every((g) => model.patterns.some((p) => p.ghostyle === g.id));
+       })) throw new Error('Saved measurements do not match the job summary. The previous report is unchanged.');
+   const ids = new Set(imprints.map((i) => i.id));
+   const all = [...trials, ...models.flatMap((m) => m.patterns)];
+   if (!all.length || all.some((p) => !p.rows.length || p.rows.length !== p.scores.imprints ||
+       new Set(p.rows.map((r) => r.id)).size !== p.rows.length || p.rows.some((r) => !ids.has(r.id)))) {
+      throw new Error('The saved sample measurements are incomplete.');
+   }
+}
+
+/** Reuse the current job's video even if the original atlas came from an older job. */
 function report(options) {
    const atlasData = readAtlas(options.atlas);
    const anchor = atlasData.imprints.find((i) => i.id === atlasData.anchorId);
@@ -1199,6 +1226,11 @@ function report(options) {
       };
    });
    const modelResults = loadModelResults(dir);
+   const jobFile = path.join(dir, '..', 'job.json');
+   const job = fs.existsSync(jobFile) ? JSON.parse(fs.readFileSync(jobFile, 'utf8')) : null;
+   if (options.rebuild) checkRebuild(job, dir, atlasData.imprints, trials, modelResults);
+   const video = job?.video?.name ? path.join(dir, '..', 'video', path.basename(job.video.name)) : options.video || atlasData.source.file;
+   const media = (file) => file && fs.existsSync(file) ? rel(file).split('/').map(encodeURIComponent).join('/') : null;
    const manifest = path.join(dir, 'catalog', '_manifest.json');
    const catalogUrls = new Map(fs.existsSync(manifest)
       ? JSON.parse(fs.readFileSync(manifest, 'utf8')).map(({ id, url }) => [id, url])
@@ -1209,23 +1241,31 @@ function report(options) {
       generatedAt: new Date().toISOString(),
       threshold: core.MATCH_THRESHOLD,
       atlasArg: displayPath(options.atlas),
-      anchorImage: rel(path.join(dir, 'anchor.png')),
+      video: media(video),
+      candidates: selectFrames(atlasData).map((frame) => frame.imprintId),
+      anchorImage: media(path.join(dir, 'anchor.png')),
       anchorOpenings: openings?.map((loop) => loop.map(({ x, y }) => [x, y])),
       atlas: {
-         source: atlasData.source,
+         source: { ...atlasData.source, file: path.basename(video) },
          config: atlasData.config,
          anchorId: atlasData.anchorId,
          skinSwatch: atlasData.skinSwatch,
-         presence: { gaps: atlasData.presence.gaps, presentShare: atlasData.presence.presentShare },
+         presence: {
+            gaps: atlasData.presence.gaps, presentShare: atlasData.presence.presentShare,
+            samples: atlasData.presence.samples?.map(({ t, present, yaw, pitch, roll }) => ({ t, present, yaw, pitch, roll })),
+         },
          unrecognisedBins: atlasData.unrecognisedBins,
          noiseFloor: atlasData.noiseFloor,
-         imprints: atlasData.imprints.map((imp) => ({ id: imp.id, t: imp.t, yaw: imp.yaw, pitch: imp.pitch, roll: imp.roll, bin: imp.bin, noise: imp.noise, width: imp.width, height: imp.height })),
+         imprints: atlasData.imprints.map(({ id, t, yaw, pitch, roll, bin, noise, width, height, framePath }) => ({
+            id, t, yaw, pitch, roll, bin, noise, width, height,
+            photo: /^frames\/imprint-\d{4}\.png$/.test(framePath) ? media(path.join(dir, framePath)) : null,
+         })),
       },
       models: modelResults.map(({ patterns, ...model }) => ({
          ...model,
-         patterns: patterns.map(({ palette, ms, rows, ...line }) => ({
+         patterns: patterns.map(({ ms, rows, ...line }) => ({
             ...line,
-            rows: rows.map(({ id, yaw, detection, dAtlas }) => ({ id, yaw, detection, dAtlas })),
+            rows: rows.map(({ id, yaw, detection, dAtlas, dPair, nearestId }) => ({ id, yaw, detection, dAtlas, dPair, nearestId })),
             files: line.ghostyle
                ? (catalogUrls.has(line.ghostyle) ? { ghostyle: catalogUrls.get(line.ghostyle) } : null)
                : patternFiles(modelFolder(dir, model.engine, line), rel),
@@ -1235,11 +1275,18 @@ function report(options) {
       trials,
    };
    fs.mkdirSync(path.dirname(outputFile), { recursive: true });
-   fs.writeFileSync(outputFile, buildReportHtml(data));
+   const html = buildReportHtml(data);
    const summaryRows = recipeSummaryRows(loaded);
    out();
    if (summaryRows.length) { printRecipeSummary(summaryRows); out(); }
    for (const model of modelResults) printModelSummary(model);
+   const temp = `${outputFile}.${process.pid}.tmp`;
+   try {
+      fs.writeFileSync(temp, html);
+      fs.renameSync(temp, outputFile);
+   } finally {
+      fs.rmSync(temp, { force: true });
+   }
    out(`report   : ${displayPath(outputFile)}  (${trials.length} trial(s), ${runs.length} run(s))`);
    if (options.summaryJson) {
       // Machine-readable twin of the printed summary, for wrappers (scripts-dev/localfuzzer).

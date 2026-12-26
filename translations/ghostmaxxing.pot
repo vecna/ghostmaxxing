@@ -5,9 +5,309 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Ghostmaxxing 1.5.1\n"
-"POT-Creation-Date: 2026-12-25\n"
+"POT-Creation-Date: 2026-12-26\n"
 "Language-Team: NotYetExisting <translators at vecna dot eu>\n"
 "Content-Type: text/plain; charset=UTF-8\n"
+
+#. key: fuzzer_action_open
+#. it: Apri il report completo
+#: lab-js/i18n.js
+msgid "Open the full report"
+msgstr ""
+
+#. key: fuzzer_action_rebuild
+#. it: Rigenera il report
+#: lab-js/i18n.js
+msgid "Rebuild report"
+msgstr ""
+
+#. key: fuzzer_action_help
+#. it: Usa le misure salvate senza ripetere i test.
+#: lab-js/i18n.js
+msgid "Use the saved measurements without running the tests again."
+msgstr ""
+
+#. key: fuzzer_action_pending
+#. it: Rigenerazione del report…
+#: lab-js/i18n.js
+msgid "Rebuilding the report…"
+msgstr ""
+
+#. key: fuzzer_action_ready
+#. it: Report pronto. Riaprilo o ricarica la scheda.
+#: lab-js/i18n.js
+msgid "Report ready. Open it again or reload its tab."
+msgstr ""
+
+#. key: fuzzer_action_failed
+#. it: Impossibile rigenerare il report.
+#: lab-js/i18n.js
+msgid "Could not rebuild the report."
+msgstr ""
+
+#. key: fuzzer_report_video
+#. it: Il tuo video
+#: lab-js/i18n.js
+msgid "Your video"
+msgstr ""
+
+#. key: fuzzer_report_motion
+#. it: Come hai mosso la testa?
+#: lab-js/i18n.js
+msgid "How did your head move?"
+msgstr ""
+
+#. key: fuzzer_report_replay
+#. it: Riproduci il video
+#: lab-js/i18n.js
+msgid "Replay video"
+msgstr ""
+
+#. key: fuzzer_report_previous
+#. it: Campione precedente
+#: lab-js/i18n.js
+msgid "Previous sample"
+msgstr ""
+
+#. key: fuzzer_report_next
+#. it: Campione successivo
+#: lab-js/i18n.js
+msgid "Next sample"
+msgstr ""
+
+#. key: fuzzer_report_replay_samples
+#. it: Riproduci i campioni
+#: lab-js/i18n.js
+msgid "Replay samples"
+msgstr ""
+
+#. key: fuzzer_report_pause
+#. it: Pausa sui campioni
+#: lab-js/i18n.js
+msgid "Pause samples"
+msgstr ""
+
+#. key: fuzzer_report_show
+#. it: Mostra tutti i campioni ({n})
+#: lab-js/i18n.js
+msgid "Show all {n} samples"
+msgstr ""
+
+#. key: fuzzer_report_hide
+#. it: Nascondi i campioni
+#: lab-js/i18n.js
+msgid "Hide samples"
+msgstr ""
+
+#. key: fuzzer_report_details
+#. it: Dettagli sul video e sull’analisi
+#: lab-js/i18n.js
+msgid "Video and analysis details"
+msgstr ""
+
+#. key: fuzzer_report_results
+#. it: Cosa è successo a ogni foto?
+#: lab-js/i18n.js
+msgid "What happened to each picture?"
+msgstr ""
+
+#. key: fuzzer_report_all
+#. it: Tutte le ricette ({n})
+#: lab-js/i18n.js
+msgid "All recipes ({n})"
+msgstr ""
+
+#. key: fuzzer_report_existing
+#. it: Ghostyle esistenti
+#: lab-js/i18n.js
+msgid "Existing Ghostyles"
+msgstr ""
+
+#. key: fuzzer_report_patterns
+#. it: Trucchi
+#: lab-js/i18n.js
+msgid "Patterns"
+msgstr ""
+
+#. key: fuzzer_report_model
+#. it: Modello
+#: lab-js/i18n.js
+msgid "Model"
+msgstr ""
+
+#. key: fuzzer_report_board
+#. it: Quali trucchi hanno funzionato su più campioni?
+#: lab-js/i18n.js
+msgid "Which patterns worked on more samples?"
+msgstr ""
+
+#. key: fuzzer_report_stopped
+#. it: includi le prove interrotte
+#: lab-js/i18n.js
+msgid "include trials stopped early"
+msgstr ""
+
+#. key: fuzzer_report_selected
+#. it: Trucco selezionato
+#: lab-js/i18n.js
+msgid "Selected pattern"
+msgstr ""
+
+#. key: fuzzer_report_when
+#. it: Quando ti ha riconosciuto il modello?
+#: lab-js/i18n.js
+msgid "When did the model recognise you?"
+msgstr ""
+
+#. key: fuzzer_report_posemap
+#. it: Quali posizioni della testa hanno fatto la differenza?
+#: lab-js/i18n.js
+msgid "Which head positions made a difference?"
+msgstr ""
+
+#. key: fuzzer_report_matrix
+#. it: In quali pose è stato più difficile evitare il riconoscimento?
+#: lab-js/i18n.js
+msgid "Which poses were hardest to disguise?"
+msgstr ""
+
+#. key: fuzzer_report_properties
+#. it: Che relazione c’è tra le proprietà del trucco e i risultati?
+#: lab-js/i18n.js
+msgid "How do pattern properties relate to the scores?"
+msgstr ""
+
+#. key: fuzzer_report_outcomes
+#. it: Perché ogni trucco ha evitato il riconoscimento?
+#: lab-js/i18n.js
+msgid "Why did each pattern escape?"
+msgstr ""
+
+#. key: fuzzer_report_compare
+#. it: Confronta i trucchi nel tempo
+#: lab-js/i18n.js
+msgid "Compare patterns over time"
+msgstr ""
+
+#. key: fuzzer_report_final
+#. it: Quali trucchi hanno funzionato anche nella posa peggiore?
+#: lab-js/i18n.js
+msgid "Which patterns also held up in their weakest pose?"
+msgstr ""
+
+#. key: fuzzer_report_match
+#. it: Corrispondenza
+#: lab-js/i18n.js
+msgid "Match"
+msgstr ""
+
+#. key: fuzzer_report_near
+#. it: Nessuna corrispondenza, vicino alla soglia
+#: lab-js/i18n.js
+msgid "No match, near the line"
+msgstr ""
+
+#. key: fuzzer_report_far
+#. it: Nessuna corrispondenza
+#: lab-js/i18n.js
+msgid "No match"
+msgstr ""
+
+#. key: fuzzer_report_absent
+#. it: Nessun volto trovato
+#: lab-js/i18n.js
+msgid "No face found"
+msgstr ""
+
+#. key: fuzzer_report_missing
+#. it: Nessuna misura
+#: lab-js/i18n.js
+msgid "No measurement"
+msgstr ""
+
+#. key: fuzzer_report_candidates
+#. it: Candidata per la ricerca
+#: lab-js/i18n.js
+msgid "Research candidate"
+msgstr ""
+
+#. key: fuzzer_report_original
+#. it: Video originale
+#: lab-js/i18n.js
+msgid "Original video"
+msgstr ""
+
+#. key: fuzzer_report_sample
+#. it: Campione
+#: lab-js/i18n.js
+msgid "Sample"
+msgstr ""
+
+#. key: fuzzer_report_nearest
+#. it: Campione più vicino
+#: lab-js/i18n.js
+msgid "Nearest sample"
+msgstr ""
+
+#. key: fuzzer_report_yaw
+#. it: Rotazione della testa
+#: lab-js/i18n.js
+msgid "Head turn"
+msgstr ""
+
+#. key: fuzzer_report_pitch
+#. it: Mento in alto o in basso
+#: lab-js/i18n.js
+msgid "Chin up or down"
+msgstr ""
+
+#. key: fuzzer_report_roll
+#. it: Inclinazione della testa
+#: lab-js/i18n.js
+msgid "Head tilt"
+msgstr ""
+
+#. key: fuzzer_report_yaw_help
+#. it: Gira la testa di lato. Un angolo negativo indica che nella foto il naso punta a sinistra. Un angolo positivo indica che punta a destra.
+#: lab-js/i18n.js
+msgid "Turn your head from side to side. A negative angle means your nose points left in the picture. A positive angle means it points right."
+msgstr ""
+
+#. key: fuzzer_report_pitch_help
+#. it: Alza o abbassa il mento. Gli angoli positivi indicano il mento alzato. Quelli negativi indicano il mento abbassato.
+#: lab-js/i18n.js
+msgid "Lift or lower your chin. Positive angles mean up. Negative angles mean down."
+msgstr ""
+
+#. key: fuzzer_report_roll_help
+#. it: Inclina la testa verso una spalla. Un angolo positivo indica il senso orario nella foto.
+#: lab-js/i18n.js
+msgid "Tilt your head towards a shoulder. A positive angle means clockwise in the picture."
+msgstr ""
+
+#. key: fuzzer_report_average
+#. it: Confronta le medie per ricetta
+#: lab-js/i18n.js
+msgid "Compare averages by recipe"
+msgstr ""
+
+#. key: fuzzer_report_time
+#. it: Tempo nel video
+#: lab-js/i18n.js
+msgid "Video time"
+msgstr ""
+
+#. key: fuzzer_report_legend
+#. it: Il Fuzzer ha provato ogni trucco su alcune immagini selezionate dal tuo video.
+#: lab-js/i18n.js
+msgid "The Fuzzer tested each makeup pattern on selected pictures from your video."
+msgstr ""
+
+#. key: fuzzer_report_scan
+#. it: Ha raggruppato le posizioni simili della testa e scelto una foto per ogni gruppo utilizzabile. Queste foto sono i tuoi campioni.
+#: lab-js/i18n.js
+msgid "It grouped similar head positions and chose one picture from each group it could use. These are your samples."
+msgstr ""
 
 #. key: tool_guide
 #. it: Leggi la guida ↗

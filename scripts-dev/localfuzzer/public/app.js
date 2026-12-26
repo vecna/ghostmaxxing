@@ -573,6 +573,9 @@ async function compare() {
 function openDetail(id) {
    if (state.detailId !== id) state.shareOptions = { aggregates: false, ghostyles: false, consent: false };
    state.detailId = id; state.logFrom = 0;
+   state.detailSig = null;
+   $('detailTitle').replaceChildren();
+   $('detailBody').replaceChildren();
    $('log').textContent = '';
    $('detail').hidden = false;
    renderJobs();
@@ -855,6 +858,34 @@ function ghostyleCard(job, m) {
             h('a', { href: url(m.files.csv, true) }, 'CSV'))));
 }
 
+/** Refresh the HTML from the completed job without resuming the queue or changing the summary. */
+function reportControls(job) {
+   if (!job.hasReport) return null;
+   const text = state.info.reportActions;
+   const label = text?.open || 'Open the full report';
+   const link = h('a', { class: 'button', href: fileUrl(job, `${job.atlasDirName}/report.html`), target: '_blank', rel: 'noopener' },
+      label, job.reportVersion ? ` (v${job.reportVersion})` : '');
+   const note = h('span', { id: 'reportResult', role: 'status', class: 'muted small' });
+   if (!text || job.status !== 'done' || !job.reportUpdateVersion) return [link, note];
+   const button = h('button', { type: 'button', id: 'rebuildReport', title: text.help, onclick: async () => {
+      button.disabled = true;
+      note.className = 'muted small';
+      note.textContent = text.pending;
+      try {
+         await api('POST', `/api/jobs/${encodeURIComponent(job.id)}/report`);
+         if (state.detailId !== job.id) return;
+         await refreshDetail(true);
+         if (state.detailId === job.id && $('reportResult')) $('reportResult').textContent = text.ready;
+      } catch (error) {
+         note.className = 'error';
+         note.textContent = text.failed + ' ' + error.message;
+      } finally {
+         button.disabled = false;
+      }
+   } }, `${text.rebuild} (v${job.reportUpdateVersion})`);
+   return [link, button, note];
+}
+
 function renderDetail(job) {
    $('detailTitle').replaceChildren(h('code', {}, job.label), document.createTextNode(` · ${job.status}`));
    const s = job.summary;
@@ -863,7 +894,7 @@ function renderDetail(job) {
    if (job.status === 'running' || job.status === 'queued') body.push(h('p', {}, statusLine(job)));
    if (job.error) body.push(h('div', { class: 'errors' }, h('pre', {}, job.error)));
    body.push(h('div', { class: 'row' },
-      job.hasReport ? h('a', { class: 'button', href: fileUrl(job, `${job.atlasDirName}/report.html`), target: '_blank', rel: 'noopener' }, 'Open the full report ↗') : null,
+      reportControls(job),
       h('select', { 'aria-label': 'Download results', onchange: (event) => {
          const what = event.target.value;
          event.target.value = '';
@@ -919,7 +950,8 @@ async function refreshDetail(force) {
    try {
       const job = await api('GET', `/api/jobs/${id}`);
       if (state.detailId !== id) return;
-      const sig = JSON.stringify([job.status, job.stepIndex, job.current, job.summary && job.summary.generatedAt, job.etaSeconds > 0 ? Math.round(job.etaSeconds / 30) : 0]);
+      const sig = JSON.stringify([job.status, job.stepIndex, job.current, job.summary && job.summary.generatedAt,
+         job.hasReport, job.reportVersion, job.reportUpdateVersion, job.etaSeconds > 0 ? Math.round(job.etaSeconds / 30) : 0]);
       if (force || sig !== state.detailSig) { state.detailSig = sig; renderDetail(job); }
       const lg = await api('GET', `/api/jobs/${id}/log?${state.logFrom ? `from=${state.logFrom}` : 'tail=60000'}`);
       if (state.detailId !== id) return;

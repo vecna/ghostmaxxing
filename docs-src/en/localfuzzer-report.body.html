@@ -1,16 +1,25 @@
       <section class="content-page__header-area gm-prose" aria-labelledby="fuzzer-report-title">
         <span class="content-page__kicker"><a href="/docs/#tools">Primary tools</a></span>
         <h1 id="fuzzer-report-title">Read a Ghostyle Fuzzer report</h1>
-        <p class="content-page__lead">The report compares each head position in your video with the same position after the fuzzer adds a pattern.</p>
-        <p class="content-page__deck"><strong>The report counts a test as “Escaped” if the detector found no face or the distance was above 0.60.</strong> Read <a href="/docs/understand/#limits">why a result is not a guarantee</a>.</p>
+        <p class="content-page__lead">Follow a picture from your video through the tests of each makeup pattern.</p>
+        <p class="content-page__deck"><strong>An escape means that the model found no face or could not match the face to any of your original samples.</strong> Read <a href="/docs/understand/#limits">why a result is not a guarantee</a>.</p>
         <div class="content-page__actions">
-          <a class="docs-link docs-link--primary" href="#numbers">The numbers</a>
+          <a class="docs-link docs-link--primary" href="#header-summary">Your video</a>
           <a class="docs-link" href="/docs/guides/localfuzzer.html">Use the Ghostyle Fuzzer</a>
         </div>
       </section>
 
       <div class="docs-reader">
         <article class="docs-article gm-prose">
+          <section id="header-summary">
+            <h2>1 · Your video</h2>
+            <p>Start with the original video. A scanner checks frames throughout the recording. The Fuzzer groups similar head angles, checks the sharpest candidates and keeps one usable picture per selected group. These numbered samples form your atlas. The lines between marks do not add measurements.</p>
+            <p>Follow the three tracks. Yaw is a turn to the left or right. A negative angle points left in the picture. Pitch is the angle of your chin. Positive means up. Roll is the tilt towards a shoulder. Positive means clockwise in the picture. Select an angle name for its definition.</p>
+            <p>Select a mark to pause. Open the sample list to see the original pictures. The scanner estimates angles during the scan and the Fuzzer measures them again on the selected pictures. The values can differ slightly.</p>
+            <p>The <a href="/docs/guides/localfuzzer.html#face-set">optional research step</a> can prepare crops from up to nine of these samples. The gallery marks the candidates. You review the actual crops separately in the Ghostyle Fuzzer. The report sends nothing.</p>
+            <p>After the Fuzzer adds the pattern, the model first tries to find a face. For face-api the squares show the standard and approximate attempts. The circle shows the result of comparing the face with the closest original sample. A distance of 0.60 or less is a match. A distance above 0.60 and up to 0.65 is a near miss. A larger distance is also a non-match. Other models use their own thresholds.</p>
+          </section>
+
           <section id="conditions">
             <h2>The conditions change the numbers</h2>
             <p>Two reports with the same recipe can show different numbers. Compare two reports only if these conditions are the same.</p>
@@ -19,8 +28,8 @@
               <tbody>
                 <tr><td>Face size and sharpness</td><td>A large, sharp face gives the model more detail. With a small or blurred face, the detector fails more easily and the distance moves less.</td></tr>
                 <tr><td>Pose range</td><td>Poses far from the front are less stable. The fuzzer cannot score a pose where face-api does not recognise the clean face: the report shows it in grey.</td></tr>
-                <tr><td>Number of imprints</td><td><code>dAtlas</code> uses the nearest clean pose. An atlas with more imprints gives the painted face more clean poses to match. Thus the escape rate becomes lower.</td></tr>
-                <tr><td>Threshold</td><td>A different threshold changes the escape rate, the worst case and the margin for the same images.</td></tr>
+                <tr><td>Number of imprints</td><td><code>dAtlas</code> uses the nearest clean pose. An atlas with more imprints gives the painted face more clean poses to match. Adding references can change the result.</td></tr>
+                <tr><td>Threshold</td><td>A different threshold can change the escape rate and margin for the same images.</td></tr>
                 <tr><td>Recipe and seed</td><td>The recipe sets the shapes, the colours, the opacity and the areas. The seed selects one random Ghostyle from the recipe.</td></tr>
                 <tr><td>Pruning</td><td>The fuzzer stops a pruned trial after some of the poses. Do not compare it with a complete trial.</td></tr>
                 <tr><td>Hardware and model version</td><td>A different graphics processor, browser version or model file can move the landmarks and the descriptors.</td></tr>
@@ -53,72 +62,71 @@
             </div>
           </section>
 
-          <section id="header-summary">
-            <h2>Start with the atlas and the summary</h2>
-            <p>The top of the report shows the video, the number of clean imprints, the gaps in the poses, the threshold and the number of runs. The recipe summary shows the mean escape rate, divided into lost and descriptor.</p>
-            <p>Before you read the largest escape rate, check three things: the atlas is sharp and has sufficient poses, how much of the escape is &ldquo;lost&rdquo;, and all the recipes used the same atlas and threshold.</p>
-          </section>
-
-          <section id="two-criteria">
-            <h2>1 · Two criteria</h2>
-            <p>Each point is one trial. The two axes are the escape rate and the worst case. The escape rate is the part of the clean poses that escaped. The worst case is the smallest dAtlas of the trial. Higher and more to the right is stronger in this test. The line is the Pareto front: the trials that no other trial beats on the two numbers.</p>
-            <div class="docs-report-example"><span class="docs-report-example__label">Example</span><p>A trial with 80% escape and a worst case of 0.22 escapes on many poses, but one pose is easy to recognise. A trial with 55% and 0.51 escapes on fewer poses and has no easy pose. Neither is better on the two criteria.</p></div>
-          </section>
-
           <section id="leaderboard">
             <h2>2 · Leaderboard</h2>
-            <p>Escape is lost + descr. Lost: the detector found no face. Descr: the detector found a face and its distance from all the clean poses was above the threshold. Worst is the smallest dAtlas. Margin is the median distance above or below the threshold. Coverage is the part of the face oval that has paint on it.</p>
-            <p>A Pareto badge shows a trial on the Pareto front.</p>
-            <p>Sort by the column that answers your question: descriptor escape for a change of identity, lost rate for a failure of detection, worst case for a Ghostyle with no easy pose.</p>
+            <p>Each row is one pattern. The escape rate counts two outcomes together. The model found no face, or it found a face and did not match it to any original sample. The rate uses the samples this model tested.</p>
+            <p>All recipes groups the generated patterns in one ranking. The number in brackets counts recipes. Filter by recipe or select Existing Ghostyles for the saved catalogue. Select a model to use its measurements throughout the report. If that model did not test the selected recipe, choose another model. The tables below show which models have results.</p>
+            <p>Choose a row to see the pattern. A seed identifies one pattern within a recipe. Two recipes can use the same seed. The ranking shows up to 300 rows. Tests that stopped early start hidden. Open the recipe averages to compare complete tests.</p>
           </section>
 
           <section id="trial">
-            <h2>3 · Trial</h2>
-            <p>This is the selected trial. Its seed gives the same Ghostyle again with the same atlas and recipe. The image, the colours, the coverage and the command describe the input. The scores are for this face, video, model and threshold only.</p>
-            <p>A saved trial has links to its Ghostyle file, a CSV file with one row for each pose, and a sheet of pose images.</p>
+            <h2>3 · Selected pattern</h2>
+            <p>Read the number of matches first. Then look at the other outcomes. A model can lose the face in one position and match it in another. The result applies to this video and this model.</p>
+            <p>Generated patterns can have a preview, a palette and files. An existing Ghostyle has a name and a link to its original JSON file when the source is available. The replay shows your original recording.</p>
+          </section>
 
-            <h3 id="profile">Evasion profile</h3>
-            <p>Each mark is one clean pose at its time in the video. dAtlas is the distance to the nearest clean pose. dPair is the distance to the same frame. A value above the threshold escapes. Yellow and black stripes mean that the detector found no face, thus there is no distance. The grey band is the normal change between clean poses.</p>
-            <p>If <code>dPair</code> is above the threshold and <code>dAtlas</code> is not, the Ghostyle moved the face away from its own clean frame but near a different clean pose.</p>
+          <section id="profile">
+            <h2>Evasion profile</h2>
+            <p>Each mark is one tested sample at its time in the video. A higher point means a larger distance from the closest original sample. The dashed line is the match threshold. Stripes on the top track show gaps in the original scan. Stripes below that track mean the model found no face after the Fuzzer added the pattern.</p>
+            <p>Pause the replay or move one sample at a time. Between samples the panel identifies the nearest test. The distance to the closest original picture is <code>dAtlas</code>. When available, <code>dPair</code> compares only the same frame. Another sample can be a closer match.</p>
+          </section>
 
-            <h3 id="pose-map">Pose map</h3>
-            <p>Each cell is one head angle: left-right by up-down. Red is below the threshold, cream is at the threshold (a match), and green is above it. Yellow and black stripes mean that the detector found no face. Grey means that face-api did not recognise the clean pose, thus the fuzzer cannot score it.</p>
-            <p>Look for areas of green or striped cells that touch. A Ghostyle that works on one extreme pose only is less reliable.</p>
+          <section id="pose-map">
+            <h2>Pose map</h2>
+            <p>Each picture shows your original pose. Pink means a match. Green means no match. Yellow marks a close non-match with face-api. Black and yellow stripes mean no face found. Grey means no measurement.</p>
+            <p>The column and row labels show the middle of an angle group. Select a picture to see its measured angles and time. The number is the same in the video, profile, pose map and matrix.</p>
           </section>
 
           <section id="matrix">
             <h2>4 · Fuzz matrix</h2>
-            <p>The rows are trials and the columns are clean imprints. The colours are those of the pose map. A green or striped row is a trial that works on many poses. A red column is a pose that defeats many Ghostyles. A grey or empty cell is not an escape.</p>
-            <p>Sort the rows by escape rate or worst case, and the columns by angle or time. Then you can see if the pattern follows the Ghostyle, the pose or the time of the recording.</p>
+            <p>Read across a row to see one pattern on different poses. Read down a column to compare patterns on the same sample. A column with many pink cells shows a pose that the model often recognised. A missing measurement does not count as an escape.</p>
+            <p>Choose a cell to inspect the pattern and the sample together. Sort columns by time or head turn. The summary uses all complete tests for each sample, even if a large matrix displays only some rows.</p>
           </section>
 
           <section id="what-matters">
-            <h2>5 · What matters</h2>
-            <p>Each point is one complete trial. The view compares one property of the Ghostyle with one result. Pearson r is between −1 and +1. It shows that two values change together in this recipe. It does not show a cause. With few trials, r is not stable.</p>
-            <div class="docs-report-example"><span class="docs-report-example__label">Example</span><p><code>r = 0.48, n = 80</code> for eye coverage and lost rate: in these 80 trials, more paint on the eyes came with more lost faces.</p></div>
+            <h2>5 · Pattern properties and outcomes</h2>
+            <p>Each point is a complete test. The horizontal axis shows a property of the pattern. The vertical axis shows its result. Pearson’s r measures how closely the points follow a straight line. An association does not establish a cause.</p>
+            <p>Start with the area covered by paint. Moving right means more paint. Moving up means more samples escaped if you selected escape rate. A positive value of r means the two quantities tend to rise together. A negative value means one tends to decrease as the other increases. The calculation needs at least three tests and variation on both axes.</p>
+            <p>When the job has no measurements of painted area, as with existing Ghostyles, this section shows a bar for each pattern. Compare the shares where the model lost the face and where it found the face without a match. These can differ even when two patterns have the same escape rate.</p>
           </section>
 
           <section id="compare">
-            <h2>6 · Compare</h2>
-            <p>The lines show a maximum of four trials on the timeline of the video. Compare where each dAtlas line goes above the threshold and where the face is lost. This view compares Ghostyles in one atlas. Do not compare the escape rates of atlases that have different poses or a different number of imprints.</p>
-            <p>To compare videos, use <strong>Compare selected</strong> in the fuzzer page, with the same seeds. Check the conditions in the first table.</p>
+            <h2>6 · Compare patterns</h2>
+            <p>Follow up to four patterns at the same time in the video. A triangle means the model found no face. A gap without a mark means the model did not test that sample.</p>
+            <p>Tick the boxes in the leaderboard. Use Compare selected on the Ghostyle Fuzzer page to compare different videos.</p>
           </section>
 
           <section id="models">
             <h2>7 · Recognition models</h2>
-            <p>Each table is one model with its own threshold and its own clean images of the face. A seed is the same pattern in each table. Recognised is the number of poses where the model finds the face and the distance is at or below its threshold. The first pattern of a table is the best one for that model only. A smaller number is a stronger pattern for that model. Do not compare a distance of one model with a distance of another one.</p>
-            <p>This part appears for existing Ghostyles and for models other than face-api. Select <strong>existing-ghostyles</strong> to see each model’s results for the same list. Each JSON link opens the original file on the server. Parts 1 to 6 are of face-api. A recipe that face-api did not measure has only part 7. To add a model, select its squares in the <a href="/docs/guides/localfuzzer.html#table">table of recipes and models</a>. <a href="/docs/develop/recognition-models.html">Ghostyles and other recognition models</a> has the results on five persons.</p>
+            <p>Each model uses its own original samples and threshold. Compare the number of matches and the number of tested samples. Distances from different models use different scales.</p>
+            <p>These tables appear when the job has separate model measurements. The original catalogue is the same for each model in a job. Read about <a href="/docs/develop/recognition-models.html">the recognition models</a>.</p>
+          </section>
+
+          <section id="two-criteria">
+            <h2>Final comparison</h2>
+            <p>Each point represents one pattern. Further right means a higher escape rate. Higher means a larger distance even for the closest match. The top strip contains patterns for which the model never found a face. The highlighted patterns form the Pareto front. No other pattern improves one score without reducing the other.</p>
+            <p>Select a point to inspect the pattern and its closest match. A pattern with no detected face has no distance.</p>
           </section>
 
           <section id="print">
             <h2>Print the report</h2>
-            <p>The printed report or PDF shows all the recipes, one after the other. The reading notes are below the first recipe only. In the print dialog, enable background graphics to keep the colours.</p>
+            <p>The printed report or PDF shows all recipes and the existing catalogue once. It uses the selected model when available and names the model for each section. The reading notes are below the first recipe only. In the print dialog, enable background graphics to keep the colours.</p>
           </section>
 
           <section id="limits">
             <h2>Limits of the report</h2>
             <ul>
-              <li>It cannot score a pose where face-api does not recognise the clean face.</li>
+              <li>A model can score only samples where it found the original face.</li>
               <li>A result is of one model. A Ghostyle that escapes face-api can be recognised by <a href="/docs/develop/recognition-models.html">other models</a>.</li>
               <li>Lost rate and descriptor escape are two different failures. Do not add them into one claim.</li>
               <li>The general limits are in <a href="/docs/understand/#limits">why a result is not a guarantee</a>.</li>
@@ -134,15 +142,16 @@
         <aside class="docs-toc">
           <h2>On this page</h2>
           <nav>
+            <a href="#header-summary">Your video</a>
             <a href="#conditions">Conditions</a>
             <a href="#numbers">The numbers</a>
-            <a href="#two-criteria">Two criteria</a>
             <a href="#leaderboard">Leaderboard</a>
             <a href="#trial">Trial and pose views</a>
             <a href="#matrix">Fuzz matrix</a>
-            <a href="#what-matters">What matters</a>
+            <a href="#what-matters">Pattern properties and outcomes</a>
             <a href="#compare">Compare</a>
             <a href="#models">Recognition models</a>
+            <a href="#two-criteria">Final comparison</a>
             <a href="#print">Print</a>
             <a href="#limits">Limits</a>
           </nav>

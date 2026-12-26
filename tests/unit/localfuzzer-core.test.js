@@ -9,6 +9,24 @@ const recipesDir = resolve(process.cwd(), 'scripts-dev/ghostyle-fuzz/recipes');
 const recipes = Object.fromEntries(readdirSync(recipesDir).filter((f) => f.endsWith('.json')).map((f) => [f, JSON.parse(readFileSync(resolve(recipesDir, f), 'utf8'))]));
 const ctx = { recipes, parseColour: parseCssColour, normaliseRecipe };
 
+describe('localfuzzer core: report versions', () => {
+   it('reads legacy reports with and without a catalog and compares release numbers numerically', () => {
+      for (const prefix of ['', '"catalog":true,', '"catalog":false,']) {
+         const head = `<script type="application/json" id="data">{${prefix}"tool":"ghostyle-fuzz 1.9.9",`;
+         expect(lf.reportVersions(head, '1.10.0')).toEqual({ reportVersion: '1.9.9', reportUpdateVersion: '1.10.0' });
+      }
+   });
+
+   it('offers an update only for a known older report', () => {
+      const head = '<meta name="ghostyle-fuzz-version" content="1.5.2">';
+      expect(lf.reportVersions(head, '1.5.3').reportUpdateVersion).toBe('1.5.3');
+      for (const installed of ['1.5.2', '1.5.1', 'unknown']) {
+         expect(lf.reportVersions(head, installed)).toEqual({ reportVersion: '1.5.2', reportUpdateVersion: null });
+      }
+      expect(lf.reportVersions('', '1.5.3')).toEqual({ reportVersion: null, reportUpdateVersion: null });
+   });
+});
+
 describe('localfuzzer core: presets and plans', () => {
    it('every preset is a valid plan whose recipes are bundled', () => {
       for (const name of Object.keys(lf.PRESETS)) {

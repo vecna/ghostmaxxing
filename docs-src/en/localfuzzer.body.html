@@ -17,7 +17,7 @@
               <li><a href="#before">Install Docker</a> and <a href="#start">start the fuzzer</a>.</li>
               <li><a href="#video">Record a video</a> without makeup. Include the head positions you want to test.</li>
               <li><a href="#run">Run a job</a>. Check which patterns prevent detection and which change the distance.</li>
-              <li><a href="#outputs">Download the results</a> and <a href="/docs/guides/localfuzzer-report.html">read the report</a>.</li>
+              <li><a href="#outputs">Open, rebuild or download the results</a> and <a href="/docs/guides/localfuzzer-report.html">read the report</a>.</li>
             </ol>
           </section>
           <section id="before">
@@ -97,9 +97,13 @@
           </section>
 
           <section id="outputs">
-            <h2>What you get</h2>
+            <h2>Open or rebuild a report</h2>
+            <p>Open a completed job. <strong>Open the full report</strong> shows the version of the Ghostyle Fuzzer that wrote the HTML. If the installed version is newer, <strong>Rebuild report</strong> appears next to it with the new version number.</p>
+            <p>Select Rebuild report to update the file. When the update finishes, the link shows the new version and the button disappears. Open the report again or reload its tab.</p>
+            <p>This reads the saved measurements and replaces only the HTML report. It keeps the original scores in the logs and the job summary. It does not scan the video, download Ghostyles or run the models. Use Run again on this video only for a new experiment.</p>
+            <p>Keep the job folder with the atlas, summary and measurement logs. The report uses local links to replay the original video and show the numbered pictures. If the browser cannot play the video, use the sample controls. The results archive omits the original video and the full set of original frames.</p>
             <ul>
-              <li><strong>Report (HTML):</strong> compares the recipes and the trials, with one table for each model. <strong>It contains an image of the face.</strong></li>
+              <li><strong>Report (HTML):</strong> shows the same video, ranking, profiles and pose views for generated patterns and existing Ghostyles. Select a model to change the measurements. <strong>It contains an image of the face.</strong></li>
               <li><strong>Ghostyles archive:</strong> the Ghostyle <code>.json</code> files of the ten best patterns for each model, with images of each Ghostyle on each pose. <strong>It contains face images.</strong></li>
               <li><strong>Logs archive:</strong> the data to repeat or examine the job. <strong>It contains face descriptors and frames.</strong></li>
             </ul>
@@ -156,7 +160,7 @@
             <a href="#video">Record the video</a>
             <a href="#run">Run a job</a>
             <a href="#table">Recipes and models</a>
-            <a href="#outputs">What you get</a>
+            <a href="#outputs">Open or rebuild a report</a>
             <a href="#problems">Problems</a>
             <a href="#feedback">Publish a summary</a>
             <a href="#face-set">Give pictures of your face</a>

@@ -195,3 +195,112 @@ test('a mixed report prints the shared catalog once', async ({ page }) => {
   await expect(page.locator('#printReport .print-recipe')).toHaveCount(3);
   await expect(page.locator('#printReport tbody tr').filter({ hasText: 'tiger' })).toHaveCount(1);
 });
+
+test('all recipes distinguish the same seed and share a time axis with the original samples', async ({ page }) => {
+  const data = reportFixture();
+  data.trials[2].seed = data.trials[0].seed;
+  data.atlas.imprints.forEach((i) => { i.photo = data.anchorImage; });
+  data.candidates = [0];
+  data.atlas.presence.samples = data.atlas.imprints.map((i) => ({ ...i, present: true }));
+  await page.setContent(buildReportHtml(data));
+  await expect(page.locator('#recipe')).toHaveValue('*');
+  await expect(page.locator('#board tbody tr')).toHaveCount(4);
+  await page.locator('#showPhotos').click();
+  await expect(page.locator('#gallery img')).toHaveCount(2);
+  await page.locator('#gallery button').last().click();
+  await expect(page.locator('#gallery button').last()).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('#posemap button').first().click();
+  await expect(page.locator('#gallery button').first()).toHaveAttribute('aria-pressed', 'true');
+  const axis = (id) => page.locator(id + ' [data-sample]').evaluateAll((nodes) => nodes.map((n) => n.getAttribute('x')));
+  expect(await axis('#profile')).toEqual(await axis('#motion'));
+  const rows = page.locator('#board tbody tr').filter({ hasText: 'recipe-two' });
+  await rows.filter({ has: page.locator('td', { hasText: /^10$/ }) }).click();
+  await expect(page.locator('#trialTitle')).toContainText('recipe-two');
+  await page.locator('#recipe').selectOption('recipe-one');
+  await expect(page.locator('#board tbody tr')).toHaveCount(2);
+  await expect(page.locator('#trialTitle')).toContainText('recipe-one');
+});
+
+test('catalogue reports use the same views and respect the selected model and missing poses', async ({ page }) => {
+  const data = reportFixture();
+  data.catalog = true;
+  data.trials = [];
+  data.runs = [];
+  data.models = [
+    otherModel('face-api', 0.6, { tiger: [['ok', 0.61], ['lost', null]] }),
+    otherModel('model-b', 1.128, { tiger: [['ok', 0.61]] }),
+  ];
+  await page.setContent(buildReportHtml(data));
+  await expect(page.locator('#board tbody tr')).toHaveCount(1);
+  await expect(page.locator('#posemap [data-status="near"]')).toHaveCount(1);
+  await expect(page.locator('#posemap [data-status="absent"]')).toHaveCount(1);
+  await expect(page.locator('#outcomes button')).toHaveCount(1);
+  await expect(page.locator('#properties')).toBeHidden();
+  await expect(page.locator('#profile svg')).toBeVisible();
+  await expect(page.locator('#matrix canvas')).toBeVisible();
+  await expect(page.locator('#scatter svg')).toBeVisible();
+  await page.locator('#engine').selectOption('model-b');
+  await expect(page.locator('#posemap [data-status="matched"]')).toHaveCount(1);
+  await expect(page.locator('#posemap [data-status="missing"]')).toHaveCount(1);
+  await expect(page.locator('#posemap [data-status="absent"]')).toHaveCount(0);
+  await page.locator('#board input').check();
+  await expect(page.locator('#compare svg')).toBeVisible();
+  await page.evaluate(() => window.dispatchEvent(new Event('beforeprint')));
+  await expect(page.locator('#engine')).toHaveValue('model-b');
+  await expect(page.locator('#board input')).toBeChecked();
+});
+
+test('generated patterns measured only by another model open directly in the common views', async ({ page }) => {
+  const data = reportFixture();
+  data.models = [otherModel('model-b', 1.128, { 10: [['ok', 1.2], ['ok', 1]] })];
+  data.trials = [];
+  data.runs = [];
+  await page.setContent(buildReportHtml(data));
+  await expect(page.locator('#engine')).toHaveValue('model-b');
+  await expect(page.locator('#board tbody tr')).toHaveCount(1);
+  await expect(page.locator('#profile circle')).toHaveCount(2);
+  await expect(page.locator('#matrix canvas')).toBeVisible();
+});
+
+test('the completed job can retry a report rebuild without creating or resuming a job', async ({ page }) => {
+  const job = {
+    id: 'existing', label: 'Saved', status: 'done', preset: 'quick', video: { original: 'video.mp4' },
+    steps: [], commands: [], hasReport: true, atlasDirName: 'atlas',
+    reportVersion: '1.5.0', reportUpdateVersion: '1.5.2',
+  };
+  const writes = [];
+  await page.route('**/api/**', (route) => {
+    const request = route.request();
+    const path = new URL(request.url()).pathname;
+    if (request.method() !== 'GET' && path.startsWith('/api/jobs')) {
+      writes.push([request.method(), path, request.headers()['x-localfuzzer']]);
+    }
+    if (path === '/api/info') return route.fulfill({ json: {
+      tool: 'test', warnings: [], presets: { quick: { label: 'Quick', plan: { atlas: {}, cells: [] } } },
+      reportActions: { open: 'open', rebuild: 'build', pending: 'pending', failed: 'failed', ready: 'ready' },
+    } });
+    if (path === '/api/jobs') return route.fulfill({ json: { jobs: [job] } });
+    if (path === '/api/jobs/existing') return route.fulfill({ json: job });
+    if (path === '/api/jobs/existing/report') {
+      if (writes.length === 1) return route.fulfill({ status: 422, json: { error: 'incomplete' } });
+      job.reportVersion = job.reportUpdateVersion;
+      job.reportUpdateVersion = null;
+      return route.fulfill({ json: { ok: true } });
+    }
+    return route.fulfill({ json: {} });
+  });
+  await page.goto('/scripts-dev/localfuzzer/public/');
+  await page.locator('#jobs .actions button').first().click();
+  const button = page.locator('#rebuildReport');
+  const link = page.locator('#detailBody a[href$="/report.html"]');
+  await expect(link).toContainText('(v1.5.0)');
+  await expect(button).toContainText('(v1.5.2)');
+  await button.click();
+  await expect(page.locator('#rebuildReport + .error')).toBeVisible();
+  await expect(link).toContainText('(v1.5.0)');
+  await button.click();
+  await expect(link).toHaveAttribute('href', '/jobs/existing/files/atlas/report.html');
+  await expect(link).toContainText('(v1.5.2)');
+  await expect(button).toHaveCount(0);
+  expect(writes).toEqual(Array(2).fill(['POST', '/api/jobs/existing/report', '1']));
+});
