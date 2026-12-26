@@ -15,7 +15,7 @@
   "opts": {
     "theme_opts": {
       "default_theme": "light",
-      "footer": "<div style='text-align: center; padding: 1rem 0;'>Ghostmaxxing v1.5.1</div>"
+      "footer": "<div style='text-align: center; padding: 1rem 0;'>Ghostmaxxing v1.5.2</div>"
     },
     "template": "node_modules/clean-jsdoc-theme",
     "tutorials": "./tutorials",

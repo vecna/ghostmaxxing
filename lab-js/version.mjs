@@ -6,4 +6,4 @@
  * `npm version` writes it (scripts-dev/sync-version.cjs). A Node script reads
  * package.json.
  */
-export const APP_VERSION = '1.5.1';
+export const APP_VERSION = '1.5.2';
