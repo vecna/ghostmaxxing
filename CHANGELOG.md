@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.5.3 (27 December 2026)
 
 - Ghostyle Fuzzer: three recipes with usual makeup, `natural-makeup`,
   `natural-makeup-heatmap` and `natural-makeup-random`. They follow Guetta and
