@@ -71,6 +71,9 @@ describe('localfuzzer core: presets and plans', () => {
       expect(bad({ recipe: 'three-bands-black.json', color: 'white', paired: false })[0]).toMatch(/recipe sets color/);
       expect(bad({ recipe: 'three-bands-black.json', paired: true })[0]).toMatch(/forces a colour/);
       expect(bad({ recipe: 'three-bands-black.json', color: '#000', paired: false })).toEqual([]);
+      // a makeup recipe has its own colours and places
+      expect(bad({ recipe: 'natural-makeup.json', color: 'white', paired: false })[0]).toMatch(/makeup/);
+      expect(bad({ recipe: 'natural-makeup.json', paired: true })).toEqual([]);
       expect(bad({ recipe: { name: 'x', widht: 2 } })[0]).toMatch(/custom recipe: recipe: unknown key/);
       expect(lf.normalisePlan({ cells: [] }, ctx).errors[0]).toMatch(/at least one/);
    });

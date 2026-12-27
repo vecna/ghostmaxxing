@@ -17,6 +17,7 @@
 import { FACE_LANDMARK_COUNT, LEFT_EYE, RIGHT_EYE, faceOpenings, paintableTriangles } from '../../lab-js/face-paint-mesh.mjs';
 import { APP_VERSION } from '../../lab-js/version.mjs';
 import { GHOSTYLE_FORMAT, GHOSTYLE_MESH, nearestPoint, stringifyGhostyle } from '../../lab-js/ghostyle-format.mjs';
+import { MAKEUP_ELEMENT_IDS, MAKEUP_LEVELS, MAKEUP_SEARCHES } from './makeup-core.mjs';
 
 export { faceOpenings, stringifyGhostyle };
 export const BAND_GEOMETRY_VERSION = 2;
@@ -327,6 +328,14 @@ export function fixedPalette(colourText, skinLab) {
          deltaL: round(Math.abs(lab[0] - skinLab[0]), 2), deltaE: round(deltaE2000(lab, skinLab), 2),
       }],
       contrastThreshold: null, candidates: 1, usedMinPairDeltaE: null, forced: String(colourText),
+   };
+}
+
+/** The colours of a makeup plan, in the same shape as drawPalette's result. */
+export function makeupPalette(colours, skinLab) {
+   return {
+      colours: colours.map((hex) => fixedPalette(hex, skinLab).colours[0]),
+      contrastThreshold: null, candidates: colours.length, usedMinPairDeltaE: null,
    };
 }
 
@@ -848,8 +857,12 @@ export const PALETTE_STREAM_XOR = 0x9E3779B9;
  * recipe.color (no palette draw) or recipe.pairedSeeds (palette from its own
  * stream, seed ^ PALETTE_STREAM_XOR) the strokes depend on the seed alone,
  * so a seed names the same design on every face.
+ *
+ * A makeup recipe is not here: its search measures each step with a model, so
+ * the seed is not sufficient (designMakeup in harness.js).
  */
 export function drawTrial(seed, recipe, anchor, skinLab) {
+   if (recipe.shape === 'makeup') throw new Error('a makeup recipe needs a search with a model: a seed alone does not give its pattern');
    const rng = mulberry32(seed);
    let palette;
    if (recipe.color) palette = fixedPalette(recipe.color, skinLab);
@@ -1018,7 +1031,8 @@ export function stratifiedSubset(imprints, size) {
 // Recipe
 // ---------------------------------------------------------------------------
 
-const RECIPE_KEYS = ['minDiameterCm', 'maxDiameterCm', 'name', 'shape', 'count', 'lengthCm', 'widthCm', 'opacity', 'palette', 'color', 'overlap', 'zones', 'pairedSeeds'];
+const RECIPE_KEYS = ['minDiameterCm', 'maxDiameterCm', 'name', 'shape', 'count', 'lengthCm', 'widthCm', 'opacity', 'palette', 'color', 'overlap', 'zones', 'pairedSeeds', 'search', 'steps'];
+const MAKEUP_KEYS = ['name', 'shape', 'search', 'steps'];
 const PALETTE_KEYS = ['pool', 'size', 'contrast', 'quantile', 'minPairDeltaE'];
 
 /**
@@ -1036,6 +1050,10 @@ const PALETTE_KEYS = ['pool', 'size', 'contrast', 'quantile', 'minPairDeltaE'];
  *                seed are the same on every face (see drawTrial).
  * color and pairedSeeds exclude each other: with a forced colour there is no
  * palette to pair.
+ *
+ * With shape "makeup" the recipe has only two more keys, `search` and `steps`
+ * (see makeup-core.mjs). The places, the colours and the opacity are those of
+ * the makeup elements.
  */
 export function normaliseRecipe(raw) {
    if (!raw || typeof raw !== 'object') throw new Error('recipe: not a JSON object');
@@ -1051,7 +1069,17 @@ export function normaliseRecipe(raw) {
       return value;
    };
    const shape = raw.shape ?? 'line';
-   if (!['line', 'circles'].includes(shape)) throw new Error('recipe: shape must be line or circles');
+   if (!['line', 'circles', 'makeup'].includes(shape)) throw new Error('recipe: shape must be line, circles or makeup');
+   const name = String(raw.name ?? 'recipe').replace(/[^a-zA-Z0-9._-]+/g, '-').slice(0, 40) || 'recipe';
+   if (shape === 'makeup') {
+      const other = Object.keys(raw).filter((k) => !MAKEUP_KEYS.includes(k) && raw[k] !== undefined && raw[k] !== null);
+      if (other.length) throw new Error(`recipe: ${other.join(', ')} not possible with makeup, which has its own places and colours`);
+      const search = raw.search ?? 'greedy';
+      if (!MAKEUP_SEARCHES.includes(search)) throw new Error(`recipe.search must be one of ${MAKEUP_SEARCHES.join(', ')}`);
+      const most = MAKEUP_ELEMENT_IDS.length * MAKEUP_LEVELS;
+      return { name, shape, search, steps: Math.round(num(raw.steps ?? 12, 'steps', 1, most)) };
+   }
+   for (const key of ['search', 'steps']) if (key in raw) throw new Error(`recipe: ${key} is for makeup only`);
    const incompatible = shape === 'circles' ? ['lengthCm', 'widthCm'] : ['minDiameterCm', 'maxDiameterCm'];
    for (const key of incompatible) {
       if (key in raw) throw new Error(`recipe: ${key} is incompatible with ${shape}`);
@@ -1075,7 +1103,6 @@ export function normaliseRecipe(raw) {
    if (pool !== 'xterm256') throw new Error('recipe.palette.pool: only "xterm256" exists for now');
    const contrast = palette.contrast ?? 'luminance';
    if (!['luminance', 'perceptual'].includes(contrast)) throw new Error('recipe.palette.contrast must be "luminance" or "perceptual"');
-   const name = String(raw.name ?? 'recipe').replace(/[^a-zA-Z0-9._-]+/g, '-').slice(0, 40) || 'recipe';
    const out = {
       name,
       shape,
@@ -1114,7 +1141,7 @@ export function normaliseRecipe(raw) {
 
 /** Short stable hash of a normalised recipe (FNV-1a over its canonical JSON). */
 export function recipeHash(recipe) {
-   const canonical = JSON.stringify(recipe, Object.keys(recipe).sort().concat(Object.keys(recipe.palette).sort()));
+   const canonical = JSON.stringify(recipe, Object.keys(recipe).sort().concat(Object.keys(recipe.palette ?? {}).sort()));
    let h = 0x811c9dc5;
    for (let i = 0; i < canonical.length; i += 1) {
       h ^= canonical.charCodeAt(i);
@@ -1186,6 +1213,7 @@ export function ghostyleId(recipe, seed) {
  * @param {string} args.recipeId Recipe id with its hash.
  * @param {number} args.seed Trial seed.
  * @param {object[]} args.strokes Strokes from drawStrokes, with `uvPolygons`.
+ * @param {?object[]} [args.shapes] The shapes of a makeup plan, in the place of the strokes.
  * @param {object} args.palette Palette from the trial.
  * @param {string} args.date Date as YYYY-MM-DD.
  * @param {number[][]} args.uv UV coordinates of the mesh vertices.
@@ -1193,7 +1221,7 @@ export function ghostyleId(recipe, seed) {
  * @param {?object} [args.measured] Scores of the trial, for the file on disk.
  * @returns {object} A Ghostyle.
  */
-export function buildGhostyle({ recipe, recipeId, seed, strokes, palette, date, uv, atlasSource = null, measured = null }) {
+export function buildGhostyle({ recipe, recipeId, seed, strokes, shapes = null, palette, date, uv, atlasSource = null, measured = null }) {
    const opacity = Number(recipe.opacity);
    return {
       format: GHOSTYLE_FORMAT,
@@ -1213,7 +1241,7 @@ export function buildGhostyle({ recipe, recipeId, seed, strokes, palette, date, 
          reproduce: `node scripts-dev/ghostyle-fuzz.cjs trial --atlas <pose-atlas.json> --recipe <recipe.json> --seed ${seed} --trials 1`,
       },
       ...(measured && { measured }),
-      shapes: strokes.filter((stroke) => stroke.uvPolygons.length).map((stroke) => ({
+      shapes: shapes ?? strokes.filter((stroke) => stroke.uvPolygons.length).map((stroke) => ({
          paths: stroke.uvPolygons.map((polygon) => polygon.map(([u, v]) => nearestPoint(u, v, uv))),
          fill: stroke.colour,
          ...(opacity < 1 && { globalAlpha: opacity }),

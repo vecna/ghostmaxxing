@@ -11,6 +11,7 @@
  *   skinSwatch  median skin colour on the anchor frame
  *   loadAtlas   keep the atlas frames and meshes in memory for a run
  *   control     re-describe the clean frames: drift against the atlas
+ *   designMakeup  search the makeup of one trial of a makeup recipe, or take a saved one
  *   runTrial    draw, paint and measure one trial
  *   materialise anchor picture + Ghostyle file of one trial
  *   loadModel   load one recognition model and describe the clean frames with it
@@ -35,8 +36,10 @@ import { parseGhostyle } from '../../lab-js/ghostyle-format.mjs';
 import { DEFAULT_ENGINE, getEngine } from '../recognition-models/engines.mjs';
 import { boxOfMesh, createOnnxEngine } from '../recognition-models/onnx.mjs';
 import * as core from './fuzz-core.mjs';
+import * as makeup from './makeup-core.mjs';
 
 const UV_PATH = '/data/face_canonical_uv.json';
+const OTHER_FACES = '/scripts-dev/ghostyle-fuzz/other-faces.json';
 const WEAK_OPTIONS = new faceapi.TinyFaceDetectorOptions({ inputSize: 416, scoreThreshold: 0.1 });
 
 const S = {
@@ -55,6 +58,9 @@ const S = {
    // The recognition model of loadModel: { describe, imprints }. The templates
    // of the clean frames stay here, in memory.
    model: null,
+   // The designs of makeup recipes, by recipe id and seed, and what the search needs of the anchor.
+   designs: new Map(),
+   search: null,
 };
 
 const statusEl = () => document.getElementById('status');
@@ -314,6 +320,8 @@ async function loadAtlas({ atlasUrl, recipe, recipeId }) {
    S.atlas = atlas;
    S.recipe = recipe;
    S.recipeId = recipeId;
+   S.designs.clear();
+   S.search = null;
    S.frames = [];
    for (const imp of atlas.imprints) {
       const canvas = await loadCanvas(base + imp.framePath);
@@ -360,18 +368,205 @@ function composite(frameIndex) {
    return out;
 }
 
+/** The pattern of one trial: drawn from its seed, or the makeup that designMakeup searched. */
+function drawPattern(seed) {
+   if (S.recipe.shape !== 'makeup') return core.drawTrial(seed, S.recipe, S.anchor, S.atlas.skinSwatch.lab);
+   const design = S.designs.get(`${S.recipeId}#${seed}`);
+   if (!design) throw new Error(`the makeup of ${S.recipeId} seed ${seed} is not designed`);
+   return {
+      seed,
+      strokes: [],
+      shapes: makeup.planShapes(design.plan, design.kit, mirror()),
+      palette: core.makeupPalette(makeup.planColours(design.plan, design.kit), S.atlas.skinSwatch.lab),
+      coverage: design.coverage,
+   };
+}
+
 function trialGhostyle(draw, measured = null) {
    return core.buildGhostyle({
       recipe: S.recipe,
       recipeId: S.recipeId,
       seed: draw.seed,
       strokes: draw.strokes,
+      shapes: draw.shapes,
       palette: draw.palette,
       date: new Date().toISOString().slice(0, 10),
       uv: S.uvData.uv,
       atlasSource: S.atlas.source && S.atlas.source.file,
       measured,
    });
+}
+
+// ---------------------------------------------------------------------------
+// Makeup recipes: the search
+// ---------------------------------------------------------------------------
+
+/** Paint with less opacity than this is not visible: it does not count in the coverage. */
+const VISIBLE_ALPHA = 0.1;
+const CROP = 150;
+let mirrorOf = null;
+const mirror = () => (mirrorOf ??= makeup.mirrorTable(S.uvData.uv));
+
+/** The anchor with the shapes on it, and the paint alone. */
+function paintAnchor(shapes) {
+   const { canvas, meshObjects } = S.frames[S.anchor.index];
+   const [out, overlay] = [0, 1].map(() => Object.assign(document.createElement('canvas'), { width: canvas.width, height: canvas.height }));
+   S.renderer.render({ shapes }, overlay.getContext('2d', { willReadFrequently: true }), meshObjects);
+   const ctx = out.getContext('2d', { willReadFrequently: true });
+   ctx.drawImage(canvas, 0, 0);
+   ctx.drawImage(overlay, 0, 0);
+   return { out, overlay };
+}
+
+/** The input of the recognition network: the face of an image of the anchor, cut as face-api does. */
+async function faceInput(canvas) {
+   const [face] = await faceapi.extractFaces(canvas, [S.search.box]);
+   return (await faceapi.toNetInput(face)).toBatchTensor(CROP, true);
+}
+
+/** FaceRecognitionNet from its input tensor, thus TensorFlow.js can calculate the gradient of each pixel. */
+const recognise = (input) => faceapi.nets.faceRecognitionNet.forwardInput({ toBatchTensor: () => input });
+
+/** The distance to the nearest clean pose, without the detector: the face does not move in the search. */
+async function searchDistance(shapes) {
+   const input = await faceInput(paintAnchor(shapes).out);
+   const output = recognise(input);
+   const descriptor = Array.from(await output.data());
+   input.dispose();
+   output.dispose();
+   return Math.min(...S.atlas.imprints.map((imp) => core.euclidean(descriptor, imp.descriptor)));
+}
+
+/** What the search needs of the anchor: the place of the face and, for a heatmap, the area of each element in the input. */
+async function prepareSearch() {
+   if (S.search) return;
+   const { result } = await describe(S.frames[S.anchor.index].canvas, true);
+   if (!result) throw new Error('face-api does not find the clean anchor');
+   S.search = { box: result.landmarks.align(null, { useDlibAlignment: true }), masks: null };
+}
+
+async function elementMasks(kit) {
+   if (S.search.masks) return S.search.masks;
+   const masks = {};
+   for (const id of makeup.MAKEUP_ELEMENT_IDS) {
+      const { overlay } = paintAnchor(makeup.elementShapes(id, makeup.elementColour(id, kit), makeup.MAKEUP_LEVELS, mirror()));
+      const ctx = overlay.getContext('2d');
+      const image = ctx.getImageData(0, 0, overlay.width, overlay.height);
+      for (let i = 0; i < image.data.length; i += 4) { image.data.fill(image.data[i + 3], i, i + 3); image.data[i + 3] = 255; }
+      ctx.putImageData(image, 0, 0);
+      const input = await faceInput(overlay);
+      masks[id] = await input.data();
+      input.dispose();
+   }
+   S.search.masks = masks;
+   return masks;
+}
+
+/** Margin of the loss of the article. */
+const LOSS_MARGIN = 0.8;
+
+/**
+ * The element where the model looks: the mean strength of the gradient on its
+ * pixels. The loss is that of the article, max(0, |a - n|² - |a - p|² + 0.8):
+ * `a` is the painted face, `p` a clean pose of the person, and `n` another
+ * person. Without `n` the heatmap is a different one.
+ *
+ * @param {object[]} shapes The makeup up to now.
+ * @param {string[]} open Elements that can get more makeup.
+ * @param {object} kit
+ * @param {number[]} other Descriptor of the other person.
+ */
+async function strongestElement(shapes, open, kit, other) {
+   const masks = await elementMasks(kit);
+   const input = await faceInput(paintAnchor(shapes).out);
+   const clean = faceapi.tf.tensor2d(S.atlas.imprints.map((imp) => imp.descriptor));
+   const person = faceapi.tf.tensor2d([other]);
+   const gradient = faceapi.tf.grad((x) => {
+      const painted = recognise(x);
+      return painted.sub(person).square().sum(1).mean().sub(painted.sub(clean).square().sum(1).mean()).add(LOSS_MARGIN).relu();
+   })(input);
+   const values = await gradient.data();
+   [input, clean, person, gradient].forEach((tensor) => tensor.dispose());
+   const strength = (mask) => {
+      let sum = 0;
+      let area = 0;
+      for (let i = 0; i < mask.length; i += 1) { sum += Math.abs(values[i]) * mask[i]; area += mask[i]; }
+      return area ? sum / area : 0;
+   };
+   return open.map((id) => [id, strength(masks[id])]).sort((a, b) => b[1] - a[1])[0][0];
+}
+
+/** Coverage and intensity of the paint on the face of the anchor. */
+function paintMeasures(shapes) {
+   const { out, overlay } = paintAnchor(shapes);
+   const oval = core.regionHulls(S.anchor.meshPx).faceOval;
+   const [xs, ys] = [oval.map((p) => p.x), oval.map((p) => p.y)];
+   const x = Math.max(0, Math.floor(Math.min(...xs)));
+   const y = Math.max(0, Math.floor(Math.min(...ys)));
+   const box = [x, y, Math.min(out.width, Math.ceil(Math.max(...xs))) - x, Math.min(out.height, Math.ceil(Math.max(...ys))) - y];
+   const [painted, clean, paint] = [out, S.frames[S.anchor.index].canvas, overlay].map((c) => c.getContext('2d').getImageData(...box).data);
+   let inside = 0;
+   let covered = 0;
+   for (let row = 0; row < box[3]; row += 2) {
+      for (let column = 0; column < box[2]; column += 2) {
+         if (!core.pointInPolygon({ x: x + column, y: y + row }, oval)) continue;
+         inside += 1;
+         if (paint[(row * box[2] + column) * 4 + 3] >= VISIBLE_ALPHA * 255) covered += 1;
+      }
+   }
+   return { coverage: inside ? core.round(covered / inside, 3) : 0, intensity: core.round(makeup.makeupIntensity(painted, clean), 3) };
+}
+
+/**
+ * The makeup of one trial. The search looks at the anchor only and always asks
+ * face-api: the other models of the job measure the same makeup, and that is
+ * the test of the transfer from one model to another. It stops at the first
+ * makeup that face-api does not match, or at the limit of the recipe.
+ *
+ * @param {{seed: number, saved?: ?object}} args `saved`: a design from an earlier call, to use again.
+ * @returns {Promise<object>} The design. The CLI keeps it beside the atlas.
+ */
+async function designMakeup({ seed, saved = null }) {
+   const key = `${S.recipeId}#${seed}`;
+   if (saved) { S.designs.set(key, saved); return saved; }
+   const started = performance.now();
+   await prepareSearch();
+   const rng = core.mulberry32(seed);
+   const kit = makeup.drawKit(rng);
+   const shapesOf = (plan) => makeup.planShapes(plan, kit, mirror());
+   const others = S.recipe.search === 'heatmap' ? (await (await fetch(OTHER_FACES)).json()).descriptors : null;
+   const other = others && others[Math.floor(rng() * others.length)];
+   const plan = [];
+   const distances = [];
+   let end = 'limit of steps';
+   while (plan.length < S.recipe.steps) {
+      const open = makeup.openElements(plan);
+      if (!open.length) { end = 'no element left'; break; }
+      let next = open[0];
+      let distance = null;
+      if (S.recipe.search === 'random') next = open[Math.floor(rng() * open.length)];
+      else if (S.recipe.search === 'heatmap') next = await strongestElement(shapesOf(plan), open, kit, other);
+      else {
+         for (const id of open) {
+            const d = await searchDistance(shapesOf([...plan, id]));
+            if (distance === null || d > distance) { distance = d; next = id; }
+         }
+      }
+      plan.push(next);
+      distance ??= await searchDistance(shapesOf(plan));
+      distances.push(core.round(distance, 4));
+      status(`makeup of seed ${seed}: step ${plan.length}, ${next}, distance ${distance.toFixed(3)}`);
+      // The random control does not stop: it never has fewer steps than the search with the same seed.
+      // Its intensity can be lower: compare the intensity of the two designs.
+      if (S.recipe.search !== 'random' && distance > core.MATCH_THRESHOLD) {
+         // The detector and the landmarks can also change with the paint: ask the complete pipeline.
+         const { result } = await describe(paintAnchor(shapesOf(plan)).out, true);
+         if (core.escapes(core.profileRow(S.atlas.imprints[S.anchor.index], result ? Array.from(result.descriptor) : null, S.atlas.imprints, result ? 'ok' : 'lost', null))) { end = 'no match'; break; }
+      }
+   }
+   const design = { seed, recipeId: S.recipeId, search: S.recipe.search, kit, plan, distances, end, ...paintMeasures(shapesOf(plan)), ms: Math.round(performance.now() - started) };
+   S.designs.set(key, design);
+   return design;
 }
 
 /**
@@ -381,7 +576,7 @@ function trialGhostyle(draw, measured = null) {
  */
 async function runTrial({ seed, subset = [], prune = null }) {
    const started = performance.now();
-   const draw = core.drawTrial(seed, S.recipe, S.anchor, S.atlas.skinSwatch.lab);
+   const draw = drawPattern(seed);
    S.ghostyle = trialGhostyle(draw);
    const imprints = S.atlas.imprints;
    const order = subset.concat(imprints.map((_, i) => i).filter((i) => !subset.includes(i)));
@@ -406,7 +601,7 @@ async function runTrial({ seed, subset = [], prune = null }) {
 
 /** Anchor frame with the overlay, and the Ghostyle file, for one trial. */
 async function materialise({ seed, measured = null, rows = [], threshold = core.MATCH_THRESHOLD }) {
-   const draw = core.drawTrial(seed, S.recipe, S.anchor, S.atlas.skinSwatch.lab);
+   const draw = drawPattern(seed);
    S.ghostyle = trialGhostyle(draw, measured);
    const canvas = composite(S.anchor.index);
    show(canvas, `materialised seed ${seed}`);
@@ -520,7 +715,7 @@ async function measurePattern({ seed = null, url = null }) {
       if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
       S.ghostyle = parseGhostyle(await response.text());
    } else {
-      draw = core.drawTrial(seed, S.recipe, S.anchor, S.atlas.skinSwatch.lab);
+      draw = drawPattern(seed);
       S.ghostyle = trialGhostyle(draw);
    }
    const rows = [];
@@ -538,6 +733,6 @@ async function measurePattern({ seed = null, url = null }) {
 /** The recipe of the next trials of measurePattern. */
 function setRecipe({ recipe, recipeId }) { S.recipe = recipe; S.recipeId = recipeId; }
 
-window.fuzz = { init, scanFrames, analyse, skinSwatch, loadAtlas, control, runTrial, materialise, loadModel, setRecipe, measurePattern };
+window.fuzz = { init, scanFrames, analyse, skinSwatch, loadAtlas, control, designMakeup, runTrial, materialise, loadModel, setRecipe, measurePattern };
 window.fuzzReady = true;
 status('harness loaded, waiting for the CLI');

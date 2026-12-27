@@ -335,7 +335,8 @@ describe('ghostyle-fuzz core 1.1.0: forced colour, overlap, zones, paired seeds'
    });
 
    const recipeFolder = resolve(process.cwd(), 'scripts-dev/ghostyle-fuzz/recipes');
-   const recipeCases = readdirSync(recipeFolder).filter(file => file.endsWith('.json')).sort()
+   // A makeup recipe needs a model for its pattern: ghostyle-fuzz-makeup.test.js.
+   const recipeCases = readdirSync(recipeFolder).filter(file => file.endsWith('.json') && !file.startsWith('natural-makeup')).sort()
       .flatMap(name => [1, 2, 3].map(seed => ({ name, seed })));
 
    function buildRecipeGhostyle(name, seed) {

@@ -1,0 +1,6 @@
+{
+  "name": "natural-makeup",
+  "shape": "makeup",
+  "search": "greedy",
+  "steps": 12
+}

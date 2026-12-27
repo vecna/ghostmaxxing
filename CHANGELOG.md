@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- Ghostyle Fuzzer: three recipes with usual makeup, `natural-makeup`,
+  `natural-makeup-heatmap` and `natural-makeup-random`. They follow Guetta and
+  others (2021). The first two choose each step with face-api, the third one is
+  the control. The other models measure the same makeup. The recipe format has a
+  new shape, `makeup`. The ids and the patterns of the other recipes do not
+  change.
+
 ## 1.5.1 (25 December 2026)
 
 - `tutorials/research-to-be-done.md` has two new sections of notes: which

@@ -207,6 +207,30 @@ On this computer the ONNX engines are faster. This does not say that they are fa
 6. Search patterns with SFace and measure them with ArcFace, and the opposite. The Ghostyle Fuzzer does this: select the two models for the same recipe.
 7. Compare the random search with a guided one. [Guetta and others](https://arxiv.org/abs/2109.06467) used an algorithm to select natural makeup against FaceNet, and it worked against ArcFace on 20 persons with real makeup. The random search of the Ghostyle Fuzzer with face-api did not give patterns for ArcFace. Find which of the two causes this: the model that selects, or the type of search.
 
+   **First measurement, 27 December 2026.** Usual makeup in digital paint, 12 steps, on 11 frontal pictures: one frame of `my-moving-face.mp4` and the ten generated faces of `tests/fixtures/synthetic-faces/`. The number is the mean distance from the clean picture of the same face. The last column is LResNet100E-IR from the ONNX Model Zoo, the model that the article attacks. It is not in the repository.
+
+   | Search | face-api | SFace | ArcFace (buffalo_s) | LResNet100E-IR |
+   |---|---:|---:|---:|---:|
+   | Random, four seeds | 0.28 | 0.61 | 0.62 | 0.54 |
+   | Heatmap with face-api, as in the article, two seeds | 0.32 | 0.66 | 0.67 | 0.60 |
+   | Greedy with face-api | 0.45 | 0.80 | 0.82 | 0.77 |
+   | Greedy with SFace | 0.42 | 0.90 | 0.85 | 0.79 |
+   | Match threshold | 0.60 | 1.128 | 1.24 | not known |
+
+   The greedy search with face-api gave a larger distance than the mean of the random makeup on 11 of 11 faces, with each of the four models. Thus the effect moves from one model to another, and the type of search changes more than the model that selects. The greedy makeup is also stronger: with the same intensity, about half of the difference stays. The effect is not sufficient for a non-match: at the thresholds of this table, 1 of 11 faces with face-api and none with SFace or ArcFace.
+
+   The article uses a limit for ArcFace that is much nearer: a cosine distance of 0.42, which is 0.917 on the scale of this table. At 0.917, all the elements at their highest level give a non-match with LResNet100E-IR on 7 of 11 faces. Section 5.2 of the article also gives the name of the ArcFace model for the surrogate, and section 4.2 says FaceNet. If the stop was measured with ArcFace, the test was not a transfer. Ask the authors.
+
+   The recipes `natural-makeup`, `natural-makeup-heatmap` and `natural-makeup-random` of the Ghostyle Fuzzer repeat this on a video. There the seed draws the colours, and in the table above the greedy search could choose them too. With seed 1 on the same 11 pictures, the recipes gave these mean distances, and no non-match:
+
+   | Recipe | Intensity | face-api | SFace | ArcFace (buffalo_s) |
+   |---|---:|---:|---:|---:|
+   | `natural-makeup-random` | 3.0 | 0.24 | 0.54 | 0.57 |
+   | `natural-makeup-heatmap` | 4.9 | 0.31 | 0.66 | 0.66 |
+   | `natural-makeup` | 5.8 | 0.38 | 0.73 | 0.76 |
+
+   To do: a control with the same intensity and not only the same number of steps, more real persons, a search on more than one pose, a search with SFace, and real makeup.
+
 **Report:** a table with one row for each device and one column for each engine. For the patterns, the poses found and the poses recognised, for each model.
 
 **Questions to answer:** is a second model fast enough on a phone? Does a second model change what a person does with the makeup? Do SFace and ArcFace fail with the same patterns?

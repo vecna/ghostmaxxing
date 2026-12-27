@@ -259,13 +259,15 @@ function renderDetail() {
     const anchor = A.imprints.find((i) => i.id === A.anchorId);
     const thumb = document.getElementById('thumb');
     thumb.replaceChildren();
-    $('pattern').classList.toggle('no-preview', !t.files?.image && !t.strokes);
-    $('previewNote').hidden = !t.files?.image && !t.strokes;
+    // A makeup pattern has no strokes: only the saved ones have a picture.
+    const preview = t.files?.image || t.strokes?.length;
+    $('pattern').classList.toggle('no-preview', !preview);
+    $('previewNote').hidden = !preview;
     $('pattern').querySelector('details').hidden = !t.recipe;
     if (t.files?.image) {
         thumb.append(Object.assign(document.createElement('img'), { src: t.files.image, alt: 'Frontal sample with the pattern' }));
     }
-    else if (t.strokes && t.recipe && DATA.anchorImage) {
+    else if (t.strokes?.length && t.recipe && DATA.anchorImage) {
         const svg = el('svg', { viewBox: '0 0 ' + anchor.width + ' ' + anchor.height }, thumb);
         el('image', { href: DATA.anchorImage, x: 0, y: 0, width: anchor.width, height: anchor.height }, svg);
         const paint = el('g', {}, svg);
@@ -398,7 +400,7 @@ function renderFeatures() {
         renderOutcomes();
         return;
     }
-    const full = usable.every(t => t.strokes && t.palette);
+    const full = usable.every(t => t.strokes?.length && t.palette);
     for (const opt of $('featX').options)
         opt.disabled = !full && opt.value !== 'coverage';
     if (!full)

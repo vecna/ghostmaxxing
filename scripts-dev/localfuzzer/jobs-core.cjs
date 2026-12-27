@@ -44,6 +44,9 @@ const CELL_DEFAULTS = {
 const DEFAULT_SECONDS_PER_EVAL = 1.25;
 /** Seconds that the other models need for one pose, measured in December 2026 on two processor cores (videos of 480×864). They run on the processor, without the browser's graphics. */
 const DEFAULT_SECONDS_PER_POSE = { 'yunet-sface': 0.15, 'scrfd-arcface': 0.2 };
+/** Seconds of the search of one makeup, measured in December 2026 on two processor cores. The first model of a row does it, the others use the saved makeup. */
+const DEFAULT_SECONDS_PER_MAKEUP = { greedy: 30, heatmap: 13, random: 5 };
+const MAKEUP_RECIPES = { 'natural-makeup.json': 'greedy', 'natural-makeup-heatmap.json': 'heatmap', 'natural-makeup-random.json': 'random' };
 /** Imprints assumed before the atlas exists (the October atlases had 14, 27 and 40). */
 const DEFAULT_IMPRINTS = 25;
 /** Share of the full sweep a pruned run costs on average (October runs: 0.67-0.97); used only before the job has measured its own. */
@@ -94,6 +97,10 @@ const TABLE_CELLS = [
    cell('ten-hairlines', 'ten-hairlines.json'),
    cell('bands-perceptual', 'three-bands-perceptual.json'),
    cell('circles-mixed', 'circles.json'),
+   // Usual makeup, chosen step by step with face-api. The last one is the control: the same makeup, any order.
+   cell('natural-makeup', 'natural-makeup.json', { paired: false }),
+   cell('natural-makeup-heatmap', 'natural-makeup-heatmap.json', { paired: false }),
+   cell('natural-makeup-random', 'natural-makeup-random.json', { paired: false }),
 ];
 
 const PRESETS = {
@@ -215,8 +222,10 @@ function normalisePlan(raw, ctx) {
          if (bad.length) errors.push(`${where}: unknown zone(s) ${bad.join(', ')}`);
          if (zones.length === ZONES.length) zones = null; // every zone = no constraint
       }
-      const paired = Boolean(x.paired);
+      const makeup = recipeJson?.shape === 'makeup';
+      const paired = Boolean(x.paired) && !makeup; // On by default, and a makeup recipe has no palette to pair.
       const noOverlap = Boolean(x.noOverlap);
+      if (makeup && (color || noOverlap || zones)) errors.push(`${where}: a makeup recipe has its own colours and places; remove the colour, the zones and no overlap`);
       // The CLI's own incompatibilities, caught before the job is queued.
       if (color && paired) errors.push(`${where}: a forced colour and paired seeds exclude each other (no palette to pair); untick one`);
       if (recipeJson) {
@@ -393,16 +402,18 @@ function measuredSpeeds(progress) {
  */
 function experimentSeconds(c, model, { imprints, progress = {}, speeds = {}, done = 0 }) {
    const pose = secondsPerEval(progress, model, speeds);
+   const makeup = model === MODEL_IDS.find((id) => modelsOf(c).includes(id)) || !modelsOf(c).length ? DEFAULT_SECONDS_PER_MAKEUP[c.recipe?.search ?? MAKEUP_RECIPES[c.recipe]] ?? 0 : 0;
+   const search = (c.trials - done) * makeup;
    if (c.recipe === CATALOG_RECIPE) return (c.trials - done) * imprints * pose + (done ? 0 : 30);
    const kept = Math.min(c.top, c.trials);
    if (model !== SEARCH_MODEL) {
       // Chromium and the model start (~5 s), the model describes the clean poses, intermediate report.
-      return (c.trials - done) * imprints * pose + kept * imprints * 0.05 + (done ? 0 : 6 + imprints * pose);
+      return search + (c.trials - done) * imprints * pose + kept * imprints * 0.05 + (done ? 0 : 6 + imprints * pose);
    }
    const measuredShare = progress.trialsSeen >= 10 ? progress.costShare / progress.trialsSeen : null;
    const share = c.prune ? (measuredShare ?? DEFAULT_PRUNE_FACTOR) : 1;
    // Chromium and the models start (~25 s), the control step re-describes every clean imprint (~1 s each), intermediate report.
-   return (c.trials - done) * imprints * pose * share + kept * imprints * 0.15 + (done ? 0 : 30 + imprints);
+   return search + (c.trials - done) * imprints * pose * share + kept * imprints * 0.15 + (done ? 0 : 30 + imprints);
 }
 
 /**

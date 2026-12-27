@@ -764,12 +764,32 @@ function profileCsv(rows, threshold = core.MATCH_THRESHOLD) {
 }
 
 function describeRecipe(recipe) {
+   if (recipe.shape === 'makeup') return `usual makeup, ${recipe.search} search on the anchor with ${SEARCH_MODEL}, at most ${recipe.steps} steps`;
    const dimensions = recipe.shape === 'circles'
       ? `${recipe.count ?? 'mixed'} circles, diameter ${recipe.minDiameterCm} to ${recipe.maxDiameterCm} cm`
       : `${recipe.count} × ${recipe.shape} ${recipe.lengthCm}×${recipe.widthCm} cm`;
    const colours = recipe.color ? `colour ${recipe.color} (forced)` : `palette ${recipe.palette.size} (${recipe.palette.contrast}${recipe.pairedSeeds ? ', paired seeds' : ''})`;
    const constraints = [recipe.overlap === false ? 'no overlap' : null, recipe.zones ? `zones ${recipe.zones.join('+')}` : null].filter(Boolean).join(', ');
    return `${dimensions}, opacity ${recipe.opacity}, ${colours}${constraints ? `, ${constraints}` : ''}`;
+}
+
+/**
+ * The makeup of a trial, for a recipe with the shape "makeup". The search
+ * needs a model, thus a seed alone does not give the pattern. makeup.ndjson
+ * keeps each design beside the atlas: each model measures the same makeup, and
+ * the search runs one time. For the other recipes this does nothing.
+ */
+async function prepareDesign(harness, dir, atlasData, recipe, recipeId, seed) {
+   if (recipe?.shape !== 'makeup') return null;
+   const file = path.join(dir, 'makeup.ndjson');
+   const saved = readNdjson(file).find((line) => line.recipeId === recipeId && line.seed === seed && line.atlas === atlasData.createdAt);
+   const design = await harness.call('designMakeup', { seed, saved });
+   if (!saved) {
+      fs.appendFileSync(file, `${JSON.stringify({ atlas: atlasData.createdAt, ...design })}\n`);
+      progress(`makeup of seed ${seed}: ${design.plan.length} step(s), ${design.end}, distance ${design.distances.at(-1)}, intensity ${design.intensity}  (${(design.ms / 1000).toFixed(1)} s)`);
+   }
+   const { plan, kit, distances, end, intensity } = design;
+   return { plan, kit, distances, end, intensity };
 }
 
 /** Ctrl-C stops a run after the current trial, thus the run can still write its best patterns. */
@@ -847,9 +867,10 @@ async function trial(options) {
             };
             if (!Number.isFinite(prune.worst)) prune.worst = 1e9;
          }
+         const design = await prepareDesign(harness, dir, atlasData, recipe, recipeId, seed);
          const result = await harness.call('runTrial', { seed, subset, prune });
          const scores = core.scoreProfile(result.rows);
-         const line = { type: 'trial', runId, recipeId, geometryVersion: core.BAND_GEOMETRY_VERSION, seed, k, pruned: result.pruned, scores, coverage: result.coverage, palette: result.palette, strokes: result.strokes, rows: result.rows, ms: result.ms };
+         const line = { type: 'trial', runId, recipeId, geometryVersion: core.BAND_GEOMETRY_VERSION, seed, k, pruned: result.pruned, scores, coverage: result.coverage, palette: result.palette, strokes: result.strokes, ...(design && { makeup: design }), rows: result.rows, ms: result.ms };
          fs.appendFileSync(ndjson, `${JSON.stringify(line)}\n`);
          all.push(line);
          if (!result.pruned) completed.push(line);
@@ -958,9 +979,9 @@ async function startModel(harness, ndjson, { rules, files }, run = {}) {
    if (!summary.found) throw new Error(`${rules.name} finds no face in the clean poses of this atlas.`);
 }
 
-async function measureWithModel(harness, ndjson, rules, pattern, url = null) {
+async function measureWithModel(harness, ndjson, rules, pattern, url = null, design = null) {
    const { rows, coverage, palette, ms } = await harness.call('measurePattern', url ? { url } : { seed: pattern.seed });
-   const line = { type: 'pattern', engine: rules.id, pattern, scores: core.scoreProfile(rows, rules.matchThreshold), ...(coverage !== null && { coverage, palette }), rows, ms };
+   const line = { type: 'pattern', engine: rules.id, pattern, scores: core.scoreProfile(rows, rules.matchThreshold), ...(coverage !== null && { coverage, palette }), ...(design && { makeup: design }), rows, ms };
    fs.appendFileSync(ndjson, `${JSON.stringify(line)}\n`);
    return line;
 }
@@ -971,7 +992,7 @@ async function measureWithModel(harness, ndjson, rules, pattern, url = null) {
  * this model. The other models have no part in the choice.
  */
 async function trialWithModel(options) {
-   readAtlas(options.atlas);
+   const atlasData = readAtlas(options.atlas);
    const dir = path.dirname(options.atlas);
    const [engine] = await selectModels(options.engines);
    const { rules } = engine;
@@ -990,7 +1011,9 @@ async function trialWithModel(options) {
       progress(`atlas loaded: ${loaded.imprints} imprints`);
       await startModel(harness, ndjson, engine, { recipeId, recipe, masterSeed, trials: options.trials, geometryVersion: core.BAND_GEOMETRY_VERSION });
       for (let k = 0; k < options.trials && !interrupt.stop; k += 1) {
-         const line = await measureWithModel(harness, ndjson, rules, { recipeId, seed: core.trialSeed(masterSeed, k) });
+         const seed = core.trialSeed(masterSeed, k);
+         const design = await prepareDesign(harness, dir, atlasData, recipe, recipeId, seed);
+         const line = await measureWithModel(harness, ndjson, rules, { recipeId, seed }, null, design);
          progress(`${rules.id} trial ${k + 1}/${options.trials} seed ${line.pattern.seed}: ${countText(line.scores)}  coverage ${(100 * line.coverage).toFixed(1)}%  (${(line.ms / 1000).toFixed(1)} s)`);
       }
       // With the patterns of the runs before this one: a run that continues another one has the best of the two.
@@ -1005,6 +1028,7 @@ async function trialWithModel(options) {
             poses: imprints, face_found: imprints - lost, recognised: core.recognisedPoses(line.scores), coverage: line.coverage,
             note: 'This model on this face only, not a claim of protection.',
          };
+         await prepareDesign(harness, dir, atlasData, recipe, recipeId, line.seed); // A pattern of an earlier run is not in the harness yet.
          await writePattern(harness, modelFolder(dir, rules.id, line), { seed: line.seed, rows: line.rows, threshold: rules.matchThreshold, measured, details: { engine: rules.id, ...line, recipe, atlas: displayPath(options.atlas) } });
       }
       out();
@@ -1028,7 +1052,7 @@ const modelFolder = (dir, engine, { recipeId, seed }) => path.join(dir, 'runs', 
  * and no descriptor.
  */
 async function models(options) {
-   readAtlas(options.atlas);
+   const atlasData = readAtlas(options.atlas);
    const dir = path.dirname(options.atlas);
    const engines = await selectModels(options.engines);
    const { trials, recipeOf } = loadTrials(dir);
@@ -1059,7 +1083,8 @@ async function models(options) {
             if (options.catalog && done.has(pattern.ghostyle)) continue;
             const started = Date.now();
             if (recipe) await harness.call('setRecipe', { recipe, recipeId: pattern.recipeId });
-            const line = await measureWithModel(harness, ndjson, rules, pattern, url);
+            const design = await prepareDesign(harness, dir, atlasData, recipe, pattern.recipeId, pattern.seed);
+            const line = await measureWithModel(harness, ndjson, rules, pattern, url, design);
             progress(options.catalog
                ? `${rules.id} catalog ${k + 1}/${patterns.length}: ${countText(line.scores)}  (${((Date.now() - started) / 1000).toFixed(1)} s)`
                : `${rules.id} ${k + 1}/${patterns.length} ${pattern.ghostyle || `${pattern.recipeId} seed ${pattern.seed}`}: ${countText(line.scores)}`);

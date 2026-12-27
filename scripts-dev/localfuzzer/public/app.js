@@ -228,6 +228,10 @@ function recipeText(c) {
    if (c.recipe === 'existing-ghostyles') return 'Ghostyles from ghostmaxxing.vecna.eu';
    const r = typeof c.recipe === 'object' && c.recipe ? c.recipe : state.info.recipes[c.recipe];
    if (!r) return '';
+   if (r.shape === 'makeup') {
+      const search = { greedy: 'each step chosen with face-api', heatmap: 'where the gradient of face-api is strongest', random: 'any order, the control' }[r.search];
+      return `usual makeup in everyday colours, at most ${r.steps} steps, ${search}`;
+   }
    const palette = r.palette || {};
    const colour = c.color || r.color;
    const zones = c.zones || r.zones;
@@ -389,6 +393,8 @@ function renderOptions(c) {
    // --color and --paired exclude each other: setting one clears the other, on screen too.
    const pairedBox = h('input', { type: 'checkbox', checked: c.paired, onchange: (e) => { c.paired = e.target.checked; if (c.paired) { c.color = null; colourInput.value = ''; } markCustom(); } });
    const colourInput = h('input', { type: 'text', value: c.color || '', placeholder: 'palette', oninput: (e) => { c.color = e.target.value.trim() || null; if (c.color) { c.paired = false; pairedBox.checked = false; } markCustom(); } });
+   // A makeup recipe has its own colours and places.
+   const makeup = (isCustom ? c.recipe : state.info.recipes[c.recipe])?.shape === 'makeup';
    return h('div', { class: 'cell' },
       h('div', { class: 'head' },
          added ? h('input', { type: 'text', value: c.name, 'aria-label': 'name of the row', onchange: (e) => { c.name = e.target.value; again(); } }) : null,
@@ -403,10 +409,10 @@ function renderOptions(c) {
          h('label', { title: 'face-api only. Uncheck = --no-prune: sweep every imprint of every trial. The other models are fast and always sweep every imprint.' }, h('input', { type: 'checkbox', checked: c.prune, onchange: (e) => { c.prune = e.target.checked; again(); } }), 'prune (face-api)'),
          c.prune ? num('pruneSubset', 'subset', '--prune-subset: imprints swept before a trial may be abandoned', { min: 2, step: 1 }) : null,
          c.prune ? num('pruneMargin', 'margin', '--prune-margin: escapeRate slack before abandoning', { min: 0, step: 0.01 }) : null,
-         h('label', { title: '--paired: palette from its own random stream, so a seed gives the same strokes on every video' }, pairedBox, 'paired'),
-         h('label', { title: '--color: one colour on every stroke instead of the skin-contrast palette (CSS name, #rgb, #rrggbb, rgb(r,g,b)); excludes paired' }, 'colour', colourInput),
-         h('label', { title: '--no-overlap: strokes must not overlap one another' }, h('input', { type: 'checkbox', checked: c.noOverlap, onchange: (e) => { c.noOverlap = e.target.checked; markCustom(); } }), 'no overlap'),
-         h('span', { class: 'zones', title: '--zones: where stroke centres may fall' }, 'zones:', ...zoneBoxes)));
+         makeup ? null : h('label', { title: '--paired: palette from its own random stream, so a seed gives the same strokes on every video' }, pairedBox, 'paired'),
+         makeup ? null : h('label', { title: '--color: one colour on every stroke instead of the skin-contrast palette (CSS name, #rgb, #rrggbb, rgb(r,g,b)); excludes paired' }, 'colour', colourInput),
+         makeup ? null : h('label', { title: '--no-overlap: strokes must not overlap one another' }, h('input', { type: 'checkbox', checked: c.noOverlap, onchange: (e) => { c.noOverlap = e.target.checked; markCustom(); } }), 'no overlap'),
+         makeup ? null : h('span', { class: 'zones', title: '--zones: where stroke centres may fall' }, 'zones:', ...zoneBoxes)));
 }
 
 function setupSettings() {
