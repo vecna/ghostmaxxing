@@ -32,6 +32,11 @@ Licence: AGPL-3.0-or-later. Main author: Claudio Agosti (https://me.vecna.eu). S
 - [Ghostyle Fuzzer](https://ghostmaxxing.vecna.eu/docs/guides/localfuzzer.html): Test patterns on a video of one face with Docker.
 - [Read a Ghostyle Fuzzer report](https://ghostmaxxing.vecna.eu/docs/guides/localfuzzer-report.html): Understand the results.
 
+## Research on collisions
+
+- [Research on collisions](https://ghostmaxxing.vecna.eu/research-false-positives.html): Method and results. A collision, or false positive, occurs when a model matches the faces of two different persons.
+- [Join the research](https://ghostmaxxing.vecna.eu/join-research.html): Give pictures of your face with your camera, after consent. A receipt deletes them.
+
 ## Secondary tools
 
 - [Makeup Inspector](https://ghostmaxxing.vecna.eu/realtime.html): Measure the change after each makeup step.

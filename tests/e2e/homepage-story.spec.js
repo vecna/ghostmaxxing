@@ -72,7 +72,7 @@ test.describe('Ghostmaxxing homepage story', () => {
 
   test('offers the three primary tools, Confidential Disclosure and the questions', async ({ page }) => {
     await page.goto('/index.html');
-    await expect(page.locator('header .gm-site-cta')).toHaveAttribute('href', '/ghostyle-showroom.html');
+    await expect(page.locator('header > .gm-site-cta')).toHaveAttribute('href', '/ghostyle-showroom.html');
     const rows = page.locator('.home-row');
     await expect(rows).toHaveCount(3);
     for (const [index, path] of ['/ghostyle-showroom.html', '/lab.html', '/docs/guides/localfuzzer.html'].entries()) {

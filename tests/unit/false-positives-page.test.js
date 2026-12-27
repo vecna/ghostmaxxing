@@ -70,7 +70,17 @@ describe('false-positives method page', () => {
       // No table and no figure for real persons before there is a result.
       expect(section(html, 'real')).not.toMatch(/<table|<svg/);
       expect(html).toMatch(/<div class="fp-status">\s*<p><strong>/);
-      expect(html).toContain('<meta name="robots" content="noindex" />');
+   });
+
+   it('can be listed by a search engine: no noindex, one JSON-LD block, and a place in the sitemap', () => {
+      const html = build(null);
+      const url = 'https://ghostmaxxing.vecna.eu/research-false-positives.html';
+      for (const source of [html, readFileSync('research-false-positives.html', 'utf8')]) expect(source).not.toMatch(/name="robots"/);
+      expect(html).toContain(`<link rel="canonical" href="${url}" />`);
+      const blocks = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
+      expect(blocks).toHaveLength(1);
+      expect(JSON.parse(blocks[0][1])).toMatchObject({ url, name: html.match(/<title>([^<]*)</)[1] });
+      expect(readFileSync('web-files/sitemap.xml', 'utf8')).toContain(`<loc>${url}</loc>`);
    });
 
    it('tells the Ghostyles apart by the line, with colours that are all tokens', () => {

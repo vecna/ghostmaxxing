@@ -56,7 +56,8 @@ function siteHeader() {
   <li><a href="/ghostyle-showroom.html">Ghostyle Showroom</a></li>
   <li><a href="/lab.html">Makeup Lab</a></li>
   <li><a href="/docs/guides/localfuzzer.html">Ghostyle Fuzzer</a></li>
-</ul></div><div><p class="gm-site-menu__kicker">Secondary tools</p><ul>
+  <li><a href="/research-false-positives.html">Research on collisions</a></li>
+</ul><a class="gm-site-cta" href="/join-research.html">Join the research</a></div><div><p class="gm-site-menu__kicker">Secondary tools</p><ul>
   <li><a href="/realtime.html">Makeup Inspector</a></li>
   <li><a href="/ghostyle-player.html">Ghostyle Editor</a></li>
   <li><a href="/ghostyle-transfer.html">Ghostyle Transfer</a></li>
@@ -68,7 +69,6 @@ function siteHeader() {
   <div class="gm-site-menu" id="gmResearchMenu"><div><ul>
   <li><a href="/docs/understand/">Understand the results</a></li>
   <li><a href="/face-recognition-problems.html">Problems of face recognition</a></li>
-  <li><a href="/research-false-positives.html">False positives</a></li>
   <li><a href="/research.html">Public experiments</a></li>
   <li><a href="/genealogy.html">History of face recognition</a></li>
   <li><a href="/references/">Research references</a></li>
@@ -120,6 +120,8 @@ function siteFooter() {
   <li><a href="/ghostyle-showroom.html">Ghostyle Showroom</a></li>
   <li><a href="/lab.html">Makeup Lab</a></li>
   <li><a href="/docs/guides/localfuzzer.html">Ghostyle Fuzzer</a></li>
+  <li><a href="/research-false-positives.html">Research on collisions</a></li>
+  <li><a href="/join-research.html">Join the research</a></li>
   <li><a href="/realtime.html">Makeup Inspector</a></li>
   <li><a href="/ghostyle-player.html">Ghostyle Editor</a></li>
   <li><a href="/ghostyle-transfer.html">Ghostyle Transfer</a></li>
@@ -128,7 +130,6 @@ function siteFooter() {
 <section><h2>Research</h2><ul>
   <li><a href="/docs/understand/">Understand the results</a></li>
   <li><a href="/face-recognition-problems.html">Problems of face recognition</a></li>
-  <li><a href="/research-false-positives.html">False positives</a></li>
   <li><a href="/research.html">Public experiments</a></li>
   <li><a href="/genealogy.html">History of face recognition</a></li>
   <li><a href="/references/">Research references</a></li>

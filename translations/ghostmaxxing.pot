@@ -5,7 +5,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Ghostmaxxing 1.5.3\n"
-"POT-Creation-Date: 2026-12-26\n"
+"POT-Creation-Date: 2026-12-27\n"
 "Language-Team: NotYetExisting <translators at vecna dot eu>\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 
@@ -2821,4 +2821,718 @@ msgstr ""
 #. it: Hai visto tutti i Ghostyle. Si ricomincia.
 #: lab-js/i18n.js
 msgid "You have seen every Ghostyle. Starting again."
+msgstr ""
+
+#. key: join_kicker
+#. it: Ricerca sulle collisioni
+#: join-research.html
+msgid "Research on collisions"
+msgstr ""
+
+#. key: join_title
+#. it: Partecipa alla ricerca sulle collisioni dei volti
+#: join-research.html
+msgid "Join the research on face collisions"
+msgstr ""
+
+#. key: join_lead
+#. it: Una collisione avviene quando un modello di riconoscimento facciale associa i volti di due persone diverse.
+#: join-research.html
+msgid "A collision occurs when a face-recognition model matches the faces of two different persons."
+msgstr ""
+
+#. key: join_why
+#. it: Un <a href="/docs/glossary/#ghostyle">Ghostyle</a> è un motivo di trucco digitale che puoi provare sul tuo volto. Per una simulazione realistica servono volti di persone reali: la ricerca applica i Ghostyle a questi volti e conta quante collisioni possono produrre.
+#: join-research.html
+msgid "A <a href=\"/docs/glossary/#ghostyle\">Ghostyle</a> is a digital makeup pattern you can try on your face. A realistic simulation needs the faces of real persons: the research applies Ghostyles to these faces and counts how many collisions they can produce."
+msgstr ""
+
+#. key: join_priority
+#. it: Le immagini mostrano il tuo volto e sono dati personali. Invia solo immagini del tuo volto, e solo se hai almeno 18 anni.
+#: join-research.html
+msgid "The pictures show your face and are personal data. Send pictures of your own face only, and only if you are 18 or older."
+msgstr ""
+
+#. key: join_steps_title
+#. it: Che cosa fai
+#: join-research.html
+msgid "What you do"
+msgstr ""
+
+#. key: join_step_1
+#. it: Apri la fotocamera. La pagina scatta al massimo 9 immagini: una frontale e otto con la testa in altre posizioni.
+#: join-research.html
+msgid "Open the camera. The page takes 9 pictures at most: one frontal picture and eight other head poses."
+msgstr ""
+
+#. key: join_step_2
+#. it: Guarda le immagini. Togli quelle che non vuoi inviare.
+#: join-research.html
+msgid "Look at the pictures. Remove the ones that you do not want to send."
+msgstr ""
+
+#. key: join_step_3
+#. it: Leggi il testo del consenso. Se sei d’accordo, invia le immagini. Prima di questo passaggio la pagina non invia nessuna immagine.
+#: join-research.html
+msgid "Read the consent text. If you agree, send the pictures. The page sends no picture before this step."
+msgstr ""
+
+#. key: join_step_4
+#. it: Salva la ricevuta. Con la ricevuta puoi revocare il consenso in qualsiasi momento, e il server cancella le immagini.
+#: join-research.html
+msgid "Save the receipt. With it you can withdraw your consent at any time, and the server deletes the pictures."
+msgstr ""
+
+#. key: join_conditions
+#. it: Usa un volto senza trucco. Metti la luce davanti a te. Tieni la fotocamera all’altezza degli occhi.
+#: join-research.html
+msgid "Use a face without makeup. Put the light in front of you. Hold the camera at the height of your eyes."
+msgstr ""
+
+#. key: join_open
+#. it: Apri la fotocamera
+#: join-research.html
+msgid "Open the camera"
+msgstr ""
+
+#. key: join_links
+#. it: Leggi il <a href="/research-false-positives.html" hreflang="en">metodo e i risultati della ricerca sulle collisioni</a> (in inglese). <a href="/data-protection.html#face-sets" hreflang="en">Data protection</a> (in inglese) dice che cosa riceve il server e per quanto tempo conserva le immagini.
+#: join-research.html
+msgid "Read the <a href=\"/research-false-positives.html\">method and the results of the research on collisions</a>. <a href=\"/data-protection.html#face-sets\">Data protection</a> tells what the server receives and how long it keeps the pictures."
+msgstr ""
+
+#. key: join_status_consent
+#. it: Lettura del testo del consenso…
+#: join-research.html
+msgid "Getting the consent text…"
+msgstr ""
+
+#. key: join_status_camera
+#. it: Apertura della fotocamera…
+#: join-research.html
+msgid "Opening the camera…"
+msgstr ""
+
+#. key: join_status_model
+#. it: Caricamento del modello del volto…
+#: join-research.html
+msgid "Loading the face model…"
+msgstr ""
+
+#. key: join_error_consent
+#. it: Il server non risponde, quindi ora non puoi inviare immagini. Riprova più tardi.
+#: join-research.html
+msgid "The server does not answer, thus you cannot send pictures now. Try again later."
+msgstr ""
+
+#. key: join_error_consent_new
+#. it: Il testo del consenso del server è più recente di questa pagina. Ricarica la pagina.
+#: join-research.html
+msgid "The consent text of the server is newer than this page. Load the page again."
+msgstr ""
+
+#. key: join_error_no_camera_api
+#. it: Questo browser non può usare la fotocamera in questa pagina.
+#: join-research.html
+msgid "This browser cannot use the camera on this page."
+msgstr ""
+
+#. key: join_error_denied
+#. it: Il browser non ha il permesso di usare la fotocamera. Permetti la fotocamera per questo sito, poi riprova.
+#: join-research.html
+msgid "The browser has no permission to use the camera. Permit the camera for this site, then try again."
+msgstr ""
+
+#. key: join_error_no_camera
+#. it: Nessuna fotocamera trovata.
+#: join-research.html
+msgid "No camera found."
+msgstr ""
+
+#. key: join_error_camera
+#. it: La fotocamera non si è avviata: {message}
+#: join-research.html
+msgid "The camera did not start: {message}"
+msgstr ""
+
+#. key: join_error_model
+#. it: Il modello del volto non si è caricato. Controlla la connessione, poi riprova.
+#: join-research.html
+msgid "The face model did not load. Check the connection, then try again."
+msgstr ""
+
+#. key: join_camera_title
+#. it: Scatta le immagini
+#: join-research.html
+msgid "Take the pictures"
+msgstr ""
+
+#. key: join_camera_help
+#. it: Gira la testa lentamente, poi resta immobile. La pagina scatta ogni immagine da sola. Se una posizione non ti è possibile, continua senza.
+#: join-research.html
+msgid "Turn your head slowly, then hold still. The page takes each picture automatically. If a pose is not possible for you, continue without it."
+msgstr ""
+
+#. key: join_look_front
+#. it: Guarda la fotocamera
+#: join-research.html
+msgid "Look at the camera"
+msgstr ""
+
+#. key: join_look_right
+#. it: Gira la testa alla tua sinistra
+#: join-research.html
+msgid "Turn your head to your left"
+msgstr ""
+
+#. key: join_look_left
+#. it: Gira la testa alla tua destra
+#: join-research.html
+msgid "Turn your head to your right"
+msgstr ""
+
+#. key: join_look_up
+#. it: Alza il mento
+#: join-research.html
+msgid "Lift your chin"
+msgstr ""
+
+#. key: join_look_down
+#. it: Abbassa il mento
+#: join-research.html
+msgid "Lower your chin"
+msgstr ""
+
+#. key: join_look_up_right
+#. it: Gira a sinistra e alza il mento
+#: join-research.html
+msgid "Turn to your left and lift your chin"
+msgstr ""
+
+#. key: join_look_up_left
+#. it: Gira a destra e alza il mento
+#: join-research.html
+msgid "Turn to your right and lift your chin"
+msgstr ""
+
+#. key: join_look_down_right
+#. it: Gira a sinistra e abbassa il mento
+#: join-research.html
+msgid "Turn to your left and lower your chin"
+msgstr ""
+
+#. key: join_look_down_left
+#. it: Gira a destra e abbassa il mento
+#: join-research.html
+msgid "Turn to your right and lower your chin"
+msgstr ""
+
+#. key: join_hold
+#. it: Resta immobile
+#: join-research.html
+msgid "Hold still"
+msgstr ""
+
+#. key: join_problem_no_face
+#. it: Nessun volto trovato
+#: join-research.html
+msgid "No face found"
+msgstr ""
+
+#. key: join_problem_more_faces
+#. it: Più di un volto trovato. Nell’immagine può esserci solo il tuo volto.
+#: join-research.html
+msgid "More than one face found. Only your face can be in the image."
+msgstr ""
+
+#. key: join_problem_outside
+#. it: Metti tutto il volto nell’immagine
+#: join-research.html
+msgid "Put your full face in the image"
+msgstr ""
+
+#. key: join_problem_far
+#. it: Avvicinati alla fotocamera
+#: join-research.html
+msgid "Move nearer to the camera"
+msgstr ""
+
+#. key: join_count
+#. it: {count} immagini su {total}
+#: join-research.html
+msgid "{count} of {total} pictures"
+msgstr ""
+
+#. key: join_pose_taken
+#. it: scattata
+#: join-research.html
+msgid "taken"
+msgstr ""
+
+#. key: join_pose_missing
+#. it: manca
+#: join-research.html
+msgid "missing"
+msgstr ""
+
+#. key: join_continue
+#. it: Continua con queste immagini
+#: join-research.html
+msgid "Continue with these pictures"
+msgstr ""
+
+#. key: join_close
+#. it: Chiudi la fotocamera e cancella le immagini
+#: join-research.html
+msgid "Close the camera and delete the pictures"
+msgstr ""
+
+#. key: join_review_title
+#. it: Guarda le immagini
+#: join-research.html
+msgid "Look at the pictures"
+msgstr ""
+
+#. key: join_review_help
+#. it: Queste sono le immagini per il server. Togli la spunta da un’immagine per escluderla. L’immagine frontale è necessaria.
+#: join-research.html
+msgid "These are the pictures for the server. Remove the tick from a picture to keep it out. The frontal picture is necessary."
+msgstr ""
+
+#. key: join_pose_front
+#. it: Immagine frontale
+#: join-research.html
+msgid "Frontal picture"
+msgstr ""
+
+#. key: join_pose_right
+#. it: Testa alla tua sinistra
+#: join-research.html
+msgid "Head to your left"
+msgstr ""
+
+#. key: join_pose_left
+#. it: Testa alla tua destra
+#: join-research.html
+msgid "Head to your right"
+msgstr ""
+
+#. key: join_pose_up
+#. it: Mento in alto
+#: join-research.html
+msgid "Chin up"
+msgstr ""
+
+#. key: join_pose_down
+#. it: Mento in basso
+#: join-research.html
+msgid "Chin down"
+msgstr ""
+
+#. key: join_pose_up_right
+#. it: Alla tua sinistra, mento in alto
+#: join-research.html
+msgid "To your left, chin up"
+msgstr ""
+
+#. key: join_pose_up_left
+#. it: Alla tua destra, mento in alto
+#: join-research.html
+msgid "To your right, chin up"
+msgstr ""
+
+#. key: join_pose_down_right
+#. it: Alla tua sinistra, mento in basso
+#: join-research.html
+msgid "To your left, chin down"
+msgstr ""
+
+#. key: join_pose_down_left
+#. it: Alla tua destra, mento in basso
+#: join-research.html
+msgid "To your right, chin down"
+msgstr ""
+
+#. key: join_picture_alt
+#. it: Il tuo volto. {pose}.
+#: join-research.html
+msgid "Your face. {pose}."
+msgstr ""
+
+#. key: join_consent_title
+#. it: Consenso
+#: join-research.html
+msgid "Consent"
+msgstr ""
+
+#. key: join_consent_original
+#. it: Testo inglese del server. Questa pagina lo traduce.
+#: join-research.html
+msgid "English text of the server. This page translates it."
+msgstr ""
+
+#. key: join_consent_1
+#. it: Invio fino a 9 immagini del mio volto alla ricerca di Ghostmaxxing sui falsi positivi.
+#: join-research.html
+msgid "I send up to 9 pictures of my face to the Ghostmaxxing research on false positives."
+msgstr ""
+
+#. key: join_consent_2
+#. it: La ricerca misura la distanza tra i volti di persone diverse per un modello di riconoscimento facciale, e che cosa cambia con un Ghostyle. Questo è l’unico uso delle mie immagini.
+#: join-research.html
+msgid "The research measures the distance between the faces of different persons for a face-recognition model, and what a Ghostyle changes. This is the only use of my pictures."
+msgstr ""
+
+#. key: join_consent_3
+#. it: Ho almeno 18 anni e questo è il mio volto.
+#: join-research.html
+msgid "I am 18 or older and this is my face."
+msgstr ""
+
+#. key: join_consent_4
+#. it: Il pacchetto contiene le immagini e l’angolo della testa di ogni immagine. Non contiene video né nomi.
+#: join-research.html
+msgid "The package has the pictures and the head angle of each picture. It has no video and no name."
+msgstr ""
+
+#. key: join_consent_5
+#. it: Se lo seleziono, il pacchetto contiene anche l’ID pubblico dei risultati che ho pubblicato. Allora la ricerca può collegare un risultato di un Ghostyle al mio volto.
+#: join-research.html
+msgid "If I select it, the package also has the public ID of the results that I published. Then the research can connect a Ghostyle result with my face."
+msgstr ""
+
+#. key: join_consent_6
+#. it: Il server cancella un’immagine in cui non trova un volto, prima di salvare il pacchetto.
+#: join-research.html
+msgid "The server deletes a picture where it finds no face, before it saves the package."
+msgstr ""
+
+#. key: join_consent_7
+#. it: Ghostmaxxing conserva le immagini sul suo server e non le pubblica. La ricerca pubblica solo numeri.
+#: join-research.html
+msgid "Ghostmaxxing keeps the pictures on its server and does not publish them. The research publishes numbers only."
+msgstr ""
+
+#. key: join_consent_8
+#. it: Chi sviluppa la ricerca guarda le immagini per accettarle o rifiutarle. Non succede in un momento prestabilito. Se le immagini non sono accettate entro 30 giorni, il server le cancella.
+#: join-research.html
+msgid "The developer of the research looks at the pictures to accept or reject them. This does not happen at a fixed time. If the pictures are not accepted in 30 days, the server deletes them."
+msgstr ""
+
+#. key: join_consent_9
+#. it: Posso cancellare le mie immagini in qualsiasi momento con il codice di cancellazione.
+#: join-research.html
+msgid "I can delete my pictures at any time with the delete token."
+msgstr ""
+
+#. key: join_consent_note
+#. it: Il codice di cancellazione è nella ricevuta. Questa pagina non invia nessun ID pubblico di risultati.
+#: join-research.html
+msgid "The delete token is in the receipt. This page sends no public ID of results."
+msgstr ""
+
+#. key: join_agree
+#. it: Accetto. Questo è il mio volto e ho almeno 18 anni.
+#: join-research.html
+msgid "I agree. This is my face, and I am 18 or older."
+msgstr ""
+
+#. key: join_send
+#. it: Invia le immagini ({count})
+#: join-research.html
+msgid "Send the pictures ({count})"
+msgstr ""
+
+#. key: join_again
+#. it: Scatta di nuovo le immagini
+#: join-research.html
+msgid "Take the pictures again"
+msgstr ""
+
+#. key: join_stop
+#. it: Interrompi e cancella le immagini
+#: join-research.html
+msgid "Stop and delete the pictures"
+msgstr ""
+
+#. key: join_sending
+#. it: Invio delle immagini…
+#: join-research.html
+msgid "Sending the pictures…"
+msgstr ""
+
+#. key: join_error_agree
+#. it: Seleziona la casella del consenso prima di inviare.
+#: join-research.html
+msgid "Select the consent box before you send."
+msgstr ""
+
+#. key: join_error_limit
+#. it: Il server accetta un numero limitato di invii al giorno dalla stessa rete, e questa rete è al limite. Le tue immagini sono ancora in questa pagina. Passa a un’altra rete, per esempio i dati mobili, poi invia di nuovo.
+#: join-research.html
+msgid "The server accepts a limited number of submissions from one network each day, and this network is at the limit. Your pictures are still on this page. Change to a different network, for example mobile data, then send again."
+msgstr ""
+
+#. key: join_error_check
+#. it: Il server ora non può controllare le immagini. Non ha salvato nulla. Riprova più tardi.
+#: join-research.html
+msgid "The server cannot check the pictures now. It saved nothing. Try again later."
+msgstr ""
+
+#. key: join_error_no_face
+#. it: Il server non ha trovato un volto nell’immagine frontale. Non ha salvato nulla. Scatta di nuovo le immagini.
+#: join-research.html
+msgid "The server found no face in the frontal picture. It saved nothing. Take the pictures again."
+msgstr ""
+
+#. key: join_error_answer
+#. it: Il server non ha risposto. Le tue immagini sono ancora in questa pagina. Controlla la connessione, poi invia di nuovo.
+#: join-research.html
+msgid "The server did not answer. Your pictures are still on this page. Check the connection, then send again."
+msgstr ""
+
+#. key: join_error_other
+#. it: Il server ha rifiutato le immagini: {message}
+#: join-research.html
+msgid "The server refused the pictures: {message}"
+msgstr ""
+
+#. key: join_done_title
+#. it: Il server ha le tue immagini
+#: join-research.html
+msgid "The server has your pictures"
+msgstr ""
+
+#. key: join_done_help
+#. it: Salva ora la ricevuta. È l’unico modo per cancellare tu le immagini. Tienila privata: chi ha la ricevuta può cancellare le tue immagini.
+#: join-research.html
+msgid "Save the receipt now. It is the only way to delete the pictures yourself. Keep it private: a person who has it can delete your pictures."
+msgstr ""
+
+#. key: join_done_shared
+#. it: Se questo non è il tuo dispositivo, salva la ricevuta in un posto tuo. Poi toglila da questo browser.
+#: join-research.html
+msgid "If this is not your device, save the receipt in a place of yours. Then remove it from this browser."
+msgstr ""
+
+#. key: join_done_storage
+#. it: Questo browser non può conservare la ricevuta. Salvala prima di chiudere la pagina.
+#: join-research.html
+msgid "This browser cannot keep the receipt. Save it before you close the page."
+msgstr ""
+
+#. key: join_next
+#. it: Ricomincia per un’altra persona
+#: join-research.html
+msgid "Start again for a different person"
+msgstr ""
+
+#. key: join_receipts_title
+#. it: Le tue ricevute
+#: join-research.html
+msgid "Your receipts"
+msgstr ""
+
+#. key: join_receipt_name
+#. it: Ricevuta {code}
+#: join-research.html
+msgid "Receipt {code}"
+msgstr ""
+
+#. key: join_receipt_sent
+#. it: Invio del {date}. Immagini inviate: {sent}. Immagini salvate dal server: {accepted}.
+#: join-research.html
+msgid "Sent on {date}. Pictures sent: {sent}. Pictures saved by the server: {accepted}."
+msgstr ""
+
+#. key: join_receipt_dropped
+#. it: Non salvate: {reasons}.
+#: join-research.html
+msgid "Not saved: {reasons}."
+msgstr ""
+
+#. key: join_drop_no_face
+#. it: nessun volto trovato
+#: join-research.html
+msgid "no face found"
+msgstr ""
+
+#. key: join_drop_more_faces
+#. it: più di un volto trovato
+#: join-research.html
+msgid "more than one face found"
+msgstr ""
+
+#. key: join_drop_unreadable
+#. it: l’immagine non è leggibile
+#: join-research.html
+msgid "the picture could not be read"
+msgstr ""
+
+#. key: join_state_pending
+#. it: Le immagini aspettano una revisione.
+#: join-research.html
+msgid "The pictures wait for a review."
+msgstr ""
+
+#. key: join_state_pending_days
+#. it: Le immagini aspettano una revisione. Se nessuno le accetta entro {days} giorni, il server le cancella.
+#: join-research.html
+msgid "The pictures wait for a review. If nobody accepts them in {days} days, the server deletes them."
+msgstr ""
+
+#. key: join_state_approved
+#. it: La ricerca ha accettato le immagini.
+#: join-research.html
+msgid "The research accepted the pictures."
+msgstr ""
+
+#. key: join_state_rejected
+#. it: La ricerca ha rifiutato le immagini. Il server le ha cancellate.
+#: join-research.html
+msgid "The research rejected the pictures. The server deleted them."
+msgstr ""
+
+#. key: join_state_expired
+#. it: Nessuno ha esaminato le immagini in tempo. Il server le ha cancellate.
+#: join-research.html
+msgid "Nobody reviewed the pictures in time. The server deleted them."
+msgstr ""
+
+#. key: join_state_deleted
+#. it: Hai revocato il consenso. Il server ha cancellato le immagini.
+#: join-research.html
+msgid "You withdrew your consent. The server deleted the pictures."
+msgstr ""
+
+#. key: join_state_unknown
+#. it: Seleziona “Controlla lo stato” per chiederlo al server.
+#: join-research.html
+msgid "Select “Check the state” to ask the server."
+msgstr ""
+
+#. key: join_save_receipt
+#. it: Salva la ricevuta
+#: join-research.html
+msgid "Save the receipt"
+msgstr ""
+
+#. key: join_copy_link
+#. it: Copia il link privato
+#: join-research.html
+msgid "Copy the private link"
+msgstr ""
+
+#. key: join_check
+#. it: Controlla lo stato
+#: join-research.html
+msgid "Check the state"
+msgstr ""
+
+#. key: join_withdraw
+#. it: Revoca il consenso e cancella le immagini
+#: join-research.html
+msgid "Withdraw consent and delete the pictures"
+msgstr ""
+
+#. key: join_withdraw_question
+#. it: Il server cancella le immagini e le misure che la ricerca ne ha ricavato. Non puoi annullare questa operazione.
+#: join-research.html
+msgid "The server deletes the pictures, and the measurements that the research made from them. You cannot undo this."
+msgstr ""
+
+#. key: join_withdraw_yes
+#. it: Cancella le immagini
+#: join-research.html
+msgid "Delete the pictures"
+msgstr ""
+
+#. key: join_forget
+#. it: Togli la ricevuta da questo browser
+#: join-research.html
+msgid "Remove the receipt from this browser"
+msgstr ""
+
+#. key: join_forget_question
+#. it: Le immagini restano sul server. Se non hai salvato la ricevuta, non puoi cancellarle tu.
+#: join-research.html
+msgid "The pictures stay on the server. If you did not save the receipt, you cannot delete them yourself."
+msgstr ""
+
+#. key: join_forget_yes
+#. it: Togli la ricevuta
+#: join-research.html
+msgid "Remove the receipt"
+msgstr ""
+
+#. key: join_cancel
+#. it: Annulla
+#: join-research.html
+msgid "Cancel"
+msgstr ""
+
+#. key: join_copied
+#. it: Il link privato è copiato.
+#: join-research.html
+msgid "The private link is copied."
+msgstr ""
+
+#. key: join_copy_failed
+#. it: Il browser non ha copiato il link. Salva la ricevuta.
+#: join-research.html
+msgid "The browser did not copy the link. Save the receipt."
+msgstr ""
+
+#. key: join_checking
+#. it: Richiesta al server…
+#: join-research.html
+msgid "Asking the server…"
+msgstr ""
+
+#. key: join_deleting
+#. it: Cancellazione delle immagini dal server…
+#: join-research.html
+msgid "Deleting the pictures from the server…"
+msgstr ""
+
+#. key: join_error_receipt
+#. it: Il server non conosce questa ricevuta.
+#: join-research.html
+msgid "The server does not know this receipt."
+msgstr ""
+
+#. key: join_error_state
+#. it: Lo stato non è disponibile: {message}
+#: join-research.html
+msgid "The state is not available: {message}"
+msgstr ""
+
+#. key: join_error_delete
+#. it: Le immagini sono ancora sul server: {message}. Riprova.
+#: join-research.html
+msgid "The pictures are still on the server: {message}. Try again."
+msgstr ""
+
+#. key: join_link_wrong
+#. it: Questo link privato non è completo. Copia tutto il link dalla ricevuta.
+#: join-research.html
+msgid "This private link is not complete. Copy the full link from the receipt."
+msgstr ""
+
+#. key: join_file_text
+#. it: Ghostmaxxing: ricevuta per le immagini del tuo volto
+
+Invio: {date}
+Identificativo: {id}
+Codice di cancellazione: {token}
+
+Link privato:
+{link}
+
+Apri il link privato per vedere lo stato delle immagini, o per revocare il consenso e cancellarle.
+Tieni privato questo file: chi lo ha può cancellare le tue immagini.
+Contatto: privacy-ghostmaxxing@vecna.eu
+
+#: join-research.html
+msgid "Ghostmaxxing: receipt for the pictures of your face\n\nSent: {date}\nIdentifier: {id}\nDelete token: {token}\n\nPrivate link:\n{link}\n\nOpen the private link to see the state of the pictures, or to withdraw your consent and delete them.\nKeep this file private: a person who has it can delete your pictures.\nContact: privacy-ghostmaxxing@vecna.eu\n"
 msgstr ""

@@ -21,6 +21,8 @@ camera baseline test opens the Makeup Lab to verify the shared ID and preview.
 `extension-popup.spec.js` loads the research browser extension in a real browser as an unpacked package: MediaPipe under the Manifest V3 content security policy, the capture of a tab, the selection of pictures, the request to a stand-in server and the delete request. The test copy has `<all_urls>` because a test cannot press the toolbar button that grants `activeTab`.
 `ghostyle-projector.spec.js` exercises the Ghostyle Projector prototype with the fake camera: the calibration of the simulated projector, the mesh points on the camera image, the Space key, the projector window, and a calibration that finds no dot.
 
+`join-research.spec.js` exercises Join the research with the fake camera and a stand-in for `/api/face-sets`: one picture, the consent, the package, the receipt file, the withdrawal, a refusal, a different version of the consent text, the private link, and the links from the menu and the homepage.
+
 `fediverse.spec.js` exercises the Follow project updates page with a stand-in for `GET /api/fediverse`: the recent posts, the question for the server, the Follow links to that server, the copy of an address, and the page without the backend and without JavaScript.
 
 The tests check what a tool does, not the words of a page. `helpers/ui-text.js` gives the English text of a message of `lab-js/i18n.js` from its key: a person can change the words there, and the tests still pass.

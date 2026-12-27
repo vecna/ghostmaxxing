@@ -465,3 +465,156 @@
 "gx_load_error"|""|"Impossibile caricare “{name}”."|"“{name}” could not be loaded."|"Não foi possível carregar “{name}”."
 "gx_draw_error"|""|"Impossibile disegnare questo Ghostyle."|"This Ghostyle could not be drawn."|"Não foi possível desenhar este Ghostyle."
 "gx_deck_restart"|""|"Hai visto tutti i Ghostyle. Si ricomincia."|"You have seen every Ghostyle. Starting again."|"Você viu todos os Ghostyles. Recomeçando."
+"join_kicker"|"join-research.html"|"Ricerca sulle collisioni"|"Research on collisions"|"Pesquisa sobre colisões"
+"join_title"|"join-research.html"|"Partecipa alla ricerca sulle collisioni dei volti"|"Join the research on face collisions"|"Participe da pesquisa sobre colisões de rostos"
+"join_lead"|"join-research.html"|"Una collisione avviene quando un modello di riconoscimento facciale associa i volti di due persone diverse."|"A collision occurs when a face-recognition model matches the faces of two different persons."|"Uma colisão ocorre quando um modelo de reconhecimento facial associa os rostos de duas pessoas diferentes."
+"join_why"|"join-research.html"|"Un <a href=""/docs/glossary/#ghostyle"">Ghostyle</a> è un motivo di trucco digitale che puoi provare sul tuo volto. Per una simulazione realistica servono volti di persone reali: la ricerca applica i Ghostyle a questi volti e conta quante collisioni possono produrre."|"A <a href=""/docs/glossary/#ghostyle"">Ghostyle</a> is a digital makeup pattern you can try on your face. A realistic simulation needs the faces of real persons: the research applies Ghostyles to these faces and counts how many collisions they can produce."|"Um <a href=""/docs/glossary/#ghostyle"">Ghostyle</a> é um padrão de maquiagem digital que você pode testar no seu rosto. Uma simulação realista precisa dos rostos de pessoas reais: a pesquisa aplica os Ghostyles a esses rostos e conta quantas colisões eles podem produzir."
+"join_priority"|"join-research.html"|"Le immagini mostrano il tuo volto e sono dati personali. Invia solo immagini del tuo volto, e solo se hai almeno 18 anni."|"The pictures show your face and are personal data. Send pictures of your own face only, and only if you are 18 or older."|"As imagens mostram o seu rosto e são dados pessoais. Envie só imagens do seu próprio rosto, e só se você tiver 18 anos ou mais."
+"join_steps_title"|"join-research.html"|"Che cosa fai"|"What you do"|"O que você faz"
+"join_step_1"|"join-research.html"|"Apri la fotocamera. La pagina scatta al massimo 9 immagini: una frontale e otto con la testa in altre posizioni."|"Open the camera. The page takes 9 pictures at most: one frontal picture and eight other head poses."|"Abra a câmera. A página tira no máximo 9 imagens: uma frontal e oito com a cabeça em outras posições."
+"join_step_2"|"join-research.html"|"Guarda le immagini. Togli quelle che non vuoi inviare."|"Look at the pictures. Remove the ones that you do not want to send."|"Olhe as imagens. Remova as que você não quer enviar."
+"join_step_3"|"join-research.html"|"Leggi il testo del consenso. Se sei d’accordo, invia le immagini. Prima di questo passaggio la pagina non invia nessuna immagine."|"Read the consent text. If you agree, send the pictures. The page sends no picture before this step."|"Leia o texto do consentimento. Se você concordar, envie as imagens. Antes desta etapa, a página não envia nenhuma imagem."
+"join_step_4"|"join-research.html"|"Salva la ricevuta. Con la ricevuta puoi revocare il consenso in qualsiasi momento, e il server cancella le immagini."|"Save the receipt. With it you can withdraw your consent at any time, and the server deletes the pictures."|"Salve o recibo. Com ele você pode retirar o consentimento a qualquer momento, e o servidor exclui as imagens."
+"join_conditions"|"join-research.html"|"Usa un volto senza trucco. Metti la luce davanti a te. Tieni la fotocamera all’altezza degli occhi."|"Use a face without makeup. Put the light in front of you. Hold the camera at the height of your eyes."|"Use um rosto sem maquiagem. Coloque a luz na sua frente. Segure a câmera na altura dos olhos."
+"join_open"|"join-research.html"|"Apri la fotocamera"|"Open the camera"|"Abrir a câmera"
+"join_links"|"join-research.html"|"Leggi il <a href=""/research-false-positives.html"" hreflang=""en"">metodo e i risultati della ricerca sulle collisioni</a> (in inglese). <a href=""/data-protection.html#face-sets"" hreflang=""en"">Data protection</a> (in inglese) dice che cosa riceve il server e per quanto tempo conserva le immagini."|"Read the <a href=""/research-false-positives.html"">method and the results of the research on collisions</a>. <a href=""/data-protection.html#face-sets"">Data protection</a> tells what the server receives and how long it keeps the pictures."|"Leia o <a href=""/research-false-positives.html"" hreflang=""en"">método e os resultados da pesquisa sobre colisões</a> (em inglês). <a href=""/data-protection.html#face-sets"" hreflang=""en"">Data protection</a> (em inglês) diz o que o servidor recebe e por quanto tempo ele guarda as imagens."
+"join_status_consent"|"join-research.html"|"Lettura del testo del consenso…"|"Getting the consent text…"|"Obtendo o texto do consentimento…"
+"join_status_camera"|"join-research.html"|"Apertura della fotocamera…"|"Opening the camera…"|"Abrindo a câmera…"
+"join_status_model"|"join-research.html"|"Caricamento del modello del volto…"|"Loading the face model…"|"Carregando o modelo do rosto…"
+"join_error_consent"|"join-research.html"|"Il server non risponde, quindi ora non puoi inviare immagini. Riprova più tardi."|"The server does not answer, thus you cannot send pictures now. Try again later."|"O servidor não responde, portanto você não pode enviar imagens agora. Tente de novo mais tarde."
+"join_error_consent_new"|"join-research.html"|"Il testo del consenso del server è più recente di questa pagina. Ricarica la pagina."|"The consent text of the server is newer than this page. Load the page again."|"O texto do consentimento do servidor é mais novo que esta página. Recarregue a página."
+"join_error_no_camera_api"|"join-research.html"|"Questo browser non può usare la fotocamera in questa pagina."|"This browser cannot use the camera on this page."|"Este navegador não pode usar a câmera nesta página."
+"join_error_denied"|"join-research.html"|"Il browser non ha il permesso di usare la fotocamera. Permetti la fotocamera per questo sito, poi riprova."|"The browser has no permission to use the camera. Permit the camera for this site, then try again."|"O navegador não tem permissão para usar a câmera. Permita a câmera para este site e tente de novo."
+"join_error_no_camera"|"join-research.html"|"Nessuna fotocamera trovata."|"No camera found."|"Nenhuma câmera encontrada."
+"join_error_camera"|"join-research.html"|"La fotocamera non si è avviata: {message}"|"The camera did not start: {message}"|"A câmera não iniciou: {message}"
+"join_error_model"|"join-research.html"|"Il modello del volto non si è caricato. Controlla la connessione, poi riprova."|"The face model did not load. Check the connection, then try again."|"O modelo do rosto não carregou. Verifique a conexão e tente de novo."
+"join_camera_title"|"join-research.html"|"Scatta le immagini"|"Take the pictures"|"Tire as imagens"
+"join_camera_help"|"join-research.html"|"Gira la testa lentamente, poi resta immobile. La pagina scatta ogni immagine da sola. Se una posizione non ti è possibile, continua senza."|"Turn your head slowly, then hold still. The page takes each picture automatically. If a pose is not possible for you, continue without it."|"Vire a cabeça devagar, depois não se mexa. A página tira cada imagem automaticamente. Se uma posição não for possível para você, continue sem ela."
+"join_look_front"|"join-research.html"|"Guarda la fotocamera"|"Look at the camera"|"Olhe para a câmera"
+"join_look_right"|"join-research.html"|"Gira la testa alla tua sinistra"|"Turn your head to your left"|"Vire a cabeça para a sua esquerda"
+"join_look_left"|"join-research.html"|"Gira la testa alla tua destra"|"Turn your head to your right"|"Vire a cabeça para a sua direita"
+"join_look_up"|"join-research.html"|"Alza il mento"|"Lift your chin"|"Levante o queixo"
+"join_look_down"|"join-research.html"|"Abbassa il mento"|"Lower your chin"|"Abaixe o queixo"
+"join_look_up_right"|"join-research.html"|"Gira a sinistra e alza il mento"|"Turn to your left and lift your chin"|"Vire para a esquerda e levante o queixo"
+"join_look_up_left"|"join-research.html"|"Gira a destra e alza il mento"|"Turn to your right and lift your chin"|"Vire para a direita e levante o queixo"
+"join_look_down_right"|"join-research.html"|"Gira a sinistra e abbassa il mento"|"Turn to your left and lower your chin"|"Vire para a esquerda e abaixe o queixo"
+"join_look_down_left"|"join-research.html"|"Gira a destra e abbassa il mento"|"Turn to your right and lower your chin"|"Vire para a direita e abaixe o queixo"
+"join_hold"|"join-research.html"|"Resta immobile"|"Hold still"|"Não se mexa"
+"join_problem_no_face"|"join-research.html"|"Nessun volto trovato"|"No face found"|"Nenhum rosto encontrado"
+"join_problem_more_faces"|"join-research.html"|"Più di un volto trovato. Nell’immagine può esserci solo il tuo volto."|"More than one face found. Only your face can be in the image."|"Mais de um rosto encontrado. Só o seu rosto pode estar na imagem."
+"join_problem_outside"|"join-research.html"|"Metti tutto il volto nell’immagine"|"Put your full face in the image"|"Coloque o rosto inteiro na imagem"
+"join_problem_far"|"join-research.html"|"Avvicinati alla fotocamera"|"Move nearer to the camera"|"Aproxime-se da câmera"
+"join_count"|"join-research.html"|"{count} immagini su {total}"|"{count} of {total} pictures"|"{count} de {total} imagens"
+"join_pose_taken"|"join-research.html"|"scattata"|"taken"|"tirada"
+"join_pose_missing"|"join-research.html"|"manca"|"missing"|"falta"
+"join_continue"|"join-research.html"|"Continua con queste immagini"|"Continue with these pictures"|"Continuar com estas imagens"
+"join_close"|"join-research.html"|"Chiudi la fotocamera e cancella le immagini"|"Close the camera and delete the pictures"|"Fechar a câmera e excluir as imagens"
+"join_review_title"|"join-research.html"|"Guarda le immagini"|"Look at the pictures"|"Olhe as imagens"
+"join_review_help"|"join-research.html"|"Queste sono le immagini per il server. Togli la spunta da un’immagine per escluderla. L’immagine frontale è necessaria."|"These are the pictures for the server. Remove the tick from a picture to keep it out. The frontal picture is necessary."|"Estas são as imagens para o servidor. Desmarque uma imagem para deixá-la de fora. A imagem frontal é necessária."
+"join_pose_front"|"join-research.html"|"Immagine frontale"|"Frontal picture"|"Imagem frontal"
+"join_pose_right"|"join-research.html"|"Testa alla tua sinistra"|"Head to your left"|"Cabeça para a sua esquerda"
+"join_pose_left"|"join-research.html"|"Testa alla tua destra"|"Head to your right"|"Cabeça para a sua direita"
+"join_pose_up"|"join-research.html"|"Mento in alto"|"Chin up"|"Queixo para cima"
+"join_pose_down"|"join-research.html"|"Mento in basso"|"Chin down"|"Queixo para baixo"
+"join_pose_up_right"|"join-research.html"|"Alla tua sinistra, mento in alto"|"To your left, chin up"|"Para a esquerda, queixo para cima"
+"join_pose_up_left"|"join-research.html"|"Alla tua destra, mento in alto"|"To your right, chin up"|"Para a direita, queixo para cima"
+"join_pose_down_right"|"join-research.html"|"Alla tua sinistra, mento in basso"|"To your left, chin down"|"Para a esquerda, queixo para baixo"
+"join_pose_down_left"|"join-research.html"|"Alla tua destra, mento in basso"|"To your right, chin down"|"Para a direita, queixo para baixo"
+"join_picture_alt"|"join-research.html"|"Il tuo volto. {pose}."|"Your face. {pose}."|"O seu rosto. {pose}."
+"join_consent_title"|"join-research.html"|"Consenso"|"Consent"|"Consentimento"
+"join_consent_original"|"join-research.html"|"Testo inglese del server. Questa pagina lo traduce."|"English text of the server. This page translates it."|"Texto em inglês do servidor. Esta página o traduz."
+"join_consent_1"|"join-research.html"|"Invio fino a 9 immagini del mio volto alla ricerca di Ghostmaxxing sui falsi positivi."|"I send up to 9 pictures of my face to the Ghostmaxxing research on false positives."|"Envio até 9 imagens do meu rosto para a pesquisa do Ghostmaxxing sobre falsos positivos."
+"join_consent_2"|"join-research.html"|"La ricerca misura la distanza tra i volti di persone diverse per un modello di riconoscimento facciale, e che cosa cambia con un Ghostyle. Questo è l’unico uso delle mie immagini."|"The research measures the distance between the faces of different persons for a face-recognition model, and what a Ghostyle changes. This is the only use of my pictures."|"A pesquisa mede a distância entre os rostos de pessoas diferentes para um modelo de reconhecimento facial, e o que um Ghostyle muda. Este é o único uso das minhas imagens."
+"join_consent_3"|"join-research.html"|"Ho almeno 18 anni e questo è il mio volto."|"I am 18 or older and this is my face."|"Tenho 18 anos ou mais e este é o meu rosto."
+"join_consent_4"|"join-research.html"|"Il pacchetto contiene le immagini e l’angolo della testa di ogni immagine. Non contiene video né nomi."|"The package has the pictures and the head angle of each picture. It has no video and no name."|"O pacote tem as imagens e o ângulo da cabeça de cada imagem. Não tem vídeo nem nome."
+"join_consent_5"|"join-research.html"|"Se lo seleziono, il pacchetto contiene anche l’ID pubblico dei risultati che ho pubblicato. Allora la ricerca può collegare un risultato di un Ghostyle al mio volto."|"If I select it, the package also has the public ID of the results that I published. Then the research can connect a Ghostyle result with my face."|"Se eu selecionar, o pacote também tem o ID público dos resultados que publiquei. Então a pesquisa pode ligar um resultado de um Ghostyle ao meu rosto."
+"join_consent_6"|"join-research.html"|"Il server cancella un’immagine in cui non trova un volto, prima di salvare il pacchetto."|"The server deletes a picture where it finds no face, before it saves the package."|"O servidor exclui uma imagem em que não encontra um rosto, antes de salvar o pacote."
+"join_consent_7"|"join-research.html"|"Ghostmaxxing conserva le immagini sul suo server e non le pubblica. La ricerca pubblica solo numeri."|"Ghostmaxxing keeps the pictures on its server and does not publish them. The research publishes numbers only."|"O Ghostmaxxing guarda as imagens no seu servidor e não as publica. A pesquisa publica só números."
+"join_consent_8"|"join-research.html"|"Chi sviluppa la ricerca guarda le immagini per accettarle o rifiutarle. Non succede in un momento prestabilito. Se le immagini non sono accettate entro 30 giorni, il server le cancella."|"The developer of the research looks at the pictures to accept or reject them. This does not happen at a fixed time. If the pictures are not accepted in 30 days, the server deletes them."|"Quem desenvolve a pesquisa olha as imagens para aceitá-las ou recusá-las. Isso não acontece em um momento fixo. Se as imagens não forem aceitas em 30 dias, o servidor as exclui."
+"join_consent_9"|"join-research.html"|"Posso cancellare le mie immagini in qualsiasi momento con il codice di cancellazione."|"I can delete my pictures at any time with the delete token."|"Posso excluir as minhas imagens a qualquer momento com o código de exclusão."
+"join_consent_note"|"join-research.html"|"Il codice di cancellazione è nella ricevuta. Questa pagina non invia nessun ID pubblico di risultati."|"The delete token is in the receipt. This page sends no public ID of results."|"O código de exclusão está no recibo. Esta página não envia nenhum ID público de resultados."
+"join_agree"|"join-research.html"|"Accetto. Questo è il mio volto e ho almeno 18 anni."|"I agree. This is my face, and I am 18 or older."|"Concordo. Este é o meu rosto e tenho 18 anos ou mais."
+"join_send"|"join-research.html"|"Invia le immagini ({count})"|"Send the pictures ({count})"|"Enviar as imagens ({count})"
+"join_again"|"join-research.html"|"Scatta di nuovo le immagini"|"Take the pictures again"|"Tirar as imagens de novo"
+"join_stop"|"join-research.html"|"Interrompi e cancella le immagini"|"Stop and delete the pictures"|"Parar e excluir as imagens"
+"join_sending"|"join-research.html"|"Invio delle immagini…"|"Sending the pictures…"|"Enviando as imagens…"
+"join_error_agree"|"join-research.html"|"Seleziona la casella del consenso prima di inviare."|"Select the consent box before you send."|"Marque a caixa do consentimento antes de enviar."
+"join_error_limit"|"join-research.html"|"Il server accetta un numero limitato di invii al giorno dalla stessa rete, e questa rete è al limite. Le tue immagini sono ancora in questa pagina. Passa a un’altra rete, per esempio i dati mobili, poi invia di nuovo."|"The server accepts a limited number of submissions from one network each day, and this network is at the limit. Your pictures are still on this page. Change to a different network, for example mobile data, then send again."|"O servidor aceita um número limitado de envios por dia da mesma rede, e esta rede chegou ao limite. As suas imagens ainda estão nesta página. Mude para outra rede, por exemplo os dados móveis, e envie de novo."
+"join_error_check"|"join-research.html"|"Il server ora non può controllare le immagini. Non ha salvato nulla. Riprova più tardi."|"The server cannot check the pictures now. It saved nothing. Try again later."|"O servidor não pode verificar as imagens agora. Ele não salvou nada. Tente de novo mais tarde."
+"join_error_no_face"|"join-research.html"|"Il server non ha trovato un volto nell’immagine frontale. Non ha salvato nulla. Scatta di nuovo le immagini."|"The server found no face in the frontal picture. It saved nothing. Take the pictures again."|"O servidor não encontrou um rosto na imagem frontal. Ele não salvou nada. Tire as imagens de novo."
+"join_error_answer"|"join-research.html"|"Il server non ha risposto. Le tue immagini sono ancora in questa pagina. Controlla la connessione, poi invia di nuovo."|"The server did not answer. Your pictures are still on this page. Check the connection, then send again."|"O servidor não respondeu. As suas imagens ainda estão nesta página. Verifique a conexão e envie de novo."
+"join_error_other"|"join-research.html"|"Il server ha rifiutato le immagini: {message}"|"The server refused the pictures: {message}"|"O servidor recusou as imagens: {message}"
+"join_done_title"|"join-research.html"|"Il server ha le tue immagini"|"The server has your pictures"|"O servidor tem as suas imagens"
+"join_done_help"|"join-research.html"|"Salva ora la ricevuta. È l’unico modo per cancellare tu le immagini. Tienila privata: chi ha la ricevuta può cancellare le tue immagini."|"Save the receipt now. It is the only way to delete the pictures yourself. Keep it private: a person who has it can delete your pictures."|"Salve o recibo agora. Ele é a única forma de você mesmo excluir as imagens. Mantenha-o privado: quem tem o recibo pode excluir as suas imagens."
+"join_done_shared"|"join-research.html"|"Se questo non è il tuo dispositivo, salva la ricevuta in un posto tuo. Poi toglila da questo browser."|"If this is not your device, save the receipt in a place of yours. Then remove it from this browser."|"Se este não é o seu dispositivo, salve o recibo em um lugar seu. Depois remova-o deste navegador."
+"join_done_storage"|"join-research.html"|"Questo browser non può conservare la ricevuta. Salvala prima di chiudere la pagina."|"This browser cannot keep the receipt. Save it before you close the page."|"Este navegador não pode guardar o recibo. Salve-o antes de fechar a página."
+"join_next"|"join-research.html"|"Ricomincia per un’altra persona"|"Start again for a different person"|"Começar de novo para outra pessoa"
+"join_receipts_title"|"join-research.html"|"Le tue ricevute"|"Your receipts"|"Os seus recibos"
+"join_receipt_name"|"join-research.html"|"Ricevuta {code}"|"Receipt {code}"|"Recibo {code}"
+"join_receipt_sent"|"join-research.html"|"Invio del {date}. Immagini inviate: {sent}. Immagini salvate dal server: {accepted}."|"Sent on {date}. Pictures sent: {sent}. Pictures saved by the server: {accepted}."|"Enviado em {date}. Imagens enviadas: {sent}. Imagens salvas pelo servidor: {accepted}."
+"join_receipt_dropped"|"join-research.html"|"Non salvate: {reasons}."|"Not saved: {reasons}."|"Não salvas: {reasons}."
+"join_drop_no_face"|"join-research.html"|"nessun volto trovato"|"no face found"|"nenhum rosto encontrado"
+"join_drop_more_faces"|"join-research.html"|"più di un volto trovato"|"more than one face found"|"mais de um rosto encontrado"
+"join_drop_unreadable"|"join-research.html"|"l’immagine non è leggibile"|"the picture could not be read"|"a imagem não pôde ser lida"
+"join_state_pending"|"join-research.html"|"Le immagini aspettano una revisione."|"The pictures wait for a review."|"As imagens esperam uma revisão."
+"join_state_pending_days"|"join-research.html"|"Le immagini aspettano una revisione. Se nessuno le accetta entro {days} giorni, il server le cancella."|"The pictures wait for a review. If nobody accepts them in {days} days, the server deletes them."|"As imagens esperam uma revisão. Se ninguém as aceitar em {days} dias, o servidor as exclui."
+"join_state_approved"|"join-research.html"|"La ricerca ha accettato le immagini."|"The research accepted the pictures."|"A pesquisa aceitou as imagens."
+"join_state_rejected"|"join-research.html"|"La ricerca ha rifiutato le immagini. Il server le ha cancellate."|"The research rejected the pictures. The server deleted them."|"A pesquisa recusou as imagens. O servidor as excluiu."
+"join_state_expired"|"join-research.html"|"Nessuno ha esaminato le immagini in tempo. Il server le ha cancellate."|"Nobody reviewed the pictures in time. The server deleted them."|"Ninguém revisou as imagens a tempo. O servidor as excluiu."
+"join_state_deleted"|"join-research.html"|"Hai revocato il consenso. Il server ha cancellato le immagini."|"You withdrew your consent. The server deleted the pictures."|"Você retirou o consentimento. O servidor excluiu as imagens."
+"join_state_unknown"|"join-research.html"|"Seleziona “Controlla lo stato” per chiederlo al server."|"Select “Check the state” to ask the server."|"Selecione “Verificar o estado” para perguntar ao servidor."
+"join_save_receipt"|"join-research.html"|"Salva la ricevuta"|"Save the receipt"|"Salvar o recibo"
+"join_copy_link"|"join-research.html"|"Copia il link privato"|"Copy the private link"|"Copiar o link privado"
+"join_check"|"join-research.html"|"Controlla lo stato"|"Check the state"|"Verificar o estado"
+"join_withdraw"|"join-research.html"|"Revoca il consenso e cancella le immagini"|"Withdraw consent and delete the pictures"|"Retirar o consentimento e excluir as imagens"
+"join_withdraw_question"|"join-research.html"|"Il server cancella le immagini e le misure che la ricerca ne ha ricavato. Non puoi annullare questa operazione."|"The server deletes the pictures, and the measurements that the research made from them. You cannot undo this."|"O servidor exclui as imagens e as medições que a pesquisa fez com elas. Você não pode desfazer isso."
+"join_withdraw_yes"|"join-research.html"|"Cancella le immagini"|"Delete the pictures"|"Excluir as imagens"
+"join_forget"|"join-research.html"|"Togli la ricevuta da questo browser"|"Remove the receipt from this browser"|"Remover o recibo deste navegador"
+"join_forget_question"|"join-research.html"|"Le immagini restano sul server. Se non hai salvato la ricevuta, non puoi cancellarle tu."|"The pictures stay on the server. If you did not save the receipt, you cannot delete them yourself."|"As imagens ficam no servidor. Se você não salvou o recibo, não pode excluí-las por conta própria."
+"join_forget_yes"|"join-research.html"|"Togli la ricevuta"|"Remove the receipt"|"Remover o recibo"
+"join_cancel"|"join-research.html"|"Annulla"|"Cancel"|"Cancelar"
+"join_copied"|"join-research.html"|"Il link privato è copiato."|"The private link is copied."|"O link privado foi copiado."
+"join_copy_failed"|"join-research.html"|"Il browser non ha copiato il link. Salva la ricevuta."|"The browser did not copy the link. Save the receipt."|"O navegador não copiou o link. Salve o recibo."
+"join_checking"|"join-research.html"|"Richiesta al server…"|"Asking the server…"|"Perguntando ao servidor…"
+"join_deleting"|"join-research.html"|"Cancellazione delle immagini dal server…"|"Deleting the pictures from the server…"|"Excluindo as imagens do servidor…"
+"join_error_receipt"|"join-research.html"|"Il server non conosce questa ricevuta."|"The server does not know this receipt."|"O servidor não conhece este recibo."
+"join_error_state"|"join-research.html"|"Lo stato non è disponibile: {message}"|"The state is not available: {message}"|"O estado não está disponível: {message}"
+"join_error_delete"|"join-research.html"|"Le immagini sono ancora sul server: {message}. Riprova."|"The pictures are still on the server: {message}. Try again."|"As imagens ainda estão no servidor: {message}. Tente de novo."
+"join_link_wrong"|"join-research.html"|"Questo link privato non è completo. Copia tutto il link dalla ricevuta."|"This private link is not complete. Copy the full link from the receipt."|"Este link privado não está completo. Copie o link inteiro do recibo."
+"join_file_text"|"join-research.html"|"Ghostmaxxing: ricevuta per le immagini del tuo volto
+
+Invio: {date}
+Identificativo: {id}
+Codice di cancellazione: {token}
+
+Link privato:
+{link}
+
+Apri il link privato per vedere lo stato delle immagini, o per revocare il consenso e cancellarle.
+Tieni privato questo file: chi lo ha può cancellare le tue immagini.
+Contatto: privacy-ghostmaxxing@vecna.eu
+"|"Ghostmaxxing: receipt for the pictures of your face
+
+Sent: {date}
+Identifier: {id}
+Delete token: {token}
+
+Private link:
+{link}
+
+Open the private link to see the state of the pictures, or to withdraw your consent and delete them.
+Keep this file private: a person who has it can delete your pictures.
+Contact: privacy-ghostmaxxing@vecna.eu
+"|"Ghostmaxxing: recibo das imagens do seu rosto
+
+Envio: {date}
+Identificador: {id}
+Código de exclusão: {token}
+
+Link privado:
+{link}
+
+Abra o link privado para ver o estado das imagens, ou para retirar o consentimento e excluí-las.
+Mantenha este arquivo privado: quem o tem pode excluir as suas imagens.
+Contato: privacy-ghostmaxxing@vecna.eu
+"

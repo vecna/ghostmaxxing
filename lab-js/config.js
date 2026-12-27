@@ -44,33 +44,13 @@ export const THUMBNAIL_OUTPUT_SIZE = 160;
  */
 export const THUMBNAIL_JPEG_QUALITY = 0.8;
 
-/**
- * Vendored tasks-vision ES module path used for dynamic imports.
- *
- * @see lab-js/engine-3d.js – `loadMobileNet()` does `await import(MEDIAPIPE_TASKS_VISION_URL)`.
- * @see lab-js/mediapipe-loop.js – uses the same package for face landmarks.
- */
-export const MEDIAPIPE_TASKS_VISION_URL = new URL('./vendor/tasks-vision@0.10.35.js', import.meta.url).href;
-
-/**
- * Local URL of the MediaPipe WASM directory loaded by `FilesetResolver.forVisionTasks()`.
- *
- */
-export const MEDIAPIPE_WASM_URL = new URL('./vendor/wasm', import.meta.url).href;
-
-/**
- * Local URL of the MediaPipe FaceLandmarker `.task` bundle (float16, 478 landmarks).
- *
- */
-export const MEDIAPIPE_FACE_LANDMARKER_URL = new URL('./vendor/face_landmarker.task', import.meta.url).href;
-
-/**
- * Local URL of the MediaPipe ImageEmbedder model bundle (MobileNetV3 Small, float32).
- * Produces the embedding vector consumed by the 3D recognition pipeline.
- *
- * Used by the Video Analyser visual comparison.
- */
-export const MEDIAPIPE_IMAGE_EMBEDDER_URL = new URL('./vendor/mobilenet_v3_small.tflite', import.meta.url).href;
+/** URLs of the MediaPipe files. They have their own module, which does not need `faceapi`. */
+export {
+   MEDIAPIPE_FACE_LANDMARKER_URL,
+   MEDIAPIPE_IMAGE_EMBEDDER_URL,
+   MEDIAPIPE_TASKS_VISION_URL,
+   MEDIAPIPE_WASM_URL,
+} from './mediapipe-urls.js';
 
 /**
  * Pre-built TinyFaceDetector options reused across every face-api detection

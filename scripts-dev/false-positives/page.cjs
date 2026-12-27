@@ -21,6 +21,7 @@ const path = require('node:path');
 const ROOT = path.resolve(__dirname, '..', '..');
 const CHROME_SOURCE = path.join(ROOT, 'data-protection.html');
 const SITE = 'https://ghostmaxxing.vecna.eu';
+const PAGE_URL = `${SITE}/research-false-positives.html`;
 /** The method page has the version of the package. The synthetic face set has its own version. */
 const { version: PAGE_VERSION } = require('../../package.json');
 /** Days before the backend deletes pictures that nobody accepted: PENDING_DAYS in gstmxx-backend, lib/face-sets.js. */
@@ -326,25 +327,24 @@ function buildPage({ dataset, results, figures, datasetUrl, datasetPath, real = 
               <h2>Give pictures of your face to this research</h2>
               <p>The generated faces are more alike than real faces. Thus the research needs the faces of real persons. You can give pictures of your face if you are 18 or older. The pictures are used for this research and for nothing else.</p>
               <h3>What you do</h3>
-              <ol>
-                <li>Run the <a href="/docs/guides/localfuzzer.html">Ghostyle Fuzzer</a> on a video of your face. It runs on your computer.</li>
-                <li>After the job, select <strong>Show me the pictures first</strong>. The fuzzer cuts ${faceSet.MAX_FRAMES} pictures at most from your video: one frontal picture and the head poses that are most different. Nothing is sent at this step.</li>
-                <li>Look at the pictures. Remove the ones that you do not want to send.</li>
-                <li>Read the consent text. If you agree, send the pictures.</li>
-              </ol>
+              <p>There are two ways. The two have the same consent text. They send nothing before you look at the pictures and give your consent.</p>
+              <ul>
+                <li><a href="/join-research.html">Join the research</a> with the camera of a phone or a computer. The page takes ${faceSet.MAX_FRAMES} pictures at most: one frontal picture and eight other head poses.</li>
+                <li>Run the <a href="/docs/guides/localfuzzer.html">Ghostyle Fuzzer</a> on a video of your face. It runs on your computer. After the job, select <strong>Show me the pictures first</strong>. The fuzzer cuts ${faceSet.MAX_FRAMES} pictures at most from your video: one frontal picture and the head poses that are most different. The <a href="/docs/guides/localfuzzer.html#face-set">guide</a> gives each step.</li>
+              </ul>
               <h3>What the server does with the pictures</h3>
               <ul>
                 <li>It looks for a face in each picture. It does not save a picture with no face or with more than one face. It removes the metadata of each picture.</li>
                 <li>It keeps the pictures private. They are not on this website and not in the source code.</li>
                 <li>A developer of the research looks at the pictures and accepts or rejects them. This does not happen at a fixed time. If nobody accepts the pictures in ${PENDING_DAYS} days, the server deletes them.</li>
-                <li>You can delete your pictures at any time with the receipt that the fuzzer keeps. Then the server also deletes the measurements that the research made from them.</li>
+                <li>You can delete your pictures at any time with the receipt that you get after you send them. Then the server also deletes the measurements that the research made from them.</li>
               </ul>
               <h3>What the research publishes</h3>
               <ul>
                 <li>Numbers only: counts, rates and histograms. No picture of a face, no descriptor of a face, and no number for one person.</li>
                 <li>No result before ${rules.minIdentities} persons. A group with fewer than ${rules.minCell} pictures shows its size only.</li>
               </ul>
-              <p>The <a href="/docs/guides/localfuzzer.html#face-set">guide of the Ghostyle Fuzzer</a> gives each step. <a href="/data-protection.html#face-sets">Data protection</a> gives the full description of the data.</p>
+              <p><a href="/data-protection.html#face-sets">Data protection</a> gives the full description of the data.</p>
             </section>`;
 
    // ---- faces
@@ -358,13 +358,13 @@ function buildPage({ dataset, results, figures, datasetUrl, datasetPath, real = 
    const syntheticNote = P
       ? `<p><strong>This page has two sets of results: ${int(P.counts.identities)} real persons who gave pictures of their face, and ${int(R.counts.identities)} generated faces.</strong> Each number is true for its face set, this model and these Ghostyles. The generated faces are more alike than real faces: see <a href="#assumptions">Assumptions</a>.</p>`
       : `<p><strong>The results on this page are for generated faces, not real persons. Read each number as a test of the method.</strong> The generated faces are more alike than real faces: see <a href="#assumptions">Assumptions</a>.</p>
-              <p>The research now collects the faces of real persons who give consent. There is no result with real persons yet. You can take part: see <a href="#take-part">Give pictures of your face</a>.</p>`;
+              <p>The research now collects the faces of real persons who give consent. There is no result with real persons yet. <a href="/join-research.html">Join the research</a>, or first read <a href="#take-part">what happens to the pictures</a>.</p>`;
 
    const body = `
             <span class="content-page__kicker">research · version ${esc(version)}</span>
             <h1>${esc(title)}</h1>
             <p class="content-page__lead">
-              This page gives the method and the results of one experiment. The experiment measures the distance between the faces of different persons for the face-recognition model of the lab. Then it measures what a <a href="/docs/glossary/#ghostyle">Ghostyle</a>, a makeup pattern in a JavaScript file, changes when a face is searched in a gallery of many persons.
+              A collision, or false positive, occurs when a face-recognition model matches the faces of two different persons. This page gives the method and the results of one experiment. The experiment measures the distance between the faces of different persons for the face-recognition model of the lab. Then it measures what a <a href="/docs/glossary/#ghostyle">Ghostyle</a>, a makeup pattern in a JavaScript file, changes when a face is searched in a gallery of many persons.
             </p>
             <div class="fp-status">
               ${syntheticNote}
@@ -537,14 +537,26 @@ node scripts-dev/false-positives.cjs page    --dataset ${esc(datasetPath)}</code
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>${esc(title)}</title>
     <meta name="description" content="${esc(description)}" />
-    <!-- The page is not in the menu and not in the sitemap. Remove this line when search engines can list it. -->
-    <meta name="robots" content="noindex" />
-    <link rel="canonical" href="${SITE}/research-false-positives.html" />
+    <link rel="canonical" href="${PAGE_URL}" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="theme-color" content="#0a0a08" />
     <link rel="icon" type="image/svg+xml" href="/images/logo/mark-favicon.svg" />
     <link rel="icon" type="image/png" sizes="32x32" href="/images/logo/favicon-32.png" />
     <link rel="apple-touch-icon" href="/images/logo/favicon-180.png" />
+
+    <meta property="og:title" content="${esc(title)}" />
+    <meta property="og:description" content="${esc(description)}" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="${PAGE_URL}" />
+    <meta property="og:image" content="${SITE}/images/social/ghostmaxxing-generic.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Ghostmaxxing: test face-recognition camouflage in your browser." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">
+${JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebPage', '@id': `${PAGE_URL}#webpage`, url: PAGE_URL, name: title, description, author: { '@type': 'Person', name: 'vecna', url: 'https://me.vecna.eu' } }, null, 2).replace(/</g, '\\u003c')}
+    </script>
 
     <link rel="stylesheet" href="/styles/styles.css" />
     <link rel="stylesheet" href="/styles/pages.css" />

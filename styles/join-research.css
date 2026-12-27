@@ -1,0 +1,88 @@
+/* ============================================================================
+   Join the research (join-research.html): the camera with the head poses, the
+   review of the pictures, the consent and the receipts.
+
+   Layer: PAGE. Depends on styles.css, pages.css and content-pages.css.
+   The pink is only for the next action of each view: .gm-site-cta of
+   chrome.css. The other buttons are .join-button.
+   ========================================================================= */
+
+.join-page .editorial-homepage__shell { padding-bottom: 4rem; }
+.join { max-width: 62rem; margin-inline: auto; }
+.join-start { display: grid; grid-template-columns: minmax(0, 1fr) minmax(12rem, 18rem); gap: 1rem 3rem; align-items: start; }
+.join-start__poses { width: 100%; height: auto; margin-top: 1.5rem; }
+.join__top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.join__top .content-page__kicker { margin-bottom: 0; }
+
+/* The page is a task, often on a phone: the title is smaller than on the other content pages. */
+.join-page h1 { max-width: 20ch; margin: 1rem 0 1.25rem; font-size: var(--t-h1); line-height: var(--lh-heading); letter-spacing: -0.03em; }
+.join-page h2 { max-width: none; margin-top: 2rem; font-size: var(--t-h2); line-height: var(--lh-heading); letter-spacing: -0.02em; }
+.join-page h3 { font-size: var(--t-h3); letter-spacing: -0.01em; }
+.join-page p.join__lead { max-width: 40rem; font-size: var(--t-lead); line-height: var(--lh-lead); }
+.join-page p { margin-top: 1rem; }
+.join-page ol { max-width: 45rem; margin: 1rem 0 0; padding-left: 1.4rem; }
+.join-page li + li { margin-top: 0.5rem; }
+
+.join-panel { margin-top: 1.5rem; padding: clamp(1rem, 3vw, 1.75rem); border: 2px solid var(--gm-ink); background: var(--gm-cream); color: var(--gm-text); }
+.join-panel > h2 { margin-top: 0; scroll-margin-top: 2.5rem; }
+.join-panel > h2:focus { outline: none; }
+.join-panel :focus-visible { outline: var(--gm-focus-ring); outline-offset: 3px; }
+
+.join-cta { padding: 0.8rem 1.35rem; font-family: var(--sans); font-size: 1rem; line-height: 1.3; cursor: pointer; white-space: normal; }
+/* chrome.css moves the button of the header to a different place on a phone. */
+.join-page .join-cta { order: 0; }
+.join-button { padding: 0.65rem 1.1rem; border: 2px solid var(--gm-ink); border-radius: 999px; background: transparent; color: var(--gm-ink); font: 700 0.9rem/1.3 var(--sans); cursor: pointer; }
+.join-button:hover { text-decoration: underline; text-underline-offset: 3px; }
+.join-cta:disabled, .join-button:disabled { opacity: 0.5; cursor: default; text-decoration: none; }
+.join-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-top: 1.25rem; }
+
+.join-status { min-height: 1.5em; font-weight: 700; }
+.join-status:empty { display: none; }
+.join-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* --- Camera --------------------------------------------------------------- */
+.join-camera { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(14rem, 1fr); gap: 1.5rem; margin-top: 1rem; }
+.join-camera__frame { position: relative; display: grid; place-items: center; min-height: 12rem; border: 5px solid var(--gm-green-deep); background: var(--gm-green-deep); }
+/* A mirror: the person sees a turn to the left at the left of the screen. The sent picture is not a mirror image. */
+.join-camera__frame video { display: block; width: 100%; max-height: 60svh; object-fit: contain; transform: scaleX(-1); }
+.join-camera__arrow { position: absolute; width: clamp(4rem, 16vw, 6.5rem); fill: var(--gm-pink); stroke: var(--gm-ink); stroke-width: 3; stroke-linejoin: round; transform: rotate(var(--join-turn, 0rad)) translateX(120%); }
+.join-camera__arrow[hidden] { display: none; }
+.join-page p.join-camera__instruction { min-height: 2.6em; margin-top: 0.75rem; color: var(--gm-ink); font-size: var(--t-h3); font-weight: 700; line-height: 1.3; }
+
+.join-page .join-poses { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; max-width: 17rem; margin: 0; padding: 0; list-style: none; }
+.join-page .join-poses li { position: relative; aspect-ratio: 1; margin: 0; border: 2px dashed var(--gm-border-strong); overflow: hidden; }
+.join-page .join-poses li:has(img) { border: 2px solid var(--gm-ink); }
+.join-page .join-poses li[data-next] { border: 2px solid var(--gm-ink); background: var(--gm-yellow); }
+.join-poses img { display: block; width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+.join-pose__name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* --- Review --------------------------------------------------------------- */
+.join-page .join-pictures { display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: 0.75rem; max-width: none; margin: 1rem 0 0; padding: 0; list-style: none; }
+.join-page .join-pictures li { margin: 0; }
+.join-picture { display: block; cursor: pointer; font-size: 0.9rem; line-height: 1.35; }
+.join-picture img { display: block; width: 100%; height: auto; margin-bottom: 0.4rem; border: 2px solid var(--gm-ink); }
+.join-pictures li[data-off] img { opacity: 0.3; }
+.join-picture input, .join-agree input { width: 1.15rem; height: 1.15rem; margin: 0; vertical-align: -0.2rem; accent-color: var(--gm-green); }
+.join-page .join-consent { max-width: 45rem; margin: 0.75rem 0 0; padding-left: 1.2rem; font-size: 1rem; }
+.join-page details { margin-top: 0.75rem; }
+.join-page summary { cursor: pointer; font-weight: 700; }
+.join-agree { display: block; margin-top: 1.25rem; font-weight: 700; color: var(--gm-ink); cursor: pointer; }
+
+/* --- Receipts ------------------------------------------------------------- */
+.join-receipt { margin-top: 1.25rem; padding-top: 1rem; border-top: 2px solid var(--gm-ink); }
+.join-receipt h3 { margin-top: 0; }
+.join-receipt__question { margin-top: 1rem; padding: 1rem; border: 2px solid var(--gm-ink); background: var(--gm-yellow); }
+.join-receipt__question p { margin-top: 0; color: var(--gm-ink); }
+.join-page p.join-receipt__note { font-weight: 700; color: var(--gm-ink); }
+
+/* The attribute wins over the display of the classes above. */
+.join-page [hidden] { display: none; }
+
+@media (max-width: 760px) {
+  .join-start { display: block; }
+  .join-start__poses { display: none; }
+  .join-camera { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+  .join-camera__frame video { max-height: 48svh; }
+  .join-page .join-poses { max-width: 12rem; }
+  .join-actions > * { flex: 1 1 100%; }
+}

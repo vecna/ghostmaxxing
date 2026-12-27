@@ -22,6 +22,7 @@
 .gm-site-menu li a:hover, .gm-site-menu li a:focus-visible { text-decoration:underline; text-underline-offset:3px; background:var(--gm-panel); }
 .gm-site-menu a[aria-current] { text-decoration:underline; font-weight:700; }
 .gm-site-menu__kicker { margin:0 0 .5rem; color:var(--gm-green); font:700 .72rem/1.4 var(--mono); text-transform:uppercase; letter-spacing:.08em; }
+.gm-site-menu .gm-site-cta { margin-top:.75rem; }
 .gm-site-menu__intro { max-width:25rem; margin:0 0 .75rem; font:400 .88rem/1.5 var(--sans); color:var(--gm-text); }
 .gm-site-cta { display:inline-block; background:var(--gm-pink); color:var(--gm-ink); border:2px solid var(--gm-ink); padding:.6rem 1.1rem; border-radius:999px; font-weight:700; font-size:.85rem; text-decoration:none; white-space:nowrap; }
 .gm-site-cta:hover { text-decoration:underline; text-underline-offset:3px; }

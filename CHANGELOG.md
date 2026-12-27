@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- New page **Join the research** (`/join-research.html`): a person gives 9
+  pictures at most of the face to the research on collisions, with the camera of
+  a phone or a computer. The page shows the pictures and the consent text before
+  it sends them. The receipt has a private link: with it the person withdraws the
+  consent and the server deletes the pictures. English, Italian and Portuguese.
+- Menu: **Research on collisions** (before: False positives, in the Research
+  menu) is now in the first group of the Tools menu, with the button **Join the
+  research**. The homepage has the button in Public space is becoming hostile.
+- Data protection describes the new source of the pictures and its receipt.
+- Search engines can list the page of the research on collisions: it has no
+  `noindex`, and it is in the sitemap.
 - `tutorials/research-to-be-done.md` has a new section, The match threshold:
   where the three thresholds of the project come from, the threshold of Guetta
   and others (2021), and how the result changes with a different one.

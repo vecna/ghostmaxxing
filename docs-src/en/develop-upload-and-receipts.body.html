@@ -1,7 +1,7 @@
       <section class="content-page__header-area gm-prose" aria-labelledby="page-title">
         <span class="content-page__kicker">Develop · Upload</span>
         <h1 id="page-title">Upload, consent and receipts</h1>
-        <p class="content-page__lead">The contract between the browser and the server for a clip: recording, consent, upload, receipt and deletion.</p>
+        <p class="content-page__lead">The contract between the browser and the server for a clip: recording, consent, upload, receipt and deletion. The <a href="#face-sets">last contract</a> is for the pictures of a face for the research.</p>
         <p class="content-page__deck"><strong>The browser sends a clip only after the user selects the consent box.</strong> The <a href="/data-protection.html">data protection page</a> tells users the same facts.</p>
       </section>
 
@@ -18,7 +18,7 @@ posts the clip to the backend moderation queue.</p>
           <li>the private delete token needed to revoke the upload;</li>
           <li>a copyable private receipt URL that can restore the receipt on this browser.</li>
           </ul>
-          <p>This page is about clips. A Ghostyle that a person sends from Ghostyle Showroom or Ghostyle Editor is a JSON file with no picture and no name of the sender. It goes to <code>POST /api/ghostyle-submissions</code>, without a consent box and without a receipt.</p>
+          <p>This page is about clips. A Ghostyle that a person sends from Ghostyle Showroom or Ghostyle Editor is a JSON file with no picture and no name of the sender. It goes to <code>POST /api/ghostyle-submissions</code>, without a consent box and without a receipt. The pictures of <a href="#face-sets">Join the research</a> have their own consent text, endpoint and receipt.</p>
           <p>Makeup Lab records one second of the camera stream. Ghostyle Editor records two seconds of the composited camera and visible layers. The browser chooses the supported recording format.</p>
           <h2 id="browser-sequence">Browser sequence</h2>
 <pre class="docs-pre"><code>Record button
@@ -118,6 +118,19 @@ deleted status. It should not disappear silently, because it is the user's
 record that revocation was requested from this browser.</p>
           <h2 id="channels-and-the-ghostyle-identifier">Channels and the Ghostyle identifier</h2>
           <p><code>ghostyle_id</code> records the active design when Ghostyle Editor captures a composite. The recorded pixels reflect the visible layers at capture time. Makeup Lab submits camera footage without a Ghostyle ID. Consent is recorded separately in both flows. The backend routes approved makeup uploads to <code>@video</code> and Ghostyles uploads to <code>@ghostyles</code>, including Player clips without a design ID. The moderation view can filter by channel. Older clients without <code>channel</code> still route by the presence of <code>ghostyle_id</code>.</p>
+          <h2 id="face-sets">Pictures for the research</h2>
+          <p><code>/join-research.html</code> sends a face set: 9 pictures at most of one face, for the <a href="/research-false-positives.html">research on collisions</a>. The Ghostyle Fuzzer sends the same package from a video. The rules of the backend are in <code>tutorials/face-sets.md</code> of <code>gstmxx-backend</code>.</p>
+          <ol>
+            <li><strong>Open the camera</strong> first gets <code>GET /api/face-sets/consent</code>. If the server does not answer, or if <code>consentVersion</code> is not <code>CONSENT_VERSION</code> of <code>frames.js</code>, the camera does not open.</li>
+            <li>MediaPipe gives the face position and the head angles of each video frame. <code>createGuide()</code> takes the frontal picture, then one picture for each of eight poses, only when the head is still. The page has no face-recognition model.</li>
+            <li>Each picture is a JPEG of 160 to 512 pixels, cut with the rule of the fuzzer. The page keeps it in memory. The person can remove each picture but not the frontal one.</li>
+            <li>After the tick, the page sends <code>POST /api/face-sets</code>: the field <code>manifest</code> (JSON) and the files <code>frames</code>. The server checks each picture for one face and answers with <code>faceSetId</code>, <code>deleteToken</code> and the pictures that it did not save.</li>
+            <li>The page writes the receipt to <code>localStorage</code>, key <code>ghostmaxxing-face-receipts-v1</code>. It has no picture. The private link has the form <code>/join-research.html#receipt=&lt;faceSetId&gt;.&lt;deleteToken&gt;</code>. The page removes the token from the address bar when it opens the link.</li>
+            <li><strong>Check the state</strong> is <code>GET /api/face-sets/:id</code> and <strong>Withdraw consent and delete the pictures</strong> is <code>DELETE /api/face-sets/:id</code>, each with <code>X-Delete-Token</code>. A <code>410</code> means that the pictures are already removed.</li>
+          </ol>
+          <p>The consent text is the English text of the server. The Italian and the Portuguese translations are in <code>lab-js/i18n.js</code>, keys <code>join_consent_1</code> to <code>join_consent_9</code>. The page shows a translation only if its English text is the same as the text of the server, and it always shows the English text too.</p>
+          <p>The backend accepts 5 face sets from one IP address in 24 hours, then it answers <code>429</code>. The participants of a workshop on one Wi-Fi network have one IP address. Before a workshop, set <code>GSTMXX_FACE_SETS_RATE_MAX</code> of the backend to the number of participants or more.</p>
+          <p>The backend sends no CORS headers for this endpoint, thus the page and the backend must have the same origin. For a local test, start the backend with <code>GSTMXX_CLIENT_INTERFACE_DIR</code> set to this repository and open <code>http://localhost:4040/join-research.html</code>. The manifest has <code>ghostmaxxing-join-research</code> as the name of the app: the backend keeps it, and the review page shows which face sets come from this page and which from the Ghostyle Fuzzer.</p>
           <h2 id="code">Code</h2>
           <ul>
           <li><code>lab-js/workshop/media.js</code>: records a supplied stream and returns the local clip.</li>
@@ -126,6 +139,7 @@ record that revocation was requested from this browser.</p>
 receipt storage, private receipt import, and revocation.</li>
           <li><code>lab.html</code> and <code>ghostyle-player.html</code>: recording and upload review. Private receipt URLs identify the frontend that created them.</li>
           <li><code>styles/workshop.css</code> and <code>styles/ghostyle-player.css</code>: tool layouts for clip submission.</li>
+          <li><code>lab-js/join-research/</code>: the pictures for the research. <code>frames.js</code> has the poses, the cut and the manifest, <code>camera.js</code> the camera and MediaPipe, <code>api.js</code> the requests, <code>receipts.js</code> the receipts, and <code>main.js</code> the page.</li>
           </ul>
           <h2 id="tests">Tests</h2>
           <p>The client should keep tests around these contracts:</p>
@@ -152,6 +166,7 @@ receipt storage, private receipt import, and revocation.</li>
             <a href="#receipt">Receipt</a>
             <a href="#revocation">Revocation</a>
             <a href="#channels-and-the-ghostyle-identifier">Channels and the Ghostyle identifier</a>
+            <a href="#face-sets">Pictures for the research</a>
             <a href="#code">Code</a>
             <a href="#tests">Tests</a>
           </nav>

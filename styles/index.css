@@ -569,6 +569,7 @@ body {
 .home-comparison-note { margin: .75rem 0 0; font-size: var(--t-small); line-height: 1.45; }
 .home-case { grid-template-columns: 1fr 28%; }
 .home-case img { width: 100%; height: auto; }
+.home-case .editorial-links + p { margin-top: 1.5rem; }
 /* The face check, below the story: a cream band as wide as the page. The
    mark is .gm-check of face-check.css; this stylesheet only places it between
    the two groups of choices. The choices are radio buttons, thus the keyboard

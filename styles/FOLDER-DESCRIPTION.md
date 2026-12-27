@@ -95,6 +95,10 @@ These files are linked directly by HTML pages and provide page layout or unique 
 - `report-page.css` — report page-specific presentation.
   - Included by: `report.html`
 
+- `join-research.css`
+  - Page layer of Join the research: the camera with the nine head poses, the review of the pictures, the consent and the receipts.
+  - Included by: `join-research.html`, after `styles.css`, `pages.css` and `content-pages.css`.
+
 - `research-false-positives.css`
   - Page layer of the false-positive method page: status box, figure panels, the text styles of the SVG figures, face grids with the "AI Gen" label, and data tables.
   - Included by: `research-false-positives.html`, after `styles.css`, `pages.css` and `content-pages.css`.

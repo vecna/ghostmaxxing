@@ -58,7 +58,8 @@
   <li><a href="/ghostyle-showroom.html">Ghostyle Showroom</a></li>
   <li><a href="/lab.html">Makeup Lab</a></li>
   <li><a href="/docs/guides/localfuzzer.html">Ghostyle Fuzzer</a></li>
-</ul></div><div><p class="gm-site-menu__kicker">Secondary tools</p><ul>
+  <li><a href="/research-false-positives.html">Research on collisions</a></li>
+</ul><a class="gm-site-cta" href="/join-research.html">Join the research</a></div><div><p class="gm-site-menu__kicker">Secondary tools</p><ul>
   <li><a href="/realtime.html">Makeup Inspector</a></li>
   <li><a href="/ghostyle-player.html">Ghostyle Editor</a></li>
   <li><a href="/ghostyle-transfer.html">Ghostyle Transfer</a></li>
@@ -70,7 +71,6 @@
   <div class="gm-site-menu" id="gmResearchMenu"><div><ul>
   <li><a href="/docs/understand/">Understand the results</a></li>
   <li><a href="/face-recognition-problems.html">Problems of face recognition</a></li>
-  <li><a href="/research-false-positives.html">False positives</a></li>
   <li><a href="/research.html">Public experiments</a></li>
   <li><a href="/genealogy.html">History of face recognition</a></li>
   <li><a href="/references/">Research references</a></li>
@@ -285,27 +285,29 @@
             <section id="face-sets">
               <h2>People who help the research with pictures of their face</h2>
               <p>
-                This is the second request of the Ghostyle Fuzzer after a
-                job. It does not depend on the first one. The
-                <a href="/research-false-positives.html">research on false positives</a>
+                The <a href="/research-false-positives.html">research on collisions</a>
                 measures how near the faces of different persons are for a
                 face-recognition model, and what a Ghostyle changes. This is
-                the only use of the pictures.
+                the only use of the pictures. They come from two places:
               </p>
+              <ul>
+                <li><a href="/join-research.html">Join the research</a> takes the pictures with your camera, in your browser. They stay in the memory of the page and not in the browser storage. The page deletes them when you send them, stop or close it.</li>
+                <li>The Ghostyle Fuzzer cuts the pictures from your video, on your computer. This is its second request after a job. It does not depend on the first one.</li>
+              </ul>
               <p>
-                The fuzzer cuts the pictures from your video on your computer
-                and shows them to you. To send them, read the consent text,
-                select the consent box and press <strong>Send</strong>. The
-                Ghostmaxxing server then receives:
+                The two show the pictures to you. To send them, read the
+                consent text, select the consent box and press
+                <strong>Send</strong>. The Ghostmaxxing server then receives:
               </p>
               <ul>
                 <li>9 pictures at most of your face: one frontal picture and other head poses, each one with a border around the face;</li>
                 <li>the head angles of each picture;</li>
-                <li>the version of the fuzzer, two settings of the pose scan and the version of the consent text that you accepted.</li>
+                <li>which of the two you used and its version, and the version of the consent text that you accepted;</li>
+                <li>from the fuzzer only, two settings of the pose scan.</li>
               </ul>
               <p>
-                The server does not receive your video, your name, the file
-                name, your labels or face descriptors. It removes the metadata
+                The server does not receive a video, your name, a file name
+                of yours, your labels or face descriptors. It removes the metadata
                 of each picture. It does not save a picture with no face or
                 with more than one face.
               </p>
@@ -325,7 +327,7 @@
 
               <h3>Connection with a published summary</h3>
               <p>
-                The fuzzer has one more tick box: connect the pictures with
+                Only the fuzzer has one more tick box: connect the pictures with
                 the summary that you published. With the tick, the server
                 keeps the public identifier of that summary beside the
                 pictures. For the research, that summary is then not
@@ -335,17 +337,21 @@
 
               <h3>Receipt and how to delete the pictures</h3>
               <p>
-                After you send, the fuzzer keeps a receipt with a private
-                delete token in the folder of the job on your computer. Press
-                <strong>Delete my pictures from the server</strong> in the
-                fuzzer. The server deletes the pictures, and the measurements
-                that the research made from them. You can do this before and
-                after the review.
+                After you send, you get a receipt with an identifier and a
+                private delete token. With it you can withdraw your consent
+                before and after the review. The server then deletes the
+                pictures, and the measurements that the research made from
+                them.
               </p>
+              <ul>
+                <li><a href="/join-research.html">Join the research</a> keeps the receipt in the browser storage and shows it when you open the page again. Press <strong>Withdraw consent and delete the pictures</strong>. In a different browser, open the private link of the receipt first.</li>
+                <li>The Ghostyle Fuzzer keeps the receipt in the folder of the job on your computer. Press <strong>Delete my pictures from the server</strong>.</li>
+              </ul>
               <p>
                 The receipt is the only way to delete the pictures yourself.
-                Use <strong>Save the receipt</strong> to keep a copy. A person
-                who lost the receipt can write to the contact address.
+                Use <strong>Save the receipt</strong> to keep a copy, and keep
+                it private: a person who has it can delete your pictures. A
+                person who lost the receipt can write to the contact address.
               </p>
 
               <h3>Retention</h3>
@@ -398,6 +404,8 @@
   <li><a href="/ghostyle-showroom.html">Ghostyle Showroom</a></li>
   <li><a href="/lab.html">Makeup Lab</a></li>
   <li><a href="/docs/guides/localfuzzer.html">Ghostyle Fuzzer</a></li>
+  <li><a href="/research-false-positives.html">Research on collisions</a></li>
+  <li><a href="/join-research.html">Join the research</a></li>
   <li><a href="/realtime.html">Makeup Inspector</a></li>
   <li><a href="/ghostyle-player.html">Ghostyle Editor</a></li>
   <li><a href="/ghostyle-transfer.html">Ghostyle Transfer</a></li>
@@ -406,7 +414,6 @@
 <section><h2>Research</h2><ul>
   <li><a href="/docs/understand/">Understand the results</a></li>
   <li><a href="/face-recognition-problems.html">Problems of face recognition</a></li>
-  <li><a href="/research-false-positives.html">False positives</a></li>
   <li><a href="/research.html">Public experiments</a></li>
   <li><a href="/genealogy.html">History of face recognition</a></li>
   <li><a href="/references/">Research references</a></li>
