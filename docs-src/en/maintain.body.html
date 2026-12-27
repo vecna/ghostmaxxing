@@ -20,6 +20,8 @@
                 <tr><td><code>npm run test:e2e</code></td><td>Runs the browser tests (Playwright).</td><td><code>test-results/</code></td></tr>
                 <tr><td><code>npm test</code></td><td>Runs the unit tests, then the browser tests.</td><td><code>test-results/</code></td></tr>
                 <tr><td><code>npm run docs:functional</code></td><td>Builds these documentation pages.</td><td><code>docs/</code>, not <code>docs/jsdoc/</code></td></tr>
+                <tr><td><code>npm run slides</code></td><td>Builds each slide deck in <code>slides/</code> from its Markdown file.</td><td><code>slides/*.html</code></td></tr>
+                <tr><td><code>npm run slides:check</code></td><td>Fails if a built slide deck is older than its Markdown file, or if the Markdown names a file that does not exist.</td><td>None</td></tr>
                 <tr><td><code>npm run docs</code></td><td>Builds the API reference with JSDoc.</td><td><code>docs/jsdoc/</code></td></tr>
                 <tr><td><code>npm run docs:rebuild</code></td><td>Deletes the API reference, then builds it again. <strong>It does not build these documentation pages.</strong></td><td><code>docs/jsdoc/</code></td></tr>
                 <tr><td><code>npm run docs:all</code></td><td>Builds these documentation pages, then the API reference.</td><td><code>docs/</code></td></tr>
@@ -139,10 +141,16 @@
                 <p>Reads <code>coverage/coverage-final.json</code>. If that file is not there, it writes an <code>UNKNOWN</code> badge and exits without an error.</p>
                 <p>Changes: the lines between <code>coverage-badge:start</code> and <code>coverage-badge:end</code> in <code>README.md</code>.</p></article>
 
+              <article class="docs-maintenance-item" id="slides-build"><h3>slides-build.cjs</h3>
+                <p><code>npm run slides</code>, or <code>node scripts-dev/slides-build.cjs 40c3</code> for one deck. <code>--check</code> writes nothing and fails if a built page is old.</p>
+                <p>Reads <code>slides/&lt;name&gt;.md</code> and <code>slides/template.html</code>, and writes <code>slides/&lt;name&gt;.html</code>. The Markdown file starts with a front matter that has <code>title</code>, <code>description</code> and, if necessary, <code>footer</code>. A line with <code>---</code> starts the next main slide. A line with <code>--</code> starts a deep-dive slide below the main slide. <code>Note:</code> starts the notes of the speaker. A line <code>&lt;!-- include: path --&gt;</code> puts a file of <code>slides/</code> in the page, for an SVG figure that needs the fonts and the colours of the page.</p>
+                <p>The page uses the copy of reveal.js in <code>slides/vendor/reveal/</code> and the fonts and tokens of <code>styles/</code>. It makes no request to a third party. The script stops with an error if the Markdown names a picture that does not exist.</p>
+                <p>Changes: <code>slides/&lt;name&gt;.html</code>. Commit the built page with the Markdown file: the site serves the built page. <code>slides/FOLDER-DESCRIPTION.md</code> has the format and the keys of the speaker.</p></article>
+
               <article class="docs-maintenance-item" id="install-client-interface"><h3>install-client-interface.cjs</h3>
                 <p><code>npm run build:client-interface</code>. No options.</p>
                 <div class="docs-warning"><p><strong>This script deletes all files in <code>../gstmxx-backend/client-interface/</code> before it copies.</strong> There is no dry run. To use a different folder, set the environment variable <code>GSTMXX_CLIENT_BUILD_DIR</code>.</p></div>
-                <p>Copies the root HTML files, <code>ghostyles.json</code>, the folders <code>images</code>, <code>styles</code>, <code>lab-js</code>, <code>pages-js</code>, <code>projects</code>, <code>references</code>, <code>ghostyles</code>, <code>docs</code>, <code>data</code>, <code>codemap</code> and <code>coverage</code>, and the files of <code>web-files/</code> in its <code>COPY_WEB_FILES</code> list. It prints <code>skip missing</code> for a source that is not there and continues.</p>
+                <p>Copies the root HTML files, <code>ghostyles.json</code>, the folders <code>images</code>, <code>styles</code>, <code>lab-js</code>, <code>pages-js</code>, <code>projects</code>, <code>references</code>, <code>ghostyles</code>, <code>docs</code>, <code>data</code>, <code>codemap</code>, <code>coverage</code> and <code>slides</code>, and the files of <code>web-files/</code> in its <code>COPY_WEB_FILES</code> list. It prints <code>skip missing</code> for a source that is not there and continues.</p>
                 <p>Changes: the target folder only. It does not build the pages: run <code>npm run htmls</code> first.</p></article>
 
               <article class="docs-maintenance-item" id="test-integrated-gallery"><h3>test-integrated-gallery.cjs</h3>
@@ -261,7 +269,7 @@ node scripts-dev/recognition-models/setup.mjs scrfd-arcface</code></pre>
                   <li><code>--check</code>: compare the two files with the repository. It writes nothing. The exit code is 1 if a file is not current.</li>
                   <li><code>--json</code>: print the full inventory.</li>
                 </ul>
-                <p>The script reads each CSS, HTML, SVG and JavaScript file that Git tracks, without the third-party files. It extracts hexadecimal colours, <code>rgb()</code>, <code>hsl()</code>, colour names and custom properties. It follows the stylesheets, the scripts and the imports of each tool page to find the files of the tool. It compares each colour with the <code>--gm-*</code> tokens: the value of a token, near a token (Delta E 1976 of 10 or less), or no token. It lists each SVG illustration with the files that name it. It does not read the Ghostyle files or the raster images.</p>
+                <p>The script reads each CSS, HTML, SVG and JavaScript file that Git tracks, without the third-party files (the copy of reveal.js in <code>slides/vendor/</code> is one of them) and without the built pages of the slide decks. It extracts hexadecimal colours, <code>rgb()</code>, <code>hsl()</code>, colour names and custom properties. It follows the stylesheets, the scripts and the imports of each tool page to find the files of the tool. It compares each colour with the <code>--gm-*</code> tokens: the value of a token, near a token (Delta E 1976 of 10 or less), or no token. It lists each SVG illustration with the files that name it. It does not read the Ghostyle files or the raster images.</p>
                 <p>Run it with <code>--write</code> after a colour change or a new illustration. Then <code>git diff styles/colour-inventory.json</code> shows what changed. To add a tool, add its page to <code>GROUPS</code> at the top of the script.</p>
                 <p>Changes: <code>styles/colour-inventory.json</code> and <code>visual-styleguide.html</code>.</p></article>
 

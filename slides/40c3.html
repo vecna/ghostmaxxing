@@ -1,0 +1,1128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ghostmaxxing. Makeup that confuses face recognition (40C3)</title>
+  <meta name="description" content="Slides of the talk at 40C3, 28 December 2026. Tools to test makeup against face recognition, the workshops, the research on collisions and Confidential Disclosure.">
+  <link rel="canonical" href="https://ghostmaxxing.vecna.eu/slides/40c3.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Ghostmaxxing. Makeup that confuses face recognition (40C3)">
+  <meta property="og:description" content="Slides of the talk at 40C3, 28 December 2026. Tools to test makeup against face recognition, the workshops, the research on collisions and Confidential Disclosure.">
+  <meta property="og:url" content="https://ghostmaxxing.vecna.eu/slides/40c3.html">
+  <meta property="og:image" content="https://ghostmaxxing.vecna.eu/images/social/ghostmaxxing-generic-wide.jpg">
+  <link rel="icon" href="../images/logo/mark-favicon.svg" type="image/svg+xml">
+
+  <!-- Built by scripts-dev/slides-build.cjs from the Markdown file with the
+       same name. Do not edit this page: edit the Markdown file and run
+       "npm run slides". -->
+
+  <!-- The fonts, the tokens and two components of the site. -->
+  <link rel="stylesheet" href="../styles/vendor/newsreader.css">
+  <link rel="stylesheet" href="../styles/vendor/atkinson.css">
+  <link rel="stylesheet" href="../styles/vendor/jetbrains-mono.css">
+  <link rel="stylesheet" href="../styles/tokens.css">
+  <link rel="stylesheet" href="../styles/no-face.css">
+  <link rel="stylesheet" href="../styles/face-check.css">
+
+  <!-- reveal.js, a copy in this folder. No request to a third party. -->
+  <link rel="stylesheet" href="vendor/reveal/reset.css">
+  <link rel="stylesheet" href="vendor/reveal/reveal.css">
+  <link rel="stylesheet" href="slides.css">
+</head>
+<body>
+  <div class="reveal">
+    <div class="slides">
+      <section data-markdown
+               data-separator="^\r?\n---\r?\n$"
+               data-separator-vertical="^\r?\n--\r?\n$"
+               data-separator-notes="^Note:">
+        <textarea data-template>
+
+&lt;!-- .slide: class="title" data-background-image="40c3/art/07-rising-banner.svg" data-background-size="cover" data-section="Start" -->
+
+&lt;p class="meta">40C3 · Hamburg · 28 December 2026&lt;/p>
+
+# Ghostmaxxing
+
+&lt;p class="lead">Makeup that confuses face recognition&lt;/p>
+
+&lt;p class="meta">vecna · software version 1.5.3&lt;/p>
+
+Note:
+[00:00] 30 minutes, 27 main slides. Right arrow or the remote: the next main slide. Down arrow: a deep dive, only if there is time or a question.
+
+Ghostmaxxing is free software to test makeup against face recognition. Ghòstati!, part of NINA's Universal Union, organises the workshops. I maintain the software.
+
+I start with what you can do. Then I explain why.
+
+---
+
+&lt;!-- .slide: data-section="Start" -->
+
+&lt;p class="meta">Before I explain&lt;/p>
+
+## Take your phone. Try a Ghostyle.
+
+&lt;div class="cols cols--middle grow" style="grid-template-columns: 500px 1fr 310px;">
+&lt;div class="qr">&lt;img src="40c3/qr/showroom.svg" alt="QR code of the Ghostyle Showroom">&lt;/div>
+&lt;div class="stack-y" style="gap: 44px;">
+&lt;p class="url" style="font-size: 52px;">ghostmaxxing.vecna.eu&lt;/p>
+&lt;ul>
+&lt;li>It runs in the browser of your phone&lt;/li>
+&lt;li>The picture of your face stays on your phone&lt;/li>
+&lt;li>A Ghostyle is a digital makeup pattern&lt;/li>
+&lt;/ul>
+&lt;/div>
+&lt;figure class="phone" style="height: 660px;">&lt;img src="40c3/shots/showroom-start.jpg" alt="The first screen of the Ghostyle Showroom on a phone, with the button Start camera">&lt;/figure>
+&lt;/div>
+
+Note:
+[00:40] Give people 20 seconds. The code opens the Ghostyle Showroom. On the site, the button "Try a Ghostyle" at the top of each page opens it too.
+
+Nothing leaves the phone: the Showroom saves the face in the browser and deletes it after 24 hours.
+
+At the end there are four more things to do. Now the reasons.
+
+---
+
+&lt;!-- .slide: class="statement" data-section="Why" -->
+
+## No one should be recognised automatically in public
+
+Note:
+[01:30] This is the first sentence of the site. You know the problem: face recognition gets more common and more accepted, and it permits abuse and discrimination. I do not repeat that part.
+
+---
+
+&lt;!-- .slide: data-section="Why" -->
+
+&lt;p class="meta">The problem for a person on the street&lt;/p>
+
+## Face recognition is asymmetric
+
+&lt;div class="cards cards--big grow" style="--n: 4;">
+&lt;div class="card">&lt;div class="card__icon">&lt;img src="../images/icons/webp/cam-street.webp" alt="">&lt;/div>&lt;h3>Where?&lt;/h3>&lt;p>You do not know which camera reads faces.&lt;/p>&lt;/div>
+&lt;div class="card">&lt;div class="card__icon">&lt;img src="../images/icons/webp/cam-dome.webp" alt="">&lt;/div>&lt;h3>Which model?&lt;/h3>&lt;p>You do not know the technology behind the camera.&lt;/p>&lt;/div>
+&lt;div class="card">&lt;div class="card__icon">&lt;img src="../images/icons/webp/cam-bullet.webp" alt="">&lt;/div>&lt;h3>Which threshold?&lt;/h3>&lt;p>You do not know when the system says “match”.&lt;/p>&lt;/div>
+&lt;div class="card">&lt;div class="card__icon">&lt;img src="../images/icons/webp/cam-glasses.webp" alt="">&lt;/div>&lt;h3>Which gallery?&lt;/h3>&lt;p>You do not know who the system searches for.&lt;/p>&lt;/div>
+&lt;/div>
+
+&lt;p class="lead">The operator knows your face. You do not know the system.&lt;/p>
+
+Note:
+[02:00] One person cannot solve this alone. You cannot adapt to a system that you cannot see. Thus the first answer must be political: rules, bans, transparency.
+
+Keep this slide in mind for the part about Confidential Disclosure.
+
+---
+
+&lt;!-- .slide: data-section="Why" -->
+
+&lt;p class="meta">Reclaim Your Face · European Citizens’ Initiative · 2021 to 2022&lt;/p>
+
+## A political answer is necessary. It was not sufficient.
+
+&lt;div class="cols cols--stretch grow">
+&lt;div class="stack-y" style="gap: 22px;">
+&lt;p class="num">78,092&lt;/p>
+&lt;p>signatures. The initiative needed 1,000,000.&lt;/p>
+&lt;div>
+&lt;div class="meter" style="--share: 7.8%;">&lt;i>&lt;/i>&lt;/div>
+&lt;div class="meter-scale">&lt;span>7.8%&lt;/span>&lt;span>1,000,000&lt;/span>&lt;/div>
+&lt;/div>
+&lt;/div>
+&lt;div class="panel stack-y" style="align-self: start;">
+&lt;h3>EU AI Act, Article 5(1)(h)&lt;/h3>
+&lt;ul class="small">
+&lt;li>Police use of real-time face recognition in public spaces: prohibited, &lt;b>with exceptions&lt;/b>&lt;/li>
+&lt;li>Recognition after the event: permitted, as a “high-risk” system&lt;/li>
+&lt;li>A member state can make a full ban. It can also use the exceptions.&lt;/li>
+&lt;/ul>
+&lt;/div>
+&lt;/div>
+
+&lt;p class="source">Sources: reclaimyourface.eu/making-change-happen · EDRi, “How to fight Biometric Mass Surveillance after the AI Act” (2024) · Regulation (EU) 2024/1689&lt;/p>
+
+Note:
+[03:30] Reclaim Your Face was the political answer of the European digital rights groups. Many of you signed. It was right, and it had results in several countries. But the ECI closed on 1 August 2022 with 78,092 signatures of the million that it needed, and the AI Act has exceptions for the police.
+
+I do not say this against the campaign. I say that we need more than the campaign.
+
+--
+
+&lt;!-- .slide: class="deep cream" data-background-color="#fff1cf" -->
+
+## What the campaign did
+
+- A coalition in more than 6 countries, with national actions
+- Example from Germany: in May 2021 the authorities stopped a project for “smart” video surveillance in the centre of Karlsruhe, after a complaint of the local Chaos Computer Club
+- Paper signatures on the street, in universities and in parks
+- The European petition ended on 1 August 2022, below the threshold
+
+&lt;p class="source">Source: reclaimyourface.eu. The ECI rules: 1 million signatures and a minimum number in 7 member states.&lt;/p>
+
+Note:
+Use this slide only if somebody says that the slide above is unfair to the campaign.
+
+---
+
+&lt;!-- .slide: data-section="Why" -->
+
+&lt;p class="meta">Our proposal&lt;/p>
+
+## Add a technical and activist answer
+
+&lt;div class="cols cols--left cols--middle grow">
+&lt;div class="cards" style="--n: 1; gap: 26px;">
+&lt;div class="card" style="font-size: 38px;">&lt;span class="tag">Aim 1&lt;/span>&lt;h3 style="font-size: 50px;">Show the inaccuracy&lt;/h3>&lt;p>With a test that each person can do and repeat.&lt;/p>&lt;/div>
+&lt;div class="card" style="font-size: 38px;">&lt;span class="tag">Aim 2&lt;/span>&lt;h3 style="font-size: 50px;">Make the field open to contest&lt;/h3>&lt;p>Technology is political. A political field must be contestable.&lt;/p>&lt;/div>
+&lt;/div>
+&lt;img src="40c3/art/05-dazzled-transparent.svg" alt="" style="width: 100%;">
+&lt;/div>
+
+&lt;p>One purpose: &lt;b>more support&lt;/b> for the political answer.&lt;/p>
+
+Note:
+[05:00] We do not replace the political answer. We make it stronger. If thousands of persons see on their phone that a face recognition model fails, the discussion about accuracy changes. If persons can test and change the technology, it is no longer a thing that only vendors and police understand.
+
+---
+
+&lt;!-- .slide: data-section="Workshops" -->
+
+&lt;p class="meta">Ghòstati! · &lt;a href="https://nina.watch/" target="_blank" rel="noopener noreferrer">NINA&lt;/a> festival · May 2026&lt;/p>
+
+## Workshops: paint, then test together
+
+&lt;div class="photos" style="grid-template-columns: 464px 1fr 1fr 1fr; grid-template-rows: minmax(0, 1fr);">
+&lt;figure class="frame frame--contain">&lt;img src="40c3/photos/poster-nina-festival-milano.png" alt="Poster of the Ghòstati! workshop in Milan, Saturday 9 May, with Michelle Tylicki">&lt;/figure>
+&lt;figure class="frame">&lt;img src="40c3/photos/rome-painting-2.jpg" alt="Two persons paint each other’s faces at a table">&lt;/figure>
+&lt;figure class="frame">&lt;img src="40c3/photos/workshop-painting-1.jpg" alt="A person paints dark shapes around the eye of a participant">&lt;/figure>
+&lt;figure class="frame">&lt;img src="40c3/photos/workshop-checking-2.jpg" alt="A phone shows the camera test of a painted face">&lt;/figure>
+&lt;/div>
+
+&lt;p class="cap" style="font-size: 26px;">Milan, 9 May 2026 · Rome, 10 May 2026 · with &lt;a href="https://www.michelletylicki.info/" target="_blank" rel="noopener noreferrer">Michelle Tylicki&lt;/a> · organised by &lt;a href="https://nina.watch/" target="_blank" rel="noopener noreferrer">NINA&lt;/a>’s &lt;a href="https://sindacato.nina.watch/en/" target="_blank" rel="noopener noreferrer">Universal Union&lt;/a>&lt;/p>
+
+Note:
+[06:00] Ghostmaxxing started as the software for these workshops. NINA invited Michelle Tylicki to the festival in May. People paint each other, then look at a camera, and the browser says if the model still finds and recognises the face.
+
+It is collective and it is fun. That is important: the defence against a hostile public space must be multidisciplinary, collective and fun.
+
+--
+
+&lt;!-- .slide: class="deep cream" data-background-color="#fff1cf" -->
+
+## This work has a history
+
+&lt;div class="cols cols--left grow">
+&lt;ul>
+&lt;li>&lt;b>2010&lt;/b> · CV Dazzle, Adam Harvey&lt;/li>
+&lt;li>&lt;b>2023&lt;/b> · D A Z Z L E, Lauri Love and &lt;a href="https://www.michelletylicki.info/" target="_blank" rel="noopener noreferrer">Michelle Tylicki&lt;/a>&lt;/li>
+&lt;li>&lt;b>2025, 39C3&lt;/b> · “How to break your face”, workshop of Anna Maria and &lt;a href="https://www.michelletylicki.info/" target="_blank" rel="noopener noreferrer">Michelle Tylicki&lt;/a>&lt;/li>
+&lt;li>&lt;b>May 2026&lt;/b> · Ghòstati! at the &lt;a href="https://nina.watch/" target="_blank" rel="noopener noreferrer">NINA&lt;/a> festival, with &lt;a href="https://www.michelletylicki.info/" target="_blank" rel="noopener noreferrer">Michelle Tylicki&lt;/a>&lt;/li>
+&lt;li>&lt;b>After that&lt;/b> · Ghostmaxxing: the software support that the workshops did not have&lt;/li>
+&lt;/ul>
+&lt;div class="stack-y">
+&lt;figure class="frame" style="height: 520px;">&lt;img src="40c3/photos/rome-result-2.jpg" alt="Two participants with painted faces after a workshop in Rome">&lt;/figure>
+&lt;p class="cap">ghostmaxxing.vecna.eu/genealogy.html · /projects/ · /references/&lt;/p>
+&lt;/div>
+&lt;/div>
+
+Note:
+Last year, here at Congress, Anna Maria and Michelle Tylicki did this workshop on three days. The site has a history of face recognition and a list of related projects.
+
+---
+
+&lt;!-- .slide: class="dark" data-section="Workshops" data-background-color="#072e26" -->
+
+&lt;p class="meta">Makeup Lab at a workshop&lt;/p>
+
+## A camera, a browser and face paint
+
+&lt;div class="cols cols--middle grow" style="grid-template-columns: 1.55fr 1fr;">
+&lt;figure class="frame" style="aspect-ratio: 16 / 9;">&lt;img src="40c3/photos/workshop-lab-live.webp" alt="Animation: at a workshop, a painted person comes near the camera and the lab draws a box on the face with the distance">&lt;/figure>
+&lt;ol>
+&lt;li>Save your clean face&lt;/li>
+&lt;li>Paint&lt;/li>
+&lt;li>Look at the camera again&lt;/li>
+&lt;li>Read the result: did it find a face? Does the face match?&lt;/li>
+&lt;/ol>
+&lt;/div>
+
+Note:
+[07:30] This is the lab during a workshop. The box is the face that the model found. The number is the distance from the clean face that the person saved before the paint.
+
+All of this runs in the browser. No image leaves the computer.
+
+---
+
+&lt;!-- .slide: data-section="Workshops" -->
+
+&lt;p class="meta">What we learned&lt;/p>
+
+## The workshops showed two limits
+
+&lt;div class="cols cols--stretch grow">
+&lt;div class="card" style="font-size: 38px; gap: 14px;">
+&lt;span class="tag" style="align-self: flex-start;">Limit 1&lt;/span>
+&lt;h3 style="font-size: 54px;">Each face is different&lt;/h3>
+&lt;p>One Ghostyle on three faces.&lt;/p>
+&lt;div class="trio" style="--h: 322px;">
+&lt;figure>&lt;img src="../images/home/story/naomiwu-success.jpg" alt="The first face with the Ghostyle: green, yellow and pink patches around the eyes">&lt;figcaption>&lt;span class="swatch swatch--none">&lt;/span>No face found&lt;/figcaption>&lt;/figure>
+&lt;figure>&lt;img src="../images/home/story/balotelli-ghostyle1.jpg" alt="A second face with the same Ghostyle">&lt;figcaption>&lt;span class="swatch swatch--red">&lt;/span>Match, 0.33&lt;/figcaption>&lt;/figure>
+&lt;figure>&lt;img src="../images/home/story/greta-ghostyle1.jpg" alt="A third face with the same Ghostyle">&lt;figcaption>&lt;span class="swatch swatch--red">&lt;/span>Match, 0.52&lt;/figcaption>&lt;/figure>
+&lt;/div>
+&lt;p class="cap" style="margin-top: 0;">Pictures of the homepage. The paint is AI-generated.&lt;/p>
+&lt;/div>
+&lt;div class="card" style="display: grid; grid-template-columns: 1fr 330px; gap: 32px; align-items: start; font-size: 38px;">
+&lt;div class="stack-y" style="gap: 18px;">
+&lt;span class="tag" style="justify-self: start;">Limit 2&lt;/span>
+&lt;h3 style="font-size: 54px;">Too much paint&lt;/h3>
+&lt;p>It worked. Would you go out like this?&lt;/p>
+&lt;p class="small">A face with this much paint stays in the workshop and in the performance.&lt;/p>
+&lt;/div>
+&lt;figure class="frame" style="height: 420px;">&lt;img src="40c3/photos/workshop-too-much-paint.jpg" alt="A face with much paint in many colours, after a workshop">&lt;/figure>
+&lt;/div>
+&lt;/div>
+
+Note:
+[08:30] Two limits. First: a pattern that hides one person does nothing for the next person. These are the three pictures of the homepage: the same Ghostyle, three faces. On the first face the model finds no face. On the second and on the third it matches, at 0.33 and at 0.52: the match threshold is 0.60.
+
+It is the same with the better models. In our test with five persons, ArcFace recognises the pattern "tiger" in 0% of the poses of one person and in 83% of the poses of another.
+
+Second: this is me, painted by a child of 12 years. The camouflage worked. But nobody goes to work like this. If the makeup is only for a performance, it changes nothing in the public space.
+
+---
+
+&lt;!-- .slide: class="cream" data-section="Workshops" data-background-color="#fff1cf" -->
+
+&lt;p class="meta">From the FAQ of the site&lt;/p>
+
+## The makeup must become ordinary
+
+&lt;div class="cols cols--middle grow" style="grid-template-columns: 1fr 430px;">
+&lt;div class="stack-y" style="gap: 44px;">
+&lt;ul>
+&lt;li>&lt;b>Less invasive:&lt;/b> the least makeup that works on your face&lt;/li>
+&lt;li>&lt;b>More common:&lt;/b> many persons, many patterns, many reasons&lt;/li>
+&lt;li>&lt;b>Each day:&lt;/b> not only at a protest or a performance&lt;/li>
+&lt;/ul>
+&lt;blockquote>When many people wear face makeup for many reasons, makeup no longer marks one person as a suspect.&lt;/blockquote>
+&lt;/div>
+&lt;img class="step-picture" src="../images/home/how-paint.svg" alt="Drawing: a brush paints patches on a face">
+&lt;/div>
+
+Note:
+[09:30] This is the plan. Less paint, on more persons, on normal days. Today a visible pattern attracts attention, and in some places that is a risk. We say that on the site.
+
+To find the least makeup for each face, a workshop is too slow. Here the software starts.
+
+---
+
+&lt;!-- .slide: data-section="How it works" -->
+
+&lt;p class="meta">The mark that you see in each tool&lt;/p>
+
+## Face recognition has two weak points
+
+&lt;div class="cards" style="--n: 3; gap: 36px;">
+&lt;div class="card" style="align-items: flex-start; gap: 22px; padding: 34px 36px 38px; font-size: 37px;">
+&lt;span class="gm-check gm-check--slide gm-check--on-light" data-detection="standard" data-status="matched" role="img" aria-label="Standard detection: face found. Match.">&lt;span class="gm-check__pass">&lt;/span>&lt;span class="gm-check__pass">&lt;/span>&lt;span class="gm-check__link">&lt;/span>&lt;span class="gm-check__result">&lt;/span>&lt;/span>
+&lt;h3>Face recognition works&lt;/h3>
+&lt;p>It finds the face. The face matches the saved face.&lt;/p>
+&lt;/div>
+&lt;div class="card" style="align-items: flex-start; gap: 22px; padding: 34px 36px 38px; font-size: 37px;">
+&lt;span class="gm-check gm-check--slide gm-check--on-light" data-detection="none" role="img" aria-label="No face found: the two detections found no face.">&lt;span class="gm-check__pass">&lt;/span>&lt;span class="gm-check__pass">&lt;/span>&lt;span class="gm-check__link">&lt;/span>&lt;span class="gm-check__result">&lt;/span>&lt;/span>
+&lt;h3>1 · Detection fails&lt;/h3>
+&lt;p>No face found. Thus there is no distance to measure.&lt;/p>
+&lt;/div>
+&lt;div class="card" style="align-items: flex-start; gap: 22px; padding: 34px 36px 38px; font-size: 37px;">
+&lt;span class="gm-check gm-check--slide gm-check--on-light" data-detection="approximate" data-status="far" role="img" aria-label="Approximate detection: face found. No match.">&lt;span class="gm-check__pass">&lt;/span>&lt;span class="gm-check__pass">&lt;/span>&lt;span class="gm-check__link">&lt;/span>&lt;span class="gm-check__result">&lt;/span>&lt;/span>
+&lt;h3>2 · Matching fails&lt;/h3>
+&lt;p>It finds a face, at the second try. The face does not match.&lt;/p>
+&lt;/div>
+&lt;/div>
+
+&lt;p>&lt;b>Two squares:&lt;/b> the detection, in two tries. &lt;b>One circle:&lt;/b> the matching.&lt;/p>
+
+Note:
+[10:30] Before the tools, one picture. A system must find a face before it can compare it. A Ghostyle can stop the first step, the second step or the two.
+
+The two squares are two tries to find the face: a standard one, and a more permissive one. Stripes mean "found no face". The circle is the comparison: red is a match, green is no match.
+
+You see this mark in each tool, in the reports and on the next slides.
+
+--
+
+&lt;!-- .slide: class="deep cream" data-background-color="#fff1cf" -->
+
+## The distance and the match threshold
+
+&lt;div class="cols cols--left grow">
+&lt;div class="stack-y">
+&lt;p>The model changes a face into 128 numbers. The &lt;b>distance&lt;/b> between two faces tells how much they are alike for the model. The match threshold of all the tools is &lt;b>0.60&lt;/b>.&lt;/p>
+&lt;ul class="mid">
+&lt;li>&lt;span class="swatch swatch--red">&lt;/span>&lt;b>Match:&lt;/b> 0.60 or below. The pattern failed.&lt;/li>
+&lt;li>&lt;span class="swatch swatch--yellow">&lt;/span>&lt;b>Near the threshold:&lt;/b> above 0.60, not above 0.65&lt;/li>
+&lt;li>&lt;span class="swatch swatch--green">&lt;/span>&lt;b>No match:&lt;/b> above 0.65&lt;/li>
+&lt;li>&lt;span class="swatch swatch--none">&lt;/span>&lt;b>No face found:&lt;/b> no distance&lt;/li>
+&lt;/ul>
+&lt;/div>
+&lt;div class="panel stack-y" style="align-self: start;">
+&lt;h3>A result is not a guarantee&lt;/h3>
+&lt;p class="small">A result is for one face, one model, one camera and one light. A surveillance system can use a different model and a different threshold.&lt;/p>
+&lt;p class="small">ghostmaxxing.vecna.eu/docs/understand/#limits&lt;/p>
+&lt;/div>
+&lt;/div>
+
+Note:
+A distance is not a percentage. And one frame that the model recognises can be sufficient for a camera: thus the tools show the worst pose, not only the mean.
+
+---
+
+&lt;!-- .slide: class="dark" data-section="Ghostyles" data-background-color="#072e26" -->
+
+&lt;p class="meta">The object that moves from face to face&lt;/p>
+
+## A Ghostyle is a digital makeup pattern
+
+&lt;div class="faces" style="--n: 6;">
+&lt;figure>&lt;img src="40c3/shots/face-fuzz-three-bands-opaque-1044.jpg" alt="">&lt;figcaption>fuzz-three-bands-opaque-1044&lt;/figcaption>&lt;/figure>
+&lt;figure>&lt;img src="40c3/shots/face-fuzz-six-thin-lines-1068.jpg" alt="">&lt;figcaption>fuzz-six-thin-lines-1068&lt;/figcaption>&lt;/figure>
+&lt;figure>&lt;img src="40c3/shots/face-little-mouse.jpg" alt="">&lt;figcaption>little-mouse&lt;/figcaption>&lt;/figure>
+&lt;figure>&lt;img src="40c3/shots/face-dazzle-split-lines.jpg" alt="">&lt;figcaption>dazzle-split-lines&lt;/figcaption>&lt;/figure>
+&lt;figure>&lt;img src="40c3/shots/face-tiger.jpg" alt="">&lt;figcaption>tiger&lt;/figcaption>&lt;/figure>
+&lt;figure>&lt;img src="40c3/shots/face-dazzle-false-jaw.jpg" alt="">&lt;figcaption>dazzle-false-jaw&lt;/figcaption>&lt;/figure>
+&lt;/div>
+
+&lt;p>&lt;b>40 Ghostyles&lt;/b> in the collection today. Each one is a small file: shapes, colours and their position on the face. The pattern stays on your face when you move.&lt;/p>
+
+Note:
+[12:00] A Ghostyle is the thing that we share. It is a makeup pattern as data: the tools draw it on your face in the camera image, on a 3D mesh, so it follows your head.
+
+A pattern that works on your face on the screen is a guide for real makeup. Then you test the real makeup in the Makeup Lab.
+
+Some come from the fuzzer, some are drawn by a person, some come from experiments.
+
+--
+
+&lt;!-- .slide: class="deep dark" data-background-color="#072e26" -->
+
+## One JSON file. Data only, no code.
+
+&lt;div class="cols grow" style="grid-template-columns: 1.25fr 1fr;">
+&lt;pre>&lt;code>{
+  "format": "ghostyle/1",
+  "id": "fuzz-six-thin-lines-1058",
+  "mesh": "mediapipe-face-468",
+  "author": "Ghostyle Fuzzer",
+  "generator": {
+    "tool": "ghostyle-fuzz",
+    "seed": 1058,
+    "recipe": { "name": "six-thin-lines",
+                "shape": "line", "count": 6,
+                "lengthCm": 5, "widthCm": 1, ... },
+    "palette": ["#00ff00", "#ffd7d7",
+                "#afd7ff", "#ffff87"]
+  },
+  "shapes": [
+    { "points": [[260, -4.5, -2.3], ...],
+      "fill": ..., "globalAlpha": ... },
+    ...
+  ]
+}&lt;/code>&lt;/pre>
+&lt;ul class="mid">
+&lt;li>The shapes are on points of the face mesh: near an eye, on a cheek, across the nose&lt;/li>
+&lt;li>The file records the tool that made it&lt;/li>
+&lt;li>To publish a Ghostyle sends this file only: no image, no face descriptor, no name&lt;/li>
+&lt;/ul>
+&lt;/div>
+
+Note:
+The excerpt is shorter than the real file. A Ghostyle cannot run code. An administrator examines a published Ghostyle before it is in the list.
+
+--
+
+&lt;!-- .slide: class="deep cream" data-background-color="#fff1cf" -->
+
+## Paint on a large area is not sufficient
+
+&lt;div class="cols grow" style="grid-template-columns: 1.35fr 1fr;">
+&lt;figure class="frame frame--contain" style="height: 720px; background: var(--gm-cream);">&lt;img src="../images/various/claude-opus-science-patterns.webp" alt="31 patterns on one AI-generated face, each with the part of the images that the InsightFace large model recognises">&lt;/figure>
+&lt;div class="stack-y">
+&lt;p class="small">31 patterns, each one made for one experiment. Their ids start with &lt;b>science-&lt;/b>.&lt;/p>
+&lt;p class="small">The number: in how many of 40 painted images the large InsightFace model recognises the person.&lt;/p>
+&lt;p class="small">A pattern that swaps the light and the dark areas in the centre of the face confuses the four models of this test.&lt;/p>
+&lt;p class="note-strip">Digital paint on generated faces. An AI model designed and ran this test. No other person repeated it.&lt;/p>
+&lt;/div>
+&lt;/div>
+
+Note:
+The report is in the repository: tutorials/claude-opus-science.md. The face is AI-generated. Read it as an idea for the next experiments, not as a result about real systems.
+
+---
+
+&lt;!-- .slide: data-section="Ghostyle Fuzzer" -->
+
+&lt;p class="meta">For a person with a computer and Docker&lt;/p>
+
+## Ghostyle Fuzzer: brute force on a video
+
+&lt;div class="flow grow" style="--n: 5; grid-template-rows: minmax(0, 1fr);">
+&lt;div class="card">&lt;span class="tag">1&lt;/span>&lt;h3>Record&lt;/h3>&lt;p>15 to 60 seconds of your clean face. Turn your head.&lt;/p>&lt;/div>
+&lt;div class="card">&lt;span class="tag">2&lt;/span>&lt;h3>Atlas&lt;/h3>&lt;p>The fuzzer keeps one sharp picture for each head pose.&lt;/p>&lt;/div>
+&lt;div class="card">&lt;span class="tag">3&lt;/span>&lt;h3>Recipes&lt;/h3>&lt;p>Random bands, lines, circles and usual makeup: 90 to 1400 patterns.&lt;/p>&lt;/div>
+&lt;div class="card">&lt;span class="tag">4&lt;/span>&lt;h3>Measure&lt;/h3>&lt;p>Each pattern on each pose, with one to three models.&lt;/p>&lt;/div>
+&lt;div class="card">&lt;span class="tag">5&lt;/span>&lt;h3>Report&lt;/h3>&lt;p>The patterns for your face, the best first.&lt;/p>&lt;/div>
+&lt;/div>
+
+&lt;pre class="cmd">&lt;code>docker run -d --name ghostmaxxing -p 127.0.0.1:11111:11111 --shm-size=1g \
+  --stop-timeout 120 -v ghostmaxxing-data:/data ghcr.io/vecna/ghostmaxxing:latest
+# then open http://localhost:11111&lt;/code>&lt;/pre>
+
+&lt;p class="mid" style="max-width: none;">It runs on your computer. The video, the face images and the report stay there.&lt;/p>
+
+Note:
+[13:30] The first limit was: each face is different. The fuzzer is the answer. You give it a video of your head that turns. It makes many random patterns, the Ghostyles, and measures each one on each pose of your head.
+
+Quick preset: 3 recipes with 30 patterns. Deep preset: 14 recipes with 100 patterns, it can take hours.
+
+One command starts it, then you open localhost:11111. The page has no login: the command makes it available on your computer only.
+
+A person who uses the fuzzer sends nothing. After a job there are two separate choices: publish a summary with numbers, or give pictures to the research.
+
+--
+
+&lt;!-- .slide: class="deep dark" data-background-color="#072e26" -->
+
+## The plan of a job: recipes and models
+
+&lt;figure class="frame frame--contain grow" style="align-self: stretch;">&lt;img src="40c3/shots/fuzzer-plan.jpg" alt="The page of the Ghostyle Fuzzer: the presets Quick, Standard and Deep, and the table of recipes and models">&lt;/figure>
+
+&lt;p class="mid">A row is a recipe. A column is a model. A square is one experiment. The page downloads the two other models only after your click.&lt;/p>
+
+Note:
+This is the page at localhost:11111 with the test video of the repository.
+
+--
+
+&lt;!-- .slide: class="deep dark" data-background-color="#072e26" -->
+
+## More commands for the fuzzer
+
+&lt;pre style="font-size: 33px;">&lt;code>docker pull ghcr.io/vecna/ghostmaxxing:latest   # get the image, or a new version
+docker logs -f ghostmaxxing                     # read the log
+docker stop ghostmaxxing                        # stop it
+docker start ghostmaxxing                       # start it again&lt;/code>&lt;/pre>
+
+- A job that is not complete continues at the next start
+- The page has no login: do not make it available on a network
+- The video decides the quality of the test: sharp, even light, a large face
+
+&lt;p class="source">Guide: &lt;a href="../docs/guides/localfuzzer.html" target="_blank" rel="noopener noreferrer">ghostmaxxing.vecna.eu/docs/guides/localfuzzer.html&lt;/a>&lt;/p>
+
+Note:
+The command on the slide above binds the page to 127.0.0.1. The jobs and the reports are in the Docker volume ghostmaxxing-data.
+
+---
+
+&lt;!-- .slide: class="dark" data-section="Ghostyle Fuzzer" data-background-color="#072e26" -->
+
+&lt;p class="meta">The report of a job&lt;/p>
+
+## The report: what works on your face
+
+&lt;div class="cols cols--stretch grow" style="grid-template-columns: 1180px 1fr;">
+&lt;div class="stack-y" style="gap: 30px; align-content: start;">
+&lt;figure class="frame frame--auto">&lt;img src="40c3/shots/fuzzer-report-rows.jpg" alt="The first rows of the leaderboard of a report: recipe, seed, escape rate, no face, no match, worst, margin and coverage">&lt;/figure>
+&lt;ul class="mid">
+&lt;li>&lt;b>Escape rate&lt;/b> = no face + no match&lt;/li>
+&lt;li>&lt;b>Worst:&lt;/b> the sample that the model recognises most easily&lt;/li>
+&lt;li>&lt;b>Coverage:&lt;/b> the part of the face with paint. It is not the effect.&lt;/li>
+&lt;/ul>
+&lt;/div>
+&lt;figure class="phone">&lt;img src="40c3/shots/fuzzer-report-best.jpg" alt="The best pattern of the job on the frontal sample: four lines near one eye and across the nose" style="border: 3px solid var(--gm-cream); box-sizing: border-box; object-fit: cover;">&lt;figcaption>Row 1: four lines, seed 1&lt;small>0 matches in 9 samples · 11.5% of the face&lt;/small>&lt;/figcaption>&lt;/figure>
+&lt;/div>
+
+Note:
+[15:30] This is a real report: the test video of the repository, the Quick preset, 90 patterns, face-api. 16 minutes on a computer with 2 CPUs and no GPU.
+
+One row for each pattern. The best one here: four lines, 11.5% of the face painted. The model matches it in 0 of 9 samples: in 8 it finds no face.
+
+Read the column "worst", not only the escape rate: one recognised frame can be sufficient for a camera. Then download the Ghostyle file and try it in the Showroom.
+
+--
+
+&lt;!-- .slide: class="deep dark" data-background-color="#072e26" -->
+
+## The report starts from your video
+
+&lt;div class="cols cols--stretch grow" style="grid-template-columns: 1.25fr 1fr;">
+&lt;figure class="frame frame--contain frame--top">&lt;img src="40c3/shots/fuzzer-report-video.jpg" alt="The first part of the report: the video, the head turn, the chin angle and the head tilt over time, and the nine samples">&lt;/figure>
+&lt;div class="stack-y" style="align-content: start;">
+&lt;ul class="mid">
+&lt;li>31.8 seconds of video, 477 frames, 9 samples&lt;/li>
+&lt;li>One sample for each group of head positions&lt;/li>
+&lt;li>Each pattern is painted on each sample&lt;/li>
+&lt;/ul>
+&lt;figure class="frame frame--contain">&lt;img src="40c3/shots/fuzzer-report-legend.jpg" alt="The legend of the report, with the face check: match, near the line, no match, no face found">&lt;/figure>
+&lt;/div>
+&lt;/div>
+
+Note:
+The same mark as in the other tools: two squares for the detection, one circle for the matching.
+
+--
+
+&lt;!-- .slide: class="deep dark" data-background-color="#072e26" -->
+
+## A pattern must hold in its weakest pose
+
+&lt;div class="cols cols--stretch grow" style="grid-template-columns: 1.25fr 1fr;">
+&lt;figure class="frame frame--contain">&lt;img src="40c3/shots/fuzzer-report-weakest.jpg" alt="A chart of the report: each dot is one pattern, by the share of samples that escaped and by the smallest distance">&lt;/figure>
+&lt;ul class="mid" style="align-content: center;">
+&lt;li>Each dot is one pattern of the job&lt;/li>
+&lt;li>To the right: more samples escaped&lt;/li>
+&lt;li>Up: the closest match has a larger distance&lt;/li>
+&lt;li>Most random patterns do little. A few work. The search finds them.&lt;/li>
+&lt;/ul>
+&lt;/div>
+
+Note:
+90 patterns of three recipes. Most dots are at the left: the model recognises the face in most samples. This is why a person cannot find these patterns by hand, and a search can.
+
+---
+
+&lt;!-- .slide: class="cream" data-section="Three models" data-background-color="#fff1cf" -->
+
+&lt;p class="meta">A pattern can work on one model and not on another&lt;/p>
+
+## One video, three models
+
+&lt;table>
+&lt;thead>&lt;tr>&lt;th>&lt;/th>&lt;th>face-api&lt;/th>&lt;th>SFace&lt;/th>&lt;th>ArcFace&lt;/th>&lt;/tr>&lt;/thead>
+&lt;tbody>
+&lt;tr>&lt;td>Finds the face&lt;/td>&lt;td>TinyFaceDetector&lt;/td>&lt;td>YuNet&lt;/td>&lt;td>SCRFD&lt;/td>&lt;/tr>
+&lt;tr>&lt;td>Compares the face&lt;/td>&lt;td>model of dlib, 2017&lt;/td>&lt;td>SFace, 2021&lt;/td>&lt;td>ArcFace, 2019, small file of InsightFace&lt;/td>&lt;/tr>
+&lt;tr>&lt;td>A face becomes&lt;/td>&lt;td>128 numbers&lt;/td>&lt;td>128 numbers&lt;/td>&lt;td>512 numbers&lt;/td>&lt;/tr>
+&lt;tr>&lt;td>Weights in the file&lt;/td>&lt;td>5.6 million&lt;/td>&lt;td>9.7 million&lt;/td>&lt;td>3.4 million&lt;/td>&lt;/tr>
+&lt;tr>&lt;td>Match threshold&lt;/td>&lt;td>0.60&lt;/td>&lt;td>1.128&lt;/td>&lt;td>1.24&lt;/td>&lt;/tr>
+&lt;tr>&lt;td>Matches two different persons&lt;/td>&lt;td>&lt;b>5.5%&lt;/b>&lt;/td>&lt;td>&lt;b>0.01%&lt;/b>&lt;/td>&lt;td>&lt;b>0.07%&lt;/b>&lt;/td>&lt;/tr>
+&lt;tr>&lt;td>Where&lt;/td>&lt;td>all the tools&lt;/td>&lt;td>the fuzzer&lt;/td>&lt;td>the fuzzer, research licence&lt;/td>&lt;/tr>
+&lt;/tbody>
+&lt;/table>
+
+&lt;p class="source">Wrong matches: 6974 comparisons between the clean faces of five persons, each model at its threshold. Weights: counted in the model files. Do not compare a distance of one model with a distance of another.&lt;/p>
+
+Note:
+[17:00] The tools in the browser use face-api: it is small and it runs on a phone. It is also the weakest of the three: it matches two different persons in 5.5% of our comparisons.
+
+The fuzzer can add two models. Note the weights: the file with the fewest weights, ArcFace, is the most difficult to confuse in our tests. The number of weights does not tell which model is stronger.
+
+A real system can use a better model than these three. Thus we do not say that a result with face-api is a result against a real system.
+
+--
+
+&lt;!-- .slide: class="deep" -->
+
+## Little paint works on one model. Much paint works on three.
+
+&lt;div class="cards" style="--n: 4; gap: 28px;">
+&lt;div class="card" style="padding: 22px 26px 26px; gap: 10px;">&lt;img src="40c3/shots/face-fuzz-three-bands-opaque-1044.jpg" alt="" style="width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: 50% 30%; border: 3px solid var(--gm-ink); box-sizing: border-box;">&lt;h3 style="font-size: 30px;">fuzz-three-bands-opaque&lt;/h3>&lt;p class="meta" style="font-size: 21px;">18% of the face painted&lt;/p>&lt;div class="mbars">&lt;div class="mbar">&lt;span>face-api&lt;/span>&lt;i style="--v: 8%;">&lt;/i>&lt;b>8%&lt;/b>&lt;/div>&lt;div class="mbar">&lt;span>SFace&lt;/span>&lt;i style="--v: 92%;">&lt;/i>&lt;b>92%&lt;/b>&lt;/div>&lt;div class="mbar">&lt;span>ArcFace&lt;/span>&lt;i style="--v: 100%;">&lt;/i>&lt;b>100%&lt;/b>&lt;/div>&lt;/div>&lt;/div>
+&lt;div class="card" style="padding: 22px 26px 26px; gap: 10px;">&lt;img src="40c3/shots/face-dazzle-split-lines.jpg" alt="" style="width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: 50% 30%; border: 3px solid var(--gm-ink); box-sizing: border-box;">&lt;h3 style="font-size: 30px;">dazzle-split-lines&lt;/h3>&lt;p class="meta" style="font-size: 21px;">38% of the face painted&lt;/p>&lt;div class="mbars">&lt;div class="mbar">&lt;span>face-api&lt;/span>&lt;i style="--v: 3%;">&lt;/i>&lt;b>3%&lt;/b>&lt;/div>&lt;div class="mbar">&lt;span>SFace&lt;/span>&lt;i style="--v: 26%;">&lt;/i>&lt;b>26%&lt;/b>&lt;/div>&lt;div class="mbar">&lt;span>ArcFace&lt;/span>&lt;i style="--v: 86%;">&lt;/i>&lt;b>86%&lt;/b>&lt;/div>&lt;/div>&lt;/div>
+&lt;div class="card" style="padding: 22px 26px 26px; gap: 10px;">&lt;img src="40c3/shots/face-tiger.jpg" alt="" style="width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: 50% 30%; border: 3px solid var(--gm-ink); box-sizing: border-box;">&lt;h3 style="font-size: 30px;">tiger&lt;/h3>&lt;p class="meta" style="font-size: 21px;">73% of the face painted&lt;/p>&lt;div class="mbars">&lt;div class="mbar">&lt;span>face-api&lt;/span>&lt;i style="--v: 21%;">&lt;/i>&lt;b>21%&lt;/b>&lt;/div>&lt;div class="mbar">&lt;span>SFace&lt;/span>&lt;i style="--v: 20%;">&lt;/i>&lt;b>20%&lt;/b>&lt;/div>&lt;div class="mbar">&lt;span>ArcFace&lt;/span>&lt;i style="--v: 28%;">&lt;/i>&lt;b>28%&lt;/b>&lt;/div>&lt;/div>&lt;/div>
+&lt;div class="card" style="padding: 22px 26px 26px; gap: 10px;">&lt;img src="40c3/shots/face-dazzle-false-jaw.jpg" alt="" style="width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: 50% 30%; border: 3px solid var(--gm-ink); box-sizing: border-box;">&lt;h3 style="font-size: 30px;">dazzle-false-jaw&lt;/h3>&lt;p class="meta" style="font-size: 21px;">97% of the face painted&lt;/p>&lt;div class="mbars">&lt;div class="mbar">&lt;span>face-api&lt;/span>&lt;i style="--v: 5%;">&lt;/i>&lt;b>5%&lt;/b>&lt;/div>&lt;div class="mbar">&lt;span>SFace&lt;/span>&lt;i style="--v: 5%;">&lt;/i>&lt;b>5%&lt;/b>&lt;/div>&lt;div class="mbar">&lt;span>ArcFace&lt;/span>&lt;i style="--v: 6%;">&lt;/i>&lt;b>6%&lt;/b>&lt;/div>&lt;/div>&lt;/div>
+&lt;/div>
+
+&lt;p class="source" style="margin-top: 0;">Poses recognised, in percent: a shorter bar is a stronger pattern. Mean of five persons, 133 clean poses, digital paint. The pictures show the patterns on the test video.&lt;/p>
+
+Note:
+Poses where the model still recognises the person. The small patterns that the fuzzer finds with face-api do nothing to the other two models. The patterns that cover most of the face work on the three.
+
+This is the conflict with the second limit: we want less paint, and the better models need more paint. This is where the research is now.
+
+--
+
+&lt;!-- .slide: class="deep cream" data-background-color="#fff1cf" -->
+
+## A search with one model does not find patterns for the others
+
+&lt;div class="cols grow">
+&lt;div class="stack-y">
+&lt;p class="mid">The fuzzer made 300 random patterns for five persons. For each person we took the 6 patterns that face-api recognised least.&lt;/p>
+&lt;table>
+&lt;thead>&lt;tr>&lt;th>Poses recognised&lt;/th>&lt;th class="n">face-api&lt;/th>&lt;th class="n">SFace&lt;/th>&lt;th class="n">ArcFace&lt;/th>&lt;/tr>&lt;/thead>
+&lt;tbody>
+&lt;tr>&lt;td>The 6 best against face-api&lt;/td>&lt;td class="n">&lt;b>25.5%&lt;/b>&lt;/td>&lt;td class="n">96.7%&lt;/td>&lt;td class="n">99.9%&lt;/td>&lt;/tr>
+&lt;tr>&lt;td>The other 54&lt;/td>&lt;td class="n">76.9%&lt;/td>&lt;td class="n">98.1%&lt;/td>&lt;td class="n">99.9%&lt;/td>&lt;/tr>
+&lt;/tbody>
+&lt;/table>
+&lt;/div>
+&lt;div class="panel stack-y" style="align-self: start;">
+&lt;h3>Limits of these numbers&lt;/h3>
+&lt;ul class="small">
+&lt;li>The paint is digital&lt;/li>
+&lt;li>Five persons are few&lt;/li>
+&lt;li>The clean image and the painted image come from the same video: the easiest case for a model&lt;/li>
+&lt;/ul>
+&lt;p class="small">ghostmaxxing.vecna.eu/docs/develop/recognition-models.html&lt;/p>
+&lt;/div>
+&lt;/div>
+
+Note:
+Two recipes: three opaque bands of 5 by 2 cm, and six thin lines of 5 by 1 cm. The next search needs more paint or other shapes.
+
+---
+
+&lt;!-- .slide: class="dark" data-section="Ghostyle Showroom" data-background-color="#072e26" -->
+
+&lt;p class="meta">The button “Try a Ghostyle” · on a phone&lt;/p>
+
+## Ghostyle Showroom: swipe to the next
+
+&lt;div class="phones" style="--n: 5;">
+&lt;figure class="phone">&lt;img src="40c3/shots/showroom-fuzz-three-bands-opaque-1044.jpg" alt="The Showroom with three green bands on the face">&lt;figcaption>&lt;span class="swatch swatch--none">&lt;/span>No face found&lt;small>22% paint&lt;/small>&lt;/figcaption>&lt;/figure>
+&lt;figure class="phone">&lt;img src="40c3/shots/showroom-fuzz-six-thin-lines-1068.jpg" alt="The Showroom with six thin lines on the face">&lt;figcaption>&lt;span class="swatch swatch--green">&lt;/span>No match, 0.71&lt;small>19% paint&lt;/small>&lt;/figcaption>&lt;/figure>
+&lt;figure class="phone">&lt;img src="40c3/shots/showroom-panda.jpg" alt="The Showroom with the Ghostyle panda on the face">&lt;figcaption>&lt;span class="swatch swatch--none">&lt;/span>No face found&lt;small>89% paint&lt;/small>&lt;/figcaption>&lt;/figure>
+&lt;figure class="phone">&lt;img src="40c3/shots/showroom-tiger.jpg" alt="The Showroom with the Ghostyle tiger on the face">&lt;figcaption>&lt;span class="swatch swatch--red">&lt;/span>Match, 0.57&lt;small>77% paint&lt;/small>&lt;/figcaption>&lt;/figure>
+&lt;figure class="phone">&lt;img src="40c3/shots/showroom-dazzle-split-lines.jpg" alt="The Showroom with the Ghostyle dazzle-split-lines on the face">&lt;figcaption>&lt;span class="swatch swatch--none">&lt;/span>No face found&lt;small>42% paint&lt;/small>&lt;/figcaption>&lt;/figure>
+&lt;/div>
+
+&lt;p class="source" style="margin-top: 0;">One camera frame for each Ghostyle, on the test video. A reading changes from frame to frame.&lt;/p>
+
+Note:
+[19:30] For a person without Docker: the Showroom. It takes a reading of your clean face, then it shows one Ghostyle. Swipe left: the next one. Swipe right: you like it, adapt it to your face. Yes, it is Tinder for Ghostyles.
+
+Look at the first and the fourth picture. Three bands paint 22% of the face and the detector finds no face. The tiger paints 77% and the model still matches in this frame. The area of the paint is not the effect.
+
+One frame is not a result: the reading changes when the head moves. In two runs of 36 seconds on the test video, with a reading each 0.3 seconds, the tiger was a match in 56 of 156 readings. The panda was a match in 1 of 159: in the others the model found no face, or no match. Thus the Showroom also measures each Ghostyle on five start images: the deep dive below.
+
+These readings are from the test video of the repository. On your face the results are different: that is the point.
+
+--
+
+&lt;!-- .slide: class="deep dark" data-background-color="#072e26" -->
+
+## The ranking is for your face only
+
+&lt;div class="cols cols--stretch grow" style="grid-template-columns: 640px 1fr;">
+&lt;div class="phones" style="--n: 2; gap: 36px;">
+&lt;figure class="phone">&lt;img src="40c3/shots/showroom-swipe.jpg" alt="The Showroom explains the two swipes">&lt;/figure>
+&lt;figure class="phone">&lt;img src="40c3/shots/showroom-ranking.jpg" alt="The ranking of the Ghostyles that the Showroom measured">&lt;/figure>
+&lt;/div>
+&lt;ul class="mid" style="align-content: center;">
+&lt;li>The Showroom keeps five images of your clean face: the start images&lt;/li>
+&lt;li>It measures each Ghostyle on them. You can put the phone down.&lt;/li>
+&lt;li>Ranking: first the best result on the worst image, then less paint&lt;/li>
+&lt;li>The ranking is lost when you close the page&lt;/li>
+&lt;/ul>
+&lt;/div>
+
+Note:
+Five marks at the bottom of the camera image show the directions that you tested: centre, left, right, up and down. A good result in one direction is not sufficient: turn your head.
+
+This ranking is from the test video, after "Measure all": 40 Ghostyles. 21 are not matched in 5 of 5 start images, the panda is one of them. The tiger is not matched in 2 of 5.
+
+---
+
+&lt;!-- .slide: class="dark" data-section="Ghostyle Showroom" data-background-color="#072e26" -->
+
+&lt;p class="meta">Brute force again, on the phone&lt;/p>
+
+## Customize Ghostyle: two searches
+
+&lt;div class="cols cols--stretch grow" style="grid-template-columns: 1fr 900px;">
+&lt;div class="cards" style="--n: 1; gap: 26px; align-content: center;">
+&lt;div class="card">&lt;span class="tag">Search 1&lt;/span>&lt;h3>Colours&lt;/h3>&lt;p>It tries other colours on the same shapes, to adapt the pattern to your skin.&lt;/p>&lt;/div>
+&lt;div class="card">&lt;span class="tag">Search 2&lt;/span>&lt;h3>Less paint&lt;/h3>&lt;p>It removes a shape, or makes it smaller or thinner. It keeps a change only if the result is not worse.&lt;/p>&lt;/div>
+&lt;/div>
+&lt;div class="phones" style="--n: 3;">
+&lt;figure class="phone">&lt;img src="40c3/shots/showroom-dazzle-split-lines.jpg" alt="">&lt;figcaption>Before&lt;small>dazzle-split-lines&lt;/small>&lt;/figcaption>&lt;/figure>
+&lt;figure class="phone">&lt;img src="40c3/shots/showroom-less-paint-result.jpg" alt="">&lt;figcaption>20 tests&lt;small>38% → 9% of the face&lt;/small>&lt;/figcaption>&lt;/figure>
+&lt;figure class="phone">&lt;img src="40c3/shots/showroom-less-paint-kept.jpg" alt="">&lt;figcaption>&lt;span class="swatch swatch--none">&lt;/span>After&lt;small>No face found&lt;/small>&lt;/figcaption>&lt;/figure>
+&lt;/div>
+&lt;/div>
+
+Note:
+[21:00] When a Ghostyle works on your face, or you like it, you customize it. It is brute force again: the Showroom changes the pattern and tests each change on your start images.
+
+First search: colours. Second search: less paint. This is the answer to the second limit. Here: from 38% of the face to 9%, two thin lines, with the same result on the test video.
+
+The new Ghostyle gets a new id. You can publish it: only the file of the pattern is sent.
+
+---
+
+&lt;!-- .slide: data-section="The tools" -->
+
+&lt;p class="meta">ghostmaxxing.vecna.eu · the menu “Tools”&lt;/p>
+
+## Seven tools
+
+&lt;div class="tools-grid">
+&lt;div class="tool-card">&lt;img class="step-picture" src="../images/home/how-showroom.svg" alt="">&lt;div>&lt;h3>Ghostyle Showroom&lt;/h3>&lt;p>Try patterns and adapt them to your face&lt;/p>&lt;/div>&lt;/div>
+&lt;div class="tool-card">&lt;img class="step-picture" src="../images/home/how-paint.svg" alt="">&lt;div>&lt;h3>Makeup Lab&lt;/h3>&lt;p>Test real makeup, alone or in a workshop&lt;/p>&lt;/div>&lt;/div>
+&lt;div class="tool-card">&lt;img class="step-picture" src="../images/home/how-fuzz.svg" alt="">&lt;div>&lt;h3>Ghostyle Fuzzer&lt;/h3>&lt;p>Test many random patterns on a video&lt;/p>&lt;/div>&lt;/div>
+&lt;div class="tool-card tool-card--second">&lt;img class="step-picture" src="../images/home/how-inspect.svg" alt="">&lt;div>&lt;h3>Makeup Inspector&lt;/h3>&lt;p>Measure each step of real makeup&lt;/p>&lt;/div>&lt;/div>
+&lt;div class="tool-card tool-card--second">&lt;img class="step-picture" src="../images/home/how-edit.svg" alt="">&lt;div>&lt;h3>Ghostyle Editor&lt;/h3>&lt;p>Draw and edit a Ghostyle&lt;/p>&lt;/div>&lt;/div>
+&lt;div class="tool-card tool-card--second">&lt;img class="step-picture" src="../images/home/how-transfer.svg" alt="">&lt;div>&lt;h3>Ghostyle Transfer&lt;/h3>&lt;p>Make a Ghostyle from two photos&lt;/p>&lt;/div>&lt;/div>
+&lt;div class="tool-card tool-card--second">&lt;img class="step-picture" src="../images/home/how-video.svg" alt="">&lt;div>&lt;h3>Video Analyser&lt;/h3>&lt;p>Analyse a makeup session on video&lt;/p>&lt;/div>&lt;/div>
+&lt;/div>
+
+&lt;p>&lt;b>Start here:&lt;/b> the first three. Free software, AGPL-3.0-or-later. Six tools run in the browser, the fuzzer runs with Docker.&lt;/p>
+
+Note:
+[22:30] You saw two of them. Now the other five, one slide for each. The first three are where a new person starts. The other four are for a person who wants to measure or make something.
+
+All the tools use the same model and the same match threshold, 0.60.
+
+---
+
+&lt;!-- .slide: class="dark" data-section="The tools" data-background-color="#072e26" -->
+
+&lt;p class="meta">Start here · &lt;a class="file" href="../lab.html" target="_blank" rel="noopener noreferrer">lab.html&lt;/a> · &lt;a href="../docs/guides/lab.html" target="_blank" rel="noopener noreferrer">docs&lt;/a>&lt;/p>
+
+## Makeup Lab: test real makeup
+
+&lt;div class="cols cols--stretch grow" style="grid-template-columns: 1fr 1.3fr;">
+&lt;div class="stack-y" style="align-content: center;">
+&lt;ol class="mid">
+&lt;li>Save your face before the makeup&lt;/li>
+&lt;li>Apply the makeup&lt;/li>
+&lt;li>Read the distance and the face check&lt;/li>
+&lt;/ol>
+&lt;p class="small">&lt;b>In a workshop:&lt;/b> the lab saves many faces and compares the live face with the closest one.&lt;/p>
+&lt;p class="small">&lt;b>Aim:&lt;/b> real paint has texture and reflects light. The test of the digital pattern is not sufficient.&lt;/p>
+&lt;/div>
+&lt;figure class="frame frame--contain">&lt;img src="40c3/shots/makeup-lab.jpg" alt="Makeup Lab: the camera image, the distance and the face check with a match">&lt;/figure>
+&lt;/div>
+
+Note:
+[23:10] The tool of the workshops. The bar at the top shows the last eight seconds. The model recognises this clean face: a match.
+
+---
+
+&lt;!-- .slide: class="dark" data-section="The tools" data-background-color="#072e26" -->
+
+&lt;p class="meta">Secondary tool · &lt;a class="file" href="../realtime.html" target="_blank" rel="noopener noreferrer">realtime.html&lt;/a> · &lt;a href="../docs/guides/realtime.html" target="_blank" rel="noopener noreferrer">docs&lt;/a>&lt;/p>
+
+## Makeup Inspector: measure each step
+
+&lt;div class="cols cols--stretch grow" style="grid-template-columns: 1fr 1.3fr;">
+&lt;div class="stack-y" style="align-content: center;">
+&lt;ol class="mid">
+&lt;li>Set the baseline: five samples of your clean face&lt;/li>
+&lt;li>Start a makeup step and apply one change&lt;/li>
+&lt;li>Measure the step: eight frames, one result&lt;/li>
+&lt;/ol>
+&lt;p class="small">&lt;b>Aim:&lt;/b> find which step of the makeup changes the distance, and which step does nothing.&lt;/p>
+&lt;p class="small">It shows the noise floor: a change smaller than the noise is not a result.&lt;/p>
+&lt;/div>
+&lt;figure class="frame frame--contain">&lt;img src="40c3/shots/makeup-inspector.jpg" alt="Makeup Inspector: the distance over time at the left, the camera in the centre, the numbers of the descriptor at the right">&lt;/figure>
+&lt;/div>
+
+Note:
+[23:50] For a person who applies makeup slowly, one line at a time. The inspector says how much each line moved the distance. It is how you remove the lines that do nothing.
+
+---
+
+&lt;!-- .slide: class="dark" data-section="The tools" data-background-color="#072e26" -->
+
+&lt;p class="meta">Secondary tool · &lt;a class="file" href="../ghostyle-player.html" target="_blank" rel="noopener noreferrer">ghostyle-player.html&lt;/a> · &lt;a href="../docs/guides/ghostyle-player.html" target="_blank" rel="noopener noreferrer">docs&lt;/a>&lt;/p>
+
+## Ghostyle Editor: draw a pattern
+
+&lt;div class="cols cols--stretch grow" style="grid-template-columns: 1fr 1.3fr;">
+&lt;div class="stack-y" style="align-content: center;">
+&lt;ul class="mid">
+&lt;li>Draw on your face with a brush&lt;/li>
+&lt;li>Change the colours, or edit the JSON text&lt;/li>
+&lt;li>Read the effect of each change on the meter&lt;/li>
+&lt;li>Upload the new Ghostyle to the collection&lt;/li>
+&lt;/ul>
+&lt;p class="small">&lt;b>Aim:&lt;/b> a person with an idea, or a makeup artist, makes a pattern that all can try.&lt;/p>
+&lt;/div>
+&lt;figure class="frame frame--contain">&lt;img src="40c3/shots/ghostyle-editor.jpg" alt="Ghostyle Editor: the camera image with a pattern at the left, the JSON file of the Ghostyle at the right">&lt;/figure>
+&lt;/div>
+
+Note:
+[24:30] The first change makes a new Ghostyle with its own id. The one that you started from does not change.
+
+---
+
+&lt;!-- .slide: class="dark" data-section="The tools" data-background-color="#072e26" -->
+
+&lt;p class="meta">Secondary tool · &lt;a class="file" href="../ghostyle-transfer.html" target="_blank" rel="noopener noreferrer">ghostyle-transfer.html&lt;/a> · &lt;a href="../docs/guides/ghostyle-transfer.html" target="_blank" rel="noopener noreferrer">docs&lt;/a>&lt;/p>
+
+## Ghostyle Transfer: two photos become a pattern
+
+&lt;div class="cols cols--stretch grow" style="grid-template-columns: 1fr 1.3fr;">
+&lt;div class="stack-y" style="align-content: center;">
+&lt;ul class="mid">
+&lt;li>One photo without makeup, one photo with makeup, of the same face&lt;/li>
+&lt;li>The tool finds the painted areas and their colours&lt;/li>
+&lt;li>The result is a Ghostyle without a face&lt;/li>
+&lt;/ul>
+&lt;p class="small">&lt;b>Aim:&lt;/b> real makeup from a workshop becomes a pattern that other persons can try on their faces.&lt;/p>
+&lt;p class="small">The photos stay in your browser.&lt;/p>
+&lt;/div>
+&lt;figure class="frame frame--contain">&lt;img src="40c3/shots/ghostyle-transfer.jpg" alt="Ghostyle Transfer: the clean photo, the painted photo, the preview and the Ghostyle without a face. The face is AI-generated.">&lt;/figure>
+&lt;/div>
+
+Note:
+[25:00] This closes the circle with the workshops: a makeup that worked on one person goes into the collection, and the next person tries it and adapts it. The face in the picture is AI-generated.
+
+---
+
+&lt;!-- .slide: class="dark" data-section="The tools" data-background-color="#072e26" -->
+
+&lt;p class="meta">Secondary tool · &lt;a class="file" href="../loader.html" target="_blank" rel="noopener noreferrer">loader.html&lt;/a> · &lt;a href="../docs/guides/video-loader.html" target="_blank" rel="noopener noreferrer">docs&lt;/a>&lt;/p>
+
+## Video Analyser: a makeup session on video
+
+&lt;div class="cols cols--stretch grow" style="grid-template-columns: 1fr 1.3fr;">
+&lt;div class="stack-y" style="align-content: center;">
+&lt;ul class="mid">
+&lt;li>Open a video of a makeup session&lt;/li>
+&lt;li>Select a frame with the clean face as the base&lt;/li>
+&lt;li>Analyse one frame, or a sample at a fixed interval&lt;/li>
+&lt;li>Download the report&lt;/li>
+&lt;/ul>
+&lt;p class="small">&lt;b>Aim:&lt;/b> examine a session after it ended, and repeat the same test on the same file.&lt;/p>
+&lt;p class="small">The video stays on your device.&lt;/p>
+&lt;/div>
+&lt;figure class="frame frame--contain">&lt;img src="40c3/shots/video-analyser.jpg" alt="Video Analyser: a local video, the analysis plan and the report">&lt;/figure>
+&lt;/div>
+
+Note:
+[25:30] For a recorded session. A frame with no detected face is a valid result: it has no distance.
+
+---
+
+&lt;!-- .slide: class="cream" data-section="Research" data-background-color="#fff1cf" -->
+
+&lt;p class="meta">Research on collisions · it needs your face&lt;/p>
+
+## How often do two *painted* profiles collide?
+
+&lt;div class="cols cols--stretch grow">
+&lt;div class="stack-y" style="align-content: start;">
+&lt;p class="mid">&lt;b>A collision:&lt;/b> the model matches the faces of two different persons. A Ghostyle moves your face away from your saved face. &lt;b>Where does it go?&lt;/b>&lt;/p>
+&lt;div class="cards" style="--n: 2; gap: 18px;">
+&lt;div class="card" style="padding: 20px 24px;">&lt;h3 style="font-size: 34px;">&lt;span class="swatch swatch--red">&lt;/span>Correct person&lt;/h3>&lt;/div>
+&lt;div class="card card--green" style="padding: 20px 24px;">&lt;h3 style="font-size: 34px;">Wrong person: a collision&lt;/h3>&lt;/div>
+&lt;div class="card" style="padding: 20px 24px;">&lt;h3 style="font-size: 34px;">&lt;span class="swatch swatch--green">&lt;/span>No match&lt;/h3>&lt;/div>
+&lt;div class="card" style="padding: 20px 24px;">&lt;h3 style="font-size: 34px;">&lt;span class="swatch swatch--none">&lt;/span>No face found&lt;/h3>&lt;/div>
+&lt;/div>
+&lt;/div>
+&lt;div class="stack-y" style="gap: 0; align-content: start;">
+&lt;div class="fact">&lt;b>5.5%&lt;/b>&lt;span>of the pairs of two different clean faces are a false match&lt;/span>&lt;/div>
+&lt;div class="fact">&lt;b>26–72%&lt;/b>&lt;span>when the two different persons have the same Ghostyle&lt;/span>&lt;/div>
+&lt;div class="fact">&lt;b>5.6–19.3%&lt;/b>&lt;span>of the painted faces: the search answers with a wrong person&lt;/span>&lt;/div>
+&lt;p class="note-strip" style="margin-top: 14px; font-size: 27px;">Generated faces only: 98 identities, 3 Ghostyles, face-api at 0.60. Generated faces are more alike than real faces. No result with real persons yet.&lt;/p>
+&lt;/div>
+&lt;/div>
+
+Note:
+[26:00] The technical word is false positive. We say collision: the model matches the faces of two different persons.
+
+This is the first aim: show the inaccuracy. If makeup pushes a face towards a different person in the gallery, the system does not only miss persons: it accuses the wrong ones. That is an argument against the technology, and it needs numbers.
+
+The first numbers are from generated faces, and they are too high for real faces. The research needs real faces.
+
+--
+
+&lt;!-- .slide: class="deep cream" data-background-color="#fff1cf" -->
+
+## Join the research on face collisions
+
+&lt;div class="cols cols--stretch grow" style="grid-template-columns: 1fr 420px;">
+&lt;div class="stack-y">
+&lt;ol class="mid">
+&lt;li>Open the camera: the page takes 9 pictures at most&lt;/li>
+&lt;li>Look at the pictures. Remove the ones that you do not want to send.&lt;/li>
+&lt;li>Read the consent text. The page sends nothing before this step.&lt;/li>
+&lt;li>Save the receipt: with it you delete your pictures at any time&lt;/li>
+&lt;/ol>
+&lt;ul class="small">
+&lt;li>The pictures stay private. The research publishes numbers only.&lt;/li>
+&lt;li>No result before 10 persons&lt;/li>
+&lt;li>Only your face, and only if you are 18 or older&lt;/li>
+&lt;/ul>
+&lt;/div>
+&lt;div class="stack-y">
+&lt;div class="qr">&lt;img src="40c3/qr/join-research.svg" alt="QR code of the page Join the research">&lt;/div>
+&lt;p class="cap">ghostmaxxing.vecna.eu/join-research.html&lt;/p>
+&lt;/div>
+&lt;/div>
+
+Note:
+A second way: run the fuzzer on your video. After the job it can cut 9 pictures from the video and show them to you before it sends them.
+
+---
+
+&lt;!-- .slide: data-section="Confidential Disclosure" -->
+
+&lt;p class="meta">Confidential Disclosure · handled by &lt;a href="https://nina.watch/" target="_blank" rel="noopener noreferrer">NINA&lt;/a>’s &lt;a href="https://sindacato.nina.watch/en/" target="_blank" rel="noopener noreferrer">Universal Union&lt;/a>&lt;/p>
+
+## Who knows which systems are in use?
+
+&lt;div class="cards grow" style="--n: 4;">
+&lt;div class="card">&lt;div class="card__icon">
+&lt;svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+  &lt;circle cx="9.8" cy="7.4" r="3.4"/>
+  &lt;path d="M3.6 21c0-4 2.8-6.6 6.2-6.6s6.2 2.6 6.2 6.6"/>
+  &lt;line x1="19.2" y1="4.2" x2="19.2" y2="12.4"/>
+  &lt;circle cx="19.2" cy="16.1" r="0.9" fill="currentColor" stroke="none"/>
+&lt;/svg>
+&lt;/div>&lt;h3>You were stopped, flagged or misidentified&lt;/h3>&lt;p>What happened to you is the evidence.&lt;/p>&lt;/div>
+&lt;div class="card">&lt;div class="card__icon">
+&lt;svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+  &lt;rect x="5.2" y="5.2" width="13.6" height="13.6" rx="1.6"/>
+  &lt;line x1="9" y1="1.8" x2="9" y2="5.2"/>
+  &lt;line x1="15" y1="1.8" x2="15" y2="5.2"/>
+  &lt;line x1="9" y1="18.8" x2="9" y2="22.2"/>
+  &lt;line x1="15" y1="18.8" x2="15" y2="22.2"/>
+  &lt;line x1="1.8" y1="9" x2="5.2" y2="9"/>
+  &lt;line x1="1.8" y1="15" x2="5.2" y2="15"/>
+  &lt;line x1="18.8" y1="9" x2="22.2" y2="9"/>
+  &lt;line x1="18.8" y1="15" x2="22.2" y2="15"/>
+  &lt;path d="M10.6 8.2h2.8"/>
+  &lt;path d="M11.1 8.2v2.6L8.9 14.6c-.4.8.1 1.6.9 1.6h4.4c.8 0 1.3-.8.9-1.6l-2.2-3.8V8.2"/>
+  &lt;path d="M9.9 13.5h4.2"/>
+&lt;/svg>
+&lt;/div>&lt;h3>You build, integrate or test it&lt;/h3>&lt;p>How a system is made, and where it fails.&lt;/p>&lt;/div>
+&lt;div class="card">&lt;div class="card__icon">
+&lt;svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+  &lt;rect x="2.4" y="4" width="19.2" height="14.4" rx="1.2"/>
+  &lt;line x1="6" y1="8" x2="6" y2="14.6"/>
+  &lt;circle cx="6" cy="10.4" r="1.35" fill="currentColor" stroke="none"/>
+  &lt;line x1="12" y1="8" x2="12" y2="14.6"/>
+  &lt;circle cx="12" cy="13" r="1.35" fill="currentColor" stroke="none"/>
+  &lt;line x1="18" y1="8" x2="18" y2="14.6"/>
+  &lt;circle cx="18" cy="9.4" r="1.35" fill="currentColor" stroke="none"/>
+&lt;/svg>
+&lt;/div>&lt;h3>You operate it, day to day&lt;/h3>&lt;p>Its daily use and its instructions.&lt;/p>&lt;/div>
+&lt;div class="card">&lt;div class="card__icon">
+&lt;svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+  &lt;path d="M6.2 2.6h8.4l3.2 3.2v15.6H6.2z"/>
+  &lt;path d="M14.6 2.6v3.2h3.2"/>
+  &lt;line x1="8.6" y1="10.4" x2="15.4" y2="10.4"/>
+  &lt;line x1="8.6" y1="13.2" x2="15.4" y2="13.2"/>
+  &lt;path d="M8.6 16.4c1-.9 1.6.6 2.4 0s1.2-.9 2 0"/>
+  &lt;circle cx="16.8" cy="18.2" r="3.1" fill="#fff1cf"/>
+  &lt;circle cx="16.8" cy="18.2" r="3.1"/>
+  &lt;path d="M15.4 18.3l1 1.1 2-2.4"/>
+&lt;/svg>
+&lt;/div>&lt;h3>You bought it, sold it or signed it off&lt;/h3>&lt;p>Contracts, tenders and who paid.&lt;/p>&lt;/div>
+&lt;/div>
+
+&lt;p class="mid">One channel for all of them: &lt;a href="https://raccontaci.nina.watch/#/submission?context=9c38a82e-5575-4083-8de5-f7cc132350d4" target="_blank" rel="noopener noreferrer">raccontaci.nina.watch&lt;/a> &lt;span class="tag tag--note">still experimental&lt;/span>&lt;/p>
+
+Note:
+[27:30] Back to the asymmetry. Our tools cannot tell which system a camera operator uses. People who install, buy or work with these systems know.
+
+NINA runs a whistleblowing node with GlobaLeaks. There is one channel now, for all these persons: the link opens it. This part is still experimental.
+
+Ghostmaxxing does not receive the reports. Read the safety check-up of NINA before you send one.
+
+--
+
+&lt;!-- .slide: class="deep cream" data-background-color="#fff1cf" -->
+
+## What a report can tell
+
+&lt;div class="cols cols--stretch grow" style="grid-template-columns: 1fr 420px;">
+&lt;div class="stack-y">
+&lt;ul>
+&lt;li>What is installed, and where&lt;/li>
+&lt;li>Who runs it&lt;/li>
+&lt;li>What fails&lt;/li>
+&lt;li>Who paid for it&lt;/li>
+&lt;/ul>
+&lt;p class="mid">A person can report without proof of abuse. To know how a system is used is already useful.&lt;/p>
+&lt;p class="mid">&lt;b>Safety check-up first:&lt;/b> read the &lt;a href="https://sindacato.nina.watch/en/ghostati/report/" target="_blank" rel="noopener noreferrer">security guidance&lt;/a> of &lt;a href="https://nina.watch/" target="_blank" rel="noopener noreferrer">NINA&lt;/a> before you send a report.&lt;/p>
+&lt;/div>
+&lt;div class="stack-y">
+&lt;div class="qr">&lt;img src="40c3/qr/disclosure.svg" alt="QR code of the Confidential Disclosure channel of NINA">&lt;/div>
+&lt;p class="cap">&lt;a href="https://raccontaci.nina.watch/#/submission?context=9c38a82e-5575-4083-8de5-f7cc132350d4" target="_blank" rel="noopener noreferrer">raccontaci.nina.watch&lt;/a>&lt;br>One channel, still experimental&lt;/p>
+&lt;/div>
+&lt;/div>
+
+Note:
+The code opens the channel at raccontaci.nina.watch. The slides do not copy the security guidance or the Onion address: the page of NINA has them.
+
+---
+
+&lt;!-- .slide: data-section="What you can do" -->
+
+&lt;p class="meta">Four things you can do&lt;/p>
+
+## Spread, organise, test, contribute
+
+&lt;div class="cards grow" style="--n: 4;">
+&lt;div class="card card--qr">&lt;img class="qr-plain" src="40c3/qr/disclosure.svg" alt="QR code: Confidential Disclosure">&lt;a class="qr-link" href="https://raccontaci.nina.watch/#/submission?context=9c38a82e-5575-4083-8de5-f7cc132350d4" target="_blank" rel="noopener noreferrer">https://raccontaci.nina.watch/&lt;wbr>#/submission?context=&lt;wbr>9c38a82e-5575-4083-8de5-f7cc132350d4&lt;/a>&lt;h3>Spread the disclosure channel&lt;/h3>&lt;p>To a person who installs, buys or operates a system. Still experimental.&lt;/p>&lt;/div>
+&lt;div class="card card--qr">&lt;img class="qr-plain" src="40c3/qr/workshop.svg" alt="QR code: how to run a workshop">&lt;a class="qr-link" href="https://sindacato.nina.watch/en/blog/how-to-run-a-ghostati-workshop/" target="_blank" rel="noopener noreferrer">https://sindacato.nina.watch/&lt;wbr>en/blog/&lt;wbr>how-to-run-a-ghostati-workshop/&lt;/a>&lt;h3>Run a workshop&lt;/h3>&lt;p>&lt;a href="https://nina.watch/" target="_blank" rel="noopener noreferrer">NINA&lt;/a>’s guide has each step. You need face paint and a browser.&lt;/p>&lt;/div>
+&lt;div class="card card--qr">&lt;img class="qr-plain" src="40c3/qr/fuzzer.svg" alt="QR code: the guide of the Ghostyle Fuzzer">&lt;a class="qr-link" href="https://ghostmaxxing.vecna.eu/docs/guides/localfuzzer.html" target="_blank" rel="noopener noreferrer">https://ghostmaxxing.vecna.eu/&lt;wbr>docs/guides/&lt;wbr>localfuzzer.html&lt;/a>&lt;h3>Run the fuzzer&lt;/h3>&lt;p>On a video of your face. Share the Ghostyles that work.&lt;/p>&lt;/div>
+&lt;div class="card card--qr">&lt;img class="qr-plain" src="40c3/qr/join-research.svg" alt="QR code: Join the research">&lt;a class="qr-link" href="https://ghostmaxxing.vecna.eu/join-research.html" target="_blank" rel="noopener noreferrer">https://ghostmaxxing.vecna.eu/&lt;wbr>join-research.html&lt;/a>&lt;h3>Join the research&lt;/h3>&lt;p>Give 9 pictures of your face to the research on collisions.&lt;/p>&lt;/div>
+&lt;/div>
+
+Note:
+[28:30] Four actions.
+
+One: spread the leaking node. Be brave: you know somebody who has this information.
+Two: do a workshop in your city or in your hackerspace. During Congress too.
+Three: run the fuzzer and publish the patterns.
+Four: give your face to the research on collisions. You get a receipt and you can delete the pictures.
+
+---
+
+&lt;!-- .slide: class="dark" data-section="What you can do" data-background-color="#072e26" -->
+
+&lt;p class="meta">Thank you&lt;/p>
+
+## Questions?
+
+&lt;div class="cols cols--stretch grow" style="grid-template-columns: 1fr 420px;">
+&lt;div class="stack-y" style="align-content: start;">
+&lt;p class="url">ghostmaxxing.vecna.eu&lt;/p>
+&lt;p class="url">github.com/vecna/ghostmaxxing&lt;/p>
+&lt;p class="url">ghostmaxxing.vecna.eu/slides/40c3.html&lt;/p>
+&lt;p class="mid">Ghostmaxxing develops the software. Ghòstati!, part of &lt;a href="https://nina.watch/" target="_blank" rel="noopener noreferrer">NINA&lt;/a>’s &lt;a href="https://sindacato.nina.watch/en/" target="_blank" rel="noopener noreferrer">Universal Union&lt;/a>, organises workshops and handles Confidential Disclosure.&lt;/p>
+&lt;p class="mid">Thanks to &lt;a href="https://www.michelletylicki.info/" target="_blank" rel="noopener noreferrer">Michelle Tylicki&lt;/a>, to the persons of the workshops in Milan and Rome, and to &lt;a href="https://nina.watch/" target="_blank" rel="noopener noreferrer">NINA&lt;/a>.&lt;/p>
+&lt;p class="meta">Version 1.5.3 · AGPL-3.0-or-later · vecna&lt;/p>
+&lt;/div>
+&lt;div class="stack-y">
+&lt;div class="qr">&lt;img src="40c3/qr/slides.svg" alt="QR code of these slides">&lt;/div>
+&lt;p class="cap">These slides&lt;/p>
+&lt;/div>
+&lt;/div>
+
+Note:
+[30:00] Questions. Deep dives that can help with a question: below slide 11 for the threshold, below slide 15 for the three models, below slide 24 for the research, below slide 25 for the disclosure channel.
+
+        </textarea>
+      </section>
+    </div>
+
+    <!-- Where the speaker is: the number of the slide and the part of the talk. -->
+    <div class="gm-pager" aria-live="off">
+      <img class="gm-pager__mark gm-pager__mark--light" src="../images/logo/mark-color.svg" alt="" width="44" height="44">
+      <img class="gm-pager__mark gm-pager__mark--dark" src="../images/logo/mark-ondark.svg" alt="" width="44" height="44">
+      <span class="gm-pager__number" id="gmPagerNumber">1</span>
+      <span class="gm-pager__total" id="gmPagerTotal"></span>
+      <span class="gm-pager__section" id="gmPagerSection"></span>
+      <span class="gm-pager__more" id="gmPagerMore" hidden></span>
+    </div>
+    <div class="gm-footer">Ghostmaxxing 1.5.3 · 40C3 · 28 Dec 2026</div>
+  </div>
+
+  <noscript>
+    <p style="padding:2rem;font:1.2rem/1.5 sans-serif">These slides need JavaScript. The text of the slides is in the Markdown file with the same name.</p>
+  </noscript>
+
+  <script src="vendor/reveal/reveal.js"></script>
+  <script src="vendor/reveal/markdown.js"></script>
+  <script src="vendor/reveal/notes.js"></script>
+  <script src="slides.js"></script>
+</body>
+</html>

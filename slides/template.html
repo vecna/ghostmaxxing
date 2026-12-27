@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="{{LANG}}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{TITLE}}</title>
+  <meta name="description" content="{{DESCRIPTION}}">
+  <link rel="canonical" href="{{CANONICAL}}">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="{{TITLE}}">
+  <meta property="og:description" content="{{DESCRIPTION}}">
+  <meta property="og:url" content="{{CANONICAL}}">
+  <meta property="og:image" content="https://ghostmaxxing.vecna.eu/images/social/ghostmaxxing-generic-wide.jpg">
+  <link rel="icon" href="../images/logo/mark-favicon.svg" type="image/svg+xml">
+
+  <!-- Built by scripts-dev/slides-build.cjs from the Markdown file with the
+       same name. Do not edit this page: edit the Markdown file and run
+       "npm run slides". -->
+
+  <!-- The fonts, the tokens and two components of the site. -->
+  <link rel="stylesheet" href="../styles/vendor/newsreader.css">
+  <link rel="stylesheet" href="../styles/vendor/atkinson.css">
+  <link rel="stylesheet" href="../styles/vendor/jetbrains-mono.css">
+  <link rel="stylesheet" href="../styles/tokens.css">
+  <link rel="stylesheet" href="../styles/no-face.css">
+  <link rel="stylesheet" href="../styles/face-check.css">
+
+  <!-- reveal.js, a copy in this folder. No request to a third party. -->
+  <link rel="stylesheet" href="vendor/reveal/reset.css">
+  <link rel="stylesheet" href="vendor/reveal/reveal.css">
+  <link rel="stylesheet" href="slides.css">
+</head>
+<body>
+  <div class="reveal">
+    <div class="slides">
+      <section data-markdown
+               data-separator="^\r?\n---\r?\n$"
+               data-separator-vertical="^\r?\n--\r?\n$"
+               data-separator-notes="^Note:">
+        <textarea data-template>
+{{MARKDOWN}}
+        </textarea>
+      </section>
+    </div>
+
+    <!-- Where the speaker is: the number of the slide and the part of the talk. -->
+    <div class="gm-pager" aria-live="off">
+      <img class="gm-pager__mark gm-pager__mark--light" src="../images/logo/mark-color.svg" alt="" width="44" height="44">
+      <img class="gm-pager__mark gm-pager__mark--dark" src="../images/logo/mark-ondark.svg" alt="" width="44" height="44">
+      <span class="gm-pager__number" id="gmPagerNumber">1</span>
+      <span class="gm-pager__total" id="gmPagerTotal"></span>
+      <span class="gm-pager__section" id="gmPagerSection"></span>
+      <span class="gm-pager__more" id="gmPagerMore" hidden></span>
+    </div>
+    <div class="gm-footer">{{FOOTER}}</div>
+  </div>
+
+  <noscript>
+    <p style="padding:2rem;font:1.2rem/1.5 sans-serif">These slides need JavaScript. The text of the slides is in the Markdown file with the same name.</p>
+  </noscript>
+
+  <script src="vendor/reveal/reveal.js"></script>
+  <script src="vendor/reveal/markdown.js"></script>
+  <script src="vendor/reveal/notes.js"></script>
+  <script src="slides.js"></script>
+</body>
+</html>

@@ -1,0 +1,1191 @@
+/* ============================================================================
+   gstmxx — SLIDES. The page stylesheet of the slide decks in slides/.
+
+   A slide is 1920 x 1080. reveal.js scales it to the screen, thus the sizes
+   here are in pixels of that canvas. The pager and the footer are outside the
+   canvas: their sizes are in viewport units.
+
+   The look is the "Institutional Poster" of the visual styleguide: flat
+   orange ground, cream reading surfaces, square panels, ink borders, no
+   shadow, no gradient. A dark slide has the dark green of the tools.
+
+   Layer: PAGE. Depends on styles/tokens.css. It defines no colour.
+   ========================================================================= */
+
+html,
+body,
+.reveal-viewport {
+  background: var(--gm-bg);
+}
+
+.reveal {
+  font-family: var(--sans);
+  font-size: 44px;
+  font-weight: 400;
+  line-height: 1.28;
+  color: var(--gm-ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+.reveal .slides {
+  text-align: left;
+}
+
+/* ---- The slide ---------------------------------------------------------- */
+
+.reveal .slides > section,
+.reveal .slides > section > section {
+  box-sizing: border-box;
+  height: 100%;
+  padding: 92px 120px 140px;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 34px;
+}
+
+.reveal .slides > section.stack {
+  padding: 0;
+}
+
+.reveal .slides section > * {
+  flex: none;
+}
+
+/* ---- Text --------------------------------------------------------------- */
+
+.reveal h1,
+.reveal h2 {
+  margin: 0;
+  font-family: var(--serif);
+  font-weight: 700;
+  color: inherit;
+  text-wrap: balance;
+}
+
+.reveal h1 {
+  font-size: 152px;
+  line-height: 0.86;
+  letter-spacing: -0.035em;
+}
+
+.reveal h2 {
+  font-size: 84px;
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  max-width: none;
+}
+
+.reveal h3 {
+  margin: 0;
+  font-family: var(--sans);
+  font-size: 46px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.reveal p {
+  margin: 0;
+  max-width: 36em;
+}
+
+.reveal strong,
+.reveal b {
+  font-weight: 700;
+}
+
+.reveal em,
+.reveal i {
+  font-style: italic;
+}
+
+.reveal a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 6px;
+}
+
+.reveal ul,
+.reveal ol {
+  display: grid;
+  gap: 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.reveal ul > li,
+.reveal ol > li {
+  position: relative;
+  padding-left: 54px;
+}
+
+.reveal ul > li::before {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 0.4em;
+  width: 22px;
+  height: 22px;
+  background: currentColor;
+}
+
+.reveal ol {
+  counter-reset: gm-step;
+}
+
+.reveal ol > li {
+  counter-increment: gm-step;
+  padding-left: 76px;
+}
+
+.reveal ol > li::before {
+  content: counter(gm-step);
+  position: absolute;
+  left: 0;
+  top: 0.02em;
+  width: 52px;
+  height: 52px;
+  border: 3px solid currentColor;
+  font-family: var(--mono);
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 52px;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.reveal code {
+  font-family: var(--mono);
+  font-size: 0.8em;
+}
+
+.reveal pre {
+  margin: 0;
+  padding: 30px 36px;
+  border: 3px solid var(--gm-ink);
+  background: var(--gm-green-night);
+  color: var(--gm-cream);
+  font-family: var(--mono);
+  font-size: 26px;
+  line-height: 1.42;
+  white-space: pre;
+  overflow: hidden;
+}
+
+.reveal pre code {
+  font-size: 1em;
+}
+
+.reveal img,
+.reveal video,
+.reveal svg {
+  max-width: 100%;
+}
+
+/* The label in capitals: a part of the talk, a year, a source. */
+.reveal .meta {
+  font-family: var(--mono);
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  max-width: none;
+}
+
+.reveal .lead {
+  font-size: 52px;
+  line-height: 1.22;
+  max-width: 28em;
+}
+
+.reveal .small {
+  font-size: 33px;
+  line-height: 1.3;
+}
+
+.reveal .mid {
+  font-size: 38px;
+  line-height: 1.28;
+}
+
+.reveal .source {
+  margin-top: auto;
+  font-family: var(--mono);
+  font-size: 22px;
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+  max-width: none;
+  opacity: 0.86;
+}
+
+/* ---- Grounds ------------------------------------------------------------ */
+
+.reveal .slides section.dark,
+.reveal .slides section.night,
+.reveal .slides section.ink {
+  color: var(--gm-cream);
+}
+
+.reveal .slides section.cream {
+  color: var(--gm-ink);
+}
+
+/* ---- Layout helpers ----------------------------------------------------- */
+
+.reveal .cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 72px;
+  align-items: start;
+  flex: 1 1 0 !important;
+  min-height: 0;
+}
+
+.reveal .cols--left { grid-template-columns: 3fr 2fr; }
+.reveal .cols--right { grid-template-columns: 2fr 3fr; }
+.reveal .cols--narrow-right { grid-template-columns: 5fr 2fr; }
+.reveal .cols--3 { grid-template-columns: repeat(3, 1fr); gap: 44px; }
+.reveal .cols--4 { grid-template-columns: repeat(4, 1fr); gap: 36px; }
+.reveal .cols--5 { grid-template-columns: repeat(5, 1fr); gap: 28px; }
+.reveal .cols--middle { align-items: center; }
+.reveal .cols--stretch { align-items: stretch; }
+
+.reveal .cols > * {
+  min-width: 0;
+  min-height: 0;
+}
+
+.reveal .stack-y {
+  display: grid;
+  gap: 30px;
+  align-content: start;
+}
+
+.reveal .fill {
+  flex: 1 1 0 !important;
+  min-height: 0;
+}
+
+/* ---- Surfaces ----------------------------------------------------------- */
+
+.reveal .panel {
+  box-sizing: border-box;
+  padding: 34px 40px;
+  border: 3px solid var(--gm-ink);
+  background: var(--gm-cream);
+  color: var(--gm-text);
+}
+
+.reveal .panel h3 {
+  color: var(--gm-ink);
+}
+
+.reveal .panel p,
+.reveal .cap,
+.reveal .source {
+  overflow-wrap: anywhere;
+}
+
+/* A file name in a label keeps its small letters. */
+.reveal .meta a.file {
+  text-transform: none;
+  letter-spacing: 0.04em;
+}
+
+.reveal .panel--green {
+  background: var(--gm-green-deep);
+  color: var(--gm-cream);
+}
+
+.reveal .panel--green h3 {
+  color: var(--gm-cream);
+}
+
+.reveal .dark .panel {
+  border-color: var(--gm-cream);
+}
+
+.reveal .panel--plain {
+  background: transparent;
+  color: inherit;
+}
+
+.reveal .dark .panel--plain {
+  border-color: var(--gm-green-soft);
+}
+
+/* A photograph or a picture of a screen. */
+.reveal .frame {
+  display: block;
+  box-sizing: border-box;
+  margin: 0;
+  border: 3px solid var(--gm-ink);
+  background: var(--gm-green-night);
+  overflow: hidden;
+}
+
+.reveal .dark .frame {
+  border-color: var(--gm-cream);
+}
+
+.reveal .frame > img,
+.reveal .frame > video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.reveal .frame--contain > img,
+.reveal .frame--contain > video {
+  object-fit: contain;
+}
+
+.reveal .frame--top > img { object-position: 50% 0; }
+
+/* The frame has the height of its picture. */
+.reveal .frame--auto > img,
+.reveal .frame--auto > video {
+  height: auto;
+}
+
+.reveal figure {
+  margin: 0;
+}
+
+.reveal figcaption,
+.reveal .cap {
+  margin-top: 12px;
+  font-family: var(--mono);
+  font-size: 22px;
+  line-height: 1.35;
+  letter-spacing: 0.03em;
+  max-width: none;
+}
+
+.reveal .photos {
+  display: grid;
+  gap: 24px;
+  flex: 1 1 0 !important;
+  min-height: 0;
+}
+
+.reveal .photos > .frame {
+  height: 100%;
+  min-height: 0;
+}
+
+.reveal .tag {
+  display: inline-block;
+  padding: 6px 16px;
+  background: var(--gm-ink);
+  color: var(--gm-cream);
+  font-family: var(--mono);
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* A remark beside a link: "still experimental". */
+.reveal .tag--note {
+  margin-left: 14px;
+  background: var(--gm-tool-yellow);
+  color: var(--gm-ink);
+  vertical-align: 5px;
+}
+
+.reveal .dark .tag {
+  background: var(--gm-cream);
+  color: var(--gm-ink);
+}
+
+.reveal .num {
+  font-family: var(--serif);
+  font-size: 210px;
+  font-weight: 700;
+  line-height: 0.86;
+  letter-spacing: -0.035em;
+}
+
+.reveal .num--mid {
+  font-size: 150px;
+}
+
+.reveal .url {
+  font-family: var(--mono);
+  font-size: 34px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  max-width: none;
+  word-break: break-all;
+}
+
+/* A QR code on a cream card. */
+.reveal .qr {
+  box-sizing: border-box;
+  display: block;
+  padding: 22px;
+  border: 3px solid var(--gm-ink);
+  background: var(--gm-cream);
+}
+
+.reveal .qr > img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* ---- Tables ------------------------------------------------------------- */
+
+.reveal table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 34px;
+  line-height: 1.25;
+}
+
+.reveal th {
+  padding: 10px 18px 12px;
+  border-bottom: 3px solid currentColor;
+  font-family: var(--mono);
+  font-size: 23px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-align: left;
+  vertical-align: bottom;
+}
+
+.reveal td {
+  padding: 15px 18px;
+  border-bottom: 2px solid var(--gm-border-strong);
+  vertical-align: top;
+}
+
+.reveal .dark td {
+  border-bottom-color: var(--gm-tool-hairline);
+}
+
+.reveal td.n,
+.reveal th.n {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.reveal td b {
+  white-space: nowrap;
+}
+
+/* ---- Kinds of slide ----------------------------------------------------- */
+
+/* The first slide. */
+.reveal .slides section.title {
+  justify-content: flex-start;
+  gap: 22px;
+  padding-top: 104px;
+}
+
+.reveal .slides section.title h1 {
+  margin-top: 10px;
+}
+
+.reveal .slides section.title .lead {
+  font-family: var(--serif);
+  font-size: 66px;
+  line-height: 1.05;
+  max-width: 14em;
+}
+
+/* One sentence. */
+.reveal .slides section.statement {
+  justify-content: center;
+  gap: 44px;
+}
+
+.reveal .slides section.statement h2 {
+  font-size: 150px;
+  line-height: 0.94;
+  letter-spacing: -0.03em;
+  max-width: 11em;
+}
+
+.reveal .slides section.statement.statement--mid h2 {
+  font-size: 118px;
+  max-width: 14em;
+}
+
+/* The content is in the middle of the height. */
+.reveal .slides section.middle {
+  justify-content: center;
+}
+
+/* A deep-dive slide: below a main slide, reached with the down arrow. */
+.reveal .slides section.deep::after {
+  content: "\2193  Deep dive";
+  position: absolute;
+  top: 40px;
+  right: 120px;
+  padding: 6px 16px;
+  background: var(--gm-ink);
+  color: var(--gm-cream);
+  font-family: var(--mono);
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.reveal .slides section.dark.deep::after,
+.reveal .slides section.night.deep::after {
+  background: var(--gm-cream);
+  color: var(--gm-ink);
+}
+
+/* ---- Parts of a slide --------------------------------------------------- */
+
+/* Cards in a row: a picture or an icon, a name, one sentence. */
+.reveal .cards {
+  --n: 4; /* the number of columns: set it in the style of the element */
+  display: grid;
+  grid-template-columns: repeat(var(--n), 1fr);
+  gap: 32px;
+  align-items: stretch;
+}
+
+.reveal .card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  box-sizing: border-box;
+  padding: 30px 32px 34px;
+  border: 3px solid var(--gm-ink);
+  background: var(--gm-cream);
+  color: var(--gm-text);
+  font-size: 35px;
+  line-height: 1.25;
+}
+
+.reveal .card h3 {
+  color: var(--gm-ink);
+  font-size: 43px;
+}
+
+.reveal .cards--big .card {
+  gap: 16px;
+  padding: 32px 34px 36px;
+  font-size: 37px;
+}
+
+.reveal .cards--big .card h3 {
+  font-size: 49px;
+}
+
+.reveal .cards--big .card__icon {
+  width: 150px;
+  height: 150px;
+}
+
+.reveal .cards.grow {
+  grid-template-rows: minmax(0, 1fr);
+}
+
+/* A card with a QR code: the code is on the card itself, with no box of its
+   own, and the full link is below it. */
+.reveal .card--qr {
+  gap: 10px;
+  padding: 26px 30px 28px;
+  font-size: 29px;
+}
+
+.reveal .qr-plain {
+  display: block;
+  width: 236px;
+  height: auto;
+  margin: -12px 0 0 -12px; /* the quiet zone of the code is in the picture */
+}
+
+.reveal .qr-link {
+  font-family: var(--mono);
+  font-size: 18px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+.reveal .card--qr h3 {
+  margin-top: 6px;
+  font-size: 38px;
+}
+
+.reveal .card p {
+  max-width: none;
+}
+
+.reveal .card__icon {
+  width: 132px;
+  height: 132px;
+  color: var(--gm-ink);
+}
+
+.reveal .card__icon svg,
+.reveal .card__icon img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.reveal .card__icon svg {
+  stroke-width: 1.4;
+}
+
+.reveal .card--green {
+  background: var(--gm-green-deep);
+  color: var(--gm-cream);
+}
+
+.reveal .card--green h3,
+.reveal .card--green .card__icon {
+  color: var(--gm-cream);
+}
+
+.reveal .card--plain {
+  border-style: dashed;
+  background: transparent;
+  color: inherit;
+}
+
+.reveal .card--plain h3,
+.reveal .card--plain .card__icon {
+  color: inherit;
+}
+
+.reveal .card .tag {
+  align-self: flex-start;
+}
+
+.reveal .dark .card {
+  border-color: var(--gm-cream);
+}
+
+/* A tool in a list: its step picture at the left, its name and one sentence. */
+.reveal .tool-card {
+  display: grid;
+  grid-template-columns: var(--pic, 190px) 1fr;
+  gap: 24px;
+  align-items: center;
+  box-sizing: border-box;
+  padding: 20px 24px 20px 20px;
+  border: 3px solid var(--gm-ink);
+  background: var(--gm-cream);
+  color: var(--gm-text);
+  font-size: 31px;
+  line-height: 1.22;
+}
+
+.reveal .tool-card h3 {
+  margin-bottom: 8px;
+  color: var(--gm-ink);
+  font-size: 40px;
+}
+
+.reveal .tool-card p {
+  max-width: none;
+}
+
+.reveal .tool-card--second {
+  border-style: dashed;
+  background: transparent;
+  color: var(--gm-ink);
+}
+
+.reveal .tools-grid {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 24px;
+}
+
+.reveal .tools-grid > .tool-card { grid-column: span 4; }
+.reveal .tools-grid > .tool-card--second { grid-column: span 3; --pic: 130px; font-size: 27px; padding: 16px 18px 16px 16px; gap: 18px; }
+.reveal .tools-grid > .tool-card--second h3 { font-size: 32px; }
+
+/* A step picture of the site (images/home/how-*.svg). */
+.reveal .step-picture {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 3px solid var(--gm-ink);
+  background: var(--gm-cream);
+  box-sizing: border-box;
+}
+
+.reveal .dark .step-picture {
+  border-color: var(--gm-cream);
+}
+
+/* Phones in a row: pictures of a tool on a phone screen. */
+.reveal .phones {
+  --n: 5;
+  display: grid;
+  grid-template-columns: repeat(var(--n), 1fr);
+  gap: 28px;
+  flex: 1 1 0 !important;
+  min-height: 0;
+  align-items: start;
+}
+
+.reveal .phone {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: 100%;
+}
+
+.reveal .phone > img {
+  display: block;
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  object-fit: contain;
+  object-position: 50% 0;
+}
+
+.reveal .phone > figcaption {
+  flex: none;
+  min-height: 2.7em;
+  margin-top: 14px;
+  font-family: var(--sans);
+  font-size: 27px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0;
+}
+
+.reveal .phone > figcaption small {
+  display: block;
+  font-family: var(--mono);
+  font-size: 20px;
+  font-weight: 400;
+  opacity: 0.85;
+}
+
+/* Faces in a row: one Ghostyle on each. */
+.reveal .faces {
+  --n: 6;
+  display: grid;
+  grid-template-columns: repeat(var(--n), 1fr);
+  gap: 24px;
+}
+
+.reveal .faces figure > img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  border: 3px solid var(--gm-ink);
+  box-sizing: border-box;
+}
+
+.reveal .dark .faces figure > img {
+  border-color: var(--gm-cream);
+}
+
+.reveal .faces figcaption {
+  font-size: 21px;
+}
+
+/* Some pictures in a row, each with its result. The pictures keep their
+   proportions: they have the same height. */
+.reveal .trio {
+  --h: 300px; /* the height of the pictures: set it in the style of the element */
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+}
+
+.reveal .trio figure {
+  margin: 0;
+}
+
+.reveal .trio img {
+  display: block;
+  height: var(--h);
+  width: auto;
+  border: 3px solid var(--gm-ink);
+  box-sizing: border-box;
+}
+
+.reveal .trio figcaption {
+  margin-top: 8px;
+  font-family: var(--mono);
+  font-size: 22px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.reveal .trio .swatch {
+  width: 26px;
+  height: 26px;
+  margin-right: 8px;
+  vertical-align: -5px;
+}
+
+/* One command on a slide with other things. */
+.reveal pre.cmd {
+  padding: 20px 28px;
+  font-size: 29px;
+  line-height: 1.35;
+}
+
+/* Steps with an arrow between them. */
+.reveal .flow {
+  --n: 5;
+  display: grid;
+  grid-template-columns: repeat(var(--n), 1fr);
+  gap: 56px;
+  align-items: stretch;
+}
+
+.reveal .flow > .card {
+  position: relative;
+  padding: 26px 26px 30px;
+  font-size: 32px;
+}
+
+.reveal .flow > .card h3 {
+  font-size: 46px;
+}
+
+.reveal .flow > .card + .card::before {
+  content: "\2192";
+  position: absolute;
+  left: -50px;
+  top: 50%;
+  width: 44px;
+  margin-top: -0.6em;
+  color: var(--gm-ink);
+  font-family: var(--sans);
+  font-size: 46px;
+  font-weight: 700;
+  line-height: 1;
+  text-align: center;
+}
+
+.reveal .dark .flow > .card + .card::before {
+  color: var(--gm-cream);
+}
+
+/* Bars for a share from 0 to 100: one row for each model. */
+.reveal .mbars {
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.reveal .mbar {
+  display: grid;
+  grid-template-columns: 6.2em 1fr 3.4em;
+  gap: 14px;
+  align-items: center;
+  font-family: var(--mono);
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.reveal .mbar > i {
+  --v: 0%; /* the value of the bar: set it in the style of the element */
+  position: relative;
+  display: block;
+  height: 34px;
+  border: 3px solid var(--gm-ink);
+  background: var(--gm-cream);
+  box-sizing: border-box;
+}
+
+.reveal .mbar > i::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--v);
+  background: var(--gm-ink);
+}
+
+.reveal .mbar > b {
+  text-align: right;
+  font-size: 28px;
+}
+
+/* A large number with its meaning. */
+.reveal .fact {
+  display: grid;
+  grid-template-columns: 370px 1fr;
+  gap: 24px;
+  align-items: baseline;
+  padding: 16px 0;
+  border-top: 3px solid currentColor;
+}
+
+.reveal .fact > b {
+  font-family: var(--serif);
+  font-size: 70px;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.reveal .fact > span {
+  font-size: 33px;
+  line-height: 1.25;
+}
+
+.reveal .note-strip {
+  padding: 16px 24px;
+  border: 3px dashed currentColor;
+  font-size: 30px;
+  line-height: 1.3;
+  max-width: none;
+}
+
+.reveal blockquote {
+  margin: 0;
+  padding: 0 0 0 36px;
+  border-left: 10px solid var(--gm-ink);
+  font-family: var(--serif);
+  font-size: 50px;
+  line-height: 1.14;
+  max-width: 24em;
+}
+
+.reveal .dark blockquote {
+  border-left-color: var(--gm-pink);
+}
+
+.reveal .spread {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 48px;
+}
+
+.reveal .grow {
+  flex: 1 1 0 !important;
+  min-height: 0;
+}
+
+.reveal .h-100 {
+  height: 100%;
+}
+
+/* ---- Figures drawn for the slides --------------------------------------- */
+
+.reveal .fig {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.reveal .fig text {
+  font-family: var(--sans);
+}
+
+.reveal .fig .fig-mono {
+  font-family: var(--mono);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+
+.reveal .fig .fig-serif {
+  font-family: var(--serif);
+  font-weight: 700;
+}
+
+/* A bar with a share: Reclaim Your Face, the paint on a face. */
+.reveal .meter {
+  --share: 0%; /* the part that is full: set it in the style of the element */
+  position: relative;
+  height: 76px;
+  border: 3px solid var(--gm-ink);
+  background: var(--gm-cream);
+}
+
+.reveal .meter > i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--share);
+  background: var(--gm-ink);
+}
+
+.reveal .meter-scale {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 10px;
+  font-family: var(--mono);
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
+/* The face check of styles/face-check.css, at the size of a slide. */
+.reveal .gm-check.gm-check--slide {
+  --s: 100px;
+  --w: 76px;
+  --g: 30px;
+  --b: 6px;
+}
+
+.reveal .check-row {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 34px;
+  align-items: center;
+}
+
+.reveal .swatch {
+  display: inline-block;
+  width: 40px;
+  height: 40px;
+  border: 3px solid var(--gm-ink);
+  border-radius: 50%;
+  vertical-align: -8px;
+  margin-right: 14px;
+  box-sizing: border-box;
+}
+
+.reveal .swatch--red { background: var(--gm-tool-red); }
+.reveal .swatch--yellow { background: var(--gm-tool-yellow); }
+.reveal .swatch--green { background: var(--gm-tool-green); }
+.reveal .swatch--none { background: var(--gm-no-face); border-radius: 0; }
+
+.reveal .dark .swatch {
+  border-color: var(--gm-cream);
+}
+
+/* ---- The pager and the footer: where the speaker is --------------------- */
+
+.gm-pager,
+.gm-footer {
+  position: absolute;
+  z-index: 30;
+  bottom: 3.4vh;
+  font-family: var(--mono);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gm-ink);
+  pointer-events: none;
+}
+
+.gm-pager {
+  left: 6.25vw;
+  display: flex;
+  align-items: center;
+  gap: 0.75vw;
+  font-size: 1.15vw;
+}
+
+.gm-pager__mark {
+  width: 2.3vw;
+  height: 2.3vw;
+}
+
+.gm-pager__mark--dark { display: none; }
+
+.gm-pager__number {
+  min-width: 2.2ch;
+  padding: 0.2vw 0.7vw;
+  background: var(--gm-ink);
+  color: var(--gm-cream);
+  font-size: 1.7vw;
+  letter-spacing: 0.02em;
+  text-align: center;
+}
+
+.gm-pager__more {
+  padding: 0.15vw 0.6vw;
+  border: 0.15vw solid currentColor;
+}
+
+.gm-pager__more[hidden] { display: none; }
+
+.gm-pager__section:empty { display: none; }
+
+.gm-pager__section::before {
+  content: "\00b7\00a0";
+}
+
+.gm-footer {
+  right: 9.5vw;
+  font-size: 0.95vw;
+  opacity: 0.8;
+}
+
+.gm-on-dark .gm-pager,
+.gm-on-dark .gm-footer {
+  color: var(--gm-cream);
+}
+
+.gm-on-dark .gm-pager__number {
+  background: var(--gm-cream);
+  color: var(--gm-ink);
+}
+
+.gm-on-dark .gm-pager__mark--light { display: none; }
+.gm-on-dark .gm-pager__mark--dark { display: block; }
+
+.gm-on-title .gm-footer {
+  display: none;
+}
+
+/* The first slide has the dark picture at the bottom. */
+.gm-on-title .gm-pager {
+  color: var(--gm-cream);
+}
+
+.gm-on-title .gm-pager__number {
+  background: var(--gm-cream);
+  color: var(--gm-ink);
+}
+
+.gm-on-title .gm-pager__mark--light { display: none; }
+.gm-on-title .gm-pager__mark--dark { display: block; }
+
+.gm-on-title .reveal .controls {
+  color: var(--gm-cream);
+}
+
+.reveal .controls {
+  color: var(--gm-ink);
+}
+
+.gm-on-dark .reveal .controls {
+  color: var(--gm-cream);
+}
+
+.reveal .progress {
+  height: 0.9vh;
+  background: var(--gm-border);
+  color: var(--gm-ink);
+}
+
+.gm-on-dark .reveal .progress {
+  background: var(--gm-tool-hairline);
+  color: var(--gm-cream);
+}
+
+/* Printing to PDF with ?print-pdf: the pager is not on the pages. */
+.reveal-viewport.print-pdf .gm-pager,
+.reveal-viewport.print-pdf .gm-footer,
+html.print-pdf .gm-pager,
+html.print-pdf .gm-footer {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal .slides section {
+    transition: none !important;
+  }
+}

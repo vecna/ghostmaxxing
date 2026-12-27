@@ -26,6 +26,8 @@ Related-project generation lives beside its data in `projects/`, mirroring the e
 
 - `build-codemap-html.js` — injects the script-map JSON into `codemap/codemap-template.html` and writes `codemap/codemap.html`, a viewer with one flowchart, an options table and a side-effect table per script. The flowcharts are drawn by Mermaid loaded from a CDN; without it the page shows the same flow as text.
 
+- `slides-build.cjs` — builds each slide deck `slides/<name>.md` into `slides/<name>.html` with `slides/template.html`: it reads the front matter, resolves the `<!-- include: -->` lines, gives each slide the ground colour of its class and puts the Markdown in the page for the Markdown plugin of the reveal.js copy in `slides/vendor/reveal/`. `--check` fails when a built page is old or when the Markdown names a missing file. `npm run slides`.
+
 - `build-functional-docs.cjs` — builds the hand-authored, translatable functional documentation from `docs-src/en/`. It supplies shared public-site chrome and documentation navigation, writes the static pages under `docs/`. It does not generate the separate JSDoc reference under `docs/jsdoc/`.
 
 - `colour-inventory.cjs` — lists the colours that each tool and each group of files uses: hexadecimal values, `rgb()`, `hsl()`, colour names and custom properties, from each tracked CSS, HTML, SVG and JavaScript file. It follows the links of each tool page to find the files of the tool, compares each colour with the `--gm-*` tokens, and lists each SVG illustration with the files that name it. `--write` writes `styles/colour-inventory.json` and the two generated sections of `visual-styleguide.html`; `--check` compares them with the repository and writes nothing.

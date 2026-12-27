@@ -53,6 +53,9 @@ const EXTENSIONS = new Set(['.css', '.html', '.svg', '.js', '.mjs', '.cjs']);
 const EXCLUDED = [
   /^lab-js\/vendor\//,
   /^styles\/vendor\//,
+  /^slides\/vendor\//,
+  // The built page of a slide deck: slides-build.cjs writes it from the Markdown file.
+  /^slides\/(?!template\.html$)[^/]+\.html$/,
   /^extension\/lib\//,
   /^node_modules\//,
   /^docs\//,

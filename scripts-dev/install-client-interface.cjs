@@ -24,6 +24,7 @@ const COPY_DIRS = [
   'data',
   'codemap',
   'coverage',
+  'slides',
 ];
 
 const COPY_FILES = [

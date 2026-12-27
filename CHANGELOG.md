@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- New folder `slides/` with the slides of the talk at 40C3, 28 December 2026:
+  `/slides/40c3.html`. The source is `slides/40c3.md`. `npm run slides` builds
+  the page with `scripts-dev/slides-build.cjs` and the copy of reveal.js 6.0.2
+  in `slides/vendor/reveal/`. The page makes no request to a third party. The
+  right arrow goes to the next main slide, the down arrow goes to a deep-dive
+  slide, and each slide shows its number and the part of the talk.
+- The documentation directory links to the slides. The sitemap has the page,
+  and `install-client-interface.cjs` copies `slides/` to the site.
 - New page **Join the research** (`/join-research.html`): a person gives 9
   pictures at most of the face to the research on collisions, with the camera of
   a phone or a computer. The page shows the pictures and the consent text before
