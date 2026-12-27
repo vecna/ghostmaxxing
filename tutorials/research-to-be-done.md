@@ -92,6 +92,66 @@ On 26 December 2026, 31 test patterns were measured on 20 generated faces, also 
 
 **Question to answer:** how much paint is necessary, and where, for an effect on models that are not face-api?
 
+## The match threshold
+
+**Question:** which match threshold must a measurement use, and how much does the result change with a different one?
+
+**Status:** sources read and first calculation of 27 December 2026. The threshold decides the result as much as the makeup does. A threshold is a choice of the operator: a lower distance limit gives fewer false matches and more missed persons. A result such as "non-match" has no meaning without the threshold and its false match rate.
+
+### Where our thresholds come from
+
+The three thresholds of the project have three different origins.
+
+| Model | Threshold | Origin | Different persons accepted: 98 generated faces | Different persons accepted: five real persons, 6974 comparisons |
+|---|---:|---|---:|---:|
+| face-api | 0.60 | The author of dlib. The training used this distance, and [the example of dlib](https://github.com/davisking/dlib/blob/master/python_examples/face_recognition.py) gives 99.38% on LFW with it. | 5.5% | 5.5% |
+| SFace | 1.128 | OpenCV. It is the value for LFW. [The same table](https://github.com/opencv/opencv/blob/4.x/doc/tutorials/dnn/dnn_face/dnn_face.markdown) gives 1.149 for CALFW and 1.204 for CPLFW: a different set of photos gives a different threshold. | 5.4% to 5.6% | 0.01% |
+| ArcFace (`buffalo_s`) | 1.24 | This project. InsightFace publishes none for this file, thus the value is the one that accepts as many generated faces as face-api at 0.60. | 5.4% to 5.6% | 0.07% |
+
+- **1.24 is not the threshold of a system.** It makes three models comparable on generated faces. On the five real persons the three rates are not equal.
+- **The thresholds are permissive.** A rate of 5.5% is one false match in 18 comparisons. A police system uses much less: the National Physical Laboratory measured the NEC system of the Metropolitan Police at [0.017% of false identifications](https://www.theregister.com/2023/04/06/uk_police_facial_recognition/) with its default threshold. That rate is for one person against a complete list, and ours is for one comparison, thus the difference is larger than the two numbers show. The scale of NEC is not ours: do not compare the thresholds.
+- **A permissive threshold is the difficult test for the makeup.** A pattern that gives a non-match at 1.24 gives it at each lower threshold too. The opposite is not true. This is the prudent direction for a person who tests makeup, but it can hide an effect against a stricter system.
+- **Do not mix two values of 1.24.** An old test script of InsightFace also has 1.24 (read in [a copy](https://github.com/hfhust/insightface/blob/master/deploy/test.py)), but for the square of the distance. On our scale it is 1.114.
+
+### The threshold of Guetta and others
+
+[The article](https://arxiv.org/abs/2109.06467) uses a cosine distance of 0.42 for LResNet100E-IR. Section 5.3 has one sentence about it: the threshold was calculated according to all the identities of LFW. It does not give the criterion or the false match rate. It has no result at a different threshold.
+
+The table has the thresholds for ArcFace models that we found. The last column is a calculation with the distances of the first measurement of the guided search (experiment 7 of the next section): all the makeup elements at the highest level, in digital paint, on 11 frontal pictures, with LResNet100E-IR.
+
+| Source | Cosine similarity | On our scale | Criterion | Non-match, of 11 |
+|---|---:|---:|---|---:|
+| Guetta and others, 2021 | 0.58 | 0.917 | LFW, no rate given | 7 |
+| [DeepFace](https://github.com/serengil/deepface/blob/master/deepface/config/threshold.py), its entry for `buffalo_l` | 0.45 | 1.049 | not given | 1 |
+| [Zolfi and others](https://arxiv.org/abs/2111.10759), 2021 and 2022: two of the same authors, a ResNet100 with ArcFace, a corridor with a camera | 0.38 | 1.114 | 1% of false acceptances, on 1000 identities of CASIA-WebFace with digital face masks | 0 |
+| Test script of InsightFace | 0.38 | 1.114 | not given | 0 |
+| DeepFace, its entry for ArcFace | 0.32 | 1.166 | not given | 0 |
+| This project, calculated for `buffalo_s` and not for this model | 0.23 | 1.24 | the same rate as face-api on generated faces | 0 |
+
+The order is from strict to permissive. The makeup, the pictures and the distances are the same in each row: the threshold alone changes the result from 7 of 11 to 0 of 11.
+
+**What the article permits to say.** There is no evidence that the authors selected the threshold to get a good result. They say where it comes from. They use the same one without makeup, with random makeup and with the selected makeup, thus the comparison between the three stays valid: 47.57%, 33.73% and 1.22% of the frames. They also ask for seven frames before an alarm, to get fewer false alarms, and a strict threshold agrees with this purpose. The later article asks for seven frames too.
+
+**What is missing.** The value is stricter than the others in the table, and this helps the makeup. At this threshold the system did not recognise the person in 52% of the frames without makeup. The later article, with its threshold, reports 74.83% of the frames recognised without a mask, but the camera, the reference images and the persons are different. Thus 1.22% is a result at one strict threshold. It is not a property of the makeup.
+
+**Two points to ask the authors.** Section 5.3 says "cosine distance" and the formula agrees. If 0.42 was a similarity, it is 1.077 on our scale, near the later article, and the last column becomes 1 of 11. Section 5.2 gives 0.368 as the threshold of the surrogate, with the name of the ArcFace model, but section 4.2 says that the surrogate is FaceNet.
+
+### Limits
+
+The 11 pictures are one frame of a video and ten generated faces, each compared with its own clean picture: this is the easiest case for a model. LResNet100E-IR has no threshold of our own. On the 45 pairs of the ten generated faces it accepts none at 0.917, one at 1.114 and five at 1.24. This is too few to calculate a rate.
+
+### Experiment to do
+
+1. Ask the authors: the criterion and the false match rate of 0.42, distance or similarity, and the model of the threshold 0.368.
+2. Select the face set for the calibration. A public set such as LFW has photos of real persons who did not agree to this use. Volunteers give consent, for example in a workshop, with the pictures that the Ghostyle Fuzzer sends (read [False positives in a gallery](#false-positives-in-a-gallery)). The number of persons decides the smallest rate that the set can show: about 25 persons (300 pairs of persons) for 1%, and about 78 persons (3003 pairs) for 0.1%. Decide this before the measurement.
+3. For each model, calculate the thresholds for fixed false match rates on this set: 1%, 0.1% and 0.01%. `false-positives.cjs analyse` already writes the one for 0.1% (`calibration`). With real persons the script measures with face-api only (`ENGINES_FOR_REAL_PERSONS`): do the change in [No descriptors of real persons on the disk](#necessary-improvement-no-descriptors-of-real-persons-on-the-disk) first.
+4. Add the threshold as a choice in the report of the Ghostyle Fuzzer. The files have the distances, thus a new threshold needs no new measurement.
+5. Measure the Ghostyles and the `natural-makeup` recipes again at the three rates.
+
+**Report:** for each model and each pattern, the poses recognised at each false match rate, and the poses recognised without makeup at the same rate. Never one threshold only.
+
+**Questions to answer:** which patterns have an effect at all the rates, and which ones only with a strict threshold? Does the order of the patterns change with the threshold? Which rate must the site use for its statements?
+
 ## Other recognition models in the web tools
 
 **Question to decide:** can the web tools (Makeup Lab, Makeup Inspector, Ghostyle Showroom, Ghostyle Editor, Video Analyser) compare a face with more models than face-api?
@@ -202,7 +262,7 @@ On this computer the ONNX engines are faster. This does not say that they are fa
 1. Measure the time, the memory and the download on two phones and two laptops, in Chrome, Firefox and Safari. Compare one thread, more threads and WebGPU. More threads need a page with cross-origin isolation, and neither the development server nor the backend sends the headers for it.
 2. Measure the painted poses again with SCRFD at 640 and then, if there is no face, at 320. Count how many "face not found" become a face. If the number is not small, change the engine and measure the published tables again.
 3. With clean videos of five persons or more, measure the noise floor of each model: the distance between clean poses of the same person.
-4. Check the threshold 1.24 with real persons. It comes from generated faces.
+4. Check the threshold 1.24 with real persons. It comes from generated faces. Read [The match threshold](#the-match-threshold).
 5. Try the SFace file with 8-bit weights, and the YuNet file with a free input size (`face_detection_yunet_2026may.onnx`). Compare the descriptors and the results with those of the current files.
 6. Search patterns with SFace and measure them with ArcFace, and the opposite. The Ghostyle Fuzzer does this: select the two models for the same recipe.
 7. Compare the random search with a guided one. [Guetta and others](https://arxiv.org/abs/2109.06467) used an algorithm to select natural makeup against FaceNet, and it worked against ArcFace on 20 persons with real makeup. The random search of the Ghostyle Fuzzer with face-api did not give patterns for ArcFace. Find which of the two causes this: the model that selects, or the type of search.
@@ -219,7 +279,7 @@ On this computer the ONNX engines are faster. This does not say that they are fa
 
    The greedy search with face-api gave a larger distance than the mean of the random makeup on 11 of 11 faces, with each of the four models. Thus the effect moves from one model to another, and the type of search changes more than the model that selects. The greedy makeup is also stronger: with the same intensity, about half of the difference stays. The effect is not sufficient for a non-match: at the thresholds of this table, 1 of 11 faces with face-api and none with SFace or ArcFace.
 
-   The article uses a limit for ArcFace that is much nearer: a cosine distance of 0.42, which is 0.917 on the scale of this table. At 0.917, all the elements at their highest level give a non-match with LResNet100E-IR on 7 of 11 faces. Section 5.2 of the article also gives the name of the ArcFace model for the surrogate, and section 4.2 says FaceNet. If the stop was measured with ArcFace, the test was not a transfer. Ask the authors.
+   The article uses a much stricter threshold for ArcFace, and the result depends on it: read [The match threshold](#the-match-threshold). The article also gives two different names for the surrogate. If its stop was measured with ArcFace, the test was not a transfer.
 
    The recipes `natural-makeup`, `natural-makeup-heatmap` and `natural-makeup-random` of the Ghostyle Fuzzer repeat this on a video. There the seed draws the colours, and in the table above the greedy search could choose them too. With seed 1 on the same 11 pictures, the recipes gave these mean distances, and no non-match:
 

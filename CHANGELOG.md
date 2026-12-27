@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+- `tutorials/research-to-be-done.md` has a new section, The match threshold:
+  where the three thresholds of the project come from, the threshold of Guetta
+  and others (2021), and how the result changes with a different one.
+- The guide of the Makeup Inspector has a note about a makeup app as a guide for
+  the makeup steps.
+- Ghostyles and other recognition models: the result of Guetta and others (2021)
+  now has two cautions, about its match threshold and about the model that
+  selected the makeup.
+
 ## 1.5.3 (27 December 2026)
 
 - Ghostyle Fuzzer: three recipes with usual makeup, `natural-makeup`,
