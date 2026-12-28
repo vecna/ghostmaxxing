@@ -283,12 +283,13 @@ function analyseCrop(video, box, scratch) {
 }
 
 /**
- * Estimates illumination from pixels outside the detected face box. Makeup can
+ * Estimates illumination from pixels outside the detected face box, or from
+ * the whole frame when there is no box. Makeup can
  * legitimately darken the face crop; using the surrounding frame makes the
  * light comparison less likely to erase the very intervention being studied.
  *
  * @param {HTMLVideoElement} video Source video element.
- * @param {{x: number, y: number, width: number, height: number}} box Face box.
+ * @param {?{x: number, y: number, width: number, height: number}} box Face box, or null for the whole frame.
  * @param {{canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D}} scratch Scratch surface.
  * @returns {number} Mean normalized luma outside the face box.
  */
@@ -296,10 +297,10 @@ function analyseAmbientLuma(video, box, scratch) {
   const size = scratch.canvas.width;
   scratch.ctx.drawImage(video, 0, 0, video.videoWidth, video.videoHeight, 0, 0, size, size);
   const { data } = scratch.ctx.getImageData(0, 0, size, size);
-  const left = (box.x / video.videoWidth) * size;
-  const right = ((box.x + box.width) / video.videoWidth) * size;
-  const top = (box.y / video.videoHeight) * size;
-  const bottom = ((box.y + box.height) / video.videoHeight) * size;
+  const left = box ? (box.x / video.videoWidth) * size : Infinity;
+  const right = box ? ((box.x + box.width) / video.videoWidth) * size : -Infinity;
+  const top = box ? (box.y / video.videoHeight) * size : Infinity;
+  const bottom = box ? ((box.y + box.height) / video.videoHeight) * size : -Infinity;
   let sum = 0;
   let count = 0;
 
@@ -319,13 +320,21 @@ function analyseAmbientLuma(video, box, scratch) {
  *
  * @param {HTMLVideoElement} video Source video element.
  * @param {object} [overrides] Partial gate threshold overrides.
- * @returns {{evaluate: Function}} Quality gate.
+ * @returns {{evaluate: Function, frameLuma: function(): number}} Quality gate.
  */
 export function createQualityGate(video, overrides = {}) {
   const limits = { ...DEFAULT_GATE, ...overrides };
   const scratch = createScratch(96);
 
   return {
+    /**
+     * Measures the light of the whole frame. `evaluate` measures it only around
+     * a face, and in a dark room the detector finds no face.
+     *
+     * @returns {number} Mean normalized luma of the frame.
+     */
+    frameLuma: () => analyseAmbientLuma(video, null, scratch),
+
     /**
      * Judges one detection against every framing and quality rule.
      *

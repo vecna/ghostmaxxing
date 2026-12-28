@@ -106,6 +106,13 @@
   .gx-target { grid-area: 2 / 1; width: auto; height: min(100%, 50vw, 20vh); }
   .gx-invite__text { grid-area: 3 / 1; }
   .gx-invite__purpose { font-size: 1.05rem; }
+  /* After the start, the way out of the reading needs this room. */
+  .gx:not([data-phase="invite"]) .gx-invite__purpose { display: none; }
+}
+/* A phone on its side: the message and its button are in the frame without a scroll. */
+@media (max-height: 420px) {
+  .gx:not([data-phase="invite"]) .gx-invite__name { display: none; }
+  .gx:not([data-phase="invite"]) .gx-invite__text { gap: 3px; margin-bottom: 4px; padding: 6px 12px; }
 }
 
 

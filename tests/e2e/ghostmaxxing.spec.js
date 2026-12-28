@@ -570,6 +570,24 @@ test.describe('Ghostmaxxing tool', () => {
       await expect(page.locator('#gx-notice')).toHaveText(uiText('lab_snapshot_downloaded'));
    });
 
+   test('lets the person continue when the first detection does not end, on a phone on its side', async ({ page }) => {
+      await page.addInitScript(() => localStorage.setItem('ghostmaxxing-swipe-coach-seen', 'true'));
+      await mockApi(page);
+      await page.setViewportSize({ width: 734, height: 331 });
+      await page.goto('/ghostyle-showroom.html');
+      await page.evaluate(() => {
+         window.faceapi.detectSingleFace = () => ({ withFaceLandmarks: () => ({ withFaceDescriptor: () => new Promise(() => {}) }) });
+      });
+      await page.locator('#gx-start').click();
+      const skip = page.locator('#gx-skip-baseline');
+      await expect(skip).toBeVisible({ timeout: 15000 });
+      expect((await state(page)).phase).toBe('loading');
+      await expect(skip).toBeInViewport({ ratio: 1 });
+      await skip.click();
+      await expect.poll(async () => (await state(page)).phase).toBe('deck');
+      expect((await state(page)).hasBaseline).toBe(false);
+   });
+
    test('lets the person continue without a reading when no baseline can be taken', async ({ page }) => {
       await page.addInitScript(() => localStorage.setItem('ghostmaxxing-swipe-coach-seen', 'true'));
       await mockApi(page);

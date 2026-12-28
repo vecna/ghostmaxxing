@@ -25,6 +25,12 @@ const GATE = {
    maxLuma: 0.92,
    maxClippedRatio: 0.12,
 };
+/**
+ * Mean luma of the whole frame. Below it, a frame without a clear face is too
+ * dark. It is the minimum that the Makeup Inspector accepts for a face. It was
+ * compared only with photographs made darker: tutorials/research-to-be-done.md.
+ */
+const DARK_FRAME_LUMA = 0.18;
 const HINTS = {
    detection: 'gx_hint_detection',
    confidence: 'gx_hint_detection',
@@ -38,7 +44,11 @@ const HINTS = {
 };
 
 /** What a person can do about a frame that is not good, as a key of i18n.js. */
-const hintOf = verdict => HINTS[verdict.code] ?? 'gx_hint_detection';
+function hintOf(verdict, gate) {
+   const hint = HINTS[verdict.code] ?? 'gx_hint_detection';
+   // In a dark room the model finds no face, so there is no face crop to measure.
+   return hint === 'gx_hint_detection' && gate.frameLuma() < DARK_FRAME_LUMA ? 'gx_hint_dark' : hint;
+}
 
 /**
  * Creates the check of a camera frame: a face is there, and it is sufficiently
@@ -51,7 +61,7 @@ export function createFaceGate(video) {
    const gate = createQualityGate(video, GATE);
    return result => {
       const verdict = gate.evaluate(result);
-      return verdict.ok ? '' : hintOf(verdict);
+      return verdict.ok ? '' : hintOf(verdict, gate);
    };
 }
 
@@ -65,9 +75,14 @@ export function createFaceBaseline(video) {
    const collector = createBaselineCollector({
       targetSamples: TARGET_SAMPLES, minDurationMs: MIN_MS, timeoutMs: TIMEOUT_MS, maxSpread: MAX_SPREAD,
    });
+   /** True after a try without sufficient good frames. The next try then says it, until `cancel`. */
+   let few = false;
    return {
       start: () => collector.start(),
-      cancel: () => collector.cancel(),
+      cancel() {
+         few = false;
+         collector.cancel();
+      },
       /**
        * Offers the detection of one camera frame.
        * @param {?object} result face-api result of the frame, or null when no face was found.
@@ -79,8 +94,15 @@ export function createFaceBaseline(video) {
          const verdict = gate.evaluate(result);
          const progress = collector.offer(verdict, result?.descriptor ?? []);
          let hint = 'gx_hint_hold';
-         if (progress.status === 'failed') hint = 'gx_hint_retry';
-         else if (progress.status === 'blocked') hint = hintOf(verdict);
+         if (progress.status === 'failed') {
+            few = progress.accepted < progress.target;
+            hint = few ? 'gx_hint_few' : 'gx_hint_retry';
+         } else if (progress.status === 'blocked') {
+            hint = hintOf(verdict, gate);
+            if (few && hint === 'gx_hint_detection') hint = 'gx_hint_few';
+         } else if (progress.status === 'done') {
+            few = false;
+         }
          return { ...progress, share: progress.accepted / progress.target, hint };
       },
    };

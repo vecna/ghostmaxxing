@@ -15,6 +15,9 @@
  * takes a clean reading and saves it as a face in this browser (Saved Faces).
  * The "+" in the bar takes a clean reading of a new face. Nothing is sent.
  *
+ * The reading can fail: a dark room, a model that does not start, a camera that
+ * stops. After nine seconds a button over the camera goes on without it.
+ *
  * Before a reading, the Editor makes sure that the person in front of the
  * camera is the person of the face in use (`saved-faces/person-check.js`). Not
  * in Makeup mode: real makeup can also give a large distance.
@@ -39,6 +42,10 @@ import { classifyReading, compositeFrame, createReadingSmoother, statusForDistan
 import { createResults } from '../ghostmaxxing/results.js';
 
 const MEASURE_MS = 450;
+/** After this time, the person can go on without the reading. Ghostyle Showroom has the same time. */
+const WAY_OUT_MS = 9000;
+/** A clean reading without an answer of the model for this time does not go on. */
+const STALL_MS = 6000;
 /** Directions with a result after which the Editor does not ask for more. */
 const ENOUGH_DIRECTIONS = 3;
 /** The one row of `createResults`: the Ghostyle on the camera. */
@@ -61,6 +68,7 @@ export function createAssist({ root, video, layer, notice, live, logger }) {
    const makeupButton = byId('player-makeup');
    const hint = byId('player-target-hint');
    const ring = byId('gx-target-progress');
+   const wayOutButton = byId('player-way-out');
    const meter = createMeter(root);
    const paintShare = createPaintMeter(layer);
    const collector = createFaceBaseline(video);
@@ -95,6 +103,8 @@ export function createAssist({ root, video, layer, notice, live, logger }) {
    let lastFound = null;
    let lastMeasure = 0;
    let turnHintShown = false;
+   let wayOutTimer;
+   let stallTimer;
    /** Changes with each Ghostyle and each mode, so that a late measurement is not used. */
    let subject = 0;
 
@@ -107,8 +117,35 @@ export function createAssist({ root, video, layer, notice, live, logger }) {
       // While the reading is on, the "+" in the bar takes a new face.
       measureButton.hidden = next === 'on';
       showNewFace();
-      byId('player-target').hidden = next !== 'loading' && next !== 'baseline';
+      const waiting = next === 'loading' || next === 'baseline';
+      byId('player-target').hidden = !waiting;
+      clearTimeout(stallTimer);
+      if (!waiting) showWayOut(false);
+      else if (wayOutButton.hidden) waitForWayOut();
       byId('gx-check').hidden = next !== 'on';
+   }
+
+   /** Shows or hides the button over the camera that goes on with the face in use, or without a reading. */
+   function showWayOut(visible) {
+      clearTimeout(wayOutTimer);
+      wayOutButton.hidden = !visible;
+      if (!baseline) wayOutButton.textContent = t('player_draw_only');
+      else wayOutButton.textContent = faceId === null ? t('player_measure_cancel') : t('faces_new_cancel', { id: faceId });
+   }
+
+   /** Shows the button after a time on the clock: the model or the camera can stop without an error. */
+   function waitForWayOut() {
+      clearTimeout(wayOutTimer);
+      wayOutTimer = setTimeout(() => showWayOut(true), WAY_OUT_MS);
+   }
+
+   /** Tells the person that the clean reading does not go on, if the model gives no answer in time. */
+   function waitForModel() {
+      clearTimeout(stallTimer);
+      stallTimer = setTimeout(() => {
+         hint.textContent = t('player_measure_stopped');
+         showWayOut(true);
+      }, STALL_MS);
    }
 
    /** The "+" is off without a camera, and while a reading starts. */
@@ -182,6 +219,14 @@ export function createAssist({ root, video, layer, notice, live, logger }) {
       byId('player-target-storage').textContent = saved ? startStorageText(archive.read()) : storageText(archive.read().hours);
    }
 
+   /** Stops the loading or the clean reading. A face that was in use stays in use. */
+   function leave() {
+      run += 1;
+      collector.cancel();
+      setPhase(baseline ? 'on' : 'off');
+      restart();
+   }
+
    /** Ends the reading. */
    function stop() {
       run += 1;
@@ -209,6 +254,7 @@ export function createAssist({ root, video, layer, notice, live, logger }) {
             // Deleted while a new face is taken. The new reading goes on.
             baseline = null;
             faceId = null;
+            if (!wayOutButton.hidden) showWayOut(true);
          }
       }
    }
@@ -219,13 +265,11 @@ export function createAssist({ root, video, layer, notice, live, logger }) {
     * @param {boolean} [newFace] Takes a clean reading also with a face in use.
     */
    async function start(newFace = false) {
-      const token = ++run;
       if (phase === 'loading' || phase === 'baseline') {
-         collector.cancel();
-         setPhase(baseline ? 'on' : 'off');
-         restart();
+         leave();
          return;
       }
+      const token = ++run;
       live();
       question.close();
       showTarget(!newFace);
@@ -259,20 +303,33 @@ export function createAssist({ root, video, layer, notice, live, logger }) {
       hint.textContent = t('gx_hint_hold');
       collect();
       setPhase('baseline');
+      waitForModel();
    }
 
    /** Offers one camera frame to the clean reading. */
    async function takeBaseline(mesh) {
       const token = run;
-      const result = await detect.standard(video);
+      let result = null;
+      let answered = false;
+      try {
+         // A model that gives no answer must not stop the Ghostyle on the camera, which waits for this frame.
+         result = await Promise.race([detect.standard(video), new Promise((_, reject) => {
+            setTimeout(reject, STALL_MS, new Error('No answer from the recognition model'));
+         })]);
+         answered = true;
+      } catch (error) {
+         // The frame counts as a frame without a face, so that the time limit applies.
+         logger.warn('Ghostyle Editor clean reading failed', error);
+      }
       if (token !== run || phase !== 'baseline') return;
+      if (answered) waitForModel();
       const progress = collector.offer(result);
       if (progress.accepted > accepted) {
          meshes.push(mesh);
          startImages.add(video, null);
       }
       accepted = progress.accepted;
-      hint.textContent = t(progress.hint);
+      if (answered) hint.textContent = t(progress.hint);
       setProgress(progress.share);
       if (progress.status === 'failed') collect();
       if (progress.status !== 'done') return;
@@ -367,6 +424,10 @@ export function createAssist({ root, video, layer, notice, live, logger }) {
    }
 
    measureButton.addEventListener('click', () => void start(false));
+   wayOutButton.addEventListener('click', () => {
+      leave();
+      if (!baseline) notice(t('player_draw_only_notice'));
+   });
    makeupButton.addEventListener('click', () => setMakeup(!makeup));
    onFaceArchiveChange(followArchive);
    setPhase('off');

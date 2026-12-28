@@ -10,6 +10,19 @@ import {
   summarizeGuides,
 } from '../../lab-js/realtime/realtime-capture.js';
 
+describe('realtime quality gate', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it('measures the light of the whole frame without a face', () => {
+    const data = new Uint8ClampedArray(96 * 96 * 4).fill(51);
+    const ctx = { drawImage: vi.fn(), getImageData: () => ({ data }) };
+    vi.spyOn(document, 'createElement').mockReturnValue({ getContext: () => ctx });
+    const gate = createQualityGate({ videoWidth: 640, videoHeight: 480 });
+    expect(gate.frameLuma()).toBeCloseTo(0.2);
+    expect(gate.evaluate(null)).toMatchObject({ ok: false, code: 'detection' });
+  });
+});
+
 describe('realtime temporal measurement helpers', () => {
   afterEach(() => vi.useRealTimers());
 

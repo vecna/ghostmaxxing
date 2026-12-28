@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+- Ghostyle Editor: a person can always leave the clean reading. After nine
+  seconds the message over the camera has a button, **Draw without a reading**, or
+  **Continue with face #1** when a face is in use. It is there also while the
+  recognition model loads. Before, the reading started again without end, and the
+  only way out was **Cancel** in the bar.
+- Ghostyle Editor: when the recognition model gives an error or no answer, or the
+  camera picture stops, the message says after six seconds that the reading
+  stopped. Before, the message stayed on "Hold still for two seconds".
+- Ghostyle Editor and Ghostyle Showroom: in a dark room the message is "Too dark.
+  Add light." also when the model finds no face. Before, it was "No clear face
+  yet". After a try without sufficient good pictures, the message asks for more
+  light. The limits that accept a picture do not change.
+- Ghostyle Showroom: **Continue without a reading** comes also when the first
+  detection of the model does not end, and it is in the frame on a phone on its
+  side.
 - `npm run docs` works again: four comments of the page Join the research had
   types that JSDoc cannot read. `npm run check` now finds such a type.
 - Ghostyle Fuzzer: the table has 9 rows in the place of 24. `bands`,

@@ -5,7 +5,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Ghostmaxxing 1.5.3\n"
-"POT-Creation-Date: 2026-12-27\n"
+"POT-Creation-Date: 2026-12-28\n"
 "Language-Team: NotYetExisting <translators at vecna dot eu>\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 
@@ -1099,6 +1099,24 @@ msgstr ""
 #. it: Caricamento del modello di riconoscimento…
 #: lab-js/i18n.js
 msgid "Loading the recognition model…"
+msgstr ""
+
+#. key: player_measure_stopped
+#. it: La lettura si è fermata. Ricarica la pagina per riprovare.
+#: lab-js/i18n.js
+msgid "The reading stopped. Reload the page to try again."
+msgstr ""
+
+#. key: player_draw_only
+#. it: Disegna senza lettura
+#: lab-js/i18n.js
+msgid "Draw without a reading"
+msgstr ""
+
+#. key: player_draw_only_notice
+#. it: Ora puoi disegnare. Per la distanza serve una lettura.
+#: lab-js/i18n.js
+msgid "You can draw now. The distance needs a reading."
 msgstr ""
 
 #. key: player_measure_error
@@ -2251,6 +2269,12 @@ msgstr ""
 #. it: La lettura non era stabile. Nuovo tentativo.
 #: lab-js/i18n.js
 msgid "The reading was not steady. Trying again."
+msgstr ""
+
+#. key: gx_hint_few
+#. it: Troppo poche immagini chiare. Aggiungi luce e guarda la webcam.
+#: lab-js/i18n.js
+msgid "Not enough clear pictures. Add light and face the camera."
 msgstr ""
 
 #. key: gx_hint_detection

@@ -263,12 +263,20 @@ export function initGhostmaxxing(logger = console) {
    /**
     * Shows the ways out of a clean reading: to go on with the face in use. Without
     * one, to go on without a reading, but only when the reading does not succeed.
+    * This one is also for the first detection of the model, after the camera is on.
     */
    function showWayOut(late = false) {
       const saved = phase === 'baseline' ? archive.active() : null;
       keepFaceButton.hidden = !saved;
       if (saved) keepFaceButton.textContent = t('faces_new_cancel', { id: saved.id });
-      skipButton.hidden = phase !== 'baseline' || Boolean(saved) || !late;
+      const waiting = phase === 'baseline' || (phase === 'loading' && Boolean(stream));
+      skipButton.hidden = !waiting || Boolean(saved) || !late;
+   }
+
+   /** Shows the late way out after a time on the clock: the model can stop without an error. */
+   function waitForWayOut() {
+      clearTimeout(skipTimer);
+      skipTimer = setTimeout(() => showWayOut(true), BASELINE_SKIP_AFTER_MS);
    }
 
    /** Loads the face mesh model. Without it, the deck works with the 2D landmarks. */
@@ -317,6 +325,7 @@ export function initGhostmaxxing(logger = console) {
          return;
       }
       loadMesh();
+      waitForWayOut();
       // The first inference compiles the models and can take seconds. Run it
       // before the collector starts, so that time is not counted as capture.
       try {
@@ -451,8 +460,7 @@ export function initGhostmaxxing(logger = console) {
       acceptedFrames = 0;
       detectTimes = [];
       collector.start();
-      clearTimeout(skipTimer);
-      skipTimer = setTimeout(() => showWayOut(true), BASELINE_SKIP_AFTER_MS);
+      waitForWayOut();
       void baselineTick(run);
    }
 
@@ -1285,10 +1293,12 @@ export function initGhostmaxxing(logger = console) {
    });
    startButton.addEventListener('click', () => void start());
    skipButton.addEventListener('click', () => {
-      if (phase !== 'baseline') return;
+      if (phase !== 'baseline' && phase !== 'loading') return;
+      wantsNewFace = false;
       forgetResults();
       startImages.clear();
-      void enterDeck(generation);
+      // A new number, so that a detection that ends late does not start the reading.
+      void enterDeck(++generation);
    });
    keepFaceButton.addEventListener('click', () => {
       const saved = archive.active();

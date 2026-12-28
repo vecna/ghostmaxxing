@@ -19,6 +19,25 @@ Publish measurements before quoting estimates on the homepage.
 
 **Question to answer:** how much of a change after makeup can come from pose alone?
 
+## Dark room
+
+**Value to test:** Ghostyle Showroom and Ghostyle Editor say "Too dark" when no clear face is found and the mean light of the picture is below 0.18, on a scale from 0 to 1.
+
+**Status:** measured only on photographs made darker with a program, not on a phone in a dark room. The 26 pictures were test fixtures, most of them synthetic faces, some with a pattern. They were made darker in seven steps, with three levels of noise. The detector missed the face in 317 pictures, and 293 of them were below 0.18. Of the 75 pictures with their first light, none was below 0.18.
+
+**Why it is not sufficient:** the camera of a phone makes a dark picture brighter and adds noise. The picture can be above 0.18 and the detector can still miss the face.
+
+**Experiment:**
+
+1. Use two iPhones and two Android phones, with the front camera, in the same place.
+2. Set the light in five steps, from a dark room to an office. Measure it in lux at the face.
+3. For each step, record for 20 seconds the mean light of the picture, the detection score and the frames that the clean reading accepts. Do this in the page: no picture leaves the phone.
+4. Repeat with five persons or more, with different skin tones.
+
+**Report:** for each phone and each step, the share of the accepted frames and the mean light of the picture.
+
+**Question to answer:** is the light of the picture sufficient to know that the room is too dark, and is the value the same for all the phones?
+
 ## Skin tone
 
 **Statement on the homepage (card 5):** skin tone is one possible cause when a Ghostyle that works on one face fails on another.

@@ -69,6 +69,11 @@
 .player-target__text p { margin: 0; }
 #player-target-hint { min-height: 1.3em; color: var(--gm-tool-green); }
 .player-target__storage { color: var(--gm-tool-muted); font-weight: 400; }
+/* In the box of the message, so that a person who sees the message sees the button. */
+.player .player-target__way-out {
+  min-height: 44px; margin-top: 8px; padding: 5px 16px;
+  background: var(--gm-tool-text); color: var(--gm-tool-ground); border-color: var(--gm-tool-text);
+}
 /* Makeup mode: the Ghostyle is a guide, and it fades while a hand covers the face. */
 .player #ghostyle-3d { transition: opacity .25s linear; }
 .player[data-makeup] #ghostyle-3d { opacity: .6; }

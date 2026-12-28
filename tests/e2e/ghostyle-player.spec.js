@@ -634,6 +634,94 @@ test.describe('help for makeup', () => {
       expect(requests.filter(request => !request.startsWith('GET '))).toEqual([]);
    });
 
+   test('lets the person draw without a reading when no clean reading can be taken', async ({ page }) => {
+      await mockModels(page);
+      await mockCatalog(page);
+      // A phone on its side: the smallest room for the message and its button.
+      await page.setViewportSize({ width: 734, height: 331 });
+      await page.goto('/ghostyle-player.html');
+      const player = page.locator('#player');
+      const target = page.locator('#player-target');
+      const hint = page.locator('#player-target-hint');
+      const wayOut = page.locator('#player-way-out');
+      await expect.poll(() => cheek(page)).toEqual([255, 0, 0, 255]);
+      await page.evaluate(() => { window.gxRaw = null; });
+      await page.locator('#player-measure').click();
+      await expect(hint).toHaveText(uiText('gx_hint_detection'));
+      await expect(wayOut).toBeHidden();
+      await expect(wayOut).toBeVisible({ timeout: 15000 });
+      await expect(wayOut).toHaveText(uiText('player_draw_only'));
+      await expect(wayOut).toBeInViewport({ ratio: 1 });
+      await wayOut.click();
+      await expect(player).toHaveAttribute('data-reading', 'off');
+      await expect(target).toBeHidden();
+      await expect(page.locator('#player-status')).toHaveText(uiText('player_draw_only_notice'));
+
+      // The next reading is a new one, with its own time.
+      await page.evaluate(() => { window.gxRaw = 0; });
+      await page.locator('#player-measure').click();
+      await expect(player).toHaveAttribute('data-reading', 'on', { timeout: 15000 });
+
+      // With a face in use, the button goes back to it.
+      await page.evaluate(() => { window.gxRaw = null; });
+      await page.getByRole('button', { name: uiText('faces_new') }).click();
+      await expect(player).toHaveAttribute('data-reading', 'baseline');
+      await expect(wayOut).toBeVisible({ timeout: 15000 });
+      const { face } = await page.evaluate(() => window.gstmxxTool.getState());
+      await expect(wayOut).toHaveText(uiText('faces_new_cancel', { id: face }));
+      await wayOut.click();
+      await expect(player).toHaveAttribute('data-reading', 'on');
+      await expect(target).toBeHidden();
+   });
+
+   for (const [name, breakModel] of [
+      ['gives an error', () => { window.gxFail = () => Promise.reject(new Error('simulated failure')); }],
+      ['gives no answer', () => { window.gxFail = () => new Promise(() => {}); }],
+   ]) {
+      test(`tells that the reading stopped when the model ${name}`, async ({ page }) => {
+         await mockModels(page);
+         await mockCatalog(page);
+         await page.goto('/ghostyle-player.html');
+         await page.evaluate(() => {
+            const detect = window.faceapi.detectSingleFace;
+            window.faceapi.detectSingleFace = (...args) => {
+               const found = detect(...args);
+               return { withFaceLandmarks: () => {
+                  const marks = found.withFaceLandmarks();
+                  const describeFace = marks.withFaceDescriptor;
+                  marks.withFaceDescriptor = () => (window.gxFail ? window.gxFail() : describeFace());
+                  return marks;
+               } };
+            };
+            window.gxRaw = null;
+         });
+         await page.locator('#player-measure').click();
+         await expect(page.locator('#player')).toHaveAttribute('data-reading', 'baseline');
+         await page.evaluate(breakModel);
+         await expect(page.locator('#player-target-hint')).toHaveText(uiText('player_measure_stopped'), { timeout: 10000 });
+         await page.locator('#player-way-out').click();
+         await expect(page.locator('#player')).toHaveAttribute('data-reading', 'off');
+         // The camera loop goes on: the paint share follows the Ghostyle.
+         await page.evaluate(() => { window.gxRaw = 0; });
+         await expect(page.locator('#gx-paint')).toHaveText(/^(9\d|100)%$/, { timeout: 10000 });
+         await page.locator('#ghostyle-select').selectOption('');
+         await expect(page.locator('#gx-paint')).toHaveText('0%');
+      });
+   }
+
+   test('lets the person draw when the recognition model does not finish to load', async ({ page }) => {
+      await mockModels(page);
+      await mockCatalog(page);
+      await page.goto('/ghostyle-player.html');
+      await expect.poll(() => cheek(page)).toEqual([255, 0, 0, 255]);
+      await page.evaluate(() => { window.faceapi.nets.tinyFaceDetector.loadFromUri = () => new Promise(() => {}); });
+      await page.locator('#player-measure').click();
+      await expect(page.locator('#player')).toHaveAttribute('data-reading', 'loading');
+      await page.locator('#player-way-out').click({ timeout: 15000 });
+      await expect(page.locator('#player')).toHaveAttribute('data-reading', 'off');
+      await expect(page.locator('#player-target')).toBeHidden();
+   });
+
    test('puts the result of the reading in the video, only when there is one', async ({ page }) => {
       await mockModels(page);
       await mockCatalog(page);

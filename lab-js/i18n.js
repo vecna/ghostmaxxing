@@ -934,6 +934,21 @@ export const messages = {
       it: "Caricamento del modello di riconoscimento…",
       pt: "Carregando o modelo de reconhecimento…",
    },
+   player_measure_stopped: {
+      en: "The reading stopped. Reload the page to try again.",
+      it: "La lettura si è fermata. Ricarica la pagina per riprovare.",
+      pt: "A leitura parou. Recarregue a página para tentar de novo.",
+   },
+   player_draw_only: {
+      en: "Draw without a reading",
+      it: "Disegna senza lettura",
+      pt: "Desenhar sem leitura",
+   },
+   player_draw_only_notice: {
+      en: "You can draw now. The distance needs a reading.",
+      it: "Ora puoi disegnare. Per la distanza serve una lettura.",
+      pt: "Agora você pode desenhar. A distância precisa de uma leitura.",
+   },
    player_measure_error: {
       en: "The recognition model could not be loaded.",
       it: "Impossibile caricare il modello di riconoscimento.",
@@ -1943,6 +1958,11 @@ export const messages = {
       en: "The reading was not steady. Trying again.",
       it: "La lettura non era stabile. Nuovo tentativo.",
       pt: "A leitura não ficou estável. Tentando de novo.",
+   },
+   gx_hint_few: {
+      en: "Not enough clear pictures. Add light and face the camera.",
+      it: "Troppo poche immagini chiare. Aggiungi luce e guarda la webcam.",
+      pt: "Poucas imagens nítidas. Adicione luz e olhe para a câmera.",
    },
    gx_hint_detection: {
       en: "No clear face yet. Face the camera.",
