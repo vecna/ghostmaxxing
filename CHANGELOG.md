@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.5.4 (28 December 2026)
 
 - Ghostyle Editor: a person can always leave the clean reading. After nine
   seconds the message over the camera has a button, **Draw without a reading**, or
