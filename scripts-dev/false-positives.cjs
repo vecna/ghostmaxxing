@@ -7,7 +7,8 @@
  * up to eight other head poses. `measure` gives each image to the lab's own
  * face-api build, clean and with each Ghostyle painted on it. `analyse`
  * compares all the descriptors and writes the statistics. `page` writes the
- * public page with the figures.
+ * public page with the figures. For real persons, `measure` does the two
+ * steps: the descriptors stay in memory.
  *
  * Everything runs in a headless Chromium on a harness page
  * (scripts-dev/false-positives/harness.html) with the vendored face-api and
@@ -34,11 +35,13 @@
  *
  *   Real persons (format 2). An export of the backend
  *   (`npm run export:face-sets`): each identity has its own pictures with
- *   measured head angles. The folder is private. `measure` saves no painted
- *   picture. `analyse` writes results.json (private: it has a row for each
- *   person) and results.public.json (sums, rates and histograms only: the one
- *   file that can be published). `page --real <results.public.json>` puts
- *   these numbers on the method page. The page never shows a real face.
+ *   measured head angles. The folder is private. A descriptor is biometric
+ *   data: `measure` keeps the descriptors in memory, calculates the statistics
+ *   and writes results.public.json only (sums, rates and histograms). It saves
+ *   no measurement, no row for one person and no painted picture. Below 10
+ *   persons it writes no file and shows the numbers in the terminal.
+ *   `page --real <results.public.json>` puts these numbers on the method page.
+ *   The page never shows a real face.
  *
  * Documentation: /docs/maintain/ (section scripts) and the method page
  * /research-false-positives.html. The results describe the engine and the face
@@ -68,14 +71,6 @@ const DEFAULT_GHOSTYLES = ['fuzz-three-bands-opaque-1044', 'fuzz-six-thin-lines-
 const COMMANDS = ['probe', 'measure', 'analyse', 'page'];
 const PUBLIC_RESULTS = 'results.public.json';
 const DEFAULT_ENGINE = 'face-api';
-/**
- * The engines that can measure real persons. When a person deletes a face set,
- * the backend must delete the descriptors of each engine. The version of the
- * backend that is on line deletes `measurements.json` only. Add the other
- * engines here when the backend on line deletes each `measurements*.json`
- * (gstmxx-backend, services/faceSetExport.js, isDerivedPrivate).
- */
-const ENGINES_FOR_REAL_PERSONS = [DEFAULT_ENGINE];
 /** The public numbers of the real persons, when they are in the repository. `page` uses this file if it is there. */
 const DEFAULT_REAL = path.join(ROOT, 'data', 'false-positives', PUBLIC_RESULTS);
 
@@ -85,6 +80,8 @@ function progress(message) {
    process.stderr.write(`[${seconds}s] ${message}\n`);
 }
 function out(line = '') { process.stdout.write(`${line}\n`); }
+/** An error text with no decimal number: the text of a browser can have a part of a descriptor in it. */
+function withoutDecimals(text) { return String(text).replace(/-?\d*\.\d{3,}(?:e[-+]?\d+)?/gi, '#'); }
 function displayPath(file) {
    const relative = path.relative(ROOT, file).split(path.sep).join('/');
    // A folder of the backend checkout beside this repository keeps a short relative name.
@@ -112,17 +109,21 @@ ${TOOL}
 Measure how near different faces are under face-api, clean and with a Ghostyle.
 
 Usage:
-  node scripts-dev/false-positives.cjs measure [--dataset <folder>] [--engine <id>] [--ghostyles <id,id>] [--composites <n>]
-  node scripts-dev/false-positives.cjs analyse [--dataset <folder>] [--engine <id>] [--public-map]
+  node scripts-dev/false-positives.cjs measure [--dataset <folder>] [--engine <id>] [--ghostyles <id,id>] [--composites <n>] [--public-map]
+  node scripts-dev/false-positives.cjs analyse [--dataset <folder>] [--engine <id>]
   node scripts-dev/false-positives.cjs page    [--dataset <folder>] [--real <results.public.json>|none] [--output <file.html>] [--images-url <url>]
   node scripts-dev/false-positives.cjs probe   --dir <folder> --output <file.json> [--age]
+
+A face set of real persons needs measure only. It keeps the descriptors in memory, calculates the
+statistics and writes ${PUBLIC_RESULTS}. analyse is for synthetic face sets.
 
 Options:
   --dataset <folder>    Face set with dataset.json. Default: ${displayPath(DEFAULT_DATASET)}
   --engine <id>         measure, analyse: the recognition model. face-api (default), yunet-sface or
                         scrfd-arcface. The last two need their model files, one time:
                         node scripts-dev/recognition-models/setup.mjs <id>
-                        They write measurements.<id>.json and results.<id>.json.
+                        They write measurements.<id>.json and results.<id>.json. For real persons,
+                        measure writes results.<id>.public.json only.
   --ghostyles <id,id>   Ghostyle ids from ghostyles.json, or "all" for each of them. "controls" adds
                         the patterns that check the measurement: a large opaque patch, and random
                         patterns with the painted area of the Ghostyle Fuzzer.
@@ -131,9 +132,9 @@ Options:
   --composites <n>      measure: also save the painted images of the first n identities. Default: 6
                         Synthetic face sets only: for real persons no painted picture is saved.
                         face-api only: the painted images are the same for each engine.
-  --public-map          analyse, real persons: also put the points of the descriptor map in the
+  --public-map          measure, real persons: also put the points of the descriptor map in the
                         public file (two numbers for each picture, identities in a random order).
-  --real <file>         page: the public numbers of the real persons (${PUBLIC_RESULTS} from analyse).
+  --real <file>         page: the public numbers of the real persons (${PUBLIC_RESULTS} from measure).
                         The page shows them beside the generated faces. "none": no real persons.
                         Default: ${displayPath(DEFAULT_REAL)}, if this file is there.
   --images-url <url>    page: the URL of the face set folder for the pictures of the page.
@@ -234,7 +235,7 @@ async function openHarness(baseUrl, init) {
       try {
          return await page.evaluate(([name, value]) => window.fp[name](value), [fn, arg]);
       } catch (error) {
-         throw new Error(`${error.message.split('\n')[0]}\n  browser log: ${logs.slice(-4).join(' | ') || 'empty'}`);
+         throw new Error(withoutDecimals(`${error.message.split('\n')[0]}\n  browser log: ${logs.slice(-4).join(' | ') || 'empty'}`));
       }
    };
    const info = await call('init', init);
@@ -274,12 +275,6 @@ async function loadDataset(folder) {
    return { dataset, data };
 }
 
-/** Write a file of a face set. The files of a set of real persons are for the owner of the folder only. */
-function writeResult(file, value, { pretty = true, isPrivate = false } = {}) {
-   writeJson(file, value, pretty);
-   if (isPrivate) { try { fs.chmodSync(file, 0o600); } catch { /* a file system without modes */ } }
-}
-
 // ---------------------------------------------------------------------------
 // probe
 // ---------------------------------------------------------------------------
@@ -307,37 +302,47 @@ async function probe(options) {
 // measure
 // ---------------------------------------------------------------------------
 
-async function measure(options) {
+/**
+ * Measure a face set. A synthetic set gets measurements.json, for `analyse`.
+ * For real persons this is the whole analysis: read `reportRealPersons`.
+ *
+ * @param {object} options from `parseArgs`
+ * @param {{open?: typeof openHarness, checkModels?: Function}} [deps] The unit tests give a harness with no browser.
+ */
+async function measure(options, { open = openHarness, checkModels } = {}) {
    const folder = options.dataset || DEFAULT_DATASET;
    const { data } = await loadDataset(folder);
    const real = !data.synthetic;
    const { engineFiles, getEngine } = await loadEngines();
    const engine = getEngine(options.engine);
    const faceApi = engine.id === DEFAULT_ENGINE;
-   if (real && !ENGINES_FOR_REAL_PERSONS.includes(engine.id)) {
-      throw new Error(`--engine ${engine.id} is for synthetic face sets only. The backend must first delete measurements.${engine.id}.json when a person deletes a face set: read ENGINES_FOR_REAL_PERSONS in scripts-dev/false-positives.cjs`);
-   }
    if (!faceApi && options.compositesGiven && options.composites > 0) throw new Error('--composites is for face-api only: the painted images are the same for each engine');
    if (!faceApi) options.composites = 0;
-   const { checkModels, ASSETS } = await loadModels();
+   const { ASSETS, ...modelFiles } = await loadModels();
    // The harness of this script reads the model files from assets/ only.
-   const models = faceApi ? [] : checkModels(engine.id, { folders: [ASSETS] });
+   const models = faceApi ? [] : (checkModels || modelFiles.checkModels)(engine.id, { folders: [ASSETS] });
    // A painted picture of a real person is a new picture of that person: it is not saved.
    if (real && options.compositesGiven && options.composites > 0) throw new Error('--composites is for synthetic face sets only: no painted picture of a real person is saved');
-   if (real) options.composites = 0;
+   if (real) {
+      options.composites = 0;
+      await checkBeforeRealPersons(folder, data);
+   }
    const wanted = options.ghostyles || DEFAULT_GHOSTYLES;
    const ghostyles = resolveGhostyles(wanted.length === 1 && wanted[0] === 'none' ? [] : wanted);
    const server = await startServer({ '/__faces/': folder });
-   const harness = await openHarness(server.baseUrl, { ghostyles, age: false, engine: engine.id });
    const images = [];
    const compositeDir = path.join(folder, 'composites');
    const total = data.identities.reduce((sum, identity) => sum + identity.images.length, 0);
+   let harness;
    try {
+      harness = await open(server.baseUrl, { ghostyles, age: false, engine: engine.id });
       for (let n = 0; n < data.identities.length; n += 1) {
          const identity = data.identities[n];
          const keep = n < options.composites;
          for (const image of identity.images) {
             const file = image.file;
+            // The backend removes the pictures of a person who deletes a face set, also during a measurement.
+            if (real && !fs.existsSync(path.join(folder, file))) continue;
             const row = await harness.call('measure', { url: `/__faces/${file}`, composites: keep });
             for (const ghostyle of ghostyles) {
                const g = row.ghostyles[ghostyle.id];
@@ -355,7 +360,7 @@ async function measure(options) {
          if ((n + 1) % 10 === 0) progress(`${images.length} / ${total} images`);
       }
    } finally {
-      await harness.close();
+      if (harness) await harness.close();
       await server.close();
    }
    const result = {
@@ -369,11 +374,61 @@ async function measure(options) {
       compositesFor: data.identities.slice(0, options.composites).map((identity) => identity.id),
       images,
    };
-   const target = path.join(folder, engineFiles(engine.id).measurements);
-   writeResult(target, result, { pretty: false, isPrivate: real });
    const lost = images.filter((image) => image.clean.detection === 'lost').length;
-   out(`measure: ${images.length} images, ${ghostyles.length} Ghostyles, ${lost} clean images with no face -> ${displayPath(target)}`);
-   if (real) out('  This file has the face descriptors of real persons. Keep it in the private folder of the face set. Do not copy it and do not commit it.');
+   const counted = `measure: ${images.length} images, ${ghostyles.length} Ghostyles, ${lost} clean images with no face`;
+   if (real) {
+      out(counted);
+      await reportRealPersons(folder, result, path.join(folder, engineFiles(engine.id).publicResults), options);
+      return;
+   }
+   const target = path.join(folder, engineFiles(engine.id).measurements);
+   writeJson(target, result, false);
+   out(`${counted} -> ${displayPath(target)}`);
+}
+
+/** The measurement takes hours and only its last step writes a file: find first what can stop that step. */
+async function checkBeforeRealPersons(folder, data) {
+   // With these values of DEBUG, Playwright writes each answer of the browser, and its descriptors, in a log.
+   if (/(^|[\s,])(\*|pw)/.test(process.env.DEBUG || '')) throw new Error('DEBUG is on for Playwright: its log has the face descriptors. Remove DEBUG from the environment before you measure real persons');
+   const { MIN_PUBLIC_IDENTITIES } = await loadStats();
+   if (data.identities.length < MIN_PUBLIC_IDENTITIES) {
+      progress(`${data.identities.length} persons, fewer than ${MIN_PUBLIC_IDENTITIES}: the numbers will be in the terminal only`);
+      return;
+   }
+   try { fs.accessSync(folder, fs.constants.W_OK); } catch { throw new Error(`no permission to write in ${displayPath(folder)}`); }
+}
+
+/**
+ * The statistics of real persons, from descriptors that are in memory only.
+ * It writes the public file and nothing else: no measurement and no row for
+ * one person.
+ *
+ * @param {string} folder
+ * @param {object} measurements What a synthetic set has in measurements.json.
+ * @param {string} publicTarget
+ * @param {{publicMap?: boolean}} options
+ */
+async function reportRealPersons(folder, measurements, publicTarget, options) {
+   // Read the face set again: a person who deleted it during the measurement is not in the results.
+   const { dataset } = await loadDataset(folder);
+   const stats = await loadStats();
+   const results = stats.analyse(dataset, measurements, { tool: TOOL });
+   out(`analyse: ${results.counts.identities} identities, ${results.counts.images} images`);
+   for (const line of stats.summaryLines(results)) out(`  ${line}`);
+   let numbers = null;
+   try {
+      numbers = stats.publicResults(results, { map: options.publicMap });
+   } catch (error) {
+      fs.rmSync(publicTarget, { force: true });
+      out(`  public: no file. ${error.message}.`);
+   }
+   if (numbers) {
+      fs.writeFileSync(publicTarget, `${JSON.stringify(numbers, null, 1)}\n`);
+      out(`  public: ${displayPath(publicTarget)} has sums, rates and histograms only${options.publicMap ? ', and the points of the map' : ''}.`);
+   }
+   out('  The face descriptors were in memory only. They are not on the disk.');
+   const old = fs.readdirSync(folder).filter((name) => name === 'composites' || (/^(measurements|results).*\.json$/i.test(name) && !/^results.*\.public\.json$/i.test(name)));
+   if (old.length) out(`  This folder has private files of an earlier version of this script: ${old.join(', ')}. Delete them.`);
 }
 
 // ---------------------------------------------------------------------------
@@ -383,31 +438,20 @@ async function measure(options) {
 async function analyse(options) {
    const folder = options.dataset || DEFAULT_DATASET;
    const { dataset, data } = await loadDataset(folder);
+   if (!data.synthetic) throw new Error('analyse is for synthetic face sets. For real persons, measure also calculates the statistics, because it does not save the descriptors');
    const { engineFiles } = await loadEngines();
    const files = engineFiles(options.engine);
    const measurementsFile = path.join(folder, files.measurements);
-   if (!fs.existsSync(measurementsFile)) throw new Error(`${displayPath(measurementsFile)} not found. Run measure first. If a person deleted a face set after the last measurement, the backend removed this file: run measure again`);
+   if (!fs.existsSync(measurementsFile)) throw new Error(`${displayPath(measurementsFile)} not found. Run measure first`);
    const measurements = readJson(measurementsFile);
    const measuredEngine = measurements.engine ? measurements.engine.id : DEFAULT_ENGINE;
    if (measuredEngine !== options.engine) throw new Error(`${displayPath(measurementsFile)} is from the engine ${measuredEngine}, not ${options.engine}`);
    const stats = await loadStats();
    const results = stats.analyse(dataset, measurements, { tool: TOOL });
-   const real = !data.synthetic;
    const target = path.join(folder, files.results);
-   writeResult(target, results, { isPrivate: real });
+   writeJson(target, results);
    out(`analyse: ${results.counts.identities} identities, ${results.counts.images} images -> ${displayPath(target)}`);
    for (const line of stats.summaryLines(results)) out(`  ${line}`);
-   if (!real) return;
-   // Real persons: results.json has a row for each person and stays private. Only the sums can be published.
-   const publicTarget = path.join(folder, files.publicResults);
-   out(`  ${displayPath(target)} is private: it has numbers for each person.`);
-   try {
-      writeJson(publicTarget, stats.publicResults(results, { map: options.publicMap }));
-      out(`  public: ${displayPath(publicTarget)} has sums, rates and histograms only${options.publicMap ? ', and the points of the map' : ''}. Publish this file, not the others.`);
-   } catch (error) {
-      fs.rmSync(publicTarget, { force: true });
-      out(`  public: no file. ${error.message}.`);
-   }
 }
 
 async function page(options) {
@@ -436,20 +480,26 @@ async function page(options) {
    out(`page: ${displayPath(target)} (${Math.round(html.length / 1024)} KB), ${real ? `with ${real.results.counts.identities} real persons from ${displayPath(realFile)}` : 'no results with real persons'}`);
 }
 
-async function main() {
-   const argv = process.argv.slice(2);
+async function main(argv, deps) {
    if (!argv.length || argv[0] === '--help' || argv[0] === '-h') { out(usage()); return; }
    if (!COMMANDS.includes(argv[0])) throw new Error(`unknown command ${argv[0]}. Commands: ${COMMANDS.join(', ')}`);
    const options = parseArgs(argv);
    if (options.help) { out(usage()); return; }
    if (options.engine !== DEFAULT_ENGINE && !['measure', 'analyse'].includes(options.command)) throw new Error(`--engine is for measure and analyse. ${options.command} works with face-api only`);
    if (options.command === 'probe') await probe(options);
-   if (options.command === 'measure') await measure(options);
+   if (options.command === 'measure') await measure(options, deps);
    if (options.command === 'analyse') await analyse(options);
    if (options.command === 'page') await page(options);
 }
 
-main().catch((error) => {
-   process.stderr.write(`false-positives: ${error.message}\n`);
-   process.exit(1);
-});
+/** Run one command. `deps` is for the unit tests: read `measure`. */
+function run(argv, deps) {
+   return main(argv, deps).catch((error) => {
+      process.stderr.write(`false-positives: ${withoutDecimals(error.message)}\n`);
+      process.exit(1);
+   });
+}
+
+if (require.main === module) run(process.argv.slice(2));
+
+module.exports = { run };

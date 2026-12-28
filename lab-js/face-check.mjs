@@ -87,26 +87,8 @@ export function faceCheckLabelKey(detection) {
 }
 
 /**
- * Makes the mark: two squares, the line and the circle.
- * @param {Document} doc Document.
- * @param {string} [size] `large`, `medium` or `small`. The default size has no name.
- * @returns {HTMLElement} The mark, without a state.
- */
-export function createFaceCheck(doc, size = '') {
-   const mark = doc.createElement('span');
-   mark.className = 'gm-check' + (size ? ' gm-check--' + size : '');
-   mark.setAttribute('role', 'img');
-   for (const part of ['pass', 'pass', 'link', 'result']) {
-      const node = doc.createElement('span');
-      node.className = 'gm-check__' + part;
-      mark.append(node);
-   }
-   return mark;
-}
-
-/**
  * Writes a reading on the mark.
- * @param {HTMLElement} mark Element of `createFaceCheck`, or the same markup in a page.
+ * @param {HTMLElement} mark Face check element in the page.
  * @param {object} reading Reading: `status`, `detection`, `distance`.
  * @param {Function} translate The `t` of lab-js/i18n.js.
  * @param {string} [verdict] The words of the result, already translated.

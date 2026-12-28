@@ -78,7 +78,7 @@ Publish measurements before quoting estimates on the homepage.
 
 **Rule to obtain:** the research on false positives keeps the pictures that a volunteer sent, and nothing else that identifies the face.
 
-**Status:** not done. No tool sends a face descriptor to the backend. A volunteer sends 9 pictures at most, with consent. Then a developer runs `false-positives.cjs measure` on the export, and the script calculates a descriptor for each picture, clean and with each Ghostyle. It writes them in `measurements.json`, or in `measurements.<engine>.json` for another model. A descriptor is biometric data. `analyse` reads that file and writes `results.json`, which has a row for each person. The backend deletes these files when a person deletes a face set, but only in the export folder on the server.
+**Status:** done in the script on 28 December 2026, after version 1.5.4. For real persons, `false-positives.cjs measure` does the full analysis: it writes `results.public.json` only, and each model can measure. A unit test (`tests/unit/false-positives-real-persons.test.js`) fails if a descriptor goes to the disk, also when the command stops before the end. It was tested with generated faces in the format of real persons, not with real persons. An export that an earlier version analysed can still have `measurements.json` and `results.json`: the command gives their names, and the backend deletes them when a person deletes a face set.
 
 **Why the file exists:** to calculate the descriptors takes hours and to calculate the statistics takes seconds. With the file, a developer can change the statistics and run only `analyse` again.
 

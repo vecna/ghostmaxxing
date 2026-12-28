@@ -256,23 +256,6 @@ describe('controls of a measurement with several models', () => {
 describe('false-positives.cjs --engine', () => {
    const run = (...args) => spawnSync(process.execPath, ['scripts-dev/false-positives.cjs', ...args], { encoding: 'utf8' });
 
-   it('does not measure real persons with an engine whose files the backend on line does not delete', () => {
-      const folder = mkdtempSync(path.join(os.tmpdir(), 'face-set-'));
-      try {
-         mkdirSync(path.join(folder, 'faces'));
-         writeFileSync(path.join(folder, 'faces', 'frame-00.jpg'), 'x');
-         writeFileSync(path.join(folder, 'dataset.json'), JSON.stringify({ version: 'v0.2', format: 2, synthetic: false, identities: [{ id: '001', frames: [{ file: 'faces/frame-00.jpg', yaw: 0, pitch: 0, anchor: true }] }] }));
-         for (const engine of ENGINE_IDS.filter((id) => id !== DEFAULT_ENGINE)) {
-            const result = run('measure', '--dataset', folder, '--engine', engine);
-            expect(result.status).toBe(1);
-            expect(result.stderr).toMatch(/synthetic face sets only/);
-         }
-         expect(readdirSync(folder).sort()).toEqual(['dataset.json', 'faces']);
-      } finally {
-         rmSync(folder, { recursive: true, force: true });
-      }
-   });
-
    it('refuses an unknown engine, and an engine for the method page', () => {
       expect(run('measure', '--engine', 'pico').status).toBe(1);
       expect(run('page', '--engine', 'yunet-sface').stderr).toMatch(/--engine is for measure and analyse/);

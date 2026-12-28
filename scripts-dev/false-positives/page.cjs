@@ -437,7 +437,7 @@ ${takePart}
               <p>A person records a video for the Ghostyle Fuzzer and turns the head. The fuzzer measures the head angles of each frame with MediaPipe, and it keeps one sharp frame for each pose. For the research it cuts a square around the face. The face takes ${Math.round(faceSet.FACE_SHARE * 100)} % of the side of the square, because the detector of the lab loses a face that fills the picture. Where the square goes out of the video frame, it is grey.</p>
               <p>The frontal picture is the template of the person. Each other picture is a probe. A person can have fewer than ${faceSet.MAX_FRAMES} pictures. A person with the frontal picture only is in the gallery and has no probe.</p>
               <p>The poses of real persons are not exact, and two persons do not have the same poses. Thus the analysis uses the measured angles in two ways. It gives each picture the name of a pose: an angle below ${rules.deadZone} degrees is "not turned". And it puts each probe in a group by the head turn from the frontal picture: ${turnWords}.</p>
-              <p>The measurement and the search are the same as for the generated faces, with two differences. The script saves no painted picture of a real person. And the files with the descriptors and with the numbers of each person stay private: the page is made from a file that has sums, rates and histograms only.</p>
+              <p>The measurement and the search are the same as for the generated faces, with two differences. The script saves no painted picture of a real person. And it saves no descriptor and no number of one person: the descriptors stay in the memory of the computer during the analysis. The script writes one file, with sums, rates and histograms only, and this page is made from it.</p>
             </section>
 
 ${realSection}
@@ -513,7 +513,7 @@ ${realSection}
 node scripts-dev/false-positives.cjs analyse --dataset ${esc(datasetPath)}
 node scripts-dev/false-positives.cjs page    --dataset ${esc(datasetPath)}</code></pre>
               <p>To use other faces, make a folder with the images and a <code>dataset.json</code> file. <code>tutorials/face-sets.md</code> in the backend repository gives the format and the rules for the images of real persons.</p>
-              <p>The pictures and the descriptors of the real persons are private. You cannot get them. ${real && real.url ? `Their public numbers are in <a href="${esc(real.url)}"><code>${esc(real.url)}</code></a>. ` : ''}The rules for the public numbers are in <code>publicResults</code> of <code>scripts-dev/false-positives/stats.mjs</code>.</p>
+              <p>The pictures of the real persons are private, and their descriptors are not saved. You cannot get them. ${real && real.url ? `Their public numbers are in <a href="${esc(real.url)}"><code>${esc(real.url)}</code></a>. ` : ''}The rules for the public numbers are in <code>publicResults</code> of <code>scripts-dev/false-positives/stats.mjs</code>.</p>
             </section>
 
             <section id="sources">

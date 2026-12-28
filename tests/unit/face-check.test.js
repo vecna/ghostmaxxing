@@ -2,7 +2,6 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import {
    DETECTION,
-   createFaceCheck,
    detectInTwoPasses,
    faceCheckLabelKey,
    faceCheckState,
@@ -73,10 +72,8 @@ describe('the state of the face check', () => {
    });
 
    it('writes the attributes, the distance and the words on the mark', () => {
-      const mark = createFaceCheck(document, 'large');
-      expect(mark.className).toBe('gm-check gm-check--large');
-      expect([...mark.children].map(node => node.className)).toEqual(
-         ['gm-check__pass', 'gm-check__pass', 'gm-check__link', 'gm-check__result']);
+      const page = new DOMParser().parseFromString(readFileSync('lab.html', 'utf8'), 'text/html');
+      const mark = page.getElementById('lab-face-check');
       const t = key => messages[key].en;
 
       updateFaceCheck(mark, { status: 'far', detection: 'approximate', distance: 0.714 }, t, 'No match');

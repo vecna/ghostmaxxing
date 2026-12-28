@@ -243,7 +243,6 @@ describe('realtime temporal measurement helpers', () => {
       status: 'failed', accepted: 1, duplicates: 1,
       reason: expect.stringContaining('video stopped advancing'),
     });
-    expect(collector.isActive()).toBe(false);
     expect(collector.offer({ ok: true }, [0, 0], frame).status).toBe('idle');
   });
 

@@ -540,15 +540,6 @@ export function createBaselineCollector(options) {
     },
 
     /**
-     * Reports whether a run is in progress.
-     *
-     * @returns {boolean} True while collecting.
-     */
-    isActive() {
-      return active;
-    },
-
-    /**
      * Offers one gated frame to the collector.
      *
      * @param {object} verdict Quality gate verdict.
