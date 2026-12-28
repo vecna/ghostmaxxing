@@ -39,7 +39,7 @@ async function call(path, options, request) {
 
 /**
  * Get the consent text.
- * @param {typeof fetch} [request] For the tests.
+ * @param {Function} [request] Browser fetch or a test double.
  * @returns {Promise<{supported:boolean, text:string[], pendingDays:number}>}
  *   `supported` is false when the server has a different version of the text:
  *   the page must not send then.
@@ -55,7 +55,7 @@ export async function getConsent(request = fetch) {
  * Send the pictures. Call it only after consent.
  * @param {{frames:Array<{key:string, yaw:number, pitch:number, roll:?number, blob:Blob}>, version:string, consent:boolean}} input
  *   Frames in the order of `orderForSend`.
- * @param {typeof fetch} [request] For the tests.
+ * @param {Function} [request] Browser fetch or a test double.
  * @returns {Promise<{faceSetId:string, deleteToken:string, status:string, sent:number, accepted:number, dropped:object[], pendingDays:?number, sentAt:string}>}
  */
 export async function sendFaceSet({ frames, version, consent }, request = fetch) {

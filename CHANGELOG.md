@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- `npm run docs` works again: four comments of the page Join the research had
+  types that JSDoc cannot read. `npm run check` now finds such a type.
 - Ghostyle Fuzzer: the table has 9 rows in the place of 24. `bands`,
   `bands-eyes`, `bands-nose`, `lines` and `circles` are the five recipes of
   Standard and Deep, all with opaque paint. Quick runs `bands`, `bands-nose` and

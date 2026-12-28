@@ -129,14 +129,25 @@ export function cutPlan({ width, height, box }) {
 }
 
 /**
+ * One reading of the camera.
+ *
+ * @typedef {object} CameraReading
+ * @property {?string} problem `no-face`, `more-faces`, `outside` (a part of the
+ *   face is out of the image), `far` (the face is too small) or null.
+ * @property {object} [pose] The angles of the head, when the face can be measured.
+ * @property {object} [box] The face in the image, in pixels.
+ * @property {object} [plan] The part of the image to save, when there is no problem.
+ */
+
+/**
  * One reading of the camera, from the answer of the FaceLandmarker.
  *
- * @param {{faceLandmarks?:Array, facialTransformationMatrixes?:Array}} result
+ * @param {object} result The answer of the FaceLandmarker.
+ * @param {Array} [result.faceLandmarks]
+ * @param {Array} [result.facialTransformationMatrixes]
  * @param {number} width Pixels of the camera image.
  * @param {number} height Pixels of the camera image.
- * @returns {{problem:?string, pose?:object, box?:object, plan?:object}}
- *   `problem` is `no-face`, `more-faces`, `outside` (a part of the face is out
- *   of the image), `far` (the face is too small) or null.
+ * @returns {CameraReading}
  */
 export function readCamera(result, width, height) {
    const faces = (result && result.faceLandmarks) || [];
@@ -195,7 +206,7 @@ export function createGuide() {
 
    return {
       /**
-       * @param {{problem:?string, pose?:object}} reading From `readCamera`.
+       * @param {CameraReading} reading From `readCamera`.
        * @param {number} now Milliseconds.
        * @returns {{problem:?string, next:?string, current:?string, take:?string}}
        *   `current` is the pose of this reading. `take` is the pose to save now.
