@@ -23,19 +23,18 @@ Ghostyles over the head poses of one video. User documentation:
   `trials.ndjson` (face-api) and `models.ndjson` (all catalogue measurements and other model results).
 - `report-view.js` and `report.css` — embedded browser code and styles for the shared video timeline, samples, ranking, model selector, pattern details, comparisons and print view.
 - `recipes/` — recipes. `three-bands.json`: three 5 × 2 cm bands at 80 %
-  opacity, four colours of maximum luminance contrast with the skin;
-  `four-lines.json`: four 6 × 1 cm lines at 90 %. The others vary one thing at
-  a time around three-bands: shape at equal painted area (`one-long-band`,
-  `six-thin-lines`, `ten-hairlines`, `two-patches`), opacity and colour
-  (`three-bands-opaque`, `-any-colour`, `-perceptual`, `-white`, `-black`),
-  placement (`three-bands-no-overlap`, `nose-bands`, `eye-bands`,
-  `no-eyes-bands`, `forehead-cheeks-lines`).
-  `circles-four.json` (two disks and two rings), `circles-three.json` (two disks
-  and one ring) and `circles-two.json` (one of each) fix the mix. The original
-  `circles.json` samples the mix for older jobs. All use the same palette as
-  `three-bands-opaque.json`. The outer diameters range from 2 to 5.5 cm.
-  `natural-makeup.json`, `natural-makeup-heatmap.json` and
-  `natural-makeup-random.json` have the shape `makeup`: see the next section.
+  opacity. `lines.json`: ten 3 × 1 cm lines at 80 % opacity, with the same
+  painted area. `circles.json`: two, three or four opaque disks and rings that
+  do not overlap, with outer diameters from 2 to 5.5 cm. The three recipes use
+  four colours of maximum luminance contrast with the skin. The options
+  `--count`, `--length`, `--opacity`, `--palette`, `--color`, `--no-overlap` and
+  `--zones` give their variants. `natural-makeup.json`,
+  `natural-makeup-heatmap.json` and `natural-makeup-random.json` have the shape
+  `makeup`: see the next section.
+- `former-recipes.cjs` — the 18 recipes that had a file until version 1.5.3, as
+  a bundled recipe with other values. Their file names stay valid, thus old jobs
+  and old commands give the same recipe ids and the same patterns. Unit tests:
+  `tests/unit/ghostyle-fuzz-recipes.test.js`.
 - `run-samples.sh` — builds the atlases of several videos under one root and
   runs a small matrix of recipes and options on each with paired seeds, then
   `report` and `compare`; packs the logs for sharing.

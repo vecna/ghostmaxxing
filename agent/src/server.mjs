@@ -45,6 +45,10 @@ const cellSchema = z.object({
    top: z.number().int().min(1).max(50).optional().describe('How many of the best Ghostyles to save as files. Default 10.'),
    color: z.string().optional().describe('Use one colour for all shapes, for example "white", "black" or "#ff0000". Default: the fuzzer selects colours that contrast with the skin.'),
    zones: z.array(z.enum(['forehead', 'eyes', 'nose-cheeks', 'mouth-chin'])).optional().describe('Put shapes in these face zones only.'),
+   count: z.number().int().min(1).max(50).optional().describe('Number of shapes, 2 to 4 for circles. Default: the number of the recipe.'),
+   length_cm: z.number().min(0.1).max(30).optional().describe('Length of the bands or lines in centimetres. Not for circles. Default: the length of the recipe.'),
+   opacity: z.number().gt(0).max(1).optional().describe('Opacity of the paint, 1 hides the skin. Default: the opacity of the recipe.'),
+   palette: z.enum(['lightness', 'perceptual', 'any-colour']).optional().describe('How the colours contrast with the skin: the largest difference in lightness, the largest perceived difference, or any colour. Not with color. Default: the rule of the recipe.'),
    no_overlap: z.boolean().optional().describe('Shapes do not go on top of other shapes.'),
 });
 
@@ -100,7 +104,7 @@ export function createServer(options = {}) {
       inputSchema: z.object({
          video_path: z.string().optional().describe('Absolute path of a video file on this computer.'),
          from_job: z.string().optional().describe('Identifier of an earlier job. Its video is used again.'),
-         preset: z.enum(['quick', 'standard', 'deep']).optional().describe('A ready plan. quick: 3 recipes x 30 trials. standard: 11 cells x 25 trials, 2 to 6 hours. deep: 11 cells x 100 trials, 8 to 20 hours.'),
+         preset: z.enum(['quick', 'standard', 'deep']).optional().describe('A ready plan. quick: 3 recipes x 30 trials. standard: 5 recipes x 25 trials, 1 to 3 hours. deep: 5 recipes x 100 trials, 3 to 10 hours.'),
          cells: z.array(cellSchema).min(1).max(12).optional().describe('Your own plan: one entry for each recipe to test.'),
          label: z.string().max(80).optional().describe('A name for the job.'),
       }),
@@ -127,6 +131,10 @@ export function createServer(options = {}) {
             if (cell.seed !== undefined) out.seed = cell.seed;
             if (cell.top !== undefined) out.top = cell.top;
             if (cell.zones) out.zones = cell.zones;
+            if (cell.count !== undefined) out.count = cell.count;
+            if (cell.length_cm !== undefined) out.lengthCm = cell.length_cm;
+            if (cell.opacity !== undefined) out.opacity = cell.opacity;
+            if (cell.palette) out.palette = cell.palette;
             if (cell.no_overlap !== undefined) out.noOverlap = cell.no_overlap;
             if (cell.color) { out.color = cell.color; out.paired = false; }
             return out;

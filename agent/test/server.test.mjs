@@ -40,7 +40,7 @@ before(async () => {
       const body = await readBody(req);
       requests.push({ method: req.method, path: url.pathname, query: url.search, header: req.headers['x-localfuzzer'], body });
       if (req.method !== 'GET' && req.headers['x-localfuzzer'] !== '1') return json(res, 403, { error: 'missing X-Localfuzzer header' });
-      if (url.pathname === '/api/info') return json(res, 200, { version: '1.3.0', tool: 'ghostyle-fuzz 1.2.0', cpus: 2, warnings: [], running: null, zones: ['forehead', 'eyes', 'nose-cheeks', 'mouth-chin'], recipes: { 'three-bands.json': { name: 'three-bands' } }, presets: { quick: { description: 'quick', plan: { preset: 'quick', atlas: { bin: 15 }, cells: [{ name: 'a', recipe: 'three-bands.json', trials: 30 }] } } } });
+      if (url.pathname === '/api/info') return json(res, 200, { version: '1.3.0', tool: 'ghostyle-fuzz 1.2.0', cpus: 2, warnings: [], running: null, zones: ['forehead', 'eyes', 'nose-cheeks', 'mouth-chin'], recipes: { 'three-bands.json': { name: 'three-bands' }, 'lines.json': { name: 'lines' } }, presets: { quick: { description: 'quick', plan: { preset: 'quick', atlas: { bin: 15 }, cells: [{ name: 'a', recipe: 'three-bands.json', trials: 30 }] } } } });
       if (url.pathname === '/api/preview') { const plan = JSON.parse(body).plan; if (plan.cells.some((c) => c.trials > 400)) return json(res, 400, { error: 'invalid plan', errors: ['cell 1: too many trials'] }); return json(res, 200, { plan, trials: plan.cells.reduce((s, c) => s + c.trials, 0), estimate: { low: 1, typical: 2, high: 3 }, commands: [] }); }
       if (url.pathname === '/api/upload') return json(res, 200, { uploadId: 'up1.mp4', name: url.searchParams.get('name'), size: body.length, probe: { duration: 31.5 } });
       if (url.pathname === '/api/jobs' && req.method === 'GET') return json(res, 200, { jobs: [doneJob], running: null });
@@ -155,12 +155,13 @@ test('starts a job from a preset: checks the plan, copies the video, sends the h
 
 test('starts a job from cells and an earlier job, with the same atlas settings', async () => {
    requests.length = 0;
-   const { data } = await call('fuzzer_start_job', { from_job: 'job-done', cells: [{ recipe: 'three-bands', trials: 2, color: 'white', zones: ['eyes'], no_overlap: true }] });
+   const { data } = await call('fuzzer_start_job', { from_job: 'job-done', cells: [{ recipe: 'three-bands', trials: 2, color: 'white', zones: ['eyes'], no_overlap: true }, { recipe: 'lines', trials: 2, count: 6, length_cm: 5, opacity: 0.9, palette: 'any-colour' }] });
    assert.equal(data.job_id, 'job-new');
    const sent = JSON.parse(requests.at(-1).body);
    assert.equal(sent.fromJob, 'job-done');
    assert.deepEqual(sent.plan.atlas, { bin: 15 });
    assert.deepEqual(sent.plan.cells[0], { name: 'cell-1', recipe: 'three-bands.json', trials: 2, zones: ['eyes'], noOverlap: true, color: 'white', paired: false });
+   assert.deepEqual(sent.plan.cells[1], { name: 'cell-2', recipe: 'lines.json', trials: 2, count: 6, lengthCm: 5, opacity: 0.9, palette: 'any-colour' });
    assert.equal(requests.some((r) => r.path === '/api/upload'), false);
 });
 

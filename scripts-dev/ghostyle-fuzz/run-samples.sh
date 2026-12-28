@@ -7,8 +7,8 @@
 # Without arguments the three fixtures my-moving-face{,2,3}.mp4 are used. The
 # atlases go under a fresh root (scratch/fuzz-v2 by default), so nothing mixes
 # with the 1.0.0 runs in scratch/fuzz. Every cell runs the SAME seed range with
-# --paired or --color, so seed N is the same strokes on every video and in every
-# palette cell; compare lines them up at the end.
+# --paired, so seed N is the same strokes on every video; compare lines them up
+# at the end.
 #
 # Environment knobs:
 #   ROOT=scratch/fuzz-v2   where the atlases go
@@ -21,7 +21,7 @@
 #
 # Cost: one imprint evaluation is ~1.2 s on swiftshader; a trial costs
 # imprints × 1.2 s. With the 2026-10 atlases (14 / 27 / 40 imprints) the full
-# matrix at TRIALS=25 is about 1.3 h + 2 h + 3.7 h. Ctrl-C inside a cell stops
+# matrix at TRIALS=25 is about 0.6 h + 1.1 h + 1.7 h. Ctrl-C inside a cell stops
 # that cell after the current trial and the script goes on with the next one.
 set -uo pipefail
 
@@ -39,21 +39,15 @@ if [ ${#VIDEOS[@]} -eq 0 ]; then
    VIDEOS=(tests/fixtures/my-moving-face.mp4 tests/fixtures/my-moving-face2.mp4 tests/fixtures/my-moving-face3.mp4)
 fi
 
-# name|recipe|extra trial options. Paired seeds everywhere: the strokes of seed N
-# are identical across cells that share a recipe geometry (all the three-bands
-# cells) and across videos.
+# name|recipe|extra trial options. The rows of the Standard preset of the local
+# web service. Paired seeds everywhere: the strokes of seed N are identical on
+# every video.
 ALL_CELLS=(
-   "bands-palette|three-bands.json|--paired"
-   "bands-white|three-bands.json|--color white"
-   "bands-black|three-bands.json|--color black"
-   "bands-opaque|three-bands-opaque.json|--paired"
-   "bands-any-colour|three-bands-any-colour.json|--paired"
-   "bands-no-overlap|three-bands.json|--paired --no-overlap"
-   "bands-eyes|three-bands.json|--paired --no-overlap --zones eyes"
-   "bands-nose|three-bands.json|--paired --no-overlap --zones nose-cheeks"
-   "bands-no-eyes|three-bands.json|--paired --no-overlap --zones forehead,nose-cheeks,mouth-chin"
-   "one-long-band|one-long-band.json|--paired"
-   "six-thin-lines|six-thin-lines.json|--paired"
+   "bands|three-bands.json|--paired --opacity 1"
+   "bands-eyes|three-bands.json|--paired --opacity 1 --no-overlap --zones eyes"
+   "bands-nose|three-bands.json|--paired --opacity 1 --no-overlap --zones nose-cheeks"
+   "lines|lines.json|--paired --opacity 1"
+   "circles|circles.json|--paired --count 4"
 )
 if [ -n "${CELLS:-}" ]; then
    SELECTED=()

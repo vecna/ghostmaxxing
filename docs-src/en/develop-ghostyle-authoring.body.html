@@ -54,11 +54,11 @@
               <tr><td>Ghostyle Showroom</td><td><code>showroom-</code>, two words and a number</td><td><code>showroom-quiet-falcon-42</code></td></tr>
               <tr><td>Ghostyle Editor</td><td><code>brush-</code> for a drawing or <code>editor-</code> for another change, two words and a number</td><td><code>brush-crisp-cabin-23</code></td></tr>
               <tr><td>Ghostyle Transfer</td><td><code>transfer-</code>, two words and a number</td><td><code>transfer-early-koala-77</code></td></tr>
-              <tr><td>Ghostyle Fuzzer</td><td><code>fuzz-</code>, the recipe, its options and the seed</td><td><code>fuzz-three-bands-white-1</code></td></tr>
+              <tr><td>Ghostyle Fuzzer</td><td><code>fuzz-</code>, the recipe, its options and the seed</td><td><code>fuzz-three-bands-opaque-1</code></td></tr>
             </tbody>
           </table>
           <p>The two words and the number are random. They do not describe the shapes, and they do not show from which Ghostyle this one comes: <code>generator.parent</code> does. The words are in <code>lab-js/ghostyle-id.mjs</code>. The ids of older Ghostyles, such as <code>showroom-k3x9q2ab</code>, stay valid.</p>
-          <p>The options of the Ghostyle Fuzzer are the forced colour, <code>no-overlap</code> and the face zones. Two recipes with the same name and options give the same id for the same seed. Give each recipe its own name. <code>generator.recipeId</code> has a hash that tells the recipes apart.</p>
+          <p>The options of the Ghostyle Fuzzer are the number of shapes, their length, the opacity and the palette when they are different from the recipe, the forced colour, <code>no-overlap</code> and the face zones. Two recipes with the same name and options give the same id for the same seed. Give each recipe its own name. <code>generator.recipeId</code> has a hash that tells the recipes apart.</p>
           <p>The file name is the id, thus two published Ghostyles cannot have the same id. The server refuses an id that is in use. The Ghostyle Showroom, the Ghostyle Editor and Ghostyle Transfer then change the number and send the Ghostyle again.</p>
 
           <h3 id="generator">Generator</h3>

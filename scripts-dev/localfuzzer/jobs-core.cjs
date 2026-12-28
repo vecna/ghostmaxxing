@@ -11,7 +11,8 @@
  *   { preset, gpu,
  *     atlas: { sampleFps, bin, maxImprints, candidates, anchorWindow, maxGap },
  *     cells: [{ name, recipe, models, trials, seed, top, prune, pruneSubset,
- *               pruneMargin, color, noOverlap, zones, paired }] }
+ *               pruneMargin, count, lengthCm, opacity, palette, color,
+ *               noOverlap, zones, paired }] }
  *
  * A cell of the plan is a row of the table on the page: a recipe with its
  * options. `models` has the models of that row. A recipe with one model is an
@@ -21,8 +22,9 @@
  * Each other field maps one-to-one onto an option of
  * scripts-dev/ghostyle-fuzz.cjs (atlas, trial); report runs after every
  * experiment and at the end. `recipe` is the file name of a bundled recipe
- * (scripts-dev/ghostyle-fuzz/recipes/) or a recipe object, which the server
- * writes into the job folder.
+ * (scripts-dev/ghostyle-fuzz/recipes/), or of a former one, or a recipe object,
+ * which the server writes into the job folder. `count`, `lengthCm`, `opacity`
+ * and `palette` are null when the row uses the values of the recipe.
  */
 
 /** The models of the table, in the order of its columns: the ids of recognition-models/engines.mjs. */
@@ -37,7 +39,8 @@ const ZONES = ['forehead', 'eyes', 'nose-cheeks', 'mouth-chin'];
 const ATLAS_DEFAULTS = { sampleFps: 15, bin: 10, maxImprints: 60, candidates: 3, anchorWindow: null, maxGap: 0.5 };
 const CELL_DEFAULTS = {
    name: 'cell', recipe: 'three-bands.json', trials: 25, seed: 1, top: 10,
-   prune: true, pruneSubset: 12, pruneMargin: 0.15, color: null, noOverlap: false, zones: null, paired: true, models: [SEARCH_MODEL],
+   prune: true, pruneSubset: 12, pruneMargin: 0.15,
+   count: null, lengthCm: null, opacity: null, palette: null, color: null, noOverlap: false, zones: null, paired: true, models: [SEARCH_MODEL],
 };
 
 /** Seconds per imprint evaluation on swiftshader, measured on the October 2026 runs; replaced by the job's own measure once trials run. */
@@ -56,51 +59,40 @@ const cell = (name, recipe, extra = {}) => ({ ...CELL_DEFAULTS, name, recipe, ..
 
 /**
  * The comparison cells used by the documented report method and run-samples.sh.
- * Every cell starts at seed 1 and uses paired seeds (or a forced colour), so
- * seed N is the same strokes in every three-bands cell, on every video, in
+ * They all have the same opacity, thus only the shapes, the overlap and the
+ * zones are different. Every cell starts at seed 1 and uses paired seeds, so
+ * seed N is the same strokes for each colour of a recipe, on every video, in
  * every job: `compare` can line jobs up design by design. Before, the first
  * seed was 1000: to compare with an old job, set the seed to 1000.
  */
 const STANDARD_CELLS = [
-   cell('bands-palette', 'three-bands.json'),
-   cell('bands-white', 'three-bands.json', { paired: false, color: 'white' }),
-   cell('bands-black', 'three-bands.json', { paired: false, color: 'black' }),
-   cell('bands-opaque', 'three-bands-opaque.json'),
-   cell('bands-any-colour', 'three-bands-any-colour.json'),
-   cell('bands-no-overlap', 'three-bands.json', { noOverlap: true }),
-   cell('bands-eyes', 'three-bands.json', { noOverlap: true, zones: ['eyes'] }),
-   cell('bands-nose', 'three-bands.json', { noOverlap: true, zones: ['nose-cheeks'] }),
-   cell('six-thin-lines', 'six-thin-lines.json'),
-   cell('circles-four', 'circles-four.json'),
-   cell('circles-three', 'circles-three.json'),
-];
-
-const DEEP_CELLS = [
-   ...STANDARD_CELLS,
-   cell('circles-two', 'circles-two.json'),
-   cell('bands-no-eyes', 'three-bands.json', { noOverlap: true, zones: ['forehead', 'nose-cheeks', 'mouth-chin'] }),
-   cell('one-long-band', 'one-long-band.json'),
+   cell('bands', 'three-bands.json', { opacity: 1 }),
+   cell('bands-eyes', 'three-bands.json', { opacity: 1, noOverlap: true, zones: ['eyes'] }),
+   cell('bands-nose', 'three-bands.json', { opacity: 1, noOverlap: true, zones: ['nose-cheeks'] }),
+   cell('lines', 'lines.json', { opacity: 1 }),
+   cell('circles', 'circles.json', { count: 4 }),
 ];
 
 /**
- * The rows of the table: the recipes of the presets, then the other bundled
- * recipes. A recipe that is the same as a row with options (three-bands-white
- * is bands-white) has no row of its own.
+ * The rows of the table: the recipes of the presets, then the others. A
+ * variant of a recipe is not a row: it is a row with other options, or a row
+ * that the person adds.
  */
 const CATALOG_CELL = cell(CATALOG_RECIPE, CATALOG_RECIPE, { trials: 100, prune: false, paired: false });
 const TABLE_CELLS = [
-   ...DEEP_CELLS,
+   ...STANDARD_CELLS,
    CATALOG_CELL,
-   cell('four-lines', 'four-lines.json'),
-   cell('forehead-cheeks-lines', 'forehead-cheeks-lines.json'),
-   cell('two-patches', 'two-patches.json'),
-   cell('ten-hairlines', 'ten-hairlines.json'),
-   cell('bands-perceptual', 'three-bands-perceptual.json'),
-   cell('circles-mixed', 'circles.json'),
    // Usual makeup, chosen step by step with face-api. The last one is the control: the same makeup, any order.
    cell('natural-makeup', 'natural-makeup.json', { paired: false }),
    cell('natural-makeup-heatmap', 'natural-makeup-heatmap.json', { paired: false }),
    cell('natural-makeup-random', 'natural-makeup-random.json', { paired: false }),
+];
+
+/** The rows that the table had until version 1.5.3. An old plan keeps those that it runs. */
+const FORMER_ROWS = [
+   'bands-palette', 'bands-white', 'bands-black', 'bands-opaque', 'bands-any-colour', 'bands-perceptual', 'bands-no-overlap', 'bands-no-eyes',
+   'one-long-band', 'two-patches', 'four-lines', 'six-thin-lines', 'ten-hairlines', 'forehead-cheeks-lines',
+   'circles-two', 'circles-three', 'circles-four', 'circles-mixed',
 ];
 
 const PRESETS = {
@@ -109,18 +101,18 @@ const PRESETS = {
       description: 'A first look: three recipes with 30 patterns each, on fewer poses (bins of 15°).',
       plan: {
          preset: 'quick', gpu: false, atlas: { ...ATLAS_DEFAULTS, bin: 15 },
-         cells: [cell('bands-palette', 'three-bands.json', { trials: 30 }), cell('bands-nose', 'three-bands.json', { trials: 30, noOverlap: true, zones: ['nose-cheeks'] }), cell('four-lines', 'four-lines.json', { trials: 30 })],
+         cells: STANDARD_CELLS.filter((c) => ['bands', 'bands-nose', 'lines'].includes(c.name)).map((c) => ({ ...c, trials: 30 })),
       },
    },
    standard: {
       label: 'Standard',
-      description: 'The comparison: 11 recipes (palettes and forced colours, opacity, overlap, zones of the face, shapes) with 25 patterns each.',
+      description: 'The comparison: five recipes (bands, bands on the eyes, bands on the nose and cheeks, lines, circles) with 25 patterns each.',
       plan: { preset: 'standard', gpu: false, atlas: { ...ATLAS_DEFAULTS }, cells: STANDARD_CELLS.map((c) => ({ ...c })) },
    },
    deep: {
       label: 'Deep',
-      description: 'Standard, plus circles-two, bands-no-eyes and one-long-band: 14 recipes with 100 patterns each, on every pose.',
-      plan: { preset: 'deep', gpu: false, atlas: { ...ATLAS_DEFAULTS }, cells: DEEP_CELLS.map((c) => ({ ...c, trials: 100, prune: false })) },
+      description: 'The recipes of Standard with 100 patterns each, on every pose.',
+      plan: { preset: 'deep', gpu: false, atlas: { ...ATLAS_DEFAULTS }, cells: STANDARD_CELLS.map((c) => ({ ...c, trials: 100, prune: false })) },
    },
 };
 
@@ -148,21 +140,22 @@ function runnablePlan(plan) {
 /**
  * The plan with each row of the table. The rows that the plan does not have
  * are added without a model, with the trials and the pruning of its first row.
+ * A former row stays when it has a model.
  */
 function tablePlan(plan) {
    const rows = clone(plan.cells).map((c) => ({ ...c, models: modelsOf(c) }));
    const { trials, prune } = { ...CELL_DEFAULTS, ...rows[0] };
    const known = TABLE_CELLS.filter((c) => !plan.removedRows?.includes(c.name))
       .map((c) => rows.find((row) => row.name === c.name) ?? { ...clone(c), ...(c.recipe === CATALOG_RECIPE ? {} : { trials, prune }), models: [] });
-   return { ...clone(plan), cells: [...known, ...rows.filter((row) => !known.includes(row))] };
+   return { ...clone(plan), cells: [...known, ...rows.filter((row) => !known.includes(row) && (row.models.length || !FORMER_ROWS.includes(row.name)))] };
 }
 
 /**
  * Validate and complete a plan.
  *
  * @param {object} raw The plan from the page.
- * @param {{recipes: Object<string, object>, parseColour: function(string): number[], normaliseRecipe: function(object): object}} ctx
- *   recipes: bundled recipe JSON by file name; parseColour / normaliseRecipe: from fuzz-core.mjs (they throw on bad input).
+ * @param {{recipes: Object<string, object>, parseColour: function(string): number[], normaliseRecipe: function(object): object, recipeWithOptions: function(object, object): object}} ctx
+ *   recipes: bundled and former recipe JSON by file name; the functions are from fuzz-core.mjs (they throw on bad input).
  * @returns {{plan: ?object, errors: string[]}}
  */
 function normalisePlan(raw, ctx) {
@@ -213,6 +206,8 @@ function normalisePlan(raw, ctx) {
          try { ctx.normaliseRecipe(recipe); recipeJson = recipe; } catch (error) { errors.push(`${where}: custom recipe: ${error.message}`); }
          recipe = clone(recipe);
       } else errors.push(`${where}: recipe missing`);
+      const own = Object.fromEntries(['count', 'lengthCm', 'opacity', 'palette'].map((key) => [key, x[key] === undefined || x[key] === '' ? null : x[key]]));
+      if (recipeJson) { try { recipeJson = ctx.recipeWithOptions(recipeJson, own); } catch (error) { errors.push(`${where}: ${error.message}`); } }
       let color = x.color === undefined || x.color === null || String(x.color).trim() === '' ? null : String(x.color).trim();
       if (color) { try { ctx.parseColour(color); } catch (error) { errors.push(`${where}: ${error.message}`); color = null; } }
       let zones = null;
@@ -227,6 +222,7 @@ function normalisePlan(raw, ctx) {
       const noOverlap = Boolean(x.noOverlap);
       if (makeup && (color || noOverlap || zones)) errors.push(`${where}: a makeup recipe has its own colours and places; remove the colour, the zones and no overlap`);
       // The CLI's own incompatibilities, caught before the job is queued.
+      if (color && own.palette) errors.push(`${where}: a forced colour and a palette rule exclude each other; remove one`);
       if (color && paired) errors.push(`${where}: a forced colour and paired seeds exclude each other (no palette to pair); untick one`);
       if (recipeJson) {
          const clash = (key, mine, same) => { if (recipeJson[key] !== undefined && recipeJson[key] !== null && mine !== null && !same) errors.push(`${where}: the recipe sets ${key} = ${JSON.stringify(recipeJson[key])}, the cell asks for ${JSON.stringify(mine)}`); };
@@ -248,7 +244,7 @@ function normalisePlan(raw, ctx) {
          prune,
          pruneSubset: num(`${where} prune subset`, x.pruneSubset, { min: 2, max: 500, integer: true, fallback: CELL_DEFAULTS.pruneSubset }),
          pruneMargin: num(`${where} prune margin`, x.pruneMargin, { min: 0, max: 1, fallback: CELL_DEFAULTS.pruneMargin }),
-         color, noOverlap, zones, paired,
+         ...own, color, noOverlap, zones, paired,
       };
    });
    const plan = { preset: PRESETS[raw.preset] ? raw.preset : 'custom', gpu: Boolean(raw.gpu), atlas, cells };
@@ -291,6 +287,8 @@ function buildSteps(plan, paths) {
          id: search ? `trial-${i}` : `trial-${i}-${model}`, kind: 'trial', cell: i, model, title: `${c.name} with ${model}: ${c.trials} trial(s)`,
          args: ['trial', ...(search ? [] : ['--engine', model]), '--atlas', atlasJson, '--recipe', paths.recipePath(c, i), '--trials', String(c.trials), '--seed', String(c.seed), '--top', String(c.top),
             ...(search ? pruning : []),
+            ...(c.count ? ['--count', String(c.count)] : []), ...(c.lengthCm ? ['--length', String(c.lengthCm)] : []),
+            ...(c.opacity ? ['--opacity', String(c.opacity)] : []), ...(c.palette ? ['--palette', c.palette] : []),
             ...(c.color ? ['--color', c.color] : []), ...(c.noOverlap ? ['--no-overlap'] : []), ...(c.zones ? ['--zones', c.zones.join(',')] : []),
             ...(c.paired ? ['--paired'] : []), ...gpu],
       });
@@ -402,7 +400,7 @@ function measuredSpeeds(progress) {
  */
 function experimentSeconds(c, model, { imprints, progress = {}, speeds = {}, done = 0 }) {
    const pose = secondsPerEval(progress, model, speeds);
-   const makeup = model === MODEL_IDS.find((id) => modelsOf(c).includes(id)) || !modelsOf(c).length ? DEFAULT_SECONDS_PER_MAKEUP[c.recipe?.search ?? MAKEUP_RECIPES[c.recipe]] ?? 0 : 0;
+   const makeup = model === MODEL_IDS.find((id) => modelsOf(c).includes(id)) || !modelsOf(c).length ? DEFAULT_SECONDS_PER_MAKEUP[typeof c.recipe === 'string' ? MAKEUP_RECIPES[c.recipe] : c.recipe?.search] ?? 0 : 0;
    const search = (c.trials - done) * makeup;
    if (c.recipe === CATALOG_RECIPE) return (c.trials - done) * imprints * pose + (done ? 0 : 30);
    const kept = Math.min(c.top, c.trials);

@@ -1070,7 +1070,7 @@ export function normaliseRecipe(raw) {
    };
    const shape = raw.shape ?? 'line';
    if (!['line', 'circles', 'makeup'].includes(shape)) throw new Error('recipe: shape must be line, circles or makeup');
-   const name = String(raw.name ?? 'recipe').replace(/[^a-zA-Z0-9._-]+/g, '-').slice(0, 40) || 'recipe';
+   const name = String(raw.name ?? 'recipe').replace(/[^a-zA-Z0-9._-]+/g, '-').slice(0, NAME_LENGTH) || 'recipe';
    if (shape === 'makeup') {
       const other = Object.keys(raw).filter((k) => !MAKEUP_KEYS.includes(k) && raw[k] !== undefined && raw[k] !== null);
       if (other.length) throw new Error(`recipe: ${other.join(', ')} not possible with makeup, which has its own places and colours`);
@@ -1162,6 +1162,49 @@ export function trialRecipeId(recipe, geometryVersion = BAND_GEOMETRY_VERSION) {
 
 /** Colours that an id writes as a word. Other colours are written as hex digits. */
 const COLOUR_WORDS = { '#ffffff': 'white', '#000000': 'black' };
+
+/** The rules that select the colours of a palette, by the value of `--palette`: the part of `recipe.palette` that each one sets. */
+export const PALETTE_RULES = {
+   lightness: { contrast: 'luminance', quantile: 0.75, minPairDeltaE: 20 },
+   perceptual: { contrast: 'perceptual', quantile: 0.75, minPairDeltaE: 20 },
+   'any-colour': { contrast: 'luminance', quantile: 0, minPairDeltaE: 0 },
+};
+
+/** The longest name that normaliseRecipe keeps. */
+const NAME_LENGTH = 40;
+const CIRCLE_WORDS = { 2: 'two', 3: 'three', 4: 'four' };
+
+/**
+ * A recipe with other values for the number of shapes, their length, their
+ * opacity or their palette. Each value that is different from the recipe is in
+ * the name, thus the report and the ids keep two variants apart:
+ * `three-bands-opaque`, `lines-6x5cm`, `circles-four`. A value that the recipe
+ * has already changes nothing.
+ *
+ * @param {object} raw The recipe, not normalised.
+ * @param {{count?: ?number, lengthCm?: ?number, opacity?: ?number, palette?: ?string}} [options]
+ *   palette is a key of PALETTE_RULES.
+ * @returns {object} The recipe, not normalised.
+ */
+export function recipeWithOptions(raw, { count, lengthCm, opacity, palette } = {}) {
+   const asked = Object.fromEntries(Object.entries({ count, lengthCm, opacity, palette }).filter(([, value]) => value !== undefined && value !== null));
+   if (!Object.keys(asked).length) return raw;
+   const base = normaliseRecipe(raw);
+   if (base.shape === 'makeup') throw new Error(`recipe: ${Object.keys(asked).join(', ')} not possible with makeup, which has its own places and colours`);
+   if ('opacity' in asked && !(opacity > 0 && opacity <= 1)) throw new Error('recipe: opacity must be more than 0 and not more than 1');
+   if ('palette' in asked) {
+      if (!Object.hasOwn(PALETTE_RULES, palette)) throw new Error(`recipe: the palette rule must be one of ${Object.keys(PALETTE_RULES).join(', ')}`);
+      if (base.color) throw new Error('recipe: a forced colour and a palette rule exclude each other');
+      asked.palette = { ...base.palette, ...PALETTE_RULES[palette] };
+   }
+   const recipe = normaliseRecipe({ ...base, ...asked });
+   const parts = [];
+   if (recipe.count !== base.count || recipe.lengthCm !== base.lengthCm) parts.push(recipe.shape === 'circles' ? CIRCLE_WORDS[recipe.count] : `${recipe.count}x${recipe.lengthCm}cm`);
+   if (recipe.opacity !== base.opacity) parts.push(recipe.opacity === 1 ? 'opaque' : `opacity-${round(recipe.opacity * 100, 2)}`);
+   if (Object.keys(PALETTE_RULES.lightness).some((key) => recipe.palette[key] !== base.palette[key])) parts.push(palette);
+   const end = parts.map((part) => `-${part}`).join('');
+   return { ...raw, ...asked, name: `${base.name.slice(0, NAME_LENGTH - end.length)}${end}` };
+}
 
 /**
  * The options of a recipe that change its strokes but not its name: the colour

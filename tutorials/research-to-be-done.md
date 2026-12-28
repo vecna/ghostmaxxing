@@ -415,7 +415,41 @@ The Ghostyle Fuzzer gives `coverage`, the part of the face oval that has paint o
 
 **Questions to answer:** how much paint can a person remove before the result changes? Which is the better measure of "invasive": the painted area, or the contrast between the paint and the skin?
 
+## Recipes of the Ghostyle Fuzzer that repeat each other
+
+**Question:** which recipes of the table give a different result, and which ones are the same experiment again?
+
+**Status:** measured on 27 December 2026. The table had 24 rows. It now has 9, because most of the rows were variants of three recipes.
+
+**Method:** 10 generated faces, frontal pose only. SFace and ArcFace measured 50 patterns of each row (5 on each face), and face-api 20 (2 on each face). Each number is the mean change of the distance from three bands at 80% opacity with the same seeds. The unit is the standard deviation between the random patterns of one recipe on one face. All the rows paint 10% to 16% of the face.
+
+| Row | SFace | ArcFace | face-api | Now |
+|---|---:|---:|---:|---|
+| White, black, any colour, perceived contrast | -0.25 to +0.15 | -0.30 to +0.33 | -0.33 to +0.09 | option |
+| Three bands, opaque | +0.18 | +0.17 | +0.19 | `bands` |
+| Three bands, no overlap | +0.23 | +0.16 | -0.04 | option |
+| Bands on the eyes | +1.25 | +0.60 | -0.26 | `bands-eyes` |
+| Bands on the nose and the cheeks | -0.74 | +0.05 | -0.12 | `bands-nose` |
+| Bands on each zone but the eyes | -0.62 | -0.12 | -0.36 | option |
+| Four lines of 6 cm | +0.17 | +0.10 | +0.22 | option |
+| Five lines on the forehead and the cheeks | +0.61 | +0.90 | +0.74 | option |
+| Six lines of 5 cm | +0.63 | +0.74 | +0.47 | option |
+| Ten lines of 3 cm | +0.86 | +1.23 | +0.36 | `lines` |
+| Two circles | -0.61 | -0.62 | -0.41 | option |
+| Three circles | +0.13 | +0.45 | +0.07 | option |
+| Four circles | +0.64 | +1.05 | +0.80 | `circles` |
+| Two patches of 5 × 3 cm | -0.48 | -0.39 | -0.40 | removed |
+| One band of 15 cm | -0.56 | -1.07 | -0.90 | option |
+
+- **The place of a pattern changes the result more than its colour.** With paired seeds the rows with other colours had the same shapes in the same places.
+- **The five rows now have the same opacity.** Before, `bands-eyes`, `bands-nose` and the ten lines had 80%. With opaque paint the distance increases by 0.15 to 0.30 (SFace, ArcFace).
+- **The old mixed recipe had no patterns of its own.** For each seed it was the recipe with two, three or four circles.
+
+**Limits:** generated faces and one pose. SFace and ArcFace recognised the face with each of these patterns, thus the table compares changes of the distance and not failures of the recognition. With face-api, 10 of the 380 patterns hid the face: they have no distance and are not in the means. The standard error is 0.04 to 0.22 for SFace and ArcFace, and 0.06 to 0.41 for face-api. The five rows were selected with the same data that shows their effect: repeat the comparison on videos of persons.
+
 ## Other approach
+
+These notes are from the time before the table had 9 rows. `scripts-dev/ghostyle-fuzz/former-recipes.cjs` has the recipes that have no file any more.
 
 Ran list available fuzz recipes
 Analyzed jobs-core.cjs:L1-250

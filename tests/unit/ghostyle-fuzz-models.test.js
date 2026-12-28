@@ -142,6 +142,8 @@ describe('ghostyle-fuzz.cjs models and report', () => {
       expect(trial('--engine', 'pico')).toMatch(/unknown engine pico/);
       expect(trial('--engine', 'yunet-sface,scrfd-arcface')).toMatch(/one --engine/);
       expect(trial('--engine', 'yunet-sface', '--prune-margin', '0.1')).toMatch(/--prune-margin/);
+      expect(trial('--color', 'red', '--palette', 'perceptual')).toMatch(/exclude each other/);
+      expect(trial('--opacity', '80')).toMatch(/opacity/);
       expect(run('report', '--atlas', atlasFile(), '--engine', 'face-api').stderr).toMatch(/--engine/);
       expect(run('models', '--atlas', atlasFile(), '--all', '--top', '3').stderr).toMatch(/exclude each other/);
    });

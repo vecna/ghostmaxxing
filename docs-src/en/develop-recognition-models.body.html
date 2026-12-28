@@ -175,11 +175,11 @@
             <pre><code>npm ci
 node scripts-dev/recognition-models/setup.mjs yunet-sface scrfd-arcface
 node scripts-dev/ghostyle-fuzz.cjs atlas --video &lt;video&gt; --output &lt;folder&gt;
-node scripts-dev/ghostyle-fuzz.cjs trial --atlas &lt;folder&gt;/pose-atlas.json --recipe scripts-dev/ghostyle-fuzz/recipes/three-bands-opaque.json --seed 101 --trials 30 --no-prune --paired
+node scripts-dev/ghostyle-fuzz.cjs trial --atlas &lt;folder&gt;/pose-atlas.json --recipe scripts-dev/ghostyle-fuzz/recipes/three-bands.json --opacity 1 --seed 101 --trials 30 --no-prune --paired
 node scripts-dev/ghostyle-fuzz.cjs models --atlas &lt;folder&gt;/pose-atlas.json --all
 node scripts-dev/ghostyle-fuzz.cjs models --atlas &lt;folder&gt;/pose-atlas.json --top 0 --ghostyles all,controls --engine face-api,yunet-sface,scrfd-arcface
 node scripts-dev/ghostyle-fuzz.cjs report --atlas &lt;folder&gt;/pose-atlas.json</code></pre>
-            <p>Do the <code>trial</code> command again with the recipe <code>six-thin-lines.json</code>. The report then has one table for each model. The atlas has images and face descriptors of the person: keep it on your computer and delete it after the measurement.</p>
+            <p>Do the <code>trial</code> command again with the recipe <code>six-thin-lines.json</code> and without <code>--opacity</code>. The folder does not have this file any more, but the command accepts its name. The report then has one table for each model. The atlas has images and face descriptors of the person: keep it on your computer and delete it after the measurement.</p>
             <p>For the generated faces, read <a href="/docs/maintain/#false-positives">false-positives.cjs</a>. The models are in <a href="https://github.com/vecna/ghostmaxxing/tree/main/scripts-dev/recognition-models"><code>scripts-dev/recognition-models/</code></a>.</p>
           </section>
 

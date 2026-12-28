@@ -2,12 +2,13 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import lf from '../../scripts-dev/localfuzzer/jobs-core.cjs';
-import { normaliseRecipe, parseCssColour } from '../../scripts-dev/ghostyle-fuzz/fuzz-core.mjs';
+import former from '../../scripts-dev/ghostyle-fuzz/former-recipes.cjs';
+import { normaliseRecipe, parseCssColour, recipeWithOptions } from '../../scripts-dev/ghostyle-fuzz/fuzz-core.mjs';
 import { ENGINE_IDS } from '../../scripts-dev/recognition-models/engines.mjs';
 
 const recipesDir = resolve(process.cwd(), 'scripts-dev/ghostyle-fuzz/recipes');
 const recipes = Object.fromEntries(readdirSync(recipesDir).filter((f) => f.endsWith('.json')).map((f) => [f, JSON.parse(readFileSync(resolve(recipesDir, f), 'utf8'))]));
-const ctx = { recipes, parseColour: parseCssColour, normaliseRecipe };
+const ctx = { recipes: { ...former.formerRecipes(), ...recipes }, parseColour: parseCssColour, normaliseRecipe, recipeWithOptions };
 
 describe('localfuzzer core: report versions', () => {
    it('reads legacy reports with and without a catalog and compares release numbers numerically', () => {
@@ -37,18 +38,14 @@ describe('localfuzzer core: presets and plans', () => {
       }
    });
 
-   it('keeps both palettes and circles in Standard and reserves three cells for Deep', () => {
-      const names = preset => lf.presetPlan(preset).cells.map(c => c.name);
-      for (const preset of Object.keys(lf.PRESETS)) expect(names(preset)).not.toContain('circles');
-      for (const name of ['bands-palette', 'bands-any-colour', 'circles-four', 'circles-three']) {
-         expect(names('standard')).toContain(name);
-         expect(names('deep')).toContain(name);
-      }
-      for (const name of ['bands-no-eyes', 'one-long-band', 'circles-two']) {
-         expect(names('standard')).not.toContain(name);
-         expect(names('quick')).not.toContain(name);
-         expect(names('deep')).toContain(name);
-      }
+   it('measures the same recipes in Standard and in Deep, with more patterns in Deep', () => {
+      const [standard, deep] = ['standard', 'deep'].map((preset) => lf.presetPlan(preset).cells);
+      expect(deep.map((c) => c.name)).toEqual(standard.map((c) => c.name));
+      for (const [i, c] of deep.entries()) expect(c.trials).toBeGreaterThan(standard[i].trials);
+   });
+
+   it('compares rows that paint with the same opacity', () => {
+      for (const c of lf.presetPlan('standard').cells) expect(normaliseRecipe(recipeWithOptions(recipes[c.recipe], c)).opacity, c.name).toBe(1);
    });
 
    it('keeps the CLI defaults for omitted fields', () => {
@@ -71,6 +68,13 @@ describe('localfuzzer core: presets and plans', () => {
       expect(bad({ recipe: 'three-bands-black.json', color: 'white', paired: false })[0]).toMatch(/recipe sets color/);
       expect(bad({ recipe: 'three-bands-black.json', paired: true })[0]).toMatch(/forces a colour/);
       expect(bad({ recipe: 'three-bands-black.json', color: '#000', paired: false })).toEqual([]);
+      // the values that replace those of the recipe
+      expect(bad({ opacity: 80 })[0]).toMatch(/opacity/);
+      expect(bad({ palette: 'nice' })[0]).toMatch(/palette/);
+      expect(bad({ palette: 'perceptual', color: 'red', paired: false })[0]).toMatch(/exclude each other/);
+      expect(bad({ recipe: 'circles.json', count: 5 })[0]).toMatch(/circle count/);
+      expect(bad({ recipe: 'circles.json', count: '', lengthCm: null })).toEqual([]);
+      expect(bad({ recipe: 'natural-makeup.json', opacity: 0.5 })[0]).toMatch(/makeup/);
       // a makeup recipe has its own colours and places
       expect(bad({ recipe: 'natural-makeup.json', color: 'white', paired: false })[0]).toMatch(/makeup/);
       expect(bad({ recipe: 'natural-makeup.json', paired: true })).toEqual([]);
@@ -105,19 +109,28 @@ describe('localfuzzer core: the table of recipes and models', () => {
    });
 
    it('offers each bundled recipe, and keeps the rows of the plan', () => {
-      const plan = lf.normalisePlan({ cells: [{ name: 'bands-white', trials: 7, paired: false, color: 'red' }, { name: 'mine', models: ['yunet-sface'] }] }, ctx).plan;
+      const plan = lf.normalisePlan({ cells: [{ name: 'bands', trials: 7, paired: false, color: 'red' }, { name: 'mine', models: ['yunet-sface'] }] }, ctx).plan;
       const table = lf.tablePlan(plan);
       expect(table.cells).toHaveLength(lf.TABLE_CELLS.length + 1);
       expect(table.cells.filter((c) => c.models.length)).toEqual(plan.cells);
       expect(lf.normalisePlan(table, ctx).errors).toEqual([]);
       expect(lf.tablePlan(table)).toEqual(table);
-      // Two recipes are the same when only the name is different.
-      const drawn = (c) => {
-         const { name, ...recipe } = normaliseRecipe({ ...recipes[c.recipe], ...(c.color && { color: parseCssColour(c.color) && c.color }), ...(c.noOverlap && { overlap: false }), ...(c.zones && { zones: c.zones }) });
-         return JSON.stringify({ ...recipe, color: recipe.color && parseCssColour(recipe.color), zones: [...(recipe.zones || [])].sort() });
-      };
-      const offered = new Set(lf.TABLE_CELLS.filter((c) => c.recipe !== lf.CATALOG_RECIPE).map(drawn));
-      for (const recipe of Object.keys(recipes)) expect(offered.has(drawn({ recipe })), recipe).toBe(true);
+      const offered = new Set(lf.TABLE_CELLS.map((c) => c.recipe));
+      for (const recipe of Object.keys(recipes)) expect(offered.has(recipe), recipe).toBe(true);
+   });
+
+   it('keeps a former row of an old plan only when the plan runs it', () => {
+      const { plan, errors } = lf.normalisePlan({ cells: [
+         { name: 'circles-three', recipe: 'circles-three.json', models: ['yunet-sface'] },
+         { name: 'six-thin-lines', recipe: 'six-thin-lines.json', models: [] },
+         { name: 'bands-eyes', recipe: 'three-bands.json', noOverlap: true, zones: ['eyes'], models: ['face-api'] },
+      ] }, ctx);
+      expect(errors).toEqual([]);
+      const table = lf.tablePlan(plan);
+      expect(table.cells.map((c) => c.name)).toEqual([...lf.TABLE_CELLS.map((c) => c.name), 'circles-three']);
+      expect(table.cells.filter((c) => c.models.length)).toEqual([plan.cells[2], plan.cells[0]]);
+      // The old job painted with the opacity of the recipe: the row does not get the new value.
+      expect(table.cells.find((c) => c.name === 'bands-eyes').opacity).toBeNull();
    });
 
    it('offers the existing Ghostyles with its own limit and runs each selected model on the same snapshot', () => {
@@ -162,12 +175,12 @@ describe('localfuzzer core: command lines', () => {
       const { plan } = lf.normalisePlan({
          gpu: true,
          atlas: { sampleFps: 10, bin: 15, maxImprints: 30, candidates: 4, anchorWindow: '0-2', maxGap: 1 },
-         cells: [{ name: 'x', recipe: 'three-bands.json', trials: 7, seed: 5, top: 3, prune: false, color: 'red', paired: false, noOverlap: true, zones: ['eyes', 'nose-cheeks'] }],
+         cells: [{ name: 'x', recipe: 'three-bands.json', trials: 7, seed: 5, top: 3, prune: false, count: 4, lengthCm: 6, opacity: 0.9, color: 'red', paired: false, noOverlap: true, zones: ['eyes', 'nose-cheeks'] }],
       }, ctx);
       const steps = lf.buildSteps(plan, paths);
       expect(steps.map((s) => s.kind)).toEqual(['atlas', 'trial', 'report']);
       expect(steps[0].args).toEqual(['atlas', '--video', paths.video, '--output', paths.atlasDir, '--sample-fps', '10', '--bin', '15', '--max-imprints', '30', '--candidates', '4', '--anchor-window', '0-2', '--max-gap', '1', '--gpu']);
-      expect(steps[1].args).toEqual(['trial', '--atlas', '/data/jobs/j/atlas/pose-atlas.json', '--recipe', '/r/three-bands.json', '--trials', '7', '--seed', '5', '--top', '3', '--no-prune', '--color', 'red', '--no-overlap', '--zones', 'eyes,nose-cheeks', '--gpu']);
+      expect(steps[1].args).toEqual(['trial', '--atlas', '/data/jobs/j/atlas/pose-atlas.json', '--recipe', '/r/three-bands.json', '--trials', '7', '--seed', '5', '--top', '3', '--no-prune', '--count', '4', '--length', '6', '--opacity', '0.9', '--color', 'red', '--no-overlap', '--zones', 'eyes,nose-cheeks', '--gpu']);
       expect(steps[2].args).toEqual(['report', '--atlas', '/data/jobs/j/atlas/pose-atlas.json', '--summary-json', paths.summaryJson]);
    });
 
@@ -180,9 +193,9 @@ describe('localfuzzer core: command lines', () => {
    });
 
    it('passes the prune options and --paired when set', () => {
-      const { plan } = lf.normalisePlan({ cells: [{ recipe: 'three-bands.json', pruneSubset: 16, pruneMargin: 0.1 }] }, ctx);
+      const { plan } = lf.normalisePlan({ cells: [{ recipe: 'three-bands.json', pruneSubset: 16, pruneMargin: 0.1, palette: 'any-colour' }] }, ctx);
       const args = lf.buildSteps(plan, paths)[1].args;
-      expect(args).toEqual(expect.arrayContaining(['--prune-subset', '16', '--prune-margin', '0.1', '--paired']));
+      expect(args).toEqual(expect.arrayContaining(['--prune-subset', '16', '--prune-margin', '0.1', '--palette', 'any-colour', '--paired']));
       expect(args).not.toContain('--no-prune');
       expect(lf.commandLine(['trial', '--color', 'rgb(1, 2, 3)'])).toBe("node scripts-dev/ghostyle-fuzz.cjs trial --color 'rgb(1, 2, 3)'");
    });
@@ -222,6 +235,14 @@ describe('localfuzzer core: progress and time', () => {
       expect(lf.secondsPerEval(st)).toBe(lf.DEFAULT_SECONDS_PER_EVAL);
       expect(lf.secondsPerEval({}, 'yunet-sface', lf.measuredSpeeds(st))).toBeCloseTo(0.1);
       expect(st.current).toEqual({ phase: 'trial', done: 4, total: 4 });
+   });
+
+   it('adds the time of the search to a makeup row', () => {
+      const seconds = (recipe) => lf.tableSeconds({ atlas: lf.ATLAS_DEFAULTS, cells: [{ ...lf.CELL_DEFAULTS, recipe, trials: 10 }] }, { imprints: 10 }).cells[0]['face-api'];
+      const paint = seconds('three-bands.json');
+      expect(seconds('natural-makeup.json')).toBe(paint + 300);
+      expect(seconds(recipes['natural-makeup.json'])).toBe(paint + 300);
+      expect(seconds('natural-makeup-random.json')).toBe(paint + 50);
    });
 
    it('estimates less time as the job advances, and nothing for finished cells', () => {

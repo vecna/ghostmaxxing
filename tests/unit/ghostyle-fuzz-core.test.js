@@ -29,7 +29,7 @@ import {
    selectTop,
    stratifiedSubset,
    trialSeed,
-   trialRecipeId,
+   recipeWithOptions, trialRecipeId,
    xterm256Pool,
    zonesOfMesh,
 } from '../../scripts-dev/ghostyle-fuzz/fuzz-core.mjs';
@@ -339,9 +339,9 @@ describe('ghostyle-fuzz core 1.1.0: forced colour, overlap, zones, paired seeds'
    const recipeCases = readdirSync(recipeFolder).filter(file => file.endsWith('.json') && !file.startsWith('natural-makeup')).sort()
       .flatMap(name => [1, 2, 3].map(seed => ({ name, seed })));
 
-   function buildRecipeGhostyle(name, seed) {
+   function buildRecipeGhostyle(name, seed, options) {
       const anchor = syntheticAnchor();
-      const recipe = normaliseRecipe(JSON.parse(readFileSync(resolve(recipeFolder, name), 'utf8')));
+      const recipe = normaliseRecipe(recipeWithOptions(JSON.parse(readFileSync(resolve(recipeFolder, name), 'utf8')), options));
       const trial = drawTrial(seed, recipe, anchor, skin);
       return buildGhostyle({ ...trial, recipe, recipeId: trialRecipeId(recipe), date: '2026-12-20', uv: anchor.uv });
    }
@@ -353,7 +353,7 @@ describe('ghostyle-fuzz core 1.1.0: forced colour, overlap, zones, paired seeds'
    });
 
    it('writes a valid Ghostyle for a long band with more than 64 fragments', () => {
-      const ghostyle = buildRecipeGhostyle('one-long-band.json', 1);
+      const ghostyle = buildRecipeGhostyle('three-bands.json', 1, { count: 1, lengthCm: 15 });
       expect(validateGhostyle(ghostyle)).toEqual({ ok: true, errors: [] });
       // A band of several centimetres crosses more than 64 triangles of the mesh.
       const largest = Math.max(...ghostyle.shapes.map(shape => shape.paths.length));
@@ -362,9 +362,9 @@ describe('ghostyle-fuzz core 1.1.0: forced colour, overlap, zones, paired seeds'
 
    it('fixes the circle mix and reproduces the matching mixed trial', () => {
       const anchor = syntheticAnchor();
-      const load = name => normaliseRecipe(JSON.parse(readFileSync(resolve('scripts-dev/ghostyle-fuzz/recipes', name + '.json'), 'utf8')));
-      const mixed = load('circles');
-      const variants = ['circles-two', 'circles-three', 'circles-four'].map(load);
+      const raw = JSON.parse(readFileSync(resolve(recipeFolder, 'circles.json'), 'utf8'));
+      const mixed = normaliseRecipe(raw);
+      const variants = [2, 3, 4].map(count => normaliseRecipe(recipeWithOptions(raw, { count })));
       for (const seed of [1000, 1001, 1014, 1018]) {
          const original = drawTrial(seed, mixed, anchor, skin);
          for (const [index, recipe] of variants.entries()) {

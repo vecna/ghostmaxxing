@@ -46,12 +46,12 @@ const { pathToFileURL } = require('node:url');
 const lf = require('./jobs-core.cjs');
 const feedbackCore = require('./feedback-core.cjs');
 const faceSetCore = require('./face-set-core.cjs');
+const { RECIPES_DIR, formerRecipes, readRecipe } = require('../ghostyle-fuzz/former-recipes.cjs');
 const { createModelFiles } = require('./model-files.cjs');
 
 const { version: VERSION } = require('../../package.json');
 const ROOT = path.resolve(__dirname, '..', '..');
 const FUZZ_CLI = path.join(ROOT, 'scripts-dev', 'ghostyle-fuzz.cjs');
-const RECIPES_DIR = path.join(ROOT, 'scripts-dev', 'ghostyle-fuzz', 'recipes');
 const PUBLIC_DIR = path.join(__dirname, 'public');
 const rebuilding = new Set();
 const reportActions = require('../extract-i18n-pot.cjs').englishMessages('fuzzer_action_');
@@ -121,10 +121,12 @@ function savedSettings() {
 }
 
 function planContext() {
-   return { recipes: bundledRecipes(), parseColour: fuzzCore.parseCssColour, normaliseRecipe: fuzzCore.normaliseRecipe };
+   return { recipes: { ...formerRecipes(), ...bundledRecipes() }, parseColour: fuzzCore.parseCssColour, normaliseRecipe: fuzzCore.normaliseRecipe, recipeWithOptions: fuzzCore.recipeWithOptions };
 }
 
-function effectiveCellRecipe(cell, recipeJson) {
+/** The recipe of a row, with the options of the row. The row of an old job can have a former recipe. */
+function effectiveCellRecipe(cell) {
+   const recipeJson = fuzzCore.recipeWithOptions(typeof cell.recipe === 'string' ? readRecipe(path.join(RECIPES_DIR, cell.recipe)) : cell.recipe, cell);
    const overrides = {};
    if (cell.color) overrides.color = cell.color;
    if (cell.noOverlap) overrides.overlap = false;
@@ -250,8 +252,7 @@ function trialsAlreadyDone(job, { cell: cellIndex, model = lf.SEARCH_MODEL }) {
    const search = model === lf.SEARCH_MODEL;
    const ndjson = path.join(jobDir(job.id), job.atlasDirName, search ? 'trials.ndjson' : 'models.ndjson');
    if (!fs.existsSync(ndjson)) return 0;
-   const recipeJson = typeof cell.recipe === 'string' ? readJson(path.join(RECIPES_DIR, cell.recipe)) : cell.recipe;
-   const recipeId = fuzzCore.trialRecipeId(effectiveCellRecipe(cell, recipeJson), job.geometryVersion);
+   const recipeId = fuzzCore.trialRecipeId(effectiveCellRecipe(cell), job.geometryVersion);
    const seeds = new Set();
    for (const line of fs.readFileSync(ndjson, 'utf8').split('\n')) {
       if (!line.includes(recipeId)) continue;
@@ -343,8 +344,7 @@ function feedbackPayload(job, body = {}) {
    const shared = lf.experimentsOf(job.plan).filter(({ model, cell }) => model === lf.SEARCH_MODEL && job.plan.cells[cell].recipe !== lf.CATALOG_RECIPE).map((e) => job.plan.cells[e.cell]);
    if (!shared.length) throw new Error('this job has no result of face-api: the package has only these');
    const recipes = shared.map((cell) => {
-      const raw = typeof cell.recipe === 'string' ? readJson(path.join(RECIPES_DIR, cell.recipe)) : cell.recipe;
-      const definition = effectiveCellRecipe(cell, raw);
+      const definition = effectiveCellRecipe(cell);
       const recipeId = fuzzCore.trialRecipeId(definition, job.geometryVersion ?? 1);
       const row = summary.recipes.find((item) => item.recipeId === recipeId);
       if (!row) throw new Error(`no summary row for recipe ${recipeId}`);
@@ -859,7 +859,7 @@ async function handleApi(req, res, url) {
       send(res, 200, {
          version: VERSION, tool: toolVersion, dataDir: DATA, cpus: os.cpus().length, arch: process.arch, memoryGb: Math.round(os.totalmem() / 1024 ** 3),
          presets: Object.fromEntries(Object.entries(lf.PRESETS).map(([k, p]) => [k, { label: p.label, description: p.description, plan: lf.tablePlan(p.plan) }])),
-         recipes: bundledRecipes(), tableCells: lf.TABLE_CELLS.map((c) => c.name), zones: lf.ZONES, atlasDefaults: lf.ATLAS_DEFAULTS, cellDefaults: lf.CELL_DEFAULTS,
+         recipes: bundledRecipes(), formerRecipes: formerRecipes(), paletteRules: fuzzCore.PALETTE_RULES, tableCells: lf.TABLE_CELLS.map((c) => c.name), zones: lf.ZONES, atlasDefaults: lf.ATLAS_DEFAULTS, newCell: lf.TABLE_CELLS[0],
          models: modelFiles.list(),
          reportActions, settings: savedSettings(), warnings: machineWarnings(), running: current ? current.job.id : null,
          feedback: { consentVersion: feedbackCore.CONSENT_VERSION, endpoint: FEEDBACK_URL },

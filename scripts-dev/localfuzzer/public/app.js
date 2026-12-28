@@ -223,11 +223,24 @@ function renderPlan() {
 
 // ---- the table: recipes × models ---------------------------------------------
 
-/** What a recipe paints, in a few words: the recipe file, then the options of the row. */
+/** The recipe of a row: a bundled one, a former one of an old job, or the JSON of the person. */
+const recipeOf = (c) => (typeof c.recipe === 'object' ? c.recipe : state.info.recipes[c.recipe] || state.info.formerRecipes[c.recipe]) || null;
+
+/** The options of a row that replace a value of its recipe. */
+const RECIPE_OPTIONS = ['count', 'lengthCm', 'opacity', 'palette'];
+
+/** The recipe of a row with these options. The name does not change: the fuzzer makes the new one. */
+function recipeWithOptions(c) {
+   const r = copy(recipeOf(c));
+   for (const key of RECIPE_OPTIONS) if (c[key] !== null && c[key] !== undefined) r[key] = key === 'palette' ? { ...r.palette, ...state.info.paletteRules[c.palette] } : c[key];
+   return r;
+}
+
+/** What a recipe paints, in a few words: the recipe file with the options of the row. */
 function recipeText(c) {
    if (c.recipe === 'existing-ghostyles') return 'Ghostyles from ghostmaxxing.vecna.eu';
-   const r = typeof c.recipe === 'object' && c.recipe ? c.recipe : state.info.recipes[c.recipe];
-   if (!r) return '';
+   if (!recipeOf(c)) return '';
+   const r = recipeWithOptions(c);
    if (r.shape === 'makeup') {
       const search = { greedy: 'each step chosen with face-api', heatmap: 'where the gradient of face-api is strongest', random: 'any order, the control' }[r.search];
       return `usual makeup in everyday colours, at most ${r.steps} steps, ${search}`;
@@ -238,7 +251,7 @@ function recipeText(c) {
    return [
       r.shape === 'circles' ? `${r.count ? `${r.count} circles` : 'circles'} of ${r.minDiameterCm}–${r.maxDiameterCm} cm` : `${r.count} ${r.count === 1 ? 'line' : 'lines'} of ${r.lengthCm}×${r.widthCm} cm`,
       colour ? `only ${colour}` : palette.quantile === 0 ? 'any colour' : palette.contrast === 'perceptual' ? 'colours by perceived difference' : null,
-      r.opacity === 1 ? 'opaque' : null,
+      r.opacity === 1 ? 'opaque' : r.opacity ? `opacity ${r.opacity}` : null,
       zones ? `on ${zones.join(', ')}` : null,
       c.noOverlap || r.overlap === false ? 'no overlap' : null,
    ].filter(Boolean).join(', ');
@@ -283,14 +296,15 @@ function renderMatrix() {
       const squares = list.map((m) => h('button', { type: 'button', class: 'square', 'data-model': m.id, 'aria-label': `${c.name} with ${m.label}`, disabled: m.state !== 'ready', onclick: () => toggleSquare(i, m.id) }));
       const open = state.openRow === i;
       const catalog = c.recipe === 'existing-ghostyles';
+      const text = h('span', { class: 'muted small' }, recipeText(c));
       const row = h('tr', { 'data-recipe': c.name },
          h('th', { scope: 'row' }, h('div', { class: 'recipe' },
-            h('div', { class: 'what' }, h('b', {}, c.name), h('span', { class: 'muted small' }, recipeText(c))),
+            h('div', { class: 'what' }, h('b', {}, c.name), text),
             h('input', { type: 'number', min: 1, step: 1, value: c.trials, 'aria-label': catalog ? 'Maximum Ghostyles' : `Random patterns of ${c.name}`, title: catalog ? 'Maximum Ghostyles to measure with each selected model' : 'How many random patterns of this recipe each selected model measures (--trials)', oninput: (e) => { c.trials = e.target.value === '' ? null : Number(e.target.value); markCustom(); } }),
             catalog ? null : h('button', { type: 'button', class: 'ghost', 'aria-expanded': String(open), 'aria-label': `Options of ${c.name}`, title: 'Options', onclick: () => { state.openRow = open ? null : i; renderMatrix(); } }, open ? '▾' : '▸'),
             h('button', { type: 'button', class: 'ghost danger', 'aria-label': `Remove recipe ${c.name}`, title: 'Remove recipe from this plan', onclick: () => removeRecipe(i) }, '🗑︎'))),
          ...squares.map((square) => h('td', {}, square)));
-      state.squares.push({ row, squares });
+      state.squares.push({ row, squares, text });
       return open ? [row, h('tr', { class: 'options' }, h('td', { colspan: list.length + 1 }, renderOptions(c)))] : [row];
    });
    state.totals = list.map(() => h('td', { class: 'mono' }));
@@ -321,7 +335,8 @@ function paintMatrix() {
    const list = models();
    const timing = state.timing && state.timing.typical.cells.length === plan.cells.length ? state.timing : null;
    plan.cells.forEach((c, i) => {
-      const { row, squares } = state.squares[i];
+      const { row, squares, text } = state.squares[i];
+      text.textContent = recipeText(c);
       row.classList.toggle('off', !c.models.length);
       squares.forEach((square, k) => {
          const id = list[k].id;
@@ -376,11 +391,12 @@ function renderOptions(c) {
    const recipeSelect = h('select', {
       'aria-label': 'recipe',
       onchange: (e) => {
-         if (e.target.value === '__custom__') c.recipe = copy(state.info.recipes[isCustom ? 'three-bands.json' : c.recipe] || state.info.recipes['three-bands.json']);
-         else c.recipe = e.target.value;
+         // The JSON of a custom recipe has the options in it. A different recipe starts from its own values.
+         c.recipe = e.target.value === '__custom__' ? recipeWithOptions(c) : e.target.value;
+         for (const key of RECIPE_OPTIONS) c[key] = null;
          again();
       },
-   }, ...Object.keys(state.info.recipes).map((r) => h('option', { value: r, selected: !isCustom && c.recipe === r }, r.replace(/\.json$/, ''))), h('option', { value: '__custom__', selected: isCustom }, 'custom recipe (JSON)…'));
+   }, ...Object.keys({ ...state.info.recipes, ...(state.info.formerRecipes[c.recipe] && { [c.recipe]: 1 }) }).map((r) => h('option', { value: r, selected: !isCustom && c.recipe === r }, r.replace(/\.json$/, ''))), h('option', { value: '__custom__', selected: isCustom }, 'custom recipe (JSON)…'));
    const zoneBoxes = state.info.zones.map((z) => h('label', {}, h('input', {
       type: 'checkbox', checked: !c.zones || c.zones.includes(z),
       onchange: (e) => {
@@ -392,9 +408,15 @@ function renderOptions(c) {
    }), z));
    // --color and --paired exclude each other: setting one clears the other, on screen too.
    const pairedBox = h('input', { type: 'checkbox', checked: c.paired, onchange: (e) => { c.paired = e.target.checked; if (c.paired) { c.color = null; colourInput.value = ''; } markCustom(); } });
-   const colourInput = h('input', { type: 'text', value: c.color || '', placeholder: 'palette', oninput: (e) => { c.color = e.target.value.trim() || null; if (c.color) { c.paired = false; pairedBox.checked = false; } markCustom(); } });
+   const colourInput = h('input', { type: 'text', value: c.color || '', placeholder: 'palette', oninput: (e) => { c.color = e.target.value.trim() || null; if (c.color) { c.paired = false; pairedBox.checked = false; c.palette = null; paletteSelect.value = ''; } markCustom(); } });
+   const recipe = recipeOf(c);
    // A makeup recipe has its own colours and places.
-   const makeup = (isCustom ? c.recipe : state.info.recipes[c.recipe])?.shape === 'makeup';
+   const makeup = recipe?.shape === 'makeup';
+   const circles = recipe?.shape === 'circles';
+   const paletteSelect = h('select', { onchange: (e) => { c.palette = e.target.value || null; if (c.palette) { c.color = null; colourInput.value = ''; } markCustom(); } },
+      ...[['', 'as in the recipe'], ['lightness', 'most contrast in lightness'], ['perceptual', 'most perceived contrast'], ['any-colour', 'any colour']].map(([value, label]) => h('option', { value, selected: (c.palette || '') === value }, label)));
+   // An empty field uses the value of the recipe, which the field shows.
+   const value = (key, label, flag, attrs) => h('label', { title: flag }, label, h('input', { type: 'number', ...attrs, placeholder: recipe?.[key] ?? 'mixed', value: c[key] ?? '', oninput: (e) => { c[key] = e.target.value === '' ? null : Number(e.target.value); markCustom(); } }));
    return h('div', { class: 'cell' },
       h('div', { class: 'head' },
          added ? h('input', { type: 'text', value: c.name, 'aria-label': 'name of the row', onchange: (e) => { c.name = e.target.value; again(); } }) : null,
@@ -409,8 +431,12 @@ function renderOptions(c) {
          h('label', { title: 'face-api only. Uncheck = --no-prune: sweep every imprint of every trial. The other models are fast and always sweep every imprint.' }, h('input', { type: 'checkbox', checked: c.prune, onchange: (e) => { c.prune = e.target.checked; again(); } }), 'prune (face-api)'),
          c.prune ? num('pruneSubset', 'subset', '--prune-subset: imprints swept before a trial may be abandoned', { min: 2, step: 1 }) : null,
          c.prune ? num('pruneMargin', 'margin', '--prune-margin: escapeRate slack before abandoning', { min: 0, step: 0.01 }) : null,
+         makeup ? null : value('count', circles ? 'circles' : 'shapes', '--count: how many shapes each pattern has', circles ? { min: 2, max: 4, step: 1 } : { min: 1, max: 50, step: 1 }),
+         makeup || circles ? null : value('lengthCm', 'length, cm', '--length: the length of each shape', { min: 0.5, max: 30, step: 0.5 }),
+         makeup ? null : value('opacity', 'opacity', '--opacity: 1 hides the skin, 0.8 lets some of it through', { min: 0.05, max: 1, step: 0.05 }),
+         makeup ? null : h('label', { title: '--palette: how the colours contrast with the skin; excludes colour' }, 'colours', paletteSelect),
          makeup ? null : h('label', { title: '--paired: palette from its own random stream, so a seed gives the same strokes on every video' }, pairedBox, 'paired'),
-         makeup ? null : h('label', { title: '--color: one colour on every stroke instead of the skin-contrast palette (CSS name, #rgb, #rrggbb, rgb(r,g,b)); excludes paired' }, 'colour', colourInput),
+         makeup ? null : h('label', { title: '--color: one colour on every stroke instead of the skin-contrast palette (CSS name, #rgb, #rrggbb, rgb(r,g,b)); excludes paired and colours' }, 'one colour', colourInput),
          makeup ? null : h('label', { title: '--no-overlap: strokes must not overlap one another' }, h('input', { type: 'checkbox', checked: c.noOverlap, onchange: (e) => { c.noOverlap = e.target.checked; markCustom(); } }), 'no overlap'),
          makeup ? null : h('span', { class: 'zones', title: '--zones: where stroke centres may fall' }, 'zones:', ...zoneBoxes)));
 }
@@ -421,7 +447,7 @@ function setupSettings() {
       const chosen = chosenModels();
       let number = state.plan.cells.length + 1;
       while (state.plan.cells.some((row) => row.name === `my-recipe-${number}`)) number++;
-      state.plan.cells.push({ ...copy(state.info.cellDefaults), name: `my-recipe-${number}`, models: chosen, ...(first && { seed: first.seed, trials: first.trials, prune: first.prune }) });
+      state.plan.cells.push({ ...copy(state.info.newCell), name: `my-recipe-${number}`, models: chosen, ...(first && { seed: first.seed, trials: first.trials, prune: first.prune }) });
       state.openRow = state.plan.cells.length - 1;
       renderMatrix(); markCustom();
    });

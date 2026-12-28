@@ -51,6 +51,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { pathToFileURL } = require('node:url');
 const { chromium } = require('@playwright/test');
+const { isFormer, readRecipe } = require('./ghostyle-fuzz/former-recipes.cjs');
 const { buildReportHtml } = require('./ghostyle-fuzz/report.cjs');
 const { selectFrames } = require('./localfuzzer/face-set-core.cjs');
 const { resolveGhostyles, snapshotGhostyles } = require('./ghostyle-list.cjs');
@@ -120,7 +121,8 @@ trial (the fuzzer; appends to <atlas dir>/trials.ndjson):
                           append to models.ndjson, sweep every imprint (no pruning) and need their
                           files: node scripts-dev/recognition-models/setup.mjs <id>
   --atlas <file>          A pose-atlas.json written by atlas
-  --recipe <file>         Recipe JSON (see scripts-dev/ghostyle-fuzz/recipes/)
+  --recipe <file>         Recipe JSON (see scripts-dev/ghostyle-fuzz/recipes/). The file names of the
+                          recipes that were removed stay valid (ghostyle-fuzz/former-recipes.cjs).
   --trials <n>            Number of trials (default: 1)
   --seed <n>              Master seed. Random when omitted, and printed. Trial k uses
                           seed + k, so --seed X --trials 1 repeats the trial of seed X.
@@ -129,6 +131,14 @@ trial (the fuzzer; appends to <atlas dir>/trials.ndjson):
   --no-prune              Sweep every imprint of every trial
   --prune-subset <n>      Imprints swept before a trial may be abandoned (default: 12)
   --prune-margin <x>      escapeRate slack before abandoning (default: 0.15)
+  --count <n>             Number of shapes: 1 to 50 lines, or 2 to 4 circles
+  --length <cm>           Length of the lines
+  --opacity <x>           Opacity of the paint, more than 0 and not more than 1
+  --palette <rule>        How the colours contrast with the skin: lightness (the largest difference
+                          in lightness), perceptual (the largest perceived difference) or any-colour.
+                          Not with --color.
+  The four options above replace the values of the recipe. A value that is different goes in
+  the name of the recipe, such as three-bands-opaque or lines-6x5cm, and changes the recipe id.
   --color <css>           One colour for every stroke instead of the skin-contrast
                           palette: a CSS name, #rgb, #rrggbb or rgb(r,g,b). Not with
                           --paired. Changes the recipe id (trials stay apart).
@@ -138,7 +148,7 @@ trial (the fuzzer; appends to <atlas dir>/trials.ndjson):
                           forehead, eyes, nose-cheeks, mouth-chin (default: anywhere).
   --paired                Draw the palette from its own random stream so that a seed
                           gives the same strokes on every face. Not with --color.
-  The four options above are the recipe keys color, overlap, zones, pairedSeeds;
+  --color, --no-overlap, --zones and --paired are the recipe keys color, overlap, zones, pairedSeeds;
   a recipe that already sets one of them to another value is an error.
   Ctrl-C stops after the current trial and still materialises the top.
 
@@ -225,6 +235,10 @@ function parseArgs(argv) {
       atlases: [],
       outRoot: null,
       summaryJson: null,
+      count: null,
+      lengthCm: null,
+      opacity: null,
+      palette: null,
       color: null,
       noOverlap: false,
       zones: null,
@@ -259,6 +273,10 @@ function parseArgs(argv) {
          case '--output': options.output = file(value); break;
          case '--out-root': options.outRoot = file(value); break;
          case '--summary-json': options.summaryJson = file(value); break;
+         case '--count': options.count = parseNumber(arg, value, { min: 1, integer: true }); break;
+         case '--length': options.lengthCm = parseNumber(arg, value, { min: 0.1 }); break;
+         case '--opacity': options.opacity = parseNumber(arg, value); break;
+         case '--palette': options.palette = value; break;
          case '--color': core.parseCssColour(value); options.color = value; break;
          case '--zones': {
             const zones = value.split(',').map((z) => z.trim().toLowerCase()).filter(Boolean);
@@ -300,12 +318,13 @@ function parseArgs(argv) {
       throw new Error('--rebuild is only for report --atlas, without --output or --summary-json.');
    }
    // Options that belong to one sub-command only, and pairs that exclude each other.
-   const onlyWith = { '--color': 'trial', '--no-overlap': 'trial', '--zones': 'trial', '--paired': 'trial', '--out-root': 'atlas', '--summary-json': 'report', '--ghostyles': 'models', '--catalog': 'models', '--catalog-limit': 'models', '--all': 'models' };
+   const onlyWith = { '--count': 'trial', '--length': 'trial', '--opacity': 'trial', '--palette': 'trial', '--color': 'trial', '--no-overlap': 'trial', '--zones': 'trial', '--paired': 'trial', '--out-root': 'atlas', '--summary-json': 'report', '--ghostyles': 'models', '--catalog': 'models', '--catalog-limit': 'models', '--all': 'models' };
    for (const [opt, command] of Object.entries(onlyWith)) {
       if (seen.has(opt) && options.command !== command) throw new Error(`${opt} is only valid with the ${command} sub-command.`);
    }
    if (seen.has('--engine') && !['trial', 'models'].includes(options.command)) throw new Error('--engine is only valid with the trial and models sub-commands.');
    if (seen.has('--color') && seen.has('--paired')) throw new Error('--color and --paired exclude each other: a forced colour draws no palette, so there is nothing to pair.');
+   if (seen.has('--color') && seen.has('--palette')) throw new Error('--color and --palette exclude each other: a forced colour draws no palette.');
    if (seen.has('--all') && seen.has('--top')) throw new Error('--all and --top exclude each other.');
    if (seen.has('--out-root') && seen.has('--output')) throw new Error('--out-root and --output exclude each other: --output names the atlas directory itself.');
    if (options.command === 'atlas') {
@@ -321,7 +340,7 @@ function parseArgs(argv) {
    }
    if (options.command === 'trial') {
       if (!options.recipe) throw new Error('trial needs --recipe <recipe.json>.');
-      if (!fs.existsSync(options.recipe)) throw new Error(`No such file: ${options.recipe}`);
+      if (!fs.existsSync(options.recipe) && !isFormer(options.recipe)) throw new Error(`No such file: ${options.recipe}`);
       if (!seen.has('--engine')) options.engines = [SEARCH_MODEL];
       if (options.engines.length !== 1) throw new Error('trial takes one --engine: run it again for each model.');
       if (options.engines[0] !== SEARCH_MODEL) {
@@ -334,12 +353,13 @@ function parseArgs(argv) {
 
 /**
  * The recipe of a trial run: the file, plus the CLI options that are recipe
- * keys. A key the file already sets to another value is an error rather than
- * a silent override: the recipe id is derived from the result and must mean
- * one thing.
+ * keys. The count, the length, the opacity and the palette replace the values
+ * of the file and change the name of the recipe. For the other keys, a key the
+ * file already sets to another value is an error rather than a silent
+ * override: the recipe id is derived from the result and must mean one thing.
  */
 function recipeWithOverrides(options) {
-   const raw = JSON.parse(fs.readFileSync(options.recipe, 'utf8'));
+   const raw = core.recipeWithOptions(readRecipe(options.recipe), options);
    const overrides = {};
    if (options.color !== null) overrides.color = options.color.trim().toLowerCase();
    if (options.noOverlap) overrides.overlap = false;

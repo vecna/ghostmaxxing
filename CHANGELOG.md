@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+- Ghostyle Fuzzer: the table has 9 rows in the place of 24. `bands`,
+  `bands-eyes`, `bands-nose`, `lines` and `circles` are the five recipes of
+  Standard and Deep, all with opaque paint. Quick runs `bands`, `bands-nose` and
+  `lines`. The rows of `existing-ghostyles` and `natural-makeup` do not change.
+- The options of a row, and of `trial`, have the number of shapes (`--count`),
+  the length (`--length`), the opacity (`--opacity`) and the rule for the colours
+  (`--palette`). A different value goes in the name of the recipe, such as
+  `three-bands-opaque` or `lines-6x5cm`. The agent tool `fuzzer_start_job` has the
+  same options.
+- 17 recipe files are removed and `ten-hairlines.json` is now `lines.json`. The
+  old file names stay valid: an old job, or an old command, gives the same recipe
+  ids and the same patterns. The reports of old jobs do not change.
+- `bands-eyes` and `bands-nose` had an opacity of 0.8. Set it to 0.8 to compare a
+  new job with an old one.
+- `tutorials/research-to-be-done.md` has the measurement that selected the rows.
 - New folder `slides/` with the slides of the talk at 40C3, 28 December 2026:
   `/slides/40c3.html`. The source is `slides/40c3.md`. `npm run slides` builds
   the page with `scripts-dev/slides-build.cjs` and the copy of reveal.js 6.0.2

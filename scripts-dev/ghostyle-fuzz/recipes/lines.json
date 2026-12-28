@@ -1,9 +1,9 @@
 {
-  "name": "two-patches",
+  "name": "lines",
   "shape": "line",
-  "count": 2,
-  "lengthCm": 5,
-  "widthCm": 3,
+  "count": 10,
+  "lengthCm": 3,
+  "widthCm": 1,
   "opacity": 0.8,
   "palette": {
     "pool": "xterm256",
