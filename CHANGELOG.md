@@ -31,6 +31,12 @@
   a rule for the overlap with the MediaPipe landmarks. The tools do not change.
 - New folder `scripts-dev/research/approximate-detection/` with the scripts, the
   list of the photos and the results.
+- New report `tutorials/research-skin-tone.md`: the contrast between the skin and
+  the paint, measured with four Ghostyles and three recognition models on
+  generated faces. The section "Skin tone" of `tutorials/research-to-be-done.md`
+  has the result.
+- New folder `scripts-dev/research/skin-tone/` with the scripts and the results
+  of this research. The tools and the site do not use it.
 
 ## 1.5.4 (28 December 2026)
 

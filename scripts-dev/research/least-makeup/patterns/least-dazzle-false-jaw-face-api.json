@@ -1,0 +1,32 @@
+{
+  "format": "ghostyle/1",
+  "id": "least-dazzle-false-jaw-face-api",
+  "mesh": "mediapipe-face-468",
+  "created": "2026-12-28",
+  "generator": {
+    "tool": "least-makeup",
+    "method": "guided-removal",
+    "parent": "dazzle-false-jaw"
+  },
+  "measured": {
+    "engine": "face-api",
+    "threshold": 0.6,
+    "poses": ["front", "left", "down"],
+    "keeps": ["white face"],
+    "leastOnFaces": 13,
+    "completeWorksOnFaces": 20,
+    "faces": 20
+  },
+  "shapes": [
+    {
+      "points": [
+        10, 338, 297, 332, 284, 251, 389, [356, 0, 1], 454, 323, 361,
+        288, 397, 365, 379, 378, 400, [377, 0, 1], 152, [148, 1, 0],
+        176, 149, 150, 136, 172, 58, 132, 93, 234, [127, 0, 1], 162, 21,
+        54, 103, 67, 109
+      ],
+      "fill": "#f6f4ee",
+      "globalAlpha": 0.96
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "date": "2026-12-29",
+  "note": "Fixed before the measurement, with one exception: \"opacities\" was added after the results of scrfd-arcface without it, because the removal of parts almost does not change the contrast. A change here makes a new measurement necessary: the script refuses to continue a file that has another design.",
+  "faceSet": { "path": "gstmxx-backend/storage/research/false-positives/v0.1", "seed": 20261229, "measure": 20, "screen": 5 },
+  "poses": ["front", "left", "down"],
+  "success": "In each of the three poses the model finds no face, or the distance from the clean frontal image is above the match threshold of the model.",
+  "randomOrders": { "count": 5, "seed": 4000 },
+  "scales": [0.9, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3, 0.2],
+  "opacities": [0.9, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3, 0.2],
+  "contrast": { "primary": "deltaL", "secondary": "deltaE" },
+  "bootstrap": { "seed": 77, "samples": 2000 },
+  "candidates": {
+    "dazzle-split-lines": {
+      "named": true,
+      "groups": [
+        { "name": "black line", "shapes": [0] },
+        { "name": "yellow line", "shapes": [1] },
+        { "name": "pink line", "shapes": [2] },
+        { "name": "white line", "shapes": [3] },
+        { "name": "blue line", "shapes": [4] },
+        { "name": "black block on one eye", "shapes": [5] }
+      ]
+    },
+    "dazzle-broken-bridge": {
+      "named": true,
+      "groups": [
+        { "name": "stripes 1 and 2 (forehead)", "shapes": [0, 1] },
+        { "name": "stripes 3 and 4 (eye and brow)", "shapes": [2, 3] },
+        { "name": "stripes 5 and 6 (nose bridge)", "shapes": [4, 5] },
+        { "name": "stripe 7 (nose and cheek)", "shapes": [6] },
+        { "name": "three short bars on the cheek", "shapes": [7, 8, 9] },
+        { "name": "mark on the chin", "shapes": [10] },
+        { "name": "blue block on one eye", "shapes": [11] }
+      ]
+    },
+    "science-negative-centre": {
+      "named": true,
+      "split": [1],
+      "groups": [
+        { "name": "dark area", "shapes": [0] },
+        { "name": "light area around the eyes", "shapes": [1] },
+        { "name": "light area around the mouth", "shapes": [2] }
+      ]
+    },
+    "panda": {
+      "groups": [
+        { "name": "white face", "shapes": [3] },
+        { "name": "dark eye patches", "shapes": [4, 5] },
+        { "name": "ears", "shapes": [0, 1, 2] },
+        { "name": "pink cheeks", "shapes": [6] },
+        { "name": "whiskers and mouth line", "shapes": [7, 8] },
+        { "name": "nose", "shapes": [9, 10, 11] }
+      ]
+    },
+    "dazzle-false-jaw": {
+      "groups": [
+        { "name": "white face", "shapes": [0] },
+        { "name": "black jaw", "shapes": [1] },
+        { "name": "black mark on the right eye", "shapes": [2] },
+        { "name": "black mark on the left eye", "shapes": [3] }
+      ]
+    },
+    "science-false-eyes-band": {
+      "groups": [
+        { "name": "dark band on the eyes", "shapes": [0] },
+        { "name": "false eye, right cheek", "shapes": [1, 2, 3, 4] },
+        { "name": "false brow, right cheek", "shapes": [5] },
+        { "name": "false eye, left cheek", "shapes": [6, 7, 8, 9] },
+        { "name": "false brow, left cheek", "shapes": [10] }
+      ]
+    }
+  },
+  "choice": "The three patterns with \"named\" were asked for. The fourth one is the other candidate that works on the most screening faces with scrfd-arcface. If two are equal: with all the models. Screening of 5 faces: panda and dazzle-false-jaw work on 5 of 5 with scrfd-arcface. With the three models, panda works in 13 of 15 cells and dazzle-false-jaw in 14.",
+  "ghostyles": ["dazzle-split-lines", "dazzle-broken-bridge", "science-negative-centre", "dazzle-false-jaw"]
+}

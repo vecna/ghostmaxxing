@@ -42,7 +42,7 @@ Publish measurements before quoting estimates on the homepage.
 
 **Statement on the homepage (card 5):** skin tone is one possible cause when a Ghostyle that works on one face fails on another.
 
-**Status:** not measured. The homepage shows one reading on one synthetic face.
+**Status:** measured on 29 December 2026 with generated faces and digital paint, not on persons: with the same shapes, a larger difference of L* between the paint and the skin lowers recognition by face-api and InsightFace for three of the four Ghostyles. With the difference fixed, YuNet and face-api also find fewer painted faces when the same face gets darker skin; the numbers and the limits are in [Skin tone and the contrast of the paint](https://github.com/vecna/ghostmaxxing/blob/main/tutorials/research-skin-tone.md).
 
 **Experiment:**
 
@@ -419,7 +419,7 @@ A small face is thus not sufficient to stop these two models. face-api was not m
 
 **Statement on the homepage (first screen):** the aim is the least invasive makeup that works for each person.
 
-**Status:** not measured. The homepage shows two patterns on one synthetic face: paint on 55% of the face with a match, and paint on 41% of the face with no face found. The two patterns also have different colours, thus this pair does not separate the effect of the area from the effect of the colours.
+**Status:** measured on 29 December 2026 on 20 generated faces in three poses, with digital paint: with face-api a person can remove a median of 74% of the painted area of `dazzle-split-lines` and 52% of `dazzle-broken-bridge` before the model recognises the face, with YuNet and SFace 23% and 34%, and with SCRFD and ArcFace the first one has no effect and the second one works on 2 faces of 20. The painted area predicts the change better than the contrast with the skin with each of the three models, but fainter paint on the same area also loses its effect: read [Least makeup](https://github.com/vecna/ghostmaxxing/blob/main/tutorials/research-least-makeup.md).
 
 **Experiment:**
 
