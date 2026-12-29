@@ -25,6 +25,12 @@
 - `tutorials/research-to-be-done.md`: the status of "Transfer to other models"
   has the result and the link to the report.
 - New unit test `tests/unit/research-transfer.test.js`.
+- `tutorials/research-approximate-detection.md` has a new measurement: where the
+  faces of the approximate detection are. On 2646 painted images of generated
+  faces, 36% of the faces of the second try are on the face. The report proposes
+  a rule for the overlap with the MediaPipe landmarks. The tools do not change.
+- New folder `scripts-dev/research/approximate-detection/` with the scripts, the
+  list of the photos and the results.
 
 ## 1.5.4 (28 December 2026)
 
