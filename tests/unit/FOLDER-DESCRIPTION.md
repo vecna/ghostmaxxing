@@ -8,6 +8,8 @@ Unit tests normally use one test file per production file. A small number of old
 
 Tests assert each behavior at its public boundary. Branch cases are kept only when they produce a distinct result or side effect; tests are not added solely to execute the same source line again.
 
+For page output, test controls, attributes, values and translation keys instead of exact sentences. File formats, identifiers and machine-readable status values remain part of the behavior.
+
 These files are excluded from code2prompt because they are test implementation detail, but the top-level tests folder summary tells the chatbot the unit test suite exists and how it is run.
 
 `mark-ai-images.test.js` uses temporary images to verify visible JPEG/PNG marking, byte-preserving repeat runs, dry-run and error handling. It imports the maintainer tool from `scripts-dev/` and uses the existing node-canvas dependency.
@@ -29,6 +31,8 @@ These files are excluded from code2prompt because they are test implementation d
 `ghostyle-player.test.js` tests the modules of the Ghostyle Editor (`lab-js/ghostyle-player/`): the list, the JSON text and its colours, the colours of the shapes and of `generator.palette` with `@napi-rs/canvas`, the new Ghostyle that a change makes, the brush and the eraser. `ghostyle-player-view.test.js` tests the zoom of the picture, the part of it in the frame and the number of the mesh point near the pointer.
 
 `face-archive.test.js` tests the saved faces: numbers, face in use, names, time limit, older records. `person-check.test.js` tests the rule that finds a different person in front of the camera, and the question about the face. `saved-faces.test.js` tests the double click and the second to cancel, the sentences about the data, the link in the bar and the file of a face.
+
+`face-images.test.js` tests PNG storage and reading, encoding and database failures, and removal of images without a saved face.
 
 `ghostmaxxing-baseline.test.js` tests what the clean reading of the Showroom and the Editor tells the person when it does not succeed. `ghostmaxxing-coverage-pose.test.js` tests the paint share and the head direction of the Showroom on drawn layers and on the canonical face. `ghostmaxxing-search.test.js` tests the statuses, the scores, the variants and the two searches with a fake measurement, the Ghostyle that a search makes, and the order of the ranking. `ghostmaxxing-images.test.js` tests the start images and the bench with `@napi-rs/canvas`.
 

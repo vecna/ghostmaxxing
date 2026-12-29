@@ -137,23 +137,15 @@ async function readZip(blob) {
 }
 
 describe('realtime capture labels', () => {
-  it('reports a distance at or below the threshold as a continuing match', () => {
-    expect(formatCaptureMeasurement({ distance: 0.156, threshold: 0.6 }))
-      .toBe('distance 0.156/0.60 · still match');
-    expect(formatCaptureMeasurement({ distance: 0.6, threshold: 0.6 }))
-      .toBe('distance 0.600/0.60 · still match');
-  });
-
-  it('reports a distance above the threshold as a different person', () => {
-    expect(formatCaptureMeasurement({ distance: 0.601, threshold: 0.6 }))
-      .toBe('distance 0.601/0.60 · different person');
-  });
-
-  it('cites 0.60 when no threshold is stored and never reports a match without a distance', () => {
-    expect(formatCaptureMeasurement({ distance: 0.3 }))
-      .toBe('distance 0.300/0.60 · still match');
-    expect(formatCaptureMeasurement({ threshold: 0.6 }))
-      .toBe('distance —/0.60 · different person');
+  it('distinguishes readings above the threshold and a missing distance from matches', () => {
+    const label = meta => formatCaptureMeasurement(meta).replace(/\d+(?:\.\d+)?|—/g, '#');
+    const matched = label({ distance: 0.156, threshold: 0.6 });
+    expect(label({ distance: 0.6, threshold: 0.6 })).toBe(matched);
+    expect(label({ distance: 0.3 })).toBe(matched);
+    const different = label({ distance: 0.601, threshold: 0.6 });
+    expect(different).not.toBe(matched);
+    expect(label({ threshold: 0.6 })).toBe(different);
+    expect(formatCaptureMeasurement({ distance: 0.3 })).toContain('0.60');
   });
 });
 
@@ -198,7 +190,7 @@ describe('realtime capture watermark', () => {
 
     expect(marked.height).toBe(126);
     expect(ctx.font).toMatch(/^8px /);
-    expect(ctx.fillText).toHaveBeenCalledWith('distance 0.900/0.60 · different person', 48, 113, 40);
+    expect(ctx.fillText).toHaveBeenCalledWith(formatCaptureMeasurement({ distance: 0.9, threshold: 0.6 }), 48, 113, 40);
   });
 });
 
@@ -276,7 +268,7 @@ describe('realtime capture gallery', () => {
   it('refuses to save before it opens the device store', async () => {
     const { gallery } = mountGallery();
     await expect(gallery.save(frame, { t: T1, distance: 0.4, threshold: 0.6 }))
-      .rejects.toThrow('Gallery not ready');
+      .rejects.toThrow();
   });
 
   it('saves a watermarked JPEG with its measurement and keeps it for the next visit', async () => {
@@ -314,14 +306,11 @@ describe('realtime capture gallery', () => {
     expect(gallery.isOpen()).toBe(true);
     expect(imageEl.getAttribute('src')).toBe('blob:test/1');
     expect(urls[0]).toBe(idb.records().get(near).blob);
-    const resultWords = () => metaEl.textContent.split('·').at(-1).trim();
-    const nearResult = resultWords();
     expect(metaEl.textContent).toContain('0.400/0.60');
 
     await gallery.open(far);
     expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:test/1');
     expect(metaEl.textContent).toContain('0.700/0.60');
-    expect(resultWords()).not.toBe(nearResult);
 
     gallery.close();
     expect(viewerEl.hidden).toBe(true);

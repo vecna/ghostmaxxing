@@ -1,0 +1,3006 @@
+{
+ "note": "The numbers of `main`, `matrix`, `comparisons`, `againstReferences` and `smallestAreaCm2` are from the test group. The numbers of `pools` are from the search group: they describe the search and they are not results.",
+ "tool": "scripts-dev/research/transfer/transfer.mjs",
+ "date": "2026-12-29",
+ "faceSet": "0.1",
+ "thresholds": {
+  "face-api": 0.6,
+  "yunet-sface": 1.128,
+  "scrfd-arcface": 1.24,
+  "buffalo-l": 1.247
+ },
+ "effectLimit": 0.5,
+ "allCellsPaintedCm2": {
+  "kind": "all the cells",
+  "faces": 49,
+  "mean": 159,
+  "lowest": 135.3,
+  "highest": 198.4
+ },
+ "lattice": {
+  "cells": 144,
+  "totalCm2": 155.5,
+  "zones": {
+   "forehead": 36.4,
+   "eyes": 40.6,
+   "nose-cheeks": 42,
+   "mouth-chin": 36.5
+  }
+ },
+ "missing": [],
+ "main": [
+  {
+   "id": "clean",
+   "kind": "no paint",
+   "paintedCm2": null,
+   "engines": {
+    "face-api": {
+     "images": 392,
+     "identities": 49,
+     "recognised": 99.7,
+     "low": 99.2,
+     "high": 100,
+     "found": 100,
+     "effect": false
+    },
+    "yunet-sface": {
+     "images": 392,
+     "identities": 49,
+     "recognised": 100,
+     "low": 100,
+     "high": 100,
+     "found": 100,
+     "effect": false
+    },
+    "scrfd-arcface": {
+     "images": 392,
+     "identities": 49,
+     "recognised": 100,
+     "low": 100,
+     "high": 100,
+     "found": 100,
+     "effect": false
+    },
+    "buffalo-l": {
+     "images": 392,
+     "identities": 49,
+     "recognised": 100,
+     "low": 100,
+     "high": 100,
+     "found": 100,
+     "effect": false
+    }
+   }
+  },
+  {
+   "id": "transfer-candidate-120",
+   "kind": "candidate",
+   "paintedCm2": {
+    "kind": "candidate",
+    "faces": 49,
+    "mean": 122.7,
+    "lowest": 105.3,
+    "highest": 152
+   },
+   "source": "rt-120-guided-arcface-055",
+   "searches": [
+    "guided-120-arcface"
+   ],
+   "validationRecognised": {
+    "face-api": 0,
+    "yunet-sface": 0,
+    "scrfd-arcface": 0
+   },
+   "cells": "......DDDD.D..DD.D..D...DDD.DDDD..L..D.LL.LL.LLLLDDD.D.DD..DL.DDDDDD.D.LLLDLDDDDDDLLLLLLLD.LDDLLLLDLLLLLLDDDLDLLLLLLL.D.DDLLL.LLLLLLDLLLL.LLLLLL",
+   "nominalCm2": 120.1,
+   "paint": {
+    "zones": {
+     "forehead": 31.9,
+     "eyes": 38.9,
+     "nose-cheeks": 30.2,
+     "mouth-chin": 19.1
+    },
+    "dark": 56.4,
+    "light": 63.7
+   },
+   "engines": {
+    "face-api": {
+     "images": 392,
+     "identities": 49,
+     "recognised": 0.3,
+     "low": 0,
+     "high": 0.8,
+     "found": 24.7,
+     "effect": true
+    },
+    "yunet-sface": {
+     "images": 392,
+     "identities": 49,
+     "recognised": 0.8,
+     "low": 0,
+     "high": 2,
+     "found": 30.6,
+     "effect": true
+    },
+    "scrfd-arcface": {
+     "images": 392,
+     "identities": 49,
+     "recognised": 3.1,
+     "low": 0.5,
+     "high": 6.6,
+     "found": 99.7,
+     "effect": true
+    },
+    "buffalo-l": {
+     "images": 392,
+     "identities": 49,
+     "recognised": 18.6,
+     "low": 12.5,
+     "high": 25.3,
+     "found": 99.7,
+     "effect": true
+    }
+   }
+  },
+  {
+   "id": "transfer-candidate-60",
+   "kind": "candidate",
+   "paintedCm2": {
+    "kind": "candidate",
+    "faces": 49,
+    "mean": 61.2,
+    "lowest": 53.4,
+    "highest": 75.2
+   },
+   "source": "rt-60-guided-arcface-047",
+   "searches": [
+    "guided-60-arcface"
+   ],
+   "validationRecognised": {
+    "face-api": 0,
+    "yunet-sface": 9.1,
+    "scrfd-arcface": 42.4
+   },
+   "cells": "...........................D.D..D.....DDDLLD.....DD..D......LD.DDD.D..L..D.DD.D...L.D...D.DD....DD..D.D.........DDD.DD.....DDDDD.D..............",
+   "nominalCm2": 59.8,
+   "paint": {
+    "zones": {
+     "forehead": 16.1,
+     "eyes": 16.5,
+     "nose-cheeks": 22.8,
+     "mouth-chin": 4.4
+    },
+    "dark": 54.8,
+    "light": 5.1
+   },
+   "engines": {
+    "face-api": {
+     "images": 392,
+     "identities": 49,
+     "recognised": 2,
+     "low": 0.5,
+     "high": 4.1,
+     "found": 57.4,
+     "effect": true
+    },
+    "yunet-sface": {
+     "images": 392,
+     "identities": 49,
+     "recognised": 16.6,
+     "low": 10.7,
+     "high": 23,
+     "found": 74.2,
+     "effect": true
+    },
+    "scrfd-arcface": {
+     "images": 392,
+     "identities": 49,
+     "recognised": 49.7,
+     "low": 42.1,
+     "high": 58.2,
+     "found": 100,
+     "effect": false
+    },
+    "buffalo-l": {
+     "images": 392,
+     "identities": 49,
+     "recognised": 94.1,
+     "low": 91.1,
+     "high": 96.7,
+     "found": 100,
+     "effect": false
+    }
+   }
+  },
+  {
+   "id": "transfer-candidate-90",
+   "kind": "candidate",
+   "paintedCm2": {
+    "kind": "candidate",
+    "faces": 49,
+    "mean": 91.9,
+    "lowest": 80.9,
+    "highest": 113.1
+   },
+   "source": "rt-90-centre-034",
+   "searches": [
+    "centre-90-faceapi",
+    "centre-90-sface",
+    "centre-90-arcface"
+   ],
+   "validationRecognised": {
+    "face-api": 0,
+    "yunet-sface": 0,
+    "scrfd-arcface": 0
+   },
+   "cells": "............................DD..D....DDDD..D....DDDDD.DDD...DDDDDDDD...DDDDDDDDDD..DDLDDDDDDD....LLLLLLLL.....LLLLLLLL.....LLLLLL...............",
+   "nominalCm2": 90.2,
+   "paint": {
+    "zones": {
+     "forehead": 20,
+     "eyes": 35.1,
+     "nose-cheeks": 30.3,
+     "mouth-chin": 4.8
+    },
+    "dark": 59.4,
+    "light": 30.8
+   },
+   "engines": {
+    "face-api": {
+     "images": 392,
+     "identities": 49,
+     "recognised": 0,
+     "low": 0,
+     "high": 0,
+     "found": 29.6,
+     "effect": true
+    },
+    "yunet-sface": {
+     "images": 392,
+     "identities": 49,
+     "recognised": 0,
+     "low": 0,
+     "high": 0,
+     "found": 40.3,
+     "effect": true
+    },
+    "scrfd-arcface": {
+     "images": 392,
+     "identities": 49,
+     "recognised": 17.3,
+     "low": 10.2,
+     "high": 25.3,
+     "found": 99.7,
+     "effect": true
+    },
+    "buffalo-l": {
+     "images": 392,
+     "identities": 49,
+     "recognised": 69.4,
+     "low": 62,
+     "high": 76.5,
+     "found": 100,
+     "effect": false
+    }
+   }
+  },
+  {
+   "id": "science-negative-centre",
+   "kind": "reference",
+   "paintedCm2": {
+    "kind": "reference",
+    "faces": 49,
+    "mean": 133.6,
+    "lowest": 115.2,
+    "highest": 165.9
+   },
+   "engines": {
+    "face-api": {
+     "images": 392,
+     "identities": 49,
+     "recognised": 0.3,
+     "low": 0,
+     "high": 0.8,
+     "found": 19.6,
+     "effect": true
+    },
+    "yunet-sface": {
+     "images": 392,
+     "identities": 49,
+     "recognised": 5.6,
+     "low": 2.8,
+     "high": 8.7,
+     "found": 71.7,
+     "effect": true
+    },
+    "scrfd-arcface": {
+     "images": 392,
+     "identities": 49,
+     "recognised": 2,
+     "low": 0,
+     "high": 4.6,
+     "found": 100,
+     "effect": true
+    },
+    "buffalo-l": {
+     "images": 392,
+     "identities": 49,
+     "recognised": 5.9,
+     "low": 2.3,
+     "high": 10.5,
+     "found": 100,
+     "effect": true
+    }
+   }
+  },
+  {
+   "id": "panda",
+   "kind": "reference",
+   "paintedCm2": {
+    "kind": "reference",
+    "faces": 49,
+    "mean": 144.1,
+    "lowest": 123,
+    "highest": 179.3
+   },
+   "engines": {
+    "face-api": {
+     "images": 392,
+     "identities": 49,
+     "recognised": 1,
+     "low": 0,
+     "high": 2.6,
+     "found": 76,
+     "effect": true
+    },
+    "yunet-sface": {
+     "images": 392,
+     "identities": 49,
+     "recognised": 6.1,
+     "low": 3.3,
+     "high": 8.9,
+     "found": 98.5,
+     "effect": true
+    },
+    "scrfd-arcface": {
+     "images": 392,
+     "identities": 49,
+     "recognised": 4.3,
+     "low": 1,
+     "high": 8.7,
+     "found": 100,
+     "effect": true
+    },
+    "buffalo-l": {
+     "images": 392,
+     "identities": 49,
+     "recognised": 7.9,
+     "low": 3.8,
+     "high": 13,
+     "found": 100,
+     "effect": true
+    }
+   }
+  },
+  {
+   "id": "tiger",
+   "kind": "reference",
+   "paintedCm2": {
+    "kind": "reference",
+    "faces": 49,
+    "mean": 124,
+    "lowest": 107.2,
+    "highest": 153.2
+   },
+   "engines": {
+    "face-api": {
+     "images": 392,
+     "identities": 49,
+     "recognised": 4.3,
+     "low": 1.8,
+     "high": 7.9,
+     "found": 91.8,
+     "effect": true
+    },
+    "yunet-sface": {
+     "images": 392,
+     "identities": 49,
+     "recognised": 1.8,
+     "low": 0.3,
+     "high": 3.8,
+     "found": 86.7,
+     "effect": true
+    },
+    "scrfd-arcface": {
+     "images": 392,
+     "identities": 49,
+     "recognised": 0.5,
+     "low": 0,
+     "high": 1.3,
+     "found": 100,
+     "effect": true
+    },
+    "buffalo-l": {
+     "images": 392,
+     "identities": 49,
+     "recognised": 3.1,
+     "low": 1,
+     "high": 5.9,
+     "found": 100,
+     "effect": true
+    }
+   }
+  }
+ ],
+ "matrix": [
+  {
+   "search": "centre-60-faceapi",
+   "mode": "centre",
+   "areaCm2": 60,
+   "searchEngine": "face-api",
+   "pattern": "rt-60-centre-039",
+   "cells": "..............................D........DDDD.....DD...DDD....DD.DDDDL....DD.DDDDD....DDDLDLLD......DDLLLL........DLLL............................",
+   "top": [
+    {
+     "id": "rt-60-centre-039",
+     "fit": 1.223,
+     "validation": 1.179
+    },
+    {
+     "id": "rt-60-centre-049",
+     "fit": 1.218,
+     "validation": 1.164
+    },
+    {
+     "id": "rt-60-centre-053",
+     "fit": 1.228,
+     "validation": 1.163
+    }
+   ],
+   "engines": {
+    "face-api": {
+     "images": 98,
+     "identities": 49,
+     "recognised": 2,
+     "low": 0,
+     "high": 5.1,
+     "found": 39.8,
+     "effect": true
+    },
+    "yunet-sface": {
+     "images": 98,
+     "identities": 49,
+     "recognised": 25.5,
+     "low": 16.3,
+     "high": 34.7,
+     "found": 93.9,
+     "effect": true
+    },
+    "scrfd-arcface": {
+     "images": 98,
+     "identities": 49,
+     "recognised": 76.5,
+     "low": 66.3,
+     "high": 85.7,
+     "found": 100,
+     "effect": false
+    },
+    "buffalo-l": {
+     "images": 98,
+     "identities": 49,
+     "recognised": 94.9,
+     "low": 90.8,
+     "high": 99,
+     "found": 100,
+     "effect": false
+    }
+   }
+  },
+  {
+   "search": "centre-90-faceapi",
+   "mode": "centre",
+   "areaCm2": 90,
+   "searchEngine": "face-api",
+   "pattern": "rt-90-centre-034",
+   "cells": "............................DD..D....DDDD..D....DDDDD.DDD...DDDDDDDD...DDDDDDDDDD..DDLDDDDDDD....LLLLLLLL.....LLLLLLLL.....LLLLLL...............",
+   "top": [
+    {
+     "id": "rt-90-centre-034",
+     "fit": 1.25,
+     "validation": 1.245
+    },
+    {
+     "id": "rt-90-centre-052",
+     "fit": 1.25,
+     "validation": 1.233
+    },
+    {
+     "id": "rt-90-centre-028",
+     "fit": 1.25,
+     "validation": 1.212
+    }
+   ],
+   "engines": {
+    "face-api": {
+     "images": 98,
+     "identities": 49,
+     "recognised": 0,
+     "low": 0,
+     "high": 0,
+     "found": 24.5,
+     "effect": true
+    },
+    "yunet-sface": {
+     "images": 98,
+     "identities": 49,
+     "recognised": 0,
+     "low": 0,
+     "high": 0,
+     "found": 38.8,
+     "effect": true
+    },
+    "scrfd-arcface": {
+     "images": 98,
+     "identities": 49,
+     "recognised": 17.3,
+     "low": 9.2,
+     "high": 26.5,
+     "found": 100,
+     "effect": true
+    },
+    "buffalo-l": {
+     "images": 98,
+     "identities": 49,
+     "recognised": 66.3,
+     "low": 57.1,
+     "high": 75.5,
+     "found": 100,
+     "effect": false
+    }
+   }
+  },
+  {
+   "search": "guided-120-faceapi",
+   "mode": "guided",
+   "areaCm2": 120,
+   "searchEngine": "face-api",
+   "pattern": "rt-120-guided-faceapi-020",
+   "cells": "DDDD.DDDDDD...DDLDDDDDDDDD..DDDDDDD..DDDDDDDDD..DDDDDDDDDDDDD..DDDDDDD.DDDDDDDDDD.LDDDDDDDDD...DDDDD.DDDDDDDDDDDDD..DD...DDDD...D...DD..D.......",
+   "top": [
+    {
+     "id": "rt-120-guided-faceapi-020",
+     "fit": 1.25,
+     "validation": 1.243
+    },
+    {
+     "id": "rt-120-random-012",
+     "fit": 1.25,
+     "validation": 1.241
+    },
+    {
+     "id": "rt-120-random-015",
+     "fit": 1.25,
+     "validation": 1.238
+    }
+   ],
+   "engines": {
+    "face-api": {
+     "images": 98,
+     "identities": 49,
+     "recognised": 0,
+     "low": 0,
+     "high": 0,
+     "found": 27.6,
+     "effect": true
+    },
+    "yunet-sface": {
+     "images": 98,
+     "identities": 49,
+     "recognised": 0,
+     "low": 0,
+     "high": 0,
+     "found": 25.5,
+     "effect": true
+    },
+    "scrfd-arcface": {
+     "images": 98,
+     "identities": 49,
+     "recognised": 8.2,
+     "low": 3.1,
+     "high": 14.3,
+     "found": 99,
+     "effect": true
+    },
+    "buffalo-l": {
+     "images": 98,
+     "identities": 49,
+     "recognised": 36.7,
+     "low": 26.5,
+     "high": 48,
+     "found": 98,
+     "effect": true
+    }
+   }
+  },
+  {
+   "search": "guided-60-faceapi",
+   "mode": "guided",
+   "areaCm2": 60,
+   "searchEngine": "face-api",
+   "pattern": "rt-60-guided-faceapi-046",
+   "cells": "..........DD.......DDDD....DDD..DD.....D.DDD......DDD..D......D.D.D......DDDDDD.......DDDD........DDD.D.......DDD.L........DD.L.......D.........",
+   "top": [
+    {
+     "id": "rt-60-guided-faceapi-046",
+     "fit": 1.226,
+     "validation": 1.199
+    },
+    {
+     "id": "rt-60-guided-faceapi-057",
+     "fit": 1.228,
+     "validation": 1.18
+    },
+    {
+     "id": "rt-60-guided-faceapi-045",
+     "fit": 1.216,
+     "validation": 1.151
+    }
+   ],
+   "engines": {
+    "face-api": {
+     "images": 98,
+     "identities": 49,
+     "recognised": 5.1,
+     "low": 1,
+     "high": 11.2,
+     "found": 61.2,
+     "effect": true
+    },
+    "yunet-sface": {
+     "images": 98,
+     "identities": 49,
+     "recognised": 58.2,
+     "low": 46.9,
+     "high": 69.4,
+     "found": 99,
+     "effect": false
+    },
+    "scrfd-arcface": {
+     "images": 98,
+     "identities": 49,
+     "recognised": 83.7,
+     "low": 76.5,
+     "high": 90.8,
+     "found": 100,
+     "effect": false
+    },
+    "buffalo-l": {
+     "images": 98,
+     "identities": 49,
+     "recognised": 93.9,
+     "low": 88.8,
+     "high": 98,
+     "found": 100,
+     "effect": false
+    }
+   }
+  },
+  {
+   "search": "guided-90-faceapi",
+   "mode": "guided",
+   "areaCm2": 90,
+   "searchEngine": "face-api",
+   "pattern": "rt-90-guided-faceapi-028",
+   "cells": "DDD.DDDDDDD.DDDDDDDDDD.....DDDDD..D..DD..D....DDDDDDDD....DD...D.D.DD.DDDDDD.DDD.D..DDD...D.DD...DDDDD.DDD....D.D.D..DDD....D.....DD....DDD.....",
+   "top": [
+    {
+     "id": "rt-90-guided-faceapi-028",
+     "fit": 1.25,
+     "validation": 1.232
+    },
+    {
+     "id": "rt-90-guided-faceapi-036",
+     "fit": 1.25,
+     "validation": 1.226
+    },
+    {
+     "id": "rt-90-random-004",
+     "fit": 1.25,
+     "validation": 1.216
+    }
+   ],
+   "engines": {
+    "face-api": {
+     "images": 98,
+     "identities": 49,
+     "recognised": 0,
+     "low": 0,
+     "high": 0,
+     "found": 29.6,
+     "effect": true
+    },
+    "yunet-sface": {
+     "images": 98,
+     "identities": 49,
+     "recognised": 6.1,
+     "low": 2,
+     "high": 11.2,
+     "found": 31.6,
+     "effect": true
+    },
+    "scrfd-arcface": {
+     "images": 98,
+     "identities": 49,
+     "recognised": 33.7,
+     "low": 24.5,
+     "high": 42.9,
+     "found": 100,
+     "effect": true
+    },
+    "buffalo-l": {
+     "images": 98,
+     "identities": 49,
+     "recognised": 77.6,
+     "low": 69.4,
+     "high": 85.7,
+     "found": 100,
+     "effect": false
+    }
+   }
+  },
+  {
+   "search": "random-120-faceapi",
+   "mode": "random",
+   "areaCm2": 120,
+   "searchEngine": "face-api",
+   "pattern": "rt-120-random-012",
+   "cells": "DDDDD...DDDDDDDDDDDDDDD.DDDDDDDDDDDDDDDDDDDDD.DDDDDDDDD.D.DDD.DDD.DDDDDDDDDDD.DDDD.DDDDDD..D.D..DDD..D.DDDDD..DDDDDDD.....DDDD..D....D..........",
+   "top": [
+    {
+     "id": "rt-120-random-012",
+     "fit": 1.25,
+     "validation": 1.241
+    },
+    {
+     "id": "rt-120-random-015",
+     "fit": 1.25,
+     "validation": 1.238
+    },
+    {
+     "id": "rt-120-random-022",
+     "fit": 1.25,
+     "validation": 1.222
+    }
+   ],
+   "engines": {
+    "face-api": {
+     "images": 98,
+     "identities": 49,
+     "recognised": 1,
+     "low": 0,
+     "high": 3.1,
+     "found": 28.6,
+     "effect": true
+    },
+    "yunet-sface": {
+     "images": 98,
+     "identities": 49,
+     "recognised": 0,
+     "low": 0,
+     "high": 0,
+     "found": 38.8,
+     "effect": true
+    },
+    "scrfd-arcface": {
+     "images": 98,
+     "identities": 49,
+     "recognised": 3.1,
+     "low": 0,
+     "high": 7.1,
+     "found": 98,
+     "effect": true
+    },
+    "buffalo-l": {
+     "images": 98,
+     "identities": 49,
+     "recognised": 26.5,
+     "low": 16.3,
+     "high": 36.7,
+     "found": 98,
+     "effect": true
+    }
+   }
+  },
+  {
+   "search": "random-60-faceapi",
+   "mode": "random",
+   "areaCm2": 60,
+   "searchEngine": "face-api",
+   "pattern": "rt-60-random-008",
+   "cells": "..........DD......DDDDD.....DDD.DD.....DDDDD.......DD..D.......DD........DD.DDD.......DDD........DDDDDD........DD.DD........DDD.................",
+   "top": [
+    {
+     "id": "rt-60-random-008",
+     "fit": 1.201,
+     "validation": 1.202
+    },
+    {
+     "id": "rt-60-random-033",
+     "fit": 1.201,
+     "validation": 1.196
+    },
+    {
+     "id": "rt-60-random-058",
+     "fit": 1.196,
+     "validation": 1.195
+    }
+   ],
+   "engines": {
+    "face-api": {
+     "images": 98,
+     "identities": 49,
+     "recognised": 8.2,
+     "low": 3.1,
+     "high": 13.3,
+     "found": 75.5,
+     "effect": true
+    },
+    "yunet-sface": {
+     "images": 98,
+     "identities": 49,
+     "recognised": 19.4,
+     "low": 11.2,
+     "high": 28.6,
+     "found": 100,
+     "effect": true
+    },
+    "scrfd-arcface": {
+     "images": 98,
+     "identities": 49,
+     "recognised": 83.7,
+     "low": 76.5,
+     "high": 90.8,
+     "found": 100,
+     "effect": false
+    },
+    "buffalo-l": {
+     "images": 98,
+     "identities": 49,
+     "recognised": 96.9,
+     "low": 92.9,
+     "high": 100,
+     "found": 100,
+     "effect": false
+    }
+   }
+  },
+  {
+   "search": "random-90-faceapi",
+   "mode": "random",
+   "areaCm2": 90,
+   "searchEngine": "face-api",
+   "pattern": "rt-90-random-004",
+   "cells": "DDDDDDDDDDDDD..DDDDDD.....DDD.DD....DDDD......DDDD.DD.....D.DD...........D...D.D....D.D..DDD.....DDDDDD.D......DDDDDDDDD..DDDD.DDDDD..DD.DDDDD..",
+   "top": [
+    {
+     "id": "rt-90-random-004",
+     "fit": 1.25,
+     "validation": 1.216
+    },
+    {
+     "id": "rt-90-random-016",
+     "fit": 1.242,
+     "validation": 1.214
+    },
+    {
+     "id": "rt-90-random-007",
+     "fit": 1.239,
+     "validation": 1.213
+    }
+   ],
+   "engines": {
+    "face-api": {
+     "images": 98,
+     "identities": 49,
+     "recognised": 2,
+     "low": 0,
+     "high": 5.1,
+     "found": 64.3,
+     "effect": true
+    },
+    "yunet-sface": {
+     "images": 98,
+     "identities": 49,
+     "recognised": 24.5,
+     "low": 16.3,
+     "high": 32.7,
+     "found": 89.8,
+     "effect": true
+    },
+    "scrfd-arcface": {
+     "images": 98,
+     "identities": 49,
+     "recognised": 52,
+     "low": 41.8,
+     "high": 63.3,
+     "found": 100,
+     "effect": false
+    },
+    "buffalo-l": {
+     "images": 98,
+     "identities": 49,
+     "recognised": 85.7,
+     "low": 78.6,
+     "high": 92.9,
+     "found": 100,
+     "effect": false
+    }
+   }
+  },
+  {
+   "search": "centre-60-sface",
+   "mode": "centre",
+   "areaCm2": 60,
+   "searchEngine": "yunet-sface",
+   "pattern": "rt-60-centre-022",
+   "cells": "..........................DD.D.......DDDDD.......DDDDD......DDDDDDD.....DDDDDD......DDDDDDDD......DDDD..........DDDD............................",
+   "top": [
+    {
+     "id": "rt-60-centre-022",
+     "fit": 1.12,
+     "validation": 1.108
+    },
+    {
+     "id": "rt-60-centre-047",
+     "fit": 1.14,
+     "validation": 1.089
+    },
+    {
+     "id": "rt-60-centre-053",
+     "fit": 1.119,
+     "validation": 1.086
+    }
+   ],
+   "engines": {
+    "face-api": {
+     "images": 98,
+     "identities": 49,
+     "recognised": 13.3,
+     "low": 6.1,
+     "high": 20.4,
+     "found": 67.3,
+     "effect": true
+    },
+    "yunet-sface": {
+     "images": 98,
+     "identities": 49,
+     "recognised": 17.3,
+     "low": 10.2,
+     "high": 24.5,
+     "found": 94.9,
+     "effect": true
+    },
+    "scrfd-arcface": {
+     "images": 98,
+     "identities": 49,
+     "recognised": 88.8,
+     "low": 81.6,
+     "high": 94.9,
+     "found": 100,
+     "effect": false
+    },
+    "buffalo-l": {
+     "images": 98,
+     "identities": 49,
+     "recognised": 95.9,
+     "low": 91.8,
+     "high": 99,
+     "found": 100,
+     "effect": false
+    }
+   }
+  },
+  {
+   "search": "centre-90-sface",
+   "mode": "centre",
+   "areaCm2": 90,
+   "searchEngine": "yunet-sface",
+   "pattern": "rt-90-centre-034",
+   "cells": "............................DD..D....DDDD..D....DDDDD.DDD...DDDDDDDD...DDDDDDDDDD..DDLDDDDDDD....LLLLLLLL.....LLLLLLLL.....LLLLLL...............",
+   "top": [
+    {
+     "id": "rt-90-centre-034",
+     "fit": 1.245,
+     "validation": 1.24
+    },
+    {
+     "id": "rt-90-centre-010",
+     "fit": 1.239,
+     "validation": 1.23
+    },
+    {
+     "id": "rt-90-centre-030",
+     "fit": 1.249,
+     "validation": 1.213
+    }
+   ],
+   "engines": {
+    "face-api": {
+     "images": 98,
+     "identities": 49,
+     "recognised": 0,
+     "low": 0,
+     "high": 0,
+     "found": 24.5,
+     "effect": true
+    },
+    "yunet-sface": {
+     "images": 98,
+     "identities": 49,
+     "recognised": 0,
+     "low": 0,
+     "high": 0,
+     "found": 38.8,
+     "effect": true
+    },
+    "scrfd-arcface": {
+     "images": 98,
+     "identities": 49,
+     "recognised": 17.3,
+     "low": 9.2,
+     "high": 26.5,
+     "found": 100,
+     "effect": true
+    },
+    "buffalo-l": {
+     "images": 98,
+     "identities": 49,
+     "recognised": 66.3,
+     "low": 57.1,
+     "high": 75.5,
+     "found": 100,
+     "effect": false
+    }
+   }
+  },
+  {
+   "search": "guided-120-sface",
+   "mode": "guided",
+   "areaCm2": 120,
+   "searchEngine": "yunet-sface",
+   "pattern": "rt-120-guided-sface-025",
+   "cells": "DDDDD.D..DDDDDDD.DDDDDDDD.DDDD.DDD..DDDDDDDDDD.DDD.DD.DDD.DDDD.DD.DDDDDDDD.DD.DDDDDDDDDDD.DD.D....DDDDDDDDD..DDDDDDDD......DDDD.D....D..D.D..DD.",
+   "top": [
+    {
+     "id": "rt-120-guided-sface-025",
+     "fit": 1.25,
+     "validation": 1.25
+    },
+    {
+     "id": "rt-120-guided-sface-020",
+     "fit": 1.25,
+     "validation": 1.249
+    },
+    {
+     "id": "rt-120-guided-sface-021",
+     "fit": 1.25,
+     "validation": 1.238
+    }
+   ],
+   "engines": {
+    "face-api": {
+     "images": 98,
+     "identities": 49,
+     "recognised": 1,
+     "low": 0,
+     "high": 3.1,
+     "found": 35.7,
+     "effect": true
+    },
+    "yunet-sface": {
+     "images": 98,
+     "identities": 49,
+     "recognised": 0,
+     "low": 0,
+     "high": 0,
+     "found": 2,
+     "effect": true
+    },
+    "scrfd-arcface": {
+     "images": 98,
+     "identities": 49,
+     "recognised": 6.1,
+     "low": 2,
+     "high": 11.2,
+     "found": 98,
+     "effect": true
+    },
+    "buffalo-l": {
+     "images": 98,
+     "identities": 49,
+     "recognised": 19.4,
+     "low": 11.2,
+     "high": 28.6,
+     "found": 98,
+     "effect": true
+    }
+   }
+  },
+  {
+   "search": "guided-60-sface",
+   "mode": "guided",
+   "areaCm2": 60,
+   "searchEngine": "yunet-sface",
+   "pattern": "rt-60-guided-sface-038",
+   "cells": "................................DD.......D.........DD..........DD.D.....D.DDDDDDD..DDDD.D.DD..DDDDDDD.D.DD..DDDD.DDD.DD..D.DD.DDD.DD.......D....",
+   "top": [
+    {
+     "id": "rt-60-guided-sface-038",
+     "fit": 1.134,
+     "validation": 1.106
+    },
+    {
+     "id": "rt-60-guided-sface-021",
+     "fit": 1.117,
+     "validation": 1.103
+    },
+    {
+     "id": "rt-60-random-008",
+     "fit": 1.113,
+     "validation": 1.062
+    }
+   ],
+   "engines": {
+    "face-api": {
+     "images": 98,
+     "identities": 49,
+     "recognised": 15.3,
+     "low": 8.2,
+     "high": 22.4,
+     "found": 69.4,
+     "effect": true
+    },
+    "yunet-sface": {
+     "images": 98,
+     "identities": 49,
+     "recognised": 20.4,
+     "low": 12.2,
+     "high": 29.6,
+     "found": 75.5,
+     "effect": true
+    },
+    "scrfd-arcface": {
+     "images": 98,
+     "identities": 49,
+     "recognised": 77.6,
+     "low": 69.4,
+     "high": 85.7,
+     "found": 100,
+     "effect": false
+    },
+    "buffalo-l": {
+     "images": 98,
+     "identities": 49,
+     "recognised": 95.9,
+     "low": 91.8,
+     "high": 99,
+     "found": 100,
+     "effect": false
+    }
+   }
+  },
+  {
+   "search": "guided-90-sface",
+   "mode": "guided",
+   "areaCm2": 90,
+   "searchEngine": "yunet-sface",
+   "pattern": "rt-90-guided-sface-032",
+   "cells": "............D........DD.............DD.DD........D.DDDDDD.DDDD.DDDD.DDDDDD..DDDDDDDDDDDDDDDDDLDDDDDDDDDDD.LL.DDDDDDDDD..D..DDD......DD.DD.D....D",
+   "top": [
+    {
+     "id": "rt-90-guided-sface-032",
+     "fit": 1.246,
+     "validation": 1.236
+    },
+    {
+     "id": "rt-90-guided-sface-056",
+     "fit": 1.244,
+     "validation": 1.231
+    },
+    {
+     "id": "rt-90-guided-sface-026",
+     "fit": 1.245,
+     "validation": 1.226
+    }
+   ],
+   "engines": {
+    "face-api": {
+     "images": 98,
+     "identities": 49,
+     "recognised": 0,
+     "low": 0,
+     "high": 0,
+     "found": 30.6,
+     "effect": true
+    },
+    "yunet-sface": {
+     "images": 98,
+     "identities": 49,
+     "recognised": 2,
+     "low": 0,
+     "high": 5.1,
+     "found": 22.4,
+     "effect": true
+    },
+    "scrfd-arcface": {
+     "images": 98,
+     "identities": 49,
+     "recognised": 41.8,
+     "low": 29.6,
+     "high": 54.1,
+     "found": 100,
+     "effect": false
+    },
+    "buffalo-l": {
+     "images": 98,
+     "identities": 49,
+     "recognised": 85.7,
+     "low": 79.6,
+     "high": 91.8,
+     "found": 100,
+     "effect": false
+    }
+   }
+  },
+  {
+   "search": "random-120-sface",
+   "mode": "random",
+   "areaCm2": 120,
+   "searchEngine": "yunet-sface",
+   "pattern": "rt-120-random-010",
+   "cells": "DDDDDDDDDDDDDD.DDDD.DDDD.DD.DDDDDD.....DDDDDDD..D.DDDDDDDD..D..DD.DDDD.DD.DDDDDD....DDDDDDDDD...DDDDDDDD.DDDDDDDDDD.DD.DDDD.DDDDDD....D.DD..DD..",
+   "top": [
+    {
+     "id": "rt-120-random-010",
+     "fit": 1.249,
+     "validation": 1.25
+    },
+    {
+     "id": "rt-120-random-042",
+     "fit": 1.244,
+     "validation": 1.243
+    },
+    {
+     "id": "rt-120-random-003",
+     "fit": 1.241,
+     "validation": 1.231
+    }
+   ],
+   "engines": {
+    "face-api": {
+     "images": 98,
+     "identities": 49,
+     "recognised": 0,
+     "low": 0,
+     "high": 0,
+     "found": 41.8,
+     "effect": true
+    },
+    "yunet-sface": {
+     "images": 98,
+     "identities": 49,
+     "recognised": 0,
+     "low": 0,
+     "high": 0,
+     "found": 8.2,
+     "effect": true
+    },
+    "scrfd-arcface": {
+     "images": 98,
+     "identities": 49,
+     "recognised": 8.2,
+     "low": 3.1,
+     "high": 14.3,
+     "found": 100,
+     "effect": true
+    },
+    "buffalo-l": {
+     "images": 98,
+     "identities": 49,
+     "recognised": 25.5,
+     "low": 15.3,
+     "high": 36.7,
+     "found": 95.9,
+     "effect": true
+    }
+   }
+  },
+  {
+   "search": "random-60-sface",
+   "mode": "random",
+   "areaCm2": 60,
+   "searchEngine": "yunet-sface",
+   "pattern": "rt-60-random-008",
+   "cells": "..........DD......DDDDD.....DDD.DD.....DDDDD.......DD..D.......DD........DD.DDD.......DDD........DDDDDD........DD.DD........DDD.................",
+   "top": [
+    {
+     "id": "rt-60-random-008",
+     "fit": 1.113,
+     "validation": 1.062
+    },
+    {
+     "id": "rt-60-random-014",
+     "fit": 1.063,
+     "validation": 1.056
+    },
+    {
+     "id": "rt-60-random-049",
+     "fit": 1.065,
+     "validation": 1.03
+    }
+   ],
+   "engines": {
+    "face-api": {
+     "images": 98,
+     "identities": 49,
+     "recognised": 8.2,
+     "low": 3.1,
+     "high": 13.3,
+     "found": 75.5,
+     "effect": true
+    },
+    "yunet-sface": {
+     "images": 98,
+     "identities": 49,
+     "recognised": 19.4,
+     "low": 11.2,
+     "high": 28.6,
+     "found": 100,
+     "effect": true
+    },
+    "scrfd-arcface": {
+     "images": 98,
+     "identities": 49,
+     "recognised": 83.7,
+     "low": 76.5,
+     "high": 90.8,
+     "found": 100,
+     "effect": false
+    },
+    "buffalo-l": {
+     "images": 98,
+     "identities": 49,
+     "recognised": 96.9,
+     "low": 92.9,
+     "high": 100,
+     "found": 100,
+     "effect": false
+    }
+   }
+  },
+  {
+   "search": "random-90-sface",
+   "mode": "random",
+   "areaCm2": 90,
+   "searchEngine": "yunet-sface",
+   "pattern": "rt-90-random-033",
+   "cells": "............................D.LL...DDDDDDLLLL...DDDDLLLLL.....DDDLLLLL.DDDDDD.LLLL..DDDDDLLLL...DDDDD.DL.L.....DDDDDD.L....D.DDD..L....D........",
+   "top": [
+    {
+     "id": "rt-90-random-033",
+     "fit": 1.228,
+     "validation": 1.2
+    },
+    {
+     "id": "rt-90-random-016",
+     "fit": 1.207,
+     "validation": 1.171
+    },
+    {
+     "id": "rt-90-random-022",
+     "fit": 1.191,
+     "validation": 1.164
+    }
+   ],
+   "engines": {
+    "face-api": {
+     "images": 98,
+     "identities": 49,
+     "recognised": 2,
+     "low": 0,
+     "high": 5.1,
+     "found": 52,
+     "effect": true
+    },
+    "yunet-sface": {
+     "images": 98,
+     "identities": 49,
+     "recognised": 1,
+     "low": 0,
+     "high": 3.1,
+     "found": 35.7,
+     "effect": true
+    },
+    "scrfd-arcface": {
+     "images": 98,
+     "identities": 49,
+     "recognised": 26.5,
+     "low": 17.3,
+     "high": 35.7,
+     "found": 100,
+     "effect": true
+    },
+    "buffalo-l": {
+     "images": 98,
+     "identities": 49,
+     "recognised": 77.6,
+     "low": 69.4,
+     "high": 85.7,
+     "found": 100,
+     "effect": false
+    }
+   }
+  },
+  {
+   "search": "centre-60-arcface",
+   "mode": "centre",
+   "areaCm2": 60,
+   "searchEngine": "scrfd-arcface",
+   "pattern": "rt-60-centre-019",
+   "cells": "..........................DDDDD.......DDDDD.......DDD........DDD...L....DDLLLLLL....LLLLLLLL......DDDD.L........DDDD............................",
+   "top": [
+    {
+     "id": "rt-60-centre-019",
+     "fit": 0.993,
+     "validation": 0.984
+    },
+    {
+     "id": "rt-60-centre-047",
+     "fit": 0.994,
+     "validation": 0.984
+    },
+    {
+     "id": "rt-60-centre-018",
+     "fit": 0.986,
+     "validation": 0.966
+    }
+   ],
+   "engines": {
+    "face-api": {
+     "images": 98,
+     "identities": 49,
+     "recognised": 7.1,
+     "low": 3.1,
+     "high": 12.2,
+     "found": 49,
+     "effect": true
+    },
+    "yunet-sface": {
+     "images": 98,
+     "identities": 49,
+     "recognised": 34.7,
+     "low": 26.5,
+     "high": 43.9,
+     "found": 98,
+     "effect": true
+    },
+    "scrfd-arcface": {
+     "images": 98,
+     "identities": 49,
+     "recognised": 73.5,
+     "low": 64.3,
+     "high": 82.7,
+     "found": 100,
+     "effect": false
+    },
+    "buffalo-l": {
+     "images": 98,
+     "identities": 49,
+     "recognised": 92.9,
+     "low": 87.8,
+     "high": 96.9,
+     "found": 100,
+     "effect": false
+    }
+   }
+  },
+  {
+   "search": "centre-90-arcface",
+   "mode": "centre",
+   "areaCm2": 90,
+   "searchEngine": "scrfd-arcface",
+   "pattern": "rt-90-centre-034",
+   "cells": "............................DD..D....DDDD..D....DDDDD.DDD...DDDDDDDD...DDDDDDDDDD..DDLDDDDDDD....LLLLLLLL.....LLLLLLLL.....LLLLLL...............",
+   "top": [
+    {
+     "id": "rt-90-centre-034",
+     "fit": 1.075,
+     "validation": 1.067
+    },
+    {
+     "id": "rt-90-centre-054",
+     "fit": 1.073,
+     "validation": 1.059
+    },
+    {
+     "id": "rt-90-centre-007",
+     "fit": 1.076,
+     "validation": 1.058
+    }
+   ],
+   "engines": {
+    "face-api": {
+     "images": 98,
+     "identities": 49,
+     "recognised": 0,
+     "low": 0,
+     "high": 0,
+     "found": 24.5,
+     "effect": true
+    },
+    "yunet-sface": {
+     "images": 98,
+     "identities": 49,
+     "recognised": 0,
+     "low": 0,
+     "high": 0,
+     "found": 38.8,
+     "effect": true
+    },
+    "scrfd-arcface": {
+     "images": 98,
+     "identities": 49,
+     "recognised": 17.3,
+     "low": 9.2,
+     "high": 26.5,
+     "found": 100,
+     "effect": true
+    },
+    "buffalo-l": {
+     "images": 98,
+     "identities": 49,
+     "recognised": 66.3,
+     "low": 57.1,
+     "high": 75.5,
+     "found": 100,
+     "effect": false
+    }
+   }
+  },
+  {
+   "search": "guided-120-arcface",
+   "mode": "guided",
+   "areaCm2": 120,
+   "searchEngine": "scrfd-arcface",
+   "pattern": "rt-120-guided-arcface-055",
+   "cells": "......DDDD.D..DD.D..D...DDD.DDDD..L..D.LL.LL.LLLLDDD.D.DD..DL.DDDDDD.D.LLLDLDDDDDDLLLLLLLD.LDDLLLLDLLLLLLDDDLDLLLLLLL.D.DDLLL.LLLLLLDLLLL.LLLLLL",
+   "top": [
+    {
+     "id": "rt-120-guided-arcface-055",
+     "fit": 1.116,
+     "validation": 1.097
+    },
+    {
+     "id": "rt-120-guided-arcface-048",
+     "fit": 1.111,
+     "validation": 1.094
+    },
+    {
+     "id": "rt-120-guided-arcface-035",
+     "fit": 1.109,
+     "validation": 1.085
+    }
+   ],
+   "engines": {
+    "face-api": {
+     "images": 98,
+     "identities": 49,
+     "recognised": 1,
+     "low": 0,
+     "high": 3.1,
+     "found": 18.4,
+     "effect": true
+    },
+    "yunet-sface": {
+     "images": 98,
+     "identities": 49,
+     "recognised": 0,
+     "low": 0,
+     "high": 0,
+     "found": 25.5,
+     "effect": true
+    },
+    "scrfd-arcface": {
+     "images": 98,
+     "identities": 49,
+     "recognised": 2,
+     "low": 0,
+     "high": 5.1,
+     "found": 99,
+     "effect": true
+    },
+    "buffalo-l": {
+     "images": 98,
+     "identities": 49,
+     "recognised": 18.4,
+     "low": 10.2,
+     "high": 27.6,
+     "found": 100,
+     "effect": true
+    }
+   }
+  },
+  {
+   "search": "guided-60-arcface",
+   "mode": "guided",
+   "areaCm2": 60,
+   "searchEngine": "scrfd-arcface",
+   "pattern": "rt-60-guided-arcface-047",
+   "cells": "...........................D.D..D.....DDDLLD.....DD..D......LD.DDD.D..L..D.DD.D...L.D...D.DD....DD..D.D.........DDD.DD.....DDDDD.D..............",
+   "top": [
+    {
+     "id": "rt-60-guided-arcface-047",
+     "fit": 1.018,
+     "validation": 1.004
+    },
+    {
+     "id": "rt-60-guided-arcface-056",
+     "fit": 1.012,
+     "validation": 1.003
+    },
+    {
+     "id": "rt-60-guided-arcface-055",
+     "fit": 1.004,
+     "validation": 0.99
+    }
+   ],
+   "engines": {
+    "face-api": {
+     "images": 98,
+     "identities": 49,
+     "recognised": 2,
+     "low": 0,
+     "high": 5.1,
+     "found": 53.1,
+     "effect": true
+    },
+    "yunet-sface": {
+     "images": 98,
+     "identities": 49,
+     "recognised": 17.3,
+     "low": 10.2,
+     "high": 25.5,
+     "found": 72.4,
+     "effect": true
+    },
+    "scrfd-arcface": {
+     "images": 98,
+     "identities": 49,
+     "recognised": 46.9,
+     "low": 36.7,
+     "high": 57.1,
+     "found": 100,
+     "effect": false
+    },
+    "buffalo-l": {
+     "images": 98,
+     "identities": 49,
+     "recognised": 94.9,
+     "low": 89.8,
+     "high": 99,
+     "found": 100,
+     "effect": false
+    }
+   }
+  },
+  {
+   "search": "guided-90-arcface",
+   "mode": "guided",
+   "areaCm2": 90,
+   "searchEngine": "scrfd-arcface",
+   "pattern": "rt-90-guided-arcface-049",
+   "cells": "...............D.....L..DD.DDD.LL.DDDDDD.LL....DDDDDDLL...D.DDDD.L.LLL.DD.DD.LL.L.DDDDD.LL.LLLDDD.DD..LLL..LDD.DDD.LLLLL..D..D.LLL.LDDD....L....",
+   "top": [
+    {
+     "id": "rt-90-guided-arcface-049",
+     "fit": 1.07,
+     "validation": 1.056
+    },
+    {
+     "id": "rt-90-guided-arcface-056",
+     "fit": 1.069,
+     "validation": 1.05
+    },
+    {
+     "id": "rt-90-guided-arcface-058",
+     "fit": 1.068,
+     "validation": 1.048
+    }
+   ],
+   "engines": {
+    "face-api": {
+     "images": 98,
+     "identities": 49,
+     "recognised": 0,
+     "low": 0,
+     "high": 0,
+     "found": 53.1,
+     "effect": true
+    },
+    "yunet-sface": {
+     "images": 98,
+     "identities": 49,
+     "recognised": 4.1,
+     "low": 1,
+     "high": 8.2,
+     "found": 78.6,
+     "effect": true
+    },
+    "scrfd-arcface": {
+     "images": 98,
+     "identities": 49,
+     "recognised": 16.3,
+     "low": 9.2,
+     "high": 25.5,
+     "found": 99,
+     "effect": true
+    },
+    "buffalo-l": {
+     "images": 98,
+     "identities": 49,
+     "recognised": 72.4,
+     "low": 64.3,
+     "high": 80.6,
+     "found": 100,
+     "effect": false
+    }
+   }
+  },
+  {
+   "search": "random-120-arcface",
+   "mode": "random",
+   "areaCm2": 120,
+   "searchEngine": "scrfd-arcface",
+   "pattern": "rt-120-random-017",
+   "cells": ".........L.......LL......DDLLLL..L.D.DLLLL.LLLDDDDL.LLLLLLDDDLL.LLLL.LD.DLLLLL.LLLDDDDLLLLLL.LDDDDLLLLLLLL..DDDLLLLLLL..DDDLLLLLLLL.DDLLLLLLLLLL",
+   "top": [
+    {
+     "id": "rt-120-random-017",
+     "fit": 1.105,
+     "validation": 1.093
+    },
+    {
+     "id": "rt-120-random-009",
+     "fit": 1.092,
+     "validation": 1.083
+    },
+    {
+     "id": "rt-120-random-031",
+     "fit": 1.092,
+     "validation": 1.082
+    }
+   ],
+   "engines": {
+    "face-api": {
+     "images": 98,
+     "identities": 49,
+     "recognised": 0,
+     "low": 0,
+     "high": 0,
+     "found": 80.6,
+     "effect": true
+    },
+    "yunet-sface": {
+     "images": 98,
+     "identities": 49,
+     "recognised": 6.1,
+     "low": 1,
+     "high": 12.2,
+     "found": 92.9,
+     "effect": true
+    },
+    "scrfd-arcface": {
+     "images": 98,
+     "identities": 49,
+     "recognised": 1,
+     "low": 0,
+     "high": 3.1,
+     "found": 100,
+     "effect": true
+    },
+    "buffalo-l": {
+     "images": 98,
+     "identities": 49,
+     "recognised": 27.6,
+     "low": 18.4,
+     "high": 36.7,
+     "found": 100,
+     "effect": true
+    }
+   }
+  },
+  {
+   "search": "random-60-arcface",
+   "mode": "random",
+   "areaCm2": 60,
+   "searchEngine": "scrfd-arcface",
+   "pattern": "rt-60-random-008",
+   "cells": "..........DD......DDDDD.....DDD.DD.....DDDDD.......DD..D.......DD........DD.DDD.......DDD........DDDDDD........DD.DD........DDD.................",
+   "top": [
+    {
+     "id": "rt-60-random-008",
+     "fit": 0.972,
+     "validation": 0.944
+    },
+    {
+     "id": "rt-60-random-011",
+     "fit": 0.986,
+     "validation": 0.94
+    },
+    {
+     "id": "rt-60-random-025",
+     "fit": 0.965,
+     "validation": 0.939
+    }
+   ],
+   "engines": {
+    "face-api": {
+     "images": 98,
+     "identities": 49,
+     "recognised": 8.2,
+     "low": 3.1,
+     "high": 13.3,
+     "found": 75.5,
+     "effect": true
+    },
+    "yunet-sface": {
+     "images": 98,
+     "identities": 49,
+     "recognised": 19.4,
+     "low": 11.2,
+     "high": 28.6,
+     "found": 100,
+     "effect": true
+    },
+    "scrfd-arcface": {
+     "images": 98,
+     "identities": 49,
+     "recognised": 83.7,
+     "low": 76.5,
+     "high": 90.8,
+     "found": 100,
+     "effect": false
+    },
+    "buffalo-l": {
+     "images": 98,
+     "identities": 49,
+     "recognised": 96.9,
+     "low": 92.9,
+     "high": 100,
+     "found": 100,
+     "effect": false
+    }
+   }
+  },
+  {
+   "search": "random-90-arcface",
+   "mode": "random",
+   "areaCm2": 90,
+   "searchEngine": "scrfd-arcface",
+   "pattern": "rt-90-random-019",
+   "cells": "...................L.........LL...L.....LL....LLLLLLLLL...LLLLLLL.LL..LLLLL.L..L..LLLLL.LLLLL..LLLLLLLLLLL..LLLLLLLLL.....L.LLLLLLL....L.LLL...L",
+   "top": [
+    {
+     "id": "rt-90-random-019",
+     "fit": 1.045,
+     "validation": 1.029
+    },
+    {
+     "id": "rt-90-random-033",
+     "fit": 1.041,
+     "validation": 1.025
+    },
+    {
+     "id": "rt-90-random-032",
+     "fit": 1.034,
+     "validation": 1.023
+    }
+   ],
+   "engines": {
+    "face-api": {
+     "images": 98,
+     "identities": 49,
+     "recognised": 12.2,
+     "low": 5.1,
+     "high": 20.4,
+     "found": 96.9,
+     "effect": true
+    },
+    "yunet-sface": {
+     "images": 98,
+     "identities": 49,
+     "recognised": 9.2,
+     "low": 4.1,
+     "high": 14.3,
+     "found": 99,
+     "effect": true
+    },
+    "scrfd-arcface": {
+     "images": 98,
+     "identities": 49,
+     "recognised": 24.5,
+     "low": 15.3,
+     "high": 34.7,
+     "found": 100,
+     "effect": true
+    },
+    "buffalo-l": {
+     "images": 98,
+     "identities": 49,
+     "recognised": 72.4,
+     "low": 62.2,
+     "high": 81.6,
+     "found": 100,
+     "effect": false
+    }
+   }
+  }
+ ],
+ "comparisons": [
+  {
+   "search": "centre-60-faceapi",
+   "against": "random-60-faceapi",
+   "measuredWith": "face-api",
+   "difference": -6.1,
+   "low": -12.2,
+   "high": 0,
+   "images": 98,
+   "identities": 49
+  },
+  {
+   "search": "centre-60-faceapi",
+   "against": "random-60-faceapi",
+   "measuredWith": "buffalo-l",
+   "difference": -2,
+   "low": -6.1,
+   "high": 2,
+   "images": 98,
+   "identities": 49
+  },
+  {
+   "search": "centre-90-faceapi",
+   "against": "random-90-faceapi",
+   "measuredWith": "face-api",
+   "difference": -2,
+   "low": -5.1,
+   "high": 0,
+   "images": 98,
+   "identities": 49
+  },
+  {
+   "search": "centre-90-faceapi",
+   "against": "random-90-faceapi",
+   "measuredWith": "buffalo-l",
+   "difference": -19.4,
+   "low": -30.6,
+   "high": -8.2,
+   "images": 98,
+   "identities": 49
+  },
+  {
+   "search": "guided-120-faceapi",
+   "against": "random-120-faceapi",
+   "measuredWith": "face-api",
+   "difference": -1,
+   "low": -3.1,
+   "high": 0,
+   "images": 98,
+   "identities": 49
+  },
+  {
+   "search": "guided-120-faceapi",
+   "against": "random-120-faceapi",
+   "measuredWith": "buffalo-l",
+   "difference": 10.2,
+   "low": -1,
+   "high": 21.4,
+   "images": 98,
+   "identities": 49
+  },
+  {
+   "search": "guided-60-faceapi",
+   "against": "random-60-faceapi",
+   "measuredWith": "face-api",
+   "difference": -3.1,
+   "low": -10.2,
+   "high": 5.1,
+   "images": 98,
+   "identities": 49
+  },
+  {
+   "search": "guided-60-faceapi",
+   "against": "random-60-faceapi",
+   "measuredWith": "buffalo-l",
+   "difference": -3.1,
+   "low": -7.1,
+   "high": 0,
+   "images": 98,
+   "identities": 49
+  },
+  {
+   "search": "guided-90-faceapi",
+   "against": "random-90-faceapi",
+   "measuredWith": "face-api",
+   "difference": -2,
+   "low": -5.1,
+   "high": 0,
+   "images": 98,
+   "identities": 49
+  },
+  {
+   "search": "guided-90-faceapi",
+   "against": "random-90-faceapi",
+   "measuredWith": "buffalo-l",
+   "difference": -8.2,
+   "low": -16.3,
+   "high": 0,
+   "images": 98,
+   "identities": 49
+  },
+  {
+   "search": "centre-60-sface",
+   "against": "random-60-sface",
+   "measuredWith": "yunet-sface",
+   "difference": -2,
+   "low": -11.2,
+   "high": 7.1,
+   "images": 98,
+   "identities": 49
+  },
+  {
+   "search": "centre-60-sface",
+   "against": "random-60-sface",
+   "measuredWith": "buffalo-l",
+   "difference": -1,
+   "low": -5.1,
+   "high": 3.1,
+   "images": 98,
+   "identities": 49
+  },
+  {
+   "search": "centre-90-sface",
+   "against": "random-90-sface",
+   "measuredWith": "yunet-sface",
+   "difference": -1,
+   "low": -3.1,
+   "high": 0,
+   "images": 98,
+   "identities": 49
+  },
+  {
+   "search": "centre-90-sface",
+   "against": "random-90-sface",
+   "measuredWith": "buffalo-l",
+   "difference": -11.2,
+   "low": -21.4,
+   "high": -1,
+   "images": 98,
+   "identities": 49
+  },
+  {
+   "search": "guided-120-sface",
+   "against": "random-120-sface",
+   "measuredWith": "yunet-sface",
+   "difference": 0,
+   "low": 0,
+   "high": 0,
+   "images": 98,
+   "identities": 49
+  },
+  {
+   "search": "guided-120-sface",
+   "against": "random-120-sface",
+   "measuredWith": "buffalo-l",
+   "difference": -6.1,
+   "low": -14.3,
+   "high": 2,
+   "images": 98,
+   "identities": 49
+  },
+  {
+   "search": "guided-60-sface",
+   "against": "random-60-sface",
+   "measuredWith": "yunet-sface",
+   "difference": 1,
+   "low": -10.2,
+   "high": 11.2,
+   "images": 98,
+   "identities": 49
+  },
+  {
+   "search": "guided-60-sface",
+   "against": "random-60-sface",
+   "measuredWith": "buffalo-l",
+   "difference": -1,
+   "low": -6.1,
+   "high": 3.1,
+   "images": 98,
+   "identities": 49
+  },
+  {
+   "search": "guided-90-sface",
+   "against": "random-90-sface",
+   "measuredWith": "yunet-sface",
+   "difference": 1,
+   "low": -2,
+   "high": 5.1,
+   "images": 98,
+   "identities": 49
+  },
+  {
+   "search": "guided-90-sface",
+   "against": "random-90-sface",
+   "measuredWith": "buffalo-l",
+   "difference": 8.2,
+   "low": 0,
+   "high": 17.3,
+   "images": 98,
+   "identities": 49
+  },
+  {
+   "search": "centre-60-arcface",
+   "against": "random-60-arcface",
+   "measuredWith": "scrfd-arcface",
+   "difference": -10.2,
+   "low": -21.4,
+   "high": 0,
+   "images": 98,
+   "identities": 49
+  },
+  {
+   "search": "centre-60-arcface",
+   "against": "random-60-arcface",
+   "measuredWith": "buffalo-l",
+   "difference": -4.1,
+   "low": -9.2,
+   "high": 1,
+   "images": 98,
+   "identities": 49
+  },
+  {
+   "search": "centre-90-arcface",
+   "against": "random-90-arcface",
+   "measuredWith": "scrfd-arcface",
+   "difference": -7.1,
+   "low": -16.3,
+   "high": 3.1,
+   "images": 98,
+   "identities": 49
+  },
+  {
+   "search": "centre-90-arcface",
+   "against": "random-90-arcface",
+   "measuredWith": "buffalo-l",
+   "difference": -6.1,
+   "low": -16.3,
+   "high": 3.1,
+   "images": 98,
+   "identities": 49
+  },
+  {
+   "search": "guided-120-arcface",
+   "against": "random-120-arcface",
+   "measuredWith": "scrfd-arcface",
+   "difference": 1,
+   "low": 0,
+   "high": 3.1,
+   "images": 98,
+   "identities": 49
+  },
+  {
+   "search": "guided-120-arcface",
+   "against": "random-120-arcface",
+   "measuredWith": "buffalo-l",
+   "difference": -9.2,
+   "low": -19.4,
+   "high": 2,
+   "images": 98,
+   "identities": 49
+  },
+  {
+   "search": "guided-60-arcface",
+   "against": "random-60-arcface",
+   "measuredWith": "scrfd-arcface",
+   "difference": -36.7,
+   "low": -48,
+   "high": -25.5,
+   "images": 98,
+   "identities": 49
+  },
+  {
+   "search": "guided-60-arcface",
+   "against": "random-60-arcface",
+   "measuredWith": "buffalo-l",
+   "difference": -2,
+   "low": -6.1,
+   "high": 2,
+   "images": 98,
+   "identities": 49
+  },
+  {
+   "search": "guided-90-arcface",
+   "against": "random-90-arcface",
+   "measuredWith": "scrfd-arcface",
+   "difference": -8.2,
+   "low": -17.3,
+   "high": 2,
+   "images": 98,
+   "identities": 49
+  },
+  {
+   "search": "guided-90-arcface",
+   "against": "random-90-arcface",
+   "measuredWith": "buffalo-l",
+   "difference": 0,
+   "low": -10.2,
+   "high": 10.2,
+   "images": 98,
+   "identities": 49
+  }
+ ],
+ "againstReferences": [
+  {
+   "candidate": "transfer-candidate-120",
+   "reference": "science-negative-centre",
+   "measuredWith": "face-api",
+   "difference": 0,
+   "low": -0.8,
+   "high": 0.8,
+   "images": 392,
+   "identities": 49
+  },
+  {
+   "candidate": "transfer-candidate-120",
+   "reference": "science-negative-centre",
+   "measuredWith": "yunet-sface",
+   "difference": -4.8,
+   "low": -7.4,
+   "high": -2.6,
+   "images": 392,
+   "identities": 49
+  },
+  {
+   "candidate": "transfer-candidate-120",
+   "reference": "science-negative-centre",
+   "measuredWith": "scrfd-arcface",
+   "difference": 1,
+   "low": -1.5,
+   "high": 3.8,
+   "images": 392,
+   "identities": 49
+  },
+  {
+   "candidate": "transfer-candidate-120",
+   "reference": "science-negative-centre",
+   "measuredWith": "buffalo-l",
+   "difference": 12.8,
+   "low": 6.9,
+   "high": 19.1,
+   "images": 392,
+   "identities": 49
+  },
+  {
+   "candidate": "transfer-candidate-120",
+   "reference": "panda",
+   "measuredWith": "face-api",
+   "difference": -0.8,
+   "low": -2.3,
+   "high": 0.5,
+   "images": 392,
+   "identities": 49
+  },
+  {
+   "candidate": "transfer-candidate-120",
+   "reference": "panda",
+   "measuredWith": "yunet-sface",
+   "difference": -5.4,
+   "low": -8.2,
+   "high": -2.8,
+   "images": 392,
+   "identities": 49
+  },
+  {
+   "candidate": "transfer-candidate-120",
+   "reference": "panda",
+   "measuredWith": "scrfd-arcface",
+   "difference": -1.3,
+   "low": -6.1,
+   "high": 3.1,
+   "images": 392,
+   "identities": 49
+  },
+  {
+   "candidate": "transfer-candidate-120",
+   "reference": "panda",
+   "measuredWith": "buffalo-l",
+   "difference": 10.7,
+   "low": 3.3,
+   "high": 17.6,
+   "images": 392,
+   "identities": 49
+  },
+  {
+   "candidate": "transfer-candidate-120",
+   "reference": "tiger",
+   "measuredWith": "face-api",
+   "difference": -4.1,
+   "low": -7.7,
+   "high": -1.5,
+   "images": 392,
+   "identities": 49
+  },
+  {
+   "candidate": "transfer-candidate-120",
+   "reference": "tiger",
+   "measuredWith": "yunet-sface",
+   "difference": -1,
+   "low": -3.3,
+   "high": 1,
+   "images": 392,
+   "identities": 49
+  },
+  {
+   "candidate": "transfer-candidate-120",
+   "reference": "tiger",
+   "measuredWith": "scrfd-arcface",
+   "difference": 2.6,
+   "low": 0,
+   "high": 5.9,
+   "images": 392,
+   "identities": 49
+  },
+  {
+   "candidate": "transfer-candidate-120",
+   "reference": "tiger",
+   "measuredWith": "buffalo-l",
+   "difference": 15.6,
+   "low": 9.2,
+   "high": 22.4,
+   "images": 392,
+   "identities": 49
+  },
+  {
+   "candidate": "transfer-candidate-60",
+   "reference": "science-negative-centre",
+   "measuredWith": "face-api",
+   "difference": 1.8,
+   "low": 0.3,
+   "high": 3.8,
+   "images": 392,
+   "identities": 49
+  },
+  {
+   "candidate": "transfer-candidate-60",
+   "reference": "science-negative-centre",
+   "measuredWith": "yunet-sface",
+   "difference": 11,
+   "low": 5.1,
+   "high": 17.3,
+   "images": 392,
+   "identities": 49
+  },
+  {
+   "candidate": "transfer-candidate-60",
+   "reference": "science-negative-centre",
+   "measuredWith": "scrfd-arcface",
+   "difference": 47.7,
+   "low": 40.3,
+   "high": 55.9,
+   "images": 392,
+   "identities": 49
+  },
+  {
+   "candidate": "transfer-candidate-60",
+   "reference": "science-negative-centre",
+   "measuredWith": "buffalo-l",
+   "difference": 88.3,
+   "low": 82.9,
+   "high": 92.6,
+   "images": 392,
+   "identities": 49
+  },
+  {
+   "candidate": "transfer-candidate-60",
+   "reference": "panda",
+   "measuredWith": "face-api",
+   "difference": 1,
+   "low": -1,
+   "high": 3.3,
+   "images": 392,
+   "identities": 49
+  },
+  {
+   "candidate": "transfer-candidate-60",
+   "reference": "panda",
+   "measuredWith": "yunet-sface",
+   "difference": 10.5,
+   "low": 4.8,
+   "high": 16.6,
+   "images": 392,
+   "identities": 49
+  },
+  {
+   "candidate": "transfer-candidate-60",
+   "reference": "panda",
+   "measuredWith": "scrfd-arcface",
+   "difference": 45.4,
+   "low": 36.7,
+   "high": 54.3,
+   "images": 392,
+   "identities": 49
+  },
+  {
+   "candidate": "transfer-candidate-60",
+   "reference": "panda",
+   "measuredWith": "buffalo-l",
+   "difference": 86.2,
+   "low": 80.4,
+   "high": 91.1,
+   "images": 392,
+   "identities": 49
+  },
+  {
+   "candidate": "transfer-candidate-60",
+   "reference": "tiger",
+   "measuredWith": "face-api",
+   "difference": -2.3,
+   "low": -6.4,
+   "high": 1.3,
+   "images": 392,
+   "identities": 49
+  },
+  {
+   "candidate": "transfer-candidate-60",
+   "reference": "tiger",
+   "measuredWith": "yunet-sface",
+   "difference": 14.8,
+   "low": 8.9,
+   "high": 21.2,
+   "images": 392,
+   "identities": 49
+  },
+  {
+   "candidate": "transfer-candidate-60",
+   "reference": "tiger",
+   "measuredWith": "scrfd-arcface",
+   "difference": 49.2,
+   "low": 41.8,
+   "high": 57.4,
+   "images": 392,
+   "identities": 49
+  },
+  {
+   "candidate": "transfer-candidate-60",
+   "reference": "tiger",
+   "measuredWith": "buffalo-l",
+   "difference": 91.1,
+   "low": 87.2,
+   "high": 94.4,
+   "images": 392,
+   "identities": 49
+  },
+  {
+   "candidate": "transfer-candidate-90",
+   "reference": "science-negative-centre",
+   "measuredWith": "face-api",
+   "difference": -0.3,
+   "low": -0.8,
+   "high": 0,
+   "images": 392,
+   "identities": 49
+  },
+  {
+   "candidate": "transfer-candidate-90",
+   "reference": "science-negative-centre",
+   "measuredWith": "yunet-sface",
+   "difference": -5.6,
+   "low": -8.7,
+   "high": -2.8,
+   "images": 392,
+   "identities": 49
+  },
+  {
+   "candidate": "transfer-candidate-90",
+   "reference": "science-negative-centre",
+   "measuredWith": "scrfd-arcface",
+   "difference": 15.3,
+   "low": 8.4,
+   "high": 23.2,
+   "images": 392,
+   "identities": 49
+  },
+  {
+   "candidate": "transfer-candidate-90",
+   "reference": "science-negative-centre",
+   "measuredWith": "buffalo-l",
+   "difference": 63.5,
+   "low": 56.4,
+   "high": 70.7,
+   "images": 392,
+   "identities": 49
+  },
+  {
+   "candidate": "transfer-candidate-90",
+   "reference": "panda",
+   "measuredWith": "face-api",
+   "difference": -1,
+   "low": -2.6,
+   "high": 0,
+   "images": 392,
+   "identities": 49
+  },
+  {
+   "candidate": "transfer-candidate-90",
+   "reference": "panda",
+   "measuredWith": "yunet-sface",
+   "difference": -6.1,
+   "low": -8.9,
+   "high": -3.3,
+   "images": 392,
+   "identities": 49
+  },
+  {
+   "candidate": "transfer-candidate-90",
+   "reference": "panda",
+   "measuredWith": "scrfd-arcface",
+   "difference": 13,
+   "low": 5.6,
+   "high": 20.4,
+   "images": 392,
+   "identities": 49
+  },
+  {
+   "candidate": "transfer-candidate-90",
+   "reference": "panda",
+   "measuredWith": "buffalo-l",
+   "difference": 61.5,
+   "low": 53.3,
+   "high": 69.4,
+   "images": 392,
+   "identities": 49
+  },
+  {
+   "candidate": "transfer-candidate-90",
+   "reference": "tiger",
+   "measuredWith": "face-api",
+   "difference": -4.3,
+   "low": -7.9,
+   "high": -1.8,
+   "images": 392,
+   "identities": 49
+  },
+  {
+   "candidate": "transfer-candidate-90",
+   "reference": "tiger",
+   "measuredWith": "yunet-sface",
+   "difference": -1.8,
+   "low": -3.8,
+   "high": -0.3,
+   "images": 392,
+   "identities": 49
+  },
+  {
+   "candidate": "transfer-candidate-90",
+   "reference": "tiger",
+   "measuredWith": "scrfd-arcface",
+   "difference": 16.8,
+   "low": 9.9,
+   "high": 24.5,
+   "images": 392,
+   "identities": 49
+  },
+  {
+   "candidate": "transfer-candidate-90",
+   "reference": "tiger",
+   "measuredWith": "buffalo-l",
+   "difference": 66.3,
+   "low": 58.9,
+   "high": 73.7,
+   "images": 392,
+   "identities": 49
+  }
+ ],
+ "smallestAreaCm2": 120,
+ "pools": [
+  {
+   "recipe": "centre-60",
+   "mode": "centre",
+   "areaCm2": 60,
+   "images": 16,
+   "engines": {
+    "face-api": {
+     "patterns": 60,
+     "scoreMedian": 1.142,
+     "scoreBest": 1.228,
+     "recognisedMedian": 12.5,
+     "recognisedLowest": 0,
+     "patternsBelowHalf": 59
+    },
+    "yunet-sface": {
+     "patterns": 60,
+     "scoreMedian": 1,
+     "scoreBest": 1.14,
+     "recognisedMedian": 56.3,
+     "recognisedLowest": 6.3,
+     "patternsBelowHalf": 25
+    },
+    "scrfd-arcface": {
+     "patterns": 60,
+     "scoreMedian": 0.96,
+     "scoreBest": 0.994,
+     "recognisedMedian": 81.3,
+     "recognisedLowest": 50,
+     "patternsBelowHalf": 0
+    }
+   },
+   "rankCorrelation": [
+    {
+     "engines": [
+      "face-api",
+      "yunet-sface"
+     ],
+     "spearman": 0.44
+    },
+    {
+     "engines": [
+      "face-api",
+      "scrfd-arcface"
+     ],
+     "spearman": 0.15
+    },
+    {
+     "engines": [
+      "yunet-sface",
+      "scrfd-arcface"
+     ],
+     "spearman": 0.33
+    }
+   ],
+   "scoreAndPaint": {
+    "face-api": {
+     "forehead": -0.08,
+     "eyes": 0.16,
+     "nose-cheeks": -0.05,
+     "mouth-chin": -0.08,
+     "dark": 0.46
+    },
+    "yunet-sface": {
+     "forehead": 0.4,
+     "eyes": 0.53,
+     "nose-cheeks": -0.4,
+     "mouth-chin": -0.42,
+     "dark": 0.62
+    },
+    "scrfd-arcface": {
+     "forehead": 0.39,
+     "eyes": 0.16,
+     "nose-cheeks": -0.52,
+     "mouth-chin": 0.22,
+     "dark": 0
+    }
+   }
+  },
+  {
+   "recipe": "centre-90",
+   "mode": "centre",
+   "areaCm2": 90,
+   "images": 16,
+   "engines": {
+    "face-api": {
+     "patterns": 60,
+     "scoreMedian": 1.214,
+     "scoreBest": 1.25,
+     "recognisedMedian": 0,
+     "recognisedLowest": 0,
+     "patternsBelowHalf": 60
+    },
+    "yunet-sface": {
+     "patterns": 60,
+     "scoreMedian": 1.144,
+     "scoreBest": 1.249,
+     "recognisedMedian": 6.3,
+     "recognisedLowest": 0,
+     "patternsBelowHalf": 57
+    },
+    "scrfd-arcface": {
+     "patterns": 60,
+     "scoreMedian": 1.033,
+     "scoreBest": 1.076,
+     "recognisedMedian": 18.8,
+     "recognisedLowest": 0,
+     "patternsBelowHalf": 56
+    }
+   },
+   "rankCorrelation": [
+    {
+     "engines": [
+      "face-api",
+      "yunet-sface"
+     ],
+     "spearman": 0.53
+    },
+    {
+     "engines": [
+      "face-api",
+      "scrfd-arcface"
+     ],
+     "spearman": 0.25
+    },
+    {
+     "engines": [
+      "yunet-sface",
+      "scrfd-arcface"
+     ],
+     "spearman": 0.14
+    }
+   ],
+   "scoreAndPaint": {
+    "face-api": {
+     "forehead": 0.07,
+     "eyes": 0.03,
+     "nose-cheeks": -0.07,
+     "mouth-chin": -0.04,
+     "dark": 0.53
+    },
+    "yunet-sface": {
+     "forehead": 0.19,
+     "eyes": 0.23,
+     "nose-cheeks": -0.02,
+     "mouth-chin": -0.32,
+     "dark": 0.58
+    },
+    "scrfd-arcface": {
+     "forehead": 0.22,
+     "eyes": 0.11,
+     "nose-cheeks": -0.23,
+     "mouth-chin": -0.22,
+     "dark": -0.14
+    }
+   }
+  },
+  {
+   "recipe": "random-120",
+   "mode": "random",
+   "areaCm2": 120,
+   "images": 16,
+   "engines": {
+    "face-api": {
+     "patterns": 60,
+     "scoreMedian": 1.228,
+     "scoreBest": 1.25,
+     "recognisedMedian": 0,
+     "recognisedLowest": 0,
+     "patternsBelowHalf": 60
+    },
+    "yunet-sface": {
+     "patterns": 60,
+     "scoreMedian": 1.185,
+     "scoreBest": 1.249,
+     "recognisedMedian": 0,
+     "recognisedLowest": 0,
+     "patternsBelowHalf": 60
+    },
+    "scrfd-arcface": {
+     "patterns": 60,
+     "scoreMedian": 1.063,
+     "scoreBest": 1.105,
+     "recognisedMedian": 6.3,
+     "recognisedLowest": 0,
+     "patternsBelowHalf": 57
+    }
+   },
+   "rankCorrelation": [
+    {
+     "engines": [
+      "face-api",
+      "yunet-sface"
+     ],
+     "spearman": 0.66
+    },
+    {
+     "engines": [
+      "face-api",
+      "scrfd-arcface"
+     ],
+     "spearman": 0.16
+    },
+    {
+     "engines": [
+      "yunet-sface",
+      "scrfd-arcface"
+     ],
+     "spearman": 0.43
+    }
+   ],
+   "scoreAndPaint": {
+    "face-api": {
+     "forehead": -0.2,
+     "eyes": 0.23,
+     "nose-cheeks": -0.02,
+     "mouth-chin": 0.08,
+     "dark": 0.59
+    },
+    "yunet-sface": {
+     "forehead": 0.21,
+     "eyes": 0.38,
+     "nose-cheeks": -0.12,
+     "mouth-chin": -0.35,
+     "dark": 0.53
+    },
+    "scrfd-arcface": {
+     "forehead": 0.58,
+     "eyes": 0.57,
+     "nose-cheeks": -0.35,
+     "mouth-chin": -0.61,
+     "dark": -0.03
+    }
+   }
+  },
+  {
+   "recipe": "random-60",
+   "mode": "random",
+   "areaCm2": 60,
+   "images": 16,
+   "engines": {
+    "face-api": {
+     "patterns": 60,
+     "scoreMedian": 1.038,
+     "scoreBest": 1.201,
+     "recognisedMedian": 43.8,
+     "recognisedLowest": 0,
+     "patternsBelowHalf": 34
+    },
+    "yunet-sface": {
+     "patterns": 60,
+     "scoreMedian": 0.944,
+     "scoreBest": 1.113,
+     "recognisedMedian": 81.3,
+     "recognisedLowest": 6.3,
+     "patternsBelowHalf": 10
+    },
+    "scrfd-arcface": {
+     "patterns": 60,
+     "scoreMedian": 0.919,
+     "scoreBest": 0.986,
+     "recognisedMedian": 93.8,
+     "recognisedLowest": 43.8,
+     "patternsBelowHalf": 1
+    }
+   },
+   "rankCorrelation": [
+    {
+     "engines": [
+      "face-api",
+      "yunet-sface"
+     ],
+     "spearman": 0.57
+    },
+    {
+     "engines": [
+      "face-api",
+      "scrfd-arcface"
+     ],
+     "spearman": 0.75
+    },
+    {
+     "engines": [
+      "yunet-sface",
+      "scrfd-arcface"
+     ],
+     "spearman": 0.74
+    }
+   ],
+   "scoreAndPaint": {
+    "face-api": {
+     "forehead": -0.19,
+     "eyes": 0.41,
+     "nose-cheeks": 0.09,
+     "mouth-chin": -0.23,
+     "dark": 0.39
+    },
+    "yunet-sface": {
+     "forehead": 0.33,
+     "eyes": 0.68,
+     "nose-cheeks": -0.2,
+     "mouth-chin": -0.7,
+     "dark": 0.27
+    },
+    "scrfd-arcface": {
+     "forehead": -0.01,
+     "eyes": 0.48,
+     "nose-cheeks": 0.06,
+     "mouth-chin": -0.43,
+     "dark": 0.33
+    }
+   }
+  },
+  {
+   "recipe": "random-90",
+   "mode": "random",
+   "areaCm2": 90,
+   "images": 16,
+   "engines": {
+    "face-api": {
+     "patterns": 60,
+     "scoreMedian": 1.159,
+     "scoreBest": 1.25,
+     "recognisedMedian": 6.3,
+     "recognisedLowest": 0,
+     "patternsBelowHalf": 59
+    },
+    "yunet-sface": {
+     "patterns": 60,
+     "scoreMedian": 1.064,
+     "scoreBest": 1.228,
+     "recognisedMedian": 18.8,
+     "recognisedLowest": 0,
+     "patternsBelowHalf": 45
+    },
+    "scrfd-arcface": {
+     "patterns": 60,
+     "scoreMedian": 1.004,
+     "scoreBest": 1.045,
+     "recognisedMedian": 50,
+     "recognisedLowest": 6.3,
+     "patternsBelowHalf": 28
+    }
+   },
+   "rankCorrelation": [
+    {
+     "engines": [
+      "face-api",
+      "yunet-sface"
+     ],
+     "spearman": 0.41
+    },
+    {
+     "engines": [
+      "face-api",
+      "scrfd-arcface"
+     ],
+     "spearman": 0.36
+    },
+    {
+     "engines": [
+      "yunet-sface",
+      "scrfd-arcface"
+     ],
+     "spearman": 0.68
+    }
+   ],
+   "scoreAndPaint": {
+    "face-api": {
+     "forehead": -0.14,
+     "eyes": 0.02,
+     "nose-cheeks": 0.16,
+     "mouth-chin": 0.01,
+     "dark": 0.54
+    },
+    "yunet-sface": {
+     "forehead": 0.27,
+     "eyes": 0.55,
+     "nose-cheeks": -0.06,
+     "mouth-chin": -0.64,
+     "dark": 0.36
+    },
+    "scrfd-arcface": {
+     "forehead": 0.35,
+     "eyes": 0.56,
+     "nose-cheeks": -0.13,
+     "mouth-chin": -0.63,
+     "dark": -0.01
+    }
+   }
+  }
+ ]
+}

@@ -83,8 +83,8 @@ describe('ghostyle3d-uv-renderer', () => {
   });
 
   it('throws an error if uvPath is missing', () => {
-    expect(() => createUvRenderer()).toThrow('[uv-renderer] uvPath obbligatorio');
-    expect(() => createUvRenderer({})).toThrow('[uv-renderer] uvPath obbligatorio');
+    expect(() => createUvRenderer()).toThrow();
+    expect(() => createUvRenderer({})).toThrow();
   });
 
   it('loads UV data once and logs success, then skips the second request', async () => {

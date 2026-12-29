@@ -10,6 +10,24 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 
 const record = () => ({ literals: {}, written: {}, keywords: {}, otherFunctions: {}, defines: {}, uses: {} });
 
+function tableData(html, name) {
+  const start = html.indexOf(`<!-- ${name}:start`);
+  const end = html.indexOf(`<!-- ${name}:end -->`, start);
+  if (start < 0 || end < 0) throw new Error(`Missing ${name} section`);
+  const page = new DOMParser().parseFromString(html.slice(start, end), 'text/html');
+  return [...page.querySelectorAll('table')].map(table =>
+    [...table.querySelectorAll('tr')].map(row =>
+      [...row.children].map(cell => ({
+        tag: cell.tagName,
+        number: /^\d+$/.test(cell.textContent.trim()) ? Number(cell.textContent.trim()) : null,
+        codes: [...cell.querySelectorAll('code')].map(code => code.textContent),
+        images: [...cell.querySelectorAll('img')].map(image => image.getAttribute('src')),
+        colours: [...cell.querySelectorAll('.sg-chip i')].map(chip => chip.style.background),
+      })),
+    ),
+  );
+}
+
 describe('colour inventory: reading', () => {
   test('writes each form of a colour as one value', () => {
     expect(inventory.normaliseHex('#FFF')).toBe('#ffffff');
@@ -61,12 +79,28 @@ describe('colour inventory: reading', () => {
 describe('colour inventory: repository', () => {
   const built = inventory.build();
 
-  test('styles/colour-inventory.json and the styleguide are current', () => {
+  test('compares table data without depending on explanatory words', () => {
+    const section = (label, count, file) => `<!-- colour-inventory:start -->
+      <table><tr><th>${label}</th><td>${count}</td><td><code>${file}</code></td></tr></table>
+      <!-- colour-inventory:end -->`;
+    const original = tableData(section('Files', 2, 'styles/a.css'), 'colour-inventory');
+    expect(tableData(section('Sources', 2, 'styles/a.css'), 'colour-inventory')).toEqual(original);
+    expect(tableData(section('Files', 3, 'styles/a.css'), 'colour-inventory')).not.toEqual(original);
+    expect(tableData(section('Files', 2, 'styles/b.css'), 'colour-inventory')).not.toEqual(original);
+  });
+
+  test('the inventory and styleguide contain the current colour and illustration data', () => {
     const json = fs.readFileSync(path.join(ROOT, 'styles/colour-inventory.json'), 'utf8');
-    expect(JSON.parse(json), 'run: npm run colours:inventory').toEqual(JSON.parse(JSON.stringify(built)));
+    const saved = JSON.parse(json);
+    const actual = JSON.parse(JSON.stringify(built));
+    delete saved.about;
+    delete actual.about;
+    delete saved.scannedFiles;
+    delete actual.scannedFiles;
+    expect(saved, 'run: npm run colours:inventory').toEqual(actual);
     const guide = fs.readFileSync(path.join(ROOT, 'visual-styleguide.html'), 'utf8');
-    expect(guide, 'run: npm run colours:inventory').toContain(inventory.renderColours(built));
-    expect(guide, 'run: npm run colours:inventory').toContain(inventory.renderIllustrations(built));
+    expect(tableData(guide, 'colour-inventory')).toEqual(tableData(inventory.renderColours(built), 'colour-inventory'));
+    expect(tableData(guide, 'illustration-census')).toEqual(tableData(inventory.renderIllustrations(built), 'illustration-census'));
   });
 
   test('each tool has its files, and each custom property of a tool has a definition', () => {

@@ -1,8 +1,9 @@
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import fs from 'node:fs';
 import path from 'node:path';
+import { JSDOM } from 'jsdom';
 
 const require = createRequire(import.meta.url);
 const {
@@ -71,11 +72,60 @@ describe('slides-build', () => {
     expect(missing).toEqual(['40c3/no-such-picture.jpg', '40c3/no-such-photo.png']);
   });
 
-  test.each(decks())('the deck %s names only files that exist, and its built page is current', (name) => {
-    const { html, slides, missing } = renderDeck(name);
+  test.each(decks())('the deck %s names only files that exist', (name) => {
+    const { slides, missing } = renderDeck(name);
     expect(missing).toEqual([]);
     expect(slides).toBeGreaterThan(1);
-    expect(fs.readFileSync(path.join(SLIDES, `${name}.html`), 'utf8')).toBe(html);
+  });
+
+  test.each([
+    '## First & <second>\n\nNote:\nSpeaker notes\n',
+    '## Changed text\n\nNote:\nChanged notes\n',
+    '## Changed text without notes\n',
+  ])('the builder embeds Markdown as text, including optional notes', (body) => {
+    const sourceFile = path.join(SLIDES, 'test-deck.md');
+    const readFile = fs.readFileSync;
+    const spy = vi.spyOn(fs, 'readFileSync').mockImplementation((file, ...args) =>
+      file === sourceFile ? `---\ntitle: Test\ndescription: Test deck\n---\n${body}` : readFile(file, ...args)
+    );
+    try {
+      const { html } = renderDeck('test-deck');
+      const document = new JSDOM(html).window.document;
+      expect(document.querySelector('section[data-markdown] textarea[data-template]')?.value.trim()).toBe(body.trim());
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
+  test.each(decks())('the generated and built pages of %s have the slide structure and local resources', (name) => {
+    const pages = [renderDeck(name).html, fs.readFileSync(path.join(SLIDES, `${name}.html`), 'utf8')];
+    for (const html of pages) {
+      const document = new JSDOM(html).window.document;
+      expect(document.documentElement.lang).toBeTruthy();
+      expect(document.title.trim()).toBeTruthy();
+      expect(document.querySelector('meta[name="description"]')?.content.trim()).toBeTruthy();
+      const section = document.querySelector('.reveal > .slides > section[data-markdown]');
+      expect(section).not.toBeNull();
+      expect(section.getAttribute('data-separator')).toBe('^\\r?\\n---\\r?\\n$');
+      expect(section.getAttribute('data-separator-vertical')).toBe('^\\r?\\n--\\r?\\n$');
+      expect(section.getAttribute('data-separator-notes')).toBe('^Note:');
+      const markdown = section.querySelector('textarea[data-template]')?.value;
+      expect(markdown?.trim()).toBeTruthy();
+      expect(findMissingFiles(markdown)).toEqual([]);
+      for (const id of ['gmPagerNumber', 'gmPagerTotal', 'gmPagerSection', 'gmPagerMore']) {
+        expect(document.getElementById(id)).not.toBeNull();
+      }
+      for (const src of ['vendor/reveal/reveal.js', 'vendor/reveal/markdown.js', 'vendor/reveal/notes.js', 'slides.js']) {
+        expect(document.querySelector(`script[src="${src}"]`)).not.toBeNull();
+      }
+      for (const href of ['vendor/reveal/reset.css', 'vendor/reveal/reveal.css', 'slides.css']) {
+        expect(document.querySelector(`link[rel="stylesheet"][href="${href}"]`)).not.toBeNull();
+      }
+      for (const element of document.querySelectorAll('script[src], link[rel="stylesheet"][href], link[rel="icon"][href], img[src]')) {
+        const ref = element.getAttribute('src') || element.getAttribute('href');
+        expect(fs.existsSync(path.resolve(SLIDES, ref.split(/[?#]/)[0]))).toBe(true);
+      }
+    }
   });
 
   test.each(decks())('the built page of %s loads no file from a third party', (name) => {

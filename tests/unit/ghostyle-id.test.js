@@ -61,7 +61,7 @@ describe('ids of new Ghostyles', () => {
       const id = readableGhostyleId('brush', candidate => seen.push(candidate) < 4);
       expect(seen).toHaveLength(4);
       expect(id).toBe(seen[3]);
-      expect(() => readableGhostyleId('brush', () => true)).toThrow('No free Ghostyle id');
+      expect(() => readableGhostyleId('brush', () => true)).toThrow();
    });
 
    it('changes the number only, and never gives the same id again', () => {

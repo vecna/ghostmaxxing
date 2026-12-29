@@ -1,5 +1,31 @@
 # Changelog
 
+## Unreleased
+
+- `false-positives.cjs`: for real persons, `measure` does the full analysis. The
+  face descriptors stay in memory. The command writes `results.public.json` only,
+  and below 10 persons it writes no file and shows the numbers in the terminal.
+  `analyse` is for synthetic face sets. `--public-map` is now an option of `measure`.
+- `false-positives.cjs`: each recognition model can measure real persons.
+- `false-positives.cjs`: `measure` refuses real persons when `DEBUG` is on for
+  Playwright, because that log has the descriptors.
+- A unit test fails if a descriptor of a real person goes to the disk, also when
+  the command stops before the end.
+- New research on the transfer of a pattern to other recognition models:
+  `tutorials/research-transfer.md`. With blocks of opaque dark and light paint,
+  on the 98 generated faces in two fixed groups, the smallest tested area with
+  an effect on face-api, SFace and the two packages of InsightFace was 120 cm².
+  With 60 and 90 cm², the larger package, which no search used, recognised 94%
+  and 69% of the test images.
+- New folder `scripts-dev/research/transfer/`: `transfer.mjs` searches patterns
+  with a fixed painted area (random, random in the centre, guided) with one
+  model, and measures them with the others. It saves each measurement and can
+  start again. The folder has the recipes, the two groups, three candidate
+  Ghostyles that are not in the gallery, and the numbers of the report.
+- `tutorials/research-to-be-done.md`: the status of "Transfer to other models"
+  has the result and the link to the report.
+- New unit test `tests/unit/research-transfer.test.js`.
+
 ## 1.5.4 (28 December 2026)
 
 - Ghostyle Editor: a person can always leave the clean reading. After nine

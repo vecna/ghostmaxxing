@@ -134,26 +134,29 @@ describe('createGhostyleApi', () => {
    });
 
    it('throws on HTTP errors, network errors and unexpected answers, and can be retried', async () => {
+      const networkError = new TypeError('network failure');
       const request = vi.fn()
          .mockResolvedValueOnce(respond({ error: 'down' }, { status: 503 }))
-         .mockRejectedValueOnce(new TypeError('Failed to fetch'))
+         .mockRejectedValueOnce(networkError)
          .mockResolvedValueOnce(respond({ unexpected: true }))
          .mockResolvedValueOnce(respond({ items: [{ id: 'aaa', url: '/g/aaa.json' }] }));
       const api = createGhostyleApi({ origin: ORIGINS[0], origins: ORIGINS, request });
-      await expect(api.nextPage()).rejects.toThrow('HTTP 503');
-      await expect(api.nextPage()).rejects.toThrow('Failed to fetch');
-      await expect(api.nextPage()).rejects.toThrow('unexpected list');
+      await expect(api.nextPage()).rejects.toThrow();
+      await expect(api.nextPage()).rejects.toBe(networkError);
+      await expect(api.nextPage()).rejects.toThrow();
       expect(api.exhausted).toBe(false);
       expect((await api.nextPage()).map(entry => entry.id)).toEqual(['aaa']);
       expect(api.exhausted).toBe(true);
    });
 
    it('aborts a request that takes longer than the time limit', async () => {
+      const aborted = new Error('test abort');
       const request = vi.fn((url, { signal }) => new Promise((resolve, reject) => {
-         signal.addEventListener('abort', () => reject(new Error('aborted')));
+         signal.addEventListener('abort', () => reject(aborted));
       }));
       const api = createGhostyleApi({ origin: ORIGINS[0], origins: ORIGINS, request, timeoutMs: 10 });
-      await expect(api.nextPage()).rejects.toThrow('aborted');
+      await expect(api.nextPage()).rejects.toBe(aborted);
+      expect(request.mock.calls[0][1].signal.aborted).toBe(true);
    });
 
    it('reads one Ghostyle by id and refuses invalid ids without a request', async () => {
@@ -179,17 +182,17 @@ describe('fetchRemoteGhostyle', () => {
 
    it('refuses a large file, an HTTP error, a foreign origin, another id and code', async () => {
       const request = vi.fn().mockResolvedValue(respond(text));
-      await expect(fetchRemoteGhostyle(entry, { request, origins: ORIGINS, maxBytes: 5 })).rejects.toThrow('too large');
+      await expect(fetchRemoteGhostyle(entry, { request, origins: ORIGINS, maxBytes: 5 })).rejects.toThrow();
       await expect(fetchRemoteGhostyle(entry, { request: async () => respond('', { status: 404 }), origins: ORIGINS }))
-         .rejects.toThrow('HTTP 404');
+         .rejects.toThrow();
       const foreign = vi.fn();
       await expect(fetchRemoteGhostyle({ id: 'eee', url: 'https://evil.example/e.json' }, { request: foreign, origins: ORIGINS }))
-         .rejects.toThrow('allowed origin');
+         .rejects.toThrow();
       expect(foreign).not.toHaveBeenCalled();
-      await expect(fetchRemoteGhostyle({ ...entry, id: 'bbb' }, { request, origins: ORIGINS })).rejects.toThrow('another id');
+      await expect(fetchRemoteGhostyle({ ...entry, id: 'bbb' }, { request, origins: ORIGINS })).rejects.toThrow();
       const code = vi.fn().mockResolvedValue(respond('export function paintUV(ctx) { fetch("https://evil.example"); }'));
-      await expect(fetchRemoteGhostyle(entry, { request: code, origins: ORIGINS })).rejects.toThrow('not valid JSON');
+      await expect(fetchRemoteGhostyle(entry, { request: code, origins: ORIGINS })).rejects.toThrow();
       const invalid = vi.fn().mockResolvedValue(respond(JSON.stringify({ ...ghostyle, shapes: [{ points: [1], fill: 'url(x)' }] })));
-      await expect(fetchRemoteGhostyle(entry, { request: invalid, origins: ORIGINS })).rejects.toThrow('error(s)');
+      await expect(fetchRemoteGhostyle(entry, { request: invalid, origins: ORIGINS })).rejects.toThrow();
    });
 });

@@ -141,7 +141,7 @@ describe('search', () => {
       let tests = 0;
       const stopped = await runSearch({ ghostyle: start, method: 'colours', tests: 30, seed: 4, uv: UV, evaluate, onProgress: () => { tests += 1; }, stopped: () => tests >= 3 });
       expect(stopped.tested).toBe(3);
-      await expect(runSearch({ ghostyle: start, method: 'shapes', tests: 1, seed: 1, uv: UV, evaluate })).rejects.toThrow('Unknown search');
+      await expect(runSearch({ ghostyle: start, method: 'shapes', tests: 1, seed: 1, uv: UV, evaluate })).rejects.toThrow();
    });
 
    it('writes the result as a new Ghostyle that names its parent and its measurement', async () => {

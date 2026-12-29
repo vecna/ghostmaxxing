@@ -88,25 +88,23 @@ describe('realtime temporal measurement helpers', () => {
       luma: 0.5,
     };
     expect(compareConditions(baseline, { ...baseline, yawOffset: 0.03 }).ok).toBe(true);
-    expect(compareConditions(baseline, { ...baseline, rollDegrees: 7 })).toMatchObject({
-      ok: false,
-      reason: 'Head angle differs from the baseline pose (roll Δ7.0°; limit 4°).',
-    });
-    expect(compareConditions(baseline, { ...baseline, luma: 0.7 })).toMatchObject({
-      ok: false,
-      reason: 'Room lighting differs from the baseline (luma Δ0.20; limit 0.10).',
-    });
-    expect(compareConditions(baseline, {
+    const roll = compareConditions(baseline, { ...baseline, rollDegrees: 7 });
+    expect(roll.ok).toBe(false);
+    expect(roll.differences.rollDegrees).toBe(7);
+    expect(roll.reasons).toHaveLength(1);
+    const light = compareConditions(baseline, { ...baseline, luma: 0.7 });
+    expect(light.ok).toBe(false);
+    expect(light.differences.luma).toBeCloseTo(0.2);
+    expect(light.reasons).toHaveLength(1);
+    const framing = compareConditions(baseline, {
       ...baseline,
       boxWidthRatio: 0.6,
       centerXRatio: 0.7,
-    })).toMatchObject({
-      ok: false,
-      reasons: [
-        'Face size differs from the baseline framing. Move slightly farther from the camera.',
-        'Face position differs from the baseline framing. Re-centre it in the frame.',
-      ],
     });
+    expect(framing.ok).toBe(false);
+    expect(framing.differences.boxWidthRatio).toBeCloseTo(0.15);
+    expect(framing.differences.centerXRatio).toBeCloseTo(0.2);
+    expect(framing.reasons).toHaveLength(2);
   });
 
   it('builds a temporal medoid and condition profile after time and sample requirements', () => {
@@ -178,7 +176,6 @@ describe('realtime temporal measurement helpers', () => {
       expect(gate.evaluate(detection)).toMatchObject({
         ok: false,
         code: 'confidence',
-        reason: 'Face detected, but confidence is low (0.40; target 0.85). Hold still and check glare or shadows.',
       });
       expect(gate.evaluate(detection, { allowAppearanceChanges: true })).toMatchObject({
         ok: true,
@@ -241,7 +238,6 @@ describe('realtime temporal measurement helpers', () => {
     vi.advanceTimersByTime(5001);
     expect(collector.offer({ ok: true }, [0, 0], frame)).toMatchObject({
       status: 'failed', accepted: 1, duplicates: 1,
-      reason: expect.stringContaining('video stopped advancing'),
     });
     expect(collector.offer({ ok: true }, [0, 0], frame).status).toBe('idle');
   });

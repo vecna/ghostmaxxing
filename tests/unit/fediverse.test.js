@@ -49,17 +49,17 @@ describe('the recent posts', () => {
     const node = render([item({
       media: { type: 'image', thumbnailUrl: 'https://ghostmaxxing.vecna.eu/clipboard/a.png', alt: 'The pattern' },
     })], 12);
-    expect(node.querySelector('.fedi-account__count').textContent).toBe('12 posts');
+    expect(node.querySelector('.fedi-account__count').textContent).toMatch(/\b12\b/);
     expect(node.querySelector('a').href).toBe('https://ghostmaxxing.vecna.eu/posts/one');
     expect(node.querySelector('img').alt).toBe('The pattern');
-    expect(node.querySelector('time').textContent).toBe('23 Dec 2026');
+    expect(node.querySelector('time').dateTime).toBe('2026-12-23T07:30:46.000Z');
   });
 
   it('says that a post is a clip, and does not repeat its title as alternative text', () => {
     const node = render([item({
       title: 'A clip', media: { type: 'video', thumbnailUrl: 'https://ghostmaxxing.vecna.eu/thumbnails/a.jpg', alt: 'A clip' },
     })]);
-    expect(node.querySelector('time').textContent).toBe('Clip, 23 Dec 2026');
+    expect(node.querySelector('time').dateTime).toBe('2026-12-23T07:30:46.000Z');
     expect(node.querySelector('img').alt).toBe('');
   });
 

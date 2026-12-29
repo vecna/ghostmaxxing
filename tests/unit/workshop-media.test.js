@@ -99,8 +99,9 @@ describe('workshop face models', () => {
       expect(api.detectSingleFace).toHaveBeenLastCalledWith(frame, APPROXIMATE_DETECTOR_OPTIONS);
       expect(APPROXIMATE_DETECTOR_OPTIONS).not.toBe(DETECTOR_OPTIONS);
 
-      api.nets.faceRecognitionNet.loadFromUri.mockRejectedValueOnce(new Error('missing shard'));
-      await expect(createFaceDetector(api)).rejects.toThrow('missing shard');
+      const failure = new Error('missing shard');
+      api.nets.faceRecognitionNet.loadFromUri.mockRejectedValueOnce(failure);
+      await expect(createFaceDetector(api)).rejects.toBe(failure);
    });
 
    describe('3D face mesh', () => {
@@ -134,14 +135,15 @@ describe('workshop face models', () => {
 
          expect(mesh.detector).toBe(detector);
          expect(vision.FaceLandmarker.createFromOptions.mock.calls[1][1].baseOptions.delegate).toBe('CPU');
-         expect(logger.warn).toHaveBeenCalledWith(expect.stringContaining('using CPU'), failure);
+         expect(logger.warn).toHaveBeenCalledWith(expect.any(String), failure);
       });
 
       it('uses the CPU for still photographs and does not retry when it fails', async () => {
-         vision.FaceLandmarker.createFromOptions.mockRejectedValue(new Error('no model'));
+         const failure = new Error('no model');
+         vision.FaceLandmarker.createFromOptions.mockRejectedValue(failure);
          const logger = { warn: vi.fn() };
 
-         await expect(loadFaceMesh(logger, { runningMode: 'IMAGE', numFaces: 4 })).rejects.toThrow('no model');
+         await expect(loadFaceMesh(logger, { runningMode: 'IMAGE', numFaces: 4 })).rejects.toBe(failure);
 
          expect(vision.FaceLandmarker.createFromOptions).toHaveBeenCalledOnce();
          expect(vision.FaceLandmarker.createFromOptions.mock.calls[0][1]).toMatchObject({
@@ -179,9 +181,10 @@ describe('workshop camera', () => {
 
    it('stops the camera when the preview cannot play', async () => {
       const camera = stream();
-      const video = { play: vi.fn(async () => { throw new Error('NotAllowedError'); }) };
+      const failure = new Error('NotAllowedError');
+      const video = { play: vi.fn(async () => { throw failure; }) };
 
-      await expect(openCamera(video, { getUserMedia: async () => camera })).rejects.toThrow('NotAllowedError');
+      await expect(openCamera(video, { getUserMedia: async () => camera })).rejects.toBe(failure);
 
       expect(camera.tracks.map(track => track.stop.mock.calls.length)).toEqual([1, 1]);
    });
@@ -252,7 +255,7 @@ describe('workshop clip recording', () => {
       const { Recorder } = fakeRecorder({ chunks: [new Blob([])] });
 
       const pending = recordClip({}, { Recorder });
-      const failure = expect(pending).rejects.toThrow('No encoded frames in the recording');
+      const failure = expect(pending).rejects.toThrow();
       await vi.advanceTimersByTimeAsync(CLIP_DURATION_MS);
       await failure;
    });

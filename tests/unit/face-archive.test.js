@@ -30,8 +30,9 @@ describe('shared face archive', () => {
       expect(locks.request).toHaveBeenCalledWith(FACE_ARCHIVE_KEY, expect.any(Function));
       expect(firstTab.read().faces).toHaveLength(2);
 
-      storage.setItem.mockImplementationOnce(() => { throw new Error('quota'); });
-      await expect(secondTab.save({ descriptor, savedAt })).rejects.toThrow('quota');
+      const failure = new Error('quota');
+      storage.setItem.mockImplementationOnce(() => { throw failure; });
+      await expect(secondTab.save({ descriptor, savedAt })).rejects.toBe(failure);
       expect(firstTab.read().nextId).toBe(2);
       await firstTab.remove(0);
       expect(await secondTab.save({ descriptor, savedAt })).toMatchObject({ id: 2 });

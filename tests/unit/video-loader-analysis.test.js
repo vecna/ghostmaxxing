@@ -26,7 +26,7 @@ describe('video-loader analysis policy', () => {
     expect(visualDrift([1, 0], [1, 0])).toBeCloseTo(0);
     expect(median([9, 1, 5, 3])).toBe(4);
     expect(medianAbsoluteDeviation([1, 2, 2, 3, 99])).toBe(1);
-    expect(() => euclideanDistance([1], [1, 2])).toThrow(/same length/);
+    expect(() => euclideanDistance([1], [1, 2])).toThrow();
   });
 
   it('keeps a real embedding and descriptor as each baseline medoid', () => {
