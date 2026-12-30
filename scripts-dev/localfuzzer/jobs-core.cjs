@@ -81,6 +81,9 @@ const STANDARD_CELLS = [
 const CATALOG_CELL = cell(CATALOG_RECIPE, CATALOG_RECIPE, { trials: 100, prune: false, paired: false });
 const TABLE_CELLS = [
    ...STANDARD_CELLS,
+   // The bands and the lines with less paint: scripts-dev/research/minified-recipes/.
+   cell('bands-minified', 'three-bands-minified.json'),
+   cell('lines-minified', 'lines-minified.json'),
    CATALOG_CELL,
    // Usual makeup, chosen step by step with face-api. The last one is the control: the same makeup, any order.
    cell('natural-makeup', 'natural-makeup.json', { paired: false }),

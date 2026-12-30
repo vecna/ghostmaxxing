@@ -37,6 +37,13 @@
   has the result.
 - New folder `scripts-dev/research/skin-tone/` with the scripts and the results
   of this research. The tools and the site do not use it.
+- Ghostyle Fuzzer: two new recipes, `three-bands-minified` and
+  `lines-minified`, with about one third less paint than the originals. On 40
+  generated faces the effect was not lower with face-api, SFace and ArcFace.
+  SFace and ArcFace still recognise almost each image. The originals did not
+  change.
+- New folder `scripts-dev/research/minified-recipes/`: the scripts and each
+  measurement behind the two recipes.
 
 ## 1.5.4 (28 December 2026)
 

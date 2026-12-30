@@ -1,0 +1,60 @@
+{
+  "date": "2026-12-29",
+  "note": "Fixed before the measurement, with one exception. The first version had only the rule \"careful\". Its choices remove 4% to 18% of the area. The rule \"light\" and the order of the decision were added after the selection and before the confirmation: no face of the confirmation was measured before.",
+  "faceSet": { "path": "gstmxx-backend/storage/research/false-positives/v0.1", "seed": 20261230, "select": 20, "confirm": 40 },
+  "poses": ["front", "left", "down"],
+  "patternsForEachFace": 2,
+  "firstSeed": { "select": 50000, "confirm": 60000 },
+  "effect": "Distance from the clean frontal image divided by the match threshold of the model, with 1 as the highest value. An image with no face found is 1.",
+  "selection": {
+    "careful": "Of the candidates that paint less than the original recipe: the one with the smallest painted area whose effect is higher than the one of the original by one standard error or more, with each of the three models.",
+    "light": "The same, but the effect can be lower than the one of the original by 0.01 at most, with each of the three models.",
+    "tolerance": 0.01
+  },
+  "confirmation": { "rule": "On faces that the selection did not use: for each of the three models, the lower limit of the 95% interval of the difference of effect (minified minus original) is above -margin. The minified recipe is the light one if it follows this rule, or else the careful one if it does, or else there is no minified recipe.", "margin": 0.02 },
+  "bootstrap": { "seed": 78, "samples": 2000 },
+  "recipes": {
+    "three-bands": [
+      { "opacity": 1 },
+      { "opacity": 1, "widthCm": 1.7 },
+      { "opacity": 1, "widthCm": 1.4 },
+      { "opacity": 1, "widthCm": 1.1 },
+      { "opacity": 1, "widthCm": 0.8 },
+      { "opacity": 1, "widthCm": 1.4, "overlap": false },
+      { "opacity": 1, "widthCm": 1.1, "lengthCm": 7 },
+      { "opacity": 1, "widthCm": 0.8, "lengthCm": 8 },
+      { "opacity": 1, "widthCm": 1.7, "zones": ["eyes", "nose-cheeks"] },
+      { "opacity": 1, "widthCm": 1.4, "zones": ["eyes", "nose-cheeks"] },
+      { "opacity": 1, "widthCm": 1.1, "zones": ["eyes", "nose-cheeks"] },
+      { "opacity": 1, "widthCm": 1.4, "zones": ["eyes"] },
+      { "opacity": 1, "widthCm": 1.1, "zones": ["eyes"] }
+    ],
+    "lines": [
+      { "opacity": 1 },
+      { "opacity": 1, "widthCm": 0.8 },
+      { "opacity": 1, "widthCm": 0.65 },
+      { "opacity": 1, "widthCm": 0.5 },
+      { "opacity": 1, "widthCm": 0.35 },
+      { "opacity": 1, "count": 8 },
+      { "opacity": 1, "count": 6 },
+      { "opacity": 1, "lengthCm": 2.5 },
+      { "opacity": 1, "widthCm": 0.65, "overlap": false },
+      { "opacity": 1, "widthCm": 0.8, "zones": ["eyes", "nose-cheeks"] },
+      { "opacity": 1, "widthCm": 0.65, "zones": ["eyes", "nose-cheeks"] },
+      { "opacity": 1, "widthCm": 0.5, "zones": ["eyes", "nose-cheeks"] }
+    ],
+    "circles": [
+      { "count": 4, "maxDiameterCm": 4.5 },
+      { "count": 4, "maxDiameterCm": 4 },
+      { "count": 4, "maxDiameterCm": 3.5 },
+      { "count": 4, "maxDiameterCm": 3 },
+      { "count": 4, "maxDiameterCm": 2.5 },
+      { "count": 3, "maxDiameterCm": 4 },
+      { "count": 4, "minDiameterCm": 1.5, "maxDiameterCm": 3.5 },
+      { "count": 4, "minDiameterCm": 1.5, "maxDiameterCm": 2.5 },
+      { "count": 4, "minDiameterCm": 1.5, "maxDiameterCm": 3.5, "zones": ["eyes", "nose-cheeks"] },
+      { "count": 4, "minDiameterCm": 1.5, "maxDiameterCm": 3, "zones": ["eyes", "nose-cheeks"] },
+      { "count": 4, "minDiameterCm": 1.5, "maxDiameterCm": 2.5, "zones": ["eyes", "nose-cheeks"] }
+    ]
+  }
+}

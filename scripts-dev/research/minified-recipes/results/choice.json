@@ -1,0 +1,45 @@
+{
+   "three-bands": {
+      "light": {
+         "opacity": 1,
+         "widthCm": 0.8,
+         "lengthCm": 8
+      },
+      "careful": {
+         "opacity": 1,
+         "widthCm": 1.7,
+         "zones": [
+            "eyes",
+            "nose-cheeks"
+         ]
+      }
+   },
+   "lines": {
+      "light": {
+         "opacity": 1,
+         "widthCm": 0.65,
+         "zones": [
+            "eyes",
+            "nose-cheeks"
+         ]
+      },
+      "careful": {
+         "opacity": 1,
+         "widthCm": 0.8,
+         "zones": [
+            "eyes",
+            "nose-cheeks"
+         ]
+      }
+   },
+   "circles": {
+      "light": {
+         "count": 4,
+         "maxDiameterCm": 3
+      },
+      "careful": {
+         "count": 4,
+         "maxDiameterCm": 4
+      }
+   }
+}
