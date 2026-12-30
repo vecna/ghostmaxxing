@@ -1,4 +1,98 @@
+import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
+import reportModule from '../../scripts-dev/ghostyle-fuzz/report.cjs';
+import { scoreProfile } from '../../scripts-dev/ghostyle-fuzz/fuzz-core.mjs';
+
+const THRESHOLDS = JSON.parse(readFileSync('scripts-dev/research/match-threshold/thresholds.json', 'utf8'));
+
+/** A report with four poses, two generated patterns for face-api and one of them for SFace. */
+function thresholdReport() {
+   const imprints = [-15, -5, 5, 15].map((yaw, id) => ({ id, t: id, yaw, pitch: 0, roll: 0, bin: [Math.floor(yaw / 10), 0], noise: 0.1, width: 160, height: 120 }));
+   const pattern = (seed, threshold, distances) => {
+      const rows = distances.map((dAtlas, id) => ({ id, yaw: imprints[id].yaw, detection: dAtlas === null ? 'lost' : 'ok', dAtlas, dPair: dAtlas }));
+      return { recipeId: 'recipe-one', seed, pruned: false, recipe: { name: 'recipe-one', opacity: 0.8 }, rows, coverage: 0.1, scores: scoreProfile(rows, threshold) };
+   };
+   const [strict] = THRESHOLDS['face-api'].slice(-1);
+   // Pattern 10 is just above the strictest threshold in each pose. Pattern 11 is near 0.60 in one pose, and very near its own face in the others.
+   const above = strict.threshold + 0.001;
+   return {
+      threshold: 0.6, atlasArg: 'pose-atlas.json', runs: [{ seed: 10 }],
+      atlas: { source: { file: 'fixture.mp4', width: 160, height: 120, fps: 30, duration: 3 }, imprints, anchorId: 1, config: { bin: 10 }, presence: { gaps: [] }, unrecognisedBins: [] },
+      trials: [pattern(10, 0.6, [above, above, above, above]), pattern(11, 0.6, [0.62, 0.1, 0.1, null])],
+      models: [
+         { engine: 'yunet-sface', name: 'SFace', threshold: 1.128, thresholdFrom: 'a test', clean: { imprints: 4, found: 4 }, patterns: [pattern(10, 1.128, [1.1, 1.1, 0.2, 0.2])] },
+         { engine: 'other', name: 'Other', threshold: 0.9, thresholdFrom: 'a test', clean: { imprints: 4, found: 4 }, patterns: [pattern(10, 0.9, [1, 0.2, 0.2, 0.2])] },
+      ],
+   };
+}
+
+test('the threshold of the report changes the scores from the saved distances only', async ({ page }) => {
+   const data = thresholdReport();
+   const strict = THRESHOLDS['face-api'].at(-1);
+   const errors = [];
+   page.on('pageerror', (error) => errors.push(error.message));
+   await page.setContent(reportModule.buildReportHtml(data));
+   const choice = page.locator('#threshold');
+   const seeds = () => page.locator('#board tbody tr td:nth-child(3)').allTextContents();
+   const escapeRates = () => page.locator('#board tbody tr td:nth-child(4)').allTextContents();
+   const modelRow = (engine) => page.locator(`#models [data-engine="${engine}"] tbody tr`).first().locator('td').nth(2);
+   const matchLine = page.locator('#profile svg text', { hasText: strict.threshold.toString() });
+
+   // The first value is the threshold of the measurement: the scores are the saved ones.
+   await expect(choice).toHaveValue('saved');
+   await expect(page.locator('#thresholdNote')).toBeHidden();
+   expect(await seeds()).toEqual(['11', '10']);
+   expect(await escapeRates()).toEqual(['50.0%', '0.0%']);
+   await expect(page.locator('#keys .key')).toHaveCount(4);
+   await expect(page.locator('#posemap [data-status="near"]')).toHaveCount(1);
+   const before = await page.locator('#screenReport').innerText();
+
+   await choice.selectOption(String(strict.rate));
+   await expect(page.locator('#thresholdNote')).toBeVisible();
+   await expect(page.locator('#thresholdNote')).toContainText(strict.interval[0].toString());
+   expect(await seeds()).toEqual(['10', '11']);
+   expect(await escapeRates()).toEqual(['100.0%', '50.0%']);
+   await expect(matchLine).toHaveCount(1);
+   // The yellow band is for the threshold 0.60 only.
+   await expect(page.locator('#keys .key')).toHaveCount(3);
+   await expect(page.locator('#screenReport [data-status="near"]')).toHaveCount(0);
+   // Each model has its own threshold. A model without a calculated one keeps the threshold of its measurement.
+   await expect(modelRow('yunet-sface')).toHaveText('2 of 4');
+   await expect(modelRow('other')).toHaveText('3 of 4');
+   await page.locator('#engine').selectOption('other');
+   await expect(page.locator('#thresholdValue')).toContainText('0.9');
+   await page.locator('#engine').selectOption('face-api');
+
+   // The print view has the threshold in its title.
+   await page.evaluate(() => window.dispatchEvent(new Event('beforeprint')));
+   await expect(page.locator('.print-recipe__title')).toContainText(strict.threshold.toString());
+   await expect(choice).toHaveValue(String(strict.rate));
+
+   await choice.selectOption('saved');
+   await expect(page.locator('#thresholdNote')).toBeHidden();
+   expect(await seeds()).toEqual(['11', '10']);
+   await page.locator('#board tbody tr').first().click();
+   expect(await page.locator('#screenReport').innerText()).toBe(before);
+   expect(errors).toEqual([]);
+});
+
+test('the report calculates each score like the Ghostyle Fuzzer', async ({ page }) => {
+   const data = thresholdReport();
+   await page.setContent(reportModule.buildReportHtml(data));
+   for (const { rate, threshold } of THRESHOLDS['face-api']) {
+      await page.locator('#threshold').selectOption(String(rate));
+      for (const trial of data.trials) {
+         const expected = scoreProfile(trial.rows, threshold);
+         const row = page.locator('#board tbody tr').filter({ has: page.locator('td:nth-child(3)', { hasText: new RegExp(`^${trial.seed}$`) }) });
+         const share = (value) => `${(100 * value).toFixed(1)}%`;
+         await expect(row.locator('td').nth(3)).toHaveText(share(expected.escapeRate));
+         await expect(row.locator('td').nth(4)).toHaveText(share(expected.lostRate));
+         await expect(row.locator('td').nth(5)).toHaveText(share(expected.descriptorEscape));
+         await expect(row.locator('td').nth(6)).toHaveText(expected.worstCase.toFixed(3));
+         await expect(row.locator('td').nth(7)).toHaveText(expected.medianMargin.toFixed(3));
+      }
+   }
+});
 
 test('exported JSON bands follow the lips and leave the moving eyes clear', async ({ page }) => {
    await page.goto('/data/face_canonical_uv.json');

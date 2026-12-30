@@ -10,5 +10,8 @@
   },
   "claude-opus-science": {
     "title": "Claude Opus science: 31 patterns and four recognition models"
+  },
+  "research-match-threshold": {
+    "title": "The match threshold: which patterns need a strict one"
   }
 }

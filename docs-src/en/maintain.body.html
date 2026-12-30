@@ -207,6 +207,24 @@ node scripts-dev/recognition-models/setup.mjs scrfd-arcface</code></pre>
                 <p><strong>The method page.</strong> The generated page title has no project suffix. <code>/research-false-positives.html</code> has the version of the package. The consent text of the face sets links to it, thus it tells a volunteer what happens to the pictures. To put the numbers of the real persons on the page, copy <code>results.public.json</code> from the export folder to <code>data/false-positives/results.public.json</code> and run <code>page</code>. The script refuses a file that is not a public results file. The page then has two sets of results and a comparison. It shows no picture of a real person. Without the file, the page says that there is no result with real persons yet. The numbers 9 pictures, 30 days, 10 persons and 5 probes in the text come from the code, but the 30 days are a copy of <code>PENDING_DAYS</code> of the backend: change the two together.</p>
                 <p>When a person deletes a face set, the backend removes the pictures from each export, and the private files of an earlier version. Run <code>measure</code> again. If this occurs during a measurement, the results do not have that person. Do the analysis in the export folder of the backend, not on a copy: the backend cannot clean a copy.</p></article>
 
+              <article class="docs-maintenance-item" id="match-threshold"><h3>research/match-threshold: run.mjs and persons.mjs</h3>
+                <p><code>node scripts-dev/research/match-threshold/run.mjs measure|collect|analyse [options]</code></p>
+                <p>The research on the match threshold. The result is in <code>tutorials/research-match-threshold.md</code>. <code>measure</code> measures the synthetic face set of the backend with the three recognition models and continues after an interruption. <code>collect</code> writes the distances. <code>analyse</code> calculates the results and writes the tables of the report. It needs no browser and no face set.</p>
+                <ul>
+                  <li><code>--engine &lt;id&gt;</code>: one model only.</li>
+                  <li><code>--dataset &lt;folder&gt;</code>: the face set. Default: version 0.1 in the backend checkout beside this repository. The script makes a copy and does not change the original.</li>
+                  <li><code>--work &lt;folder&gt;</code>: the copy and the measurements. Default: <code>scratch/research-match-threshold/</code>.</li>
+                </ul>
+                <p>Changes: <code>distances.json</code>, <code>results.json</code> and <code>thresholds.json</code> in the folder of the research, and the tables of the report. The report of the Ghostyle Fuzzer reads <code>thresholds.json</code> for its <a href="/docs/guides/localfuzzer-report.html#threshold">choice of the match threshold</a>.</p>
+                <p><code>node scripts-dev/research/match-threshold/persons.mjs frames|measure|analyse|delete [options]</code></p>
+                <p>The same comparison on videos of real persons, one video for each person. It needs ffmpeg. Use only videos of persons who gave consent. The descriptors stay in memory. The frames and the distances go to a folder outside the repository, and <code>delete</code> removes it.</p>
+                <ul>
+                  <li><code>--videos &lt;folder&gt;</code>: <code>frames</code> only. The folder of the videos. The names of the files are not saved.</li>
+                  <li><code>--patterns</code>: <code>analyse</code> only. Also show one line for each pattern.</li>
+                  <li><code>--new &lt;p1,p2&gt;</code>: <code>analyse</code> only. Compare these persons apart from the others.</li>
+                  <li><code>--publish</code>: <code>analyse</code> only. Write <code>results-persons.json</code>, with sums for all the persons together. It needs five persons or more, and the consent of each one to publish the sums. Without this option the numbers are in the terminal only.</li>
+                </ul></article>
+
               <article class="docs-maintenance-item" id="mark-ai-images"><h3>mark-ai-images.cjs</h3>
                 <p><code>node scripts-dev/mark-ai-images.cjs [options] [file|folder ...]</code></p>
                 <ul>

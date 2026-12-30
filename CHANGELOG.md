@@ -44,6 +44,21 @@
   change.
 - New folder `scripts-dev/research/minified-recipes/`: the scripts and each
   measurement behind the two recipes.
+- Ghostyle Fuzzer report: **Match threshold** shows the same measurements with a
+  different threshold: the one of the measurement, or the one that accepts 1% or
+  0.1% of the pairs of generated faces. The report calculates the scores again
+  from the saved distances. The first value does not change. With real persons
+  the other two can be stricter than their names.
+- New report `tutorials/research-match-threshold.md`: the thresholds of face-api,
+  SFace and ArcFace at 1% and 0.1% of false matches on 98 generated faces, and 45
+  patterns at each of them. 17 patterns are strong with each model at each
+  threshold. Videos of seven real persons confirm these 17 patterns and, in large
+  part, the order of the patterns. They do not confirm the exact numbers.
+- New folder `scripts-dev/research/match-threshold/`. `run.mjs` measures the
+  generated faces. `persons.mjs` repeats the comparison with videos of persons
+  who give consent: the descriptors stay in memory, and the repository has sums
+  for all the persons together only.
+- New unit test `tests/unit/research-match-threshold.test.js`.
 
 ## 1.5.4 (28 December 2026)
 

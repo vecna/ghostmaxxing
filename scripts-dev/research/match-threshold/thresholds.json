@@ -1,0 +1,56 @@
+{
+ "face-api": [
+  {
+   "rate": 0.01,
+   "threshold": 0.5042,
+   "interval": [
+    0.4787,
+    0.5296
+   ]
+  },
+  {
+   "rate": 0.001,
+   "threshold": 0.4304,
+   "interval": [
+    0.3987,
+    0.4609
+   ]
+  }
+ ],
+ "yunet-sface": [
+  {
+   "rate": 0.01,
+   "threshold": 0.992,
+   "interval": [
+    0.9525,
+    1.0298
+   ]
+  },
+  {
+   "rate": 0.001,
+   "threshold": 0.867,
+   "interval": [
+    0.8008,
+    0.946
+   ]
+  }
+ ],
+ "scrfd-arcface": [
+  {
+   "rate": 0.01,
+   "threshold": 1.1018,
+   "interval": [
+    1.0705,
+    1.128
+   ]
+  },
+  {
+   "rate": 0.001,
+   "threshold": 0.9952,
+   "interval": [
+    0.9456,
+    1.0527
+   ]
+  }
+ ]
+}

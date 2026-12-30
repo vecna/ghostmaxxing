@@ -45,3 +45,5 @@ These files are excluded from code2prompt because they are test implementation d
 `fediverse.test.js` tests `pages-js/fediverse.js`, the script of the Follow project updates page: the server name in the text that a person writes, the address of the Follow link, and the recent posts of an account.
 
 `face-check-gif.test.js` tests the animated face check of `images/social/`: each file is a GIF of the documented size that plays in a loop, and the source page `scripts-dev/face-check-gif.html` has the two steps and no distance.
+
+`research-match-threshold.test.js` tests the research on the match threshold (`scripts-dev/research/match-threshold/`): the threshold for a false match rate and its interval over the identities, the effect of a pattern, the comparison of two orders and of two groups, and the selection of the frames of a video. It also checks that no descriptor of a real person goes to the disk, that the published results have no value for one person, and that the tables of the report come from the saved results.

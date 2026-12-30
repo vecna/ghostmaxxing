@@ -1,0 +1,6380 @@
+{
+ "note": "Sums for all the persons together. Each person gave consent to publish the results of the group.",
+ "engines": {
+  "face-api": {
+   "persons": 7,
+   "images": 84,
+   "generatedImages": 96,
+   "rates": {
+    "today": {
+     "threshold": 0.6,
+     "references": {
+      "accepted": 0,
+      "comparisons": 21
+     },
+     "turned": {
+      "accepted": 5,
+      "comparisons": 462
+     },
+     "clean": {
+      "recognised": 70,
+      "interval": [
+       0.6611,
+       1.0056
+      ],
+      "generated": 96,
+      "difference": -0.1667,
+      "differenceInterval": [
+       -0.3389,
+       0.0056
+      ]
+     },
+     "tau": 0.819,
+     "near": 34,
+     "clearMore": 0,
+     "clearLess": 10,
+     "floor": 16,
+     "generatedFloor": 15,
+     "small": {
+      "tau": {
+       "median": 0.832,
+       "range": [
+        0.766,
+        0.873
+       ]
+      },
+      "near": {
+       "median": 41.5,
+       "range": [
+        38,
+        44
+       ]
+      },
+      "clear": {
+       "median": 1,
+       "range": [
+        0,
+        4
+       ]
+      }
+     },
+     "without": {
+      "tau": [
+       0.784,
+       0.839
+      ],
+      "more": [
+       0,
+       0
+      ],
+      "less": [
+       10,
+       12
+      ]
+     },
+     "groups": {
+      "earlier": {
+       "tau": 0.839,
+       "more": 0,
+       "less": 9
+      },
+      "new": {
+       "tau": 0.5,
+       "more": 0,
+       "less": 16,
+       "small": {
+        "median": 0.784,
+        "range": [
+         0.666,
+         0.842
+        ]
+       }
+      }
+     }
+    },
+    "0.01": {
+     "threshold": 0.5042,
+     "references": {
+      "accepted": 0,
+      "comparisons": 21
+     },
+     "turned": {
+      "accepted": 0,
+      "comparisons": 462
+     },
+     "clean": {
+      "recognised": 60,
+      "interval": [
+       0.4796,
+       0.949
+      ],
+      "generated": 85,
+      "difference": -0.1711,
+      "differenceInterval": [
+       -0.4089,
+       0.0667
+      ]
+     },
+     "tau": 0.806,
+     "near": 40,
+     "clearMore": 0,
+     "clearLess": 4,
+     "floor": 31,
+     "generatedFloor": 27,
+     "small": {
+      "tau": {
+       "median": 0.853,
+       "range": [
+        0.762,
+        0.9
+       ]
+      },
+      "near": {
+       "median": 43,
+       "range": [
+        39,
+        45
+       ]
+      },
+      "clear": {
+       "median": 1,
+       "range": [
+        0,
+        3
+       ]
+      }
+     },
+     "without": {
+      "tau": [
+       0.768,
+       0.838
+      ],
+      "more": [
+       0,
+       1
+      ],
+      "less": [
+       3,
+       5
+      ]
+     },
+     "groups": {
+      "earlier": {
+       "tau": 0.81,
+       "more": 1,
+       "less": 3
+      },
+      "new": {
+       "tau": 0.456,
+       "more": 0,
+       "less": 8,
+       "small": {
+        "median": 0.733,
+        "range": [
+         0.624,
+         0.848
+        ]
+       }
+      }
+     }
+    },
+    "0.001": {
+     "threshold": 0.4304,
+     "references": {
+      "accepted": 0,
+      "comparisons": 21
+     },
+     "turned": {
+      "accepted": 0,
+      "comparisons": 462
+     },
+     "clean": {
+      "recognised": 41,
+      "interval": [
+       0.154,
+       0.8222
+      ],
+      "generated": 61,
+      "difference": -0.1473,
+      "differenceInterval": [
+       -0.4836,
+       0.189
+      ]
+     },
+     "tau": 0.79,
+     "near": 43,
+     "clearMore": 0,
+     "clearLess": 0,
+     "floor": 36,
+     "generatedFloor": 34,
+     "small": {
+      "tau": {
+       "median": 0.755,
+       "range": [
+        0.616,
+        0.834
+       ]
+      },
+      "near": {
+       "median": 45,
+       "range": [
+        43,
+        45
+       ]
+      },
+      "clear": {
+       "median": 0,
+       "range": [
+        0,
+        1
+       ]
+      }
+     },
+     "without": {
+      "tau": [
+       0.728,
+       0.844
+      ],
+      "more": [
+       0,
+       2
+      ],
+      "less": [
+       0,
+       0
+      ]
+     },
+     "groups": {
+      "earlier": {
+       "tau": 0.79,
+       "more": 3,
+       "less": 0
+      },
+      "new": {
+       "tau": 0.516,
+       "more": 0,
+       "less": 1,
+       "small": {
+        "median": 0.593,
+        "range": [
+         0.321,
+         0.819
+        ]
+       }
+      }
+     }
+    }
+   },
+   "sameEffect": 42,
+   "sameEffectSmall": {
+    "median": 39,
+    "range": [
+     36,
+     41
+    ]
+   },
+   "cleanNoFace": 7,
+   "orders": [
+    {
+     "from": "today",
+     "to": "0.01",
+     "tau": 0.708,
+     "reversed": 24,
+     "supported": 0,
+     "examples": []
+    },
+    {
+     "from": "today",
+     "to": "0.001",
+     "tau": 0.574,
+     "reversed": 20,
+     "supported": 0,
+     "examples": []
+    },
+    {
+     "from": "0.01",
+     "to": "0.001",
+     "tau": 0.798,
+     "reversed": 6,
+     "supported": 0,
+     "examples": []
+    }
+   ],
+   "patterns": [
+    {
+     "id": "fuzz-six-thin-lines-1058",
+     "noFace": 47,
+     "effect": [
+      "today",
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 28,
+       "interval": [
+        0.0065,
+        0.6601
+       ],
+       "generated": 0.8229,
+       "difference": -0.4896,
+       "clear": true
+      },
+      "0.01": {
+       "recognised": 21,
+       "interval": [
+        -0.0205,
+        0.5205
+       ],
+       "generated": 0.3021,
+       "difference": -0.0521,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 6,
+       "interval": [
+        -0.0222,
+        0.165
+       ],
+       "generated": 0.0313,
+       "difference": 0.0402,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "fuzz-three-bands-opaque-1044",
+     "noFace": 74,
+     "effect": [
+      "today",
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "fuzz-six-thin-lines-1068",
+     "noFace": 49,
+     "effect": [
+      "today",
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 6,
+       "interval": [
+        -0.0109,
+        0.1538
+       ],
+       "generated": 0.0417,
+       "difference": 0.0298,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 2,
+       "interval": [
+        -0.0344,
+        0.082
+       ],
+       "generated": 0.0417,
+       "difference": -0.0179,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 1,
+       "interval": [
+        -0.0172,
+        0.041
+       ],
+       "generated": 0.0208,
+       "difference": -0.0089,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "little-mouse",
+     "noFace": 27,
+     "effect": [
+      "today",
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 10,
+       "interval": [
+        -0.0524,
+        0.2905
+       ],
+       "generated": 0.4271,
+       "difference": -0.308,
+       "clear": true
+      },
+      "0.01": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0.0104,
+       "difference": -0.0104,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "panda",
+     "noFace": 30,
+     "effect": [
+      "today",
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 1,
+       "interval": [
+        -0.0172,
+        0.041
+       ],
+       "generated": 0.0104,
+       "difference": 0.0015,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "tiger",
+     "noFace": 32,
+     "effect": [
+      "today",
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0.0208,
+       "difference": -0.0208,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "dazzle-broken-bridge",
+     "noFace": 60,
+     "effect": [
+      "today",
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "dazzle-false-jaw",
+     "noFace": 71,
+     "effect": [
+      "today",
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "dazzle-split-lines",
+     "noFace": 58,
+     "effect": [
+      "today",
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "science-negative",
+     "noFace": 70,
+     "effect": [
+      "today",
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0.0104,
+       "difference": -0.0104,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "science-negative-centre",
+     "noFace": 71,
+     "effect": [
+      "today",
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 1,
+       "interval": [
+        -0.0172,
+        0.041
+       ],
+       "generated": 0.0104,
+       "difference": 0.0015,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "science-negative-upper",
+     "noFace": 36,
+     "effect": [
+      "today",
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 5,
+       "interval": [
+        -0.0137,
+        0.1328
+       ],
+       "generated": 0.1042,
+       "difference": -0.0446,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 1,
+       "interval": [
+        -0.0172,
+        0.041
+       ],
+       "generated": 0,
+       "difference": 0.0119,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "science-negative-soft",
+     "noFace": 15,
+     "effect": [
+      "today",
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 15,
+       "interval": [
+        -0.0412,
+        0.3984
+       ],
+       "generated": 0.1771,
+       "difference": 0.0015,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "science-negative-light-only",
+     "noFace": 17,
+     "effect": [
+      "today",
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 2,
+       "interval": [
+        -0.0344,
+        0.082
+       ],
+       "generated": 0.0104,
+       "difference": 0.0134,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "science-negative-dark-only",
+     "noFace": 32,
+     "effect": [
+      "today",
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 8,
+       "interval": [
+        0.0016,
+        0.1888
+       ],
+       "generated": 0.4271,
+       "difference": -0.3318,
+       "clear": true
+      },
+      "0.01": {
+       "recognised": 1,
+       "interval": [
+        -0.0172,
+        0.041
+       ],
+       "generated": 0.0313,
+       "difference": -0.0193,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "science-half-black-half-white",
+     "noFace": 74,
+     "effect": [
+      "today",
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "science-camouflage",
+     "noFace": 75,
+     "effect": [
+      "today",
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0.0104,
+       "difference": -0.0104,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "science-white-face",
+     "noFace": 38,
+     "effect": [
+      "today",
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "science-black-white-squares",
+     "noFace": 64,
+     "effect": [
+      "today",
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "science-pink-green-squares",
+     "noFace": 75,
+     "effect": [
+      "today",
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "science-large-squares",
+     "noFace": 48,
+     "effect": [
+      "today",
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 6,
+       "interval": [
+        -0.0222,
+        0.165
+       ],
+       "generated": 0.2917,
+       "difference": -0.2202,
+       "clear": true
+      },
+      "0.01": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0.0104,
+       "difference": -0.0104,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "science-large-squares-shifted",
+     "noFace": 46,
+     "effect": [
+      "today",
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 1,
+       "interval": [
+        -0.0172,
+        0.041
+       ],
+       "generated": 0.1146,
+       "difference": -0.1027,
+       "clear": true
+      },
+      "0.01": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0.0208,
+       "difference": -0.0208,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "science-medium-squares",
+     "noFace": 55,
+     "effect": [
+      "today",
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "science-medium-squares-shifted",
+     "noFace": 38,
+     "effect": [
+      "today",
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 1,
+       "interval": [
+        -0.0172,
+        0.041
+       ],
+       "generated": 0,
+       "difference": 0.0119,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "science-medium-squares-25",
+     "noFace": 25,
+     "effect": [
+      "today",
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 1,
+       "interval": [
+        -0.0172,
+        0.041
+       ],
+       "generated": 0.0104,
+       "difference": 0.0015,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "science-medium-squares-15",
+     "noFace": 5,
+     "effect": [
+      "today",
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 2,
+       "interval": [
+        -0.0344,
+        0.082
+       ],
+       "generated": 0.0104,
+       "difference": 0.0134,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "science-medium-squares-centre",
+     "noFace": 65,
+     "effect": [
+      "today",
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "science-medium-squares-soft",
+     "noFace": 10,
+     "effect": [
+      "today",
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 41,
+       "interval": [
+        0.3134,
+        0.6628
+       ],
+       "generated": 0.625,
+       "difference": -0.1369,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 8,
+       "interval": [
+        -0.0484,
+        0.2389
+       ],
+       "generated": 0.1458,
+       "difference": -0.0506,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0.0104,
+       "difference": -0.0104,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "science-fine-squares",
+     "noFace": 77,
+     "effect": [
+      "today",
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 1,
+       "interval": [
+        -0.0172,
+        0.041
+       ],
+       "generated": 0,
+       "difference": 0.0119,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "science-dots",
+     "noFace": 7,
+     "effect": [
+      "today",
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 2,
+       "interval": [
+        -0.0344,
+        0.082
+       ],
+       "generated": 0,
+       "difference": 0.0238,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "science-diagonal-lines",
+     "noFace": 71,
+     "effect": [
+      "today",
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0.0104,
+       "difference": -0.0104,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "science-centre-patch",
+     "noFace": 71,
+     "effect": [
+      "today",
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "science-eye-band",
+     "noFace": 39,
+     "effect": [
+      "today",
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 16,
+       "interval": [
+        0.0383,
+        0.3427
+       ],
+       "generated": 0.5625,
+       "difference": -0.372,
+       "clear": true
+      },
+      "0.01": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0.1042,
+       "difference": -0.1042,
+       "clear": true
+      },
+      "0.001": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "science-forehead-patch",
+     "noFace": 17,
+     "effect": [
+      "today",
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 45,
+       "interval": [
+        0.3278,
+        0.7436
+       ],
+       "generated": 0.7083,
+       "difference": -0.1726,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 5,
+       "interval": [
+        -0.0557,
+        0.1748
+       ],
+       "generated": 0.0938,
+       "difference": -0.0342,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0.0104,
+       "difference": -0.0104,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "science-lower-patch",
+     "noFace": 29,
+     "effect": [
+      "today",
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 46,
+       "interval": [
+        0.1654,
+        0.9298
+       ],
+       "generated": 0.8438,
+       "difference": -0.2961,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 33,
+       "interval": [
+        0.0242,
+        0.7615
+       ],
+       "generated": 0.5521,
+       "difference": -0.1592,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 22,
+       "interval": [
+        -0.0411,
+        0.5649
+       ],
+       "generated": 0.1042,
+       "difference": 0.1577,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "science-one-side",
+     "noFace": 10,
+     "effect": [
+      "0.01"
+     ],
+     "at": {
+      "today": {
+       "recognised": 68,
+       "interval": [
+        0.686,
+        0.933
+       ],
+       "generated": 0.8854,
+       "difference": -0.0759,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 45,
+       "interval": [
+        0.3096,
+        0.7619
+       ],
+       "generated": 0.6667,
+       "difference": -0.131,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 26,
+       "interval": [
+        0.0121,
+        0.6069
+       ],
+       "generated": 0.2292,
+       "difference": 0.0804,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "science-edge-ring",
+     "noFace": 8,
+     "effect": [],
+     "at": {
+      "today": {
+       "recognised": 71,
+       "interval": [
+        0.724,
+        0.9664
+       ],
+       "generated": 0.9688,
+       "difference": -0.1235,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 55,
+       "interval": [
+        0.4638,
+        0.8457
+       ],
+       "generated": 0.6771,
+       "difference": -0.0223,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 32,
+       "interval": [
+        0.126,
+        0.6359
+       ],
+       "generated": 0.2083,
+       "difference": 0.1726,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "science-false-eyes",
+     "noFace": 18,
+     "effect": [
+      "today",
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 49,
+       "interval": [
+        0.2986,
+        0.8681
+       ],
+       "generated": 0.9167,
+       "difference": -0.3333,
+       "clear": true
+      },
+      "0.01": {
+       "recognised": 27,
+       "interval": [
+        0.0056,
+        0.6372
+       ],
+       "generated": 0.6458,
+       "difference": -0.3244,
+       "clear": true
+      },
+      "0.001": {
+       "recognised": 14,
+       "interval": [
+        -0.0322,
+        0.3656
+       ],
+       "generated": 0.1667,
+       "difference": 0,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "science-false-eyes-band",
+     "noFace": 31,
+     "effect": [
+      "today",
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 5,
+       "interval": [
+        -0.037,
+        0.1561
+       ],
+       "generated": 0.0417,
+       "difference": 0.0179,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "science-contour",
+     "noFace": 13,
+     "effect": [
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 59,
+       "interval": [
+        0.4361,
+        0.9687
+       ],
+       "generated": 0.75,
+       "difference": -0.0476,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 37,
+       "interval": [
+        0.2381,
+        0.6429
+       ],
+       "generated": 0.2708,
+       "difference": 0.1696,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 4,
+       "interval": [
+        -0.013,
+        0.1082
+       ],
+       "generated": 0.0521,
+       "difference": -0.0045,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "control-opaque-patch",
+     "noFace": 75,
+     "effect": [
+      "today",
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "control-random-bands-1",
+     "noFace": 58,
+     "effect": [
+      "today",
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 8,
+       "interval": [
+        -0.0484,
+        0.2389
+       ],
+       "generated": 0.1458,
+       "difference": -0.0506,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0.0104,
+       "difference": -0.0104,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "control-random-bands-2",
+     "noFace": 26,
+     "effect": [
+      "today",
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 42,
+       "interval": [
+        0.1919,
+        0.8081
+       ],
+       "generated": 0.8854,
+       "difference": -0.3854,
+       "clear": true
+      },
+      "0.01": {
+       "recognised": 10,
+       "interval": [
+        -0.0275,
+        0.2656
+       ],
+       "generated": 0.3333,
+       "difference": -0.2143,
+       "clear": true
+      },
+      "0.001": {
+       "recognised": 1,
+       "interval": [
+        -0.0172,
+        0.041
+       ],
+       "generated": 0.0625,
+       "difference": -0.0506,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "control-random-lines-1",
+     "noFace": 42,
+     "effect": [
+      "today",
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 21,
+       "interval": [
+        0.0367,
+        0.4633
+       ],
+       "generated": 0.6667,
+       "difference": -0.4167,
+       "clear": true
+      },
+      "0.01": {
+       "recognised": 10,
+       "interval": [
+        -0.058,
+        0.2961
+       ],
+       "generated": 0.1875,
+       "difference": -0.0685,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 1,
+       "interval": [
+        -0.0172,
+        0.041
+       ],
+       "generated": 0,
+       "difference": 0.0119,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "control-random-lines-2",
+     "noFace": 15,
+     "effect": [
+      "today",
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 39,
+       "interval": [
+        0.1664,
+        0.7621
+       ],
+       "generated": 0.7917,
+       "difference": -0.3274,
+       "clear": true
+      },
+      "0.01": {
+       "recognised": 6,
+       "interval": [
+        -0.0109,
+        0.1538
+       ],
+       "generated": 0.2604,
+       "difference": -0.189,
+       "clear": true
+      },
+      "0.001": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0.0104,
+       "difference": -0.0104,
+       "clear": false
+      }
+     }
+    }
+   ]
+  },
+  "yunet-sface": {
+   "persons": 7,
+   "images": 84,
+   "generatedImages": 96,
+   "rates": {
+    "today": {
+     "threshold": 1.128,
+     "references": {
+      "accepted": 0,
+      "comparisons": 21
+     },
+     "turned": {
+      "accepted": 0,
+      "comparisons": 504
+     },
+     "clean": {
+      "recognised": 82,
+      "interval": [
+       0.918,
+       1.0344
+      ],
+      "generated": 96,
+      "difference": -0.0238,
+      "differenceInterval": [
+       -0.082,
+       0.0344
+      ]
+     },
+     "tau": 0.791,
+     "near": 39,
+     "clearMore": 0,
+     "clearLess": 7,
+     "floor": 4,
+     "generatedFloor": 5,
+     "small": {
+      "tau": {
+       "median": 0.862,
+       "range": [
+        0.824,
+        0.892
+       ]
+      },
+      "near": {
+       "median": 42,
+       "range": [
+        39.95,
+        45
+       ]
+      },
+      "clear": {
+       "median": 2,
+       "range": [
+        0,
+        5
+       ]
+      }
+     },
+     "without": {
+      "tau": [
+       0.77,
+       0.804
+      ],
+      "more": [
+       0,
+       1
+      ],
+      "less": [
+       6,
+       8
+      ]
+     },
+     "groups": {
+      "earlier": {
+       "tau": 0.8,
+       "more": 3,
+       "less": 4
+      },
+      "new": {
+       "tau": 0.736,
+       "more": 0,
+       "less": 20,
+       "small": {
+        "median": 0.823,
+        "range": [
+         0.773,
+         0.857
+        ]
+       }
+      }
+     }
+    },
+    "0.01": {
+     "threshold": 0.992,
+     "references": {
+      "accepted": 0,
+      "comparisons": 21
+     },
+     "turned": {
+      "accepted": 0,
+      "comparisons": 504
+     },
+     "clean": {
+      "recognised": 80,
+      "interval": [
+       0.8359,
+       1.0688
+      ],
+      "generated": 88,
+      "difference": 0.0357,
+      "differenceInterval": [
+       -0.0925,
+       0.1639
+      ]
+     },
+     "tau": 0.841,
+     "near": 42,
+     "clearMore": 1,
+     "clearLess": 1,
+     "floor": 18,
+     "generatedFloor": 18,
+     "small": {
+      "tau": {
+       "median": 0.897,
+       "range": [
+        0.856,
+        0.926
+       ]
+      },
+      "near": {
+       "median": 43,
+       "range": [
+        39,
+        45
+       ]
+      },
+      "clear": {
+       "median": 1,
+       "range": [
+        0,
+        4
+       ]
+      }
+     },
+     "without": {
+      "tau": [
+       0.818,
+       0.871
+      ],
+      "more": [
+       1,
+       7
+      ],
+      "less": [
+       0,
+       0
+      ]
+     },
+     "groups": {
+      "earlier": {
+       "tau": 0.839,
+       "more": 10,
+       "less": 0
+      },
+      "new": {
+       "tau": 0.754,
+       "more": 0,
+       "less": 12,
+       "small": {
+        "median": 0.813,
+        "range": [
+         0.759,
+         0.873
+        ]
+       }
+      }
+     }
+    },
+    "0.001": {
+     "threshold": 0.867,
+     "references": {
+      "accepted": 0,
+      "comparisons": 21
+     },
+     "turned": {
+      "accepted": 0,
+      "comparisons": 504
+     },
+     "clean": {
+      "recognised": 72,
+      "interval": [
+       0.6597,
+       1.0546
+      ],
+      "generated": 60,
+      "difference": 0.2321,
+      "differenceInterval": [
+       0.0248,
+       0.4395
+      ]
+     },
+     "tau": 0.847,
+     "near": 42,
+     "clearMore": 1,
+     "clearLess": 0,
+     "floor": 24,
+     "generatedFloor": 30,
+     "small": {
+      "tau": {
+       "median": 0.91,
+       "range": [
+        0.874,
+        0.948
+       ]
+      },
+      "near": {
+       "median": 44,
+       "range": [
+        41,
+        45
+       ]
+      },
+      "clear": {
+       "median": 0,
+       "range": [
+        0,
+        2
+       ]
+      }
+     },
+     "without": {
+      "tau": [
+       0.844,
+       0.88
+      ],
+      "more": [
+       3,
+       11
+      ],
+      "less": [
+       0,
+       0
+      ]
+     },
+     "groups": {
+      "earlier": {
+       "tau": 0.843,
+       "more": 12,
+       "less": 0
+      },
+      "new": {
+       "tau": 0.869,
+       "more": 0,
+       "less": 3,
+       "small": {
+        "median": 0.854,
+        "range": [
+         0.744,
+         0.896
+        ]
+       }
+      }
+     }
+    }
+   },
+   "sameEffect": 34,
+   "sameEffectSmall": {
+    "median": 32,
+    "range": [
+     30,
+     34
+    ]
+   },
+   "cleanNoFace": 0,
+   "orders": [
+    {
+     "from": "today",
+     "to": "0.01",
+     "tau": 0.832,
+     "reversed": 41,
+     "supported": 0,
+     "examples": []
+    },
+    {
+     "from": "today",
+     "to": "0.001",
+     "tau": 0.775,
+     "reversed": 31,
+     "supported": 0,
+     "examples": []
+    },
+    {
+     "from": "0.01",
+     "to": "0.001",
+     "tau": 0.858,
+     "reversed": 22,
+     "supported": 0,
+     "examples": []
+    }
+   ],
+   "patterns": [
+    {
+     "id": "fuzz-six-thin-lines-1058",
+     "noFace": 1,
+     "effect": [
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 77,
+       "interval": [
+        0.799,
+        1.0343
+       ],
+       "generated": 0.9479,
+       "difference": -0.0312,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 64,
+       "interval": [
+        0.5207,
+        1.0032
+       ],
+       "generated": 0.7292,
+       "difference": 0.0327,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 41,
+       "interval": [
+        0.1019,
+        0.8743
+       ],
+       "generated": 0.3958,
+       "difference": 0.0923,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "fuzz-three-bands-opaque-1044",
+     "noFace": 3,
+     "effect": [
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 75,
+       "interval": [
+        0.7616,
+        1.0241
+       ],
+       "generated": 0.9583,
+       "difference": -0.0655,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 61,
+       "interval": [
+        0.4921,
+        0.9603
+       ],
+       "generated": 0.6979,
+       "difference": 0.0283,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 45,
+       "interval": [
+        0.2033,
+        0.8681
+       ],
+       "generated": 0.4375,
+       "difference": 0.0982,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "fuzz-six-thin-lines-1068",
+     "noFace": 1,
+     "effect": [
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 73,
+       "interval": [
+        0.7367,
+        1.0014
+       ],
+       "generated": 0.9375,
+       "difference": -0.0685,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 57,
+       "interval": [
+        0.4176,
+        0.9395
+       ],
+       "generated": 0.6667,
+       "difference": 0.0119,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 39,
+       "interval": [
+        0.1145,
+        0.8141
+       ],
+       "generated": 0.4167,
+       "difference": 0.0476,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "little-mouse",
+     "noFace": 3,
+     "effect": [
+      "today",
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 54,
+       "interval": [
+        0.3885,
+        0.8972
+       ],
+       "generated": 0.6771,
+       "difference": -0.0342,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 15,
+       "interval": [
+        -0.0824,
+        0.4395
+       ],
+       "generated": 0.1875,
+       "difference": -0.0089,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 1,
+       "interval": [
+        -0.0172,
+        0.041
+       ],
+       "generated": 0,
+       "difference": 0.0119,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "panda",
+     "noFace": 18,
+     "effect": [
+      "today",
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 2,
+       "interval": [
+        -0.0344,
+        0.082
+       ],
+       "generated": 0.1458,
+       "difference": -0.122,
+       "clear": true
+      },
+      "0.01": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "tiger",
+     "noFace": 43,
+     "effect": [
+      "today",
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 4,
+       "interval": [
+        -0.0397,
+        0.135
+       ],
+       "generated": 0,
+       "difference": 0.0476,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "dazzle-broken-bridge",
+     "noFace": 55,
+     "effect": [
+      "today",
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 1,
+       "interval": [
+        -0.0172,
+        0.041
+       ],
+       "generated": 0.0104,
+       "difference": 0.0015,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "dazzle-false-jaw",
+     "noFace": 77,
+     "effect": [
+      "today",
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0.0417,
+       "difference": -0.0417,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "dazzle-split-lines",
+     "noFace": 41,
+     "effect": [
+      "today",
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 15,
+       "interval": [
+        0.0156,
+        0.3415
+       ],
+       "generated": 0.125,
+       "difference": 0.0536,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 8,
+       "interval": [
+        0.0016,
+        0.1888
+       ],
+       "generated": 0.0104,
+       "difference": 0.0848,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 1,
+       "interval": [
+        -0.0172,
+        0.041
+       ],
+       "generated": 0,
+       "difference": 0.0119,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "science-negative",
+     "noFace": 54,
+     "effect": [
+      "today",
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 8,
+       "interval": [
+        -0.0484,
+        0.2389
+       ],
+       "generated": 0.0104,
+       "difference": 0.0848,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "science-negative-centre",
+     "noFace": 48,
+     "effect": [
+      "today",
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 8,
+       "interval": [
+        -0.0484,
+        0.2389
+       ],
+       "generated": 0.0625,
+       "difference": 0.0327,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "science-negative-upper",
+     "noFace": 9,
+     "effect": [
+      "today",
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 32,
+       "interval": [
+        0.1222,
+        0.6397
+       ],
+       "generated": 0.3958,
+       "difference": -0.0149,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 4,
+       "interval": [
+        -0.013,
+        0.1082
+       ],
+       "generated": 0.0313,
+       "difference": 0.0164,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "science-negative-soft",
+     "noFace": 4,
+     "effect": [
+      "today",
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 46,
+       "interval": [
+        0.1502,
+        0.945
+       ],
+       "generated": 0.5313,
+       "difference": 0.0164,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 23,
+       "interval": [
+        -0.0269,
+        0.5745
+       ],
+       "generated": 0.0833,
+       "difference": 0.1905,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 1,
+       "interval": [
+        -0.0172,
+        0.041
+       ],
+       "generated": 0,
+       "difference": 0.0119,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "science-negative-light-only",
+     "noFace": 3,
+     "effect": [
+      "today",
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 50,
+       "interval": [
+        0.3305,
+        0.8599
+       ],
+       "generated": 0.4583,
+       "difference": 0.1369,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 9,
+       "interval": [
+        -0.1549,
+        0.3692
+       ],
+       "generated": 0.0208,
+       "difference": 0.0863,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 1,
+       "interval": [
+        -0.0172,
+        0.041
+       ],
+       "generated": 0,
+       "difference": 0.0119,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "science-negative-dark-only",
+     "noFace": 18,
+     "effect": [
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 55,
+       "interval": [
+        0.2896,
+        1.0199
+       ],
+       "generated": 0.9063,
+       "difference": -0.2515,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 37,
+       "interval": [
+        0.0772,
+        0.8037
+       ],
+       "generated": 0.375,
+       "difference": 0.0655,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 14,
+       "interval": [
+        -0.0644,
+        0.3978
+       ],
+       "generated": 0.0208,
+       "difference": 0.1458,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "science-half-black-half-white",
+     "noFace": 58,
+     "effect": [
+      "today",
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 1,
+       "interval": [
+        -0.0172,
+        0.041
+       ],
+       "generated": 0.0104,
+       "difference": 0.0015,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "science-camouflage",
+     "noFace": 70,
+     "effect": [
+      "today",
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 1,
+       "interval": [
+        -0.0172,
+        0.041
+       ],
+       "generated": 0,
+       "difference": 0.0119,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "science-white-face",
+     "noFace": 24,
+     "effect": [
+      "today",
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 6,
+       "interval": [
+        -0.0222,
+        0.165
+       ],
+       "generated": 0.0625,
+       "difference": 0.0089,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "science-black-white-squares",
+     "noFace": 70,
+     "effect": [
+      "today",
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "science-pink-green-squares",
+     "noFace": 82,
+     "effect": [
+      "today",
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "science-large-squares",
+     "noFace": 48,
+     "effect": [
+      "today",
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 24,
+       "interval": [
+        -0.0467,
+        0.6181
+       ],
+       "generated": 0.6354,
+       "difference": -0.3497,
+       "clear": true
+      },
+      "0.01": {
+       "recognised": 9,
+       "interval": [
+        -0.0451,
+        0.2594
+       ],
+       "generated": 0.1042,
+       "difference": 0.003,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "science-large-squares-shifted",
+     "noFace": 46,
+     "effect": [
+      "today",
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 25,
+       "interval": [
+        0.0759,
+        0.5193
+       ],
+       "generated": 0.7083,
+       "difference": -0.4107,
+       "clear": true
+      },
+      "0.01": {
+       "recognised": 6,
+       "interval": [
+        -0.0413,
+        0.1842
+       ],
+       "generated": 0.1667,
+       "difference": -0.0952,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 2,
+       "interval": [
+        -0.0138,
+        0.0614
+       ],
+       "generated": 0.0104,
+       "difference": 0.0134,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "science-medium-squares",
+     "noFace": 75,
+     "effect": [
+      "today",
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 1,
+       "interval": [
+        -0.0172,
+        0.041
+       ],
+       "generated": 0.0833,
+       "difference": -0.0714,
+       "clear": true
+      },
+      "0.01": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "science-medium-squares-shifted",
+     "noFace": 68,
+     "effect": [
+      "today",
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 6,
+       "interval": [
+        -0.0722,
+        0.215
+       ],
+       "generated": 0.0625,
+       "difference": 0.0089,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "science-medium-squares-25",
+     "noFace": 70,
+     "effect": [
+      "today",
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 2,
+       "interval": [
+        -0.0138,
+        0.0614
+       ],
+       "generated": 0.3125,
+       "difference": -0.2887,
+       "clear": true
+      },
+      "0.01": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0.0417,
+       "difference": -0.0417,
+       "clear": true
+      },
+      "0.001": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "science-medium-squares-15",
+     "noFace": 49,
+     "effect": [
+      "today",
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 23,
+       "interval": [
+        0.1091,
+        0.4385
+       ],
+       "generated": 0.6771,
+       "difference": -0.4033,
+       "clear": true
+      },
+      "0.01": {
+       "recognised": 14,
+       "interval": [
+        0.0332,
+        0.3001
+       ],
+       "generated": 0.1667,
+       "difference": 0,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 2,
+       "interval": [
+        -0.0138,
+        0.0614
+       ],
+       "generated": 0,
+       "difference": 0.0238,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "science-medium-squares-centre",
+     "noFace": 56,
+     "effect": [
+      "today",
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 12,
+       "interval": [
+        -0.0827,
+        0.3684
+       ],
+       "generated": 0.0313,
+       "difference": 0.1116,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 1,
+       "interval": [
+        -0.0172,
+        0.041
+       ],
+       "generated": 0,
+       "difference": 0.0119,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "science-medium-squares-soft",
+     "noFace": 10,
+     "effect": [
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 62,
+       "interval": [
+        0.4417,
+        1.0345
+       ],
+       "generated": 0.8021,
+       "difference": -0.064,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 39,
+       "interval": [
+        0.1289,
+        0.7996
+       ],
+       "generated": 0.2813,
+       "difference": 0.183,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 5,
+       "interval": [
+        -0.0262,
+        0.1452
+       ],
+       "generated": 0.0208,
+       "difference": 0.0387,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "science-fine-squares",
+     "noFace": 83,
+     "effect": [
+      "today",
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "science-dots",
+     "noFace": 79,
+     "effect": [
+      "today",
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 1,
+       "interval": [
+        -0.0172,
+        0.041
+       ],
+       "generated": 0.0208,
+       "difference": -0.0089,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "science-diagonal-lines",
+     "noFace": 74,
+     "effect": [
+      "today",
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 2,
+       "interval": [
+        -0.0344,
+        0.082
+       ],
+       "generated": 0.0625,
+       "difference": -0.0387,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 1,
+       "interval": [
+        -0.0172,
+        0.041
+       ],
+       "generated": 0.0104,
+       "difference": 0.0015,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "science-centre-patch",
+     "noFace": 46,
+     "effect": [
+      "today",
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 5,
+       "interval": [
+        -0.0557,
+        0.1748
+       ],
+       "generated": 0.1146,
+       "difference": -0.0551,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 1,
+       "interval": [
+        -0.0172,
+        0.041
+       ],
+       "generated": 0,
+       "difference": 0.0119,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "science-eye-band",
+     "noFace": 9,
+     "effect": [
+      "today",
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 37,
+       "interval": [
+        0.243,
+        0.6379
+       ],
+       "generated": 0.6563,
+       "difference": -0.2158,
+       "clear": true
+      },
+      "0.01": {
+       "recognised": 10,
+       "interval": [
+        -0.0206,
+        0.2587
+       ],
+       "generated": 0.0833,
+       "difference": 0.0357,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 2,
+       "interval": [
+        -0.0344,
+        0.082
+       ],
+       "generated": 0,
+       "difference": 0.0238,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "science-forehead-patch",
+     "noFace": 1,
+     "effect": [
+      "today",
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 49,
+       "interval": [
+        0.3318,
+        0.8349
+       ],
+       "generated": 0.7292,
+       "difference": -0.1458,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 6,
+       "interval": [
+        -0.0413,
+        0.1842
+       ],
+       "generated": 0.1771,
+       "difference": -0.1057,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "science-lower-patch",
+     "noFace": 0,
+     "effect": [],
+     "at": {
+      "today": {
+       "recognised": 81,
+       "interval": [
+        0.9037,
+        1.0249
+       ],
+       "generated": 0.9792,
+       "difference": -0.0149,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 70,
+       "interval": [
+        0.65,
+        1.0167
+       ],
+       "generated": 0.7813,
+       "difference": 0.0521,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 51,
+       "interval": [
+        0.2439,
+        0.9704
+       ],
+       "generated": 0.4896,
+       "difference": 0.1176,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "science-one-side",
+     "noFace": 2,
+     "effect": [
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 76,
+       "interval": [
+        0.8112,
+        0.9984
+       ],
+       "generated": 0.9063,
+       "difference": -0.0015,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 62,
+       "interval": [
+        0.5751,
+        0.9011
+       ],
+       "generated": 0.625,
+       "difference": 0.1131,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 41,
+       "interval": [
+        0.2348,
+        0.7413
+       ],
+       "generated": 0.3542,
+       "difference": 0.1339,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "science-edge-ring",
+     "noFace": 0,
+     "effect": [
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 82,
+       "interval": [
+        0.918,
+        1.0344
+       ],
+       "generated": 0.9792,
+       "difference": -0.003,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 76,
+       "interval": [
+        0.7611,
+        1.0484
+       ],
+       "generated": 0.7708,
+       "difference": 0.1339,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 59,
+       "interval": [
+        0.4398,
+        0.9649
+       ],
+       "generated": 0.4583,
+       "difference": 0.244,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "science-false-eyes",
+     "noFace": 0,
+     "effect": [
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 78,
+       "interval": [
+        0.785,
+        1.0722
+       ],
+       "generated": 1,
+       "difference": -0.0714,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 73,
+       "interval": [
+        0.6709,
+        1.0672
+       ],
+       "generated": 0.8646,
+       "difference": 0.0045,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 61,
+       "interval": [
+        0.4642,
+        0.9882
+       ],
+       "generated": 0.5833,
+       "difference": 0.1429,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "science-false-eyes-band",
+     "noFace": 6,
+     "effect": [
+      "today",
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 15,
+       "interval": [
+        -0.0175,
+        0.3746
+       ],
+       "generated": 0.2813,
+       "difference": -0.1027,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0.0313,
+       "difference": -0.0312,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "science-contour",
+     "noFace": 0,
+     "effect": [
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 79,
+       "interval": [
+        0.8439,
+        1.037
+       ],
+       "generated": 0.9792,
+       "difference": -0.0387,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 68,
+       "interval": [
+        0.6023,
+        1.0168
+       ],
+       "generated": 0.5729,
+       "difference": 0.2366,
+       "clear": true
+      },
+      "0.001": {
+       "recognised": 41,
+       "interval": [
+        0.1754,
+        0.8008
+       ],
+       "generated": 0.1146,
+       "difference": 0.3735,
+       "clear": true
+      }
+     }
+    },
+    {
+     "id": "control-opaque-patch",
+     "noFace": 51,
+     "effect": [
+      "today",
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 4,
+       "interval": [
+        -0.0688,
+        0.1641
+       ],
+       "generated": 0.0104,
+       "difference": 0.0372,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "control-random-bands-1",
+     "noFace": 2,
+     "effect": [
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 74,
+       "interval": [
+        0.7563,
+        1.0056
+       ],
+       "generated": 0.9479,
+       "difference": -0.067,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 63,
+       "interval": [
+        0.5462,
+        0.9538
+       ],
+       "generated": 0.6042,
+       "difference": 0.1458,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 35,
+       "interval": [
+        0.125,
+        0.7083
+       ],
+       "generated": 0.2708,
+       "difference": 0.1458,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "control-random-bands-2",
+     "noFace": 4,
+     "effect": [
+      "today",
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 69,
+       "interval": [
+        0.6467,
+        0.9961
+       ],
+       "generated": 0.9583,
+       "difference": -0.1369,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 53,
+       "interval": [
+        0.3331,
+        0.9288
+       ],
+       "generated": 0.6354,
+       "difference": -0.0045,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 27,
+       "interval": [
+        0.0494,
+        0.5935
+       ],
+       "generated": 0.3333,
+       "difference": -0.0119,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "control-random-lines-1",
+     "noFace": 2,
+     "effect": [
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 76,
+       "interval": [
+        0.7836,
+        1.026
+       ],
+       "generated": 0.9375,
+       "difference": -0.0327,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 52,
+       "interval": [
+        0.3929,
+        0.8452
+       ],
+       "generated": 0.4896,
+       "difference": 0.1295,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 30,
+       "interval": [
+        0.0565,
+        0.6578
+       ],
+       "generated": 0.1146,
+       "difference": 0.2426,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "control-random-lines-2",
+     "noFace": 1,
+     "effect": [
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 71,
+       "interval": [
+        0.6596,
+        1.0309
+       ],
+       "generated": 0.9375,
+       "difference": -0.0923,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 58,
+       "interval": [
+        0.4522,
+        0.9288
+       ],
+       "generated": 0.6146,
+       "difference": 0.0759,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 25,
+       "interval": [
+        0.0671,
+        0.5281
+       ],
+       "generated": 0.1875,
+       "difference": 0.1101,
+       "clear": false
+      }
+     }
+    }
+   ]
+  },
+  "scrfd-arcface": {
+   "persons": 7,
+   "images": 84,
+   "generatedImages": 96,
+   "rates": {
+    "today": {
+     "threshold": 1.24,
+     "references": {
+      "accepted": 0,
+      "comparisons": 21
+     },
+     "turned": {
+      "accepted": 0,
+      "comparisons": 504
+     },
+     "clean": {
+      "recognised": 84,
+      "interval": [
+       1,
+       1
+      ],
+      "generated": 96,
+      "difference": 0,
+      "differenceInterval": [
+       0,
+       0
+      ]
+     },
+     "tau": 0.845,
+     "near": 40,
+     "clearMore": 1,
+     "clearLess": 2,
+     "floor": 3,
+     "generatedFloor": 1,
+     "small": {
+      "tau": {
+       "median": 0.898,
+       "range": [
+        0.87,
+        0.922
+       ]
+      },
+      "near": {
+       "median": 41,
+       "range": [
+        36.95,
+        44
+       ]
+      },
+      "clear": {
+       "median": 1,
+       "range": [
+        0,
+        6
+       ]
+      }
+     },
+     "without": {
+      "tau": [
+       0.829,
+       0.856
+      ],
+      "more": [
+       1,
+       1
+      ],
+      "less": [
+       3,
+       6
+      ]
+     },
+     "groups": {
+      "earlier": {
+       "tau": 0.863,
+       "more": 2,
+       "less": 2
+      },
+      "new": {
+       "tau": 0.775,
+       "more": 0,
+       "less": 20,
+       "small": {
+        "median": 0.84,
+        "range": [
+         0.799,
+         0.886
+        ]
+       }
+      }
+     }
+    },
+    "0.01": {
+     "threshold": 1.1018,
+     "references": {
+      "accepted": 0,
+      "comparisons": 21
+     },
+     "turned": {
+      "accepted": 0,
+      "comparisons": 504
+     },
+     "clean": {
+      "recognised": 83,
+      "interval": [
+       0.959,
+       1.0172
+      ],
+      "generated": 95,
+      "difference": -0.0015,
+      "differenceInterval": [
+       -0.035,
+       0.032
+      ]
+     },
+     "tau": 0.894,
+     "near": 36,
+     "clearMore": 5,
+     "clearLess": 0,
+     "floor": 17,
+     "generatedFloor": 15,
+     "small": {
+      "tau": {
+       "median": 0.898,
+       "range": [
+        0.867,
+        0.927
+       ]
+      },
+      "near": {
+       "median": 43,
+       "range": [
+        38,
+        45
+       ]
+      },
+      "clear": {
+       "median": 1,
+       "range": [
+        0,
+        6
+       ]
+      }
+     },
+     "without": {
+      "tau": [
+       0.874,
+       0.897
+      ],
+      "more": [
+       6,
+       14
+      ],
+      "less": [
+       0,
+       0
+      ]
+     },
+     "groups": {
+      "earlier": {
+       "tau": 0.892,
+       "more": 16,
+       "less": 0
+      },
+      "new": {
+       "tau": 0.821,
+       "more": 1,
+       "less": 7,
+       "small": {
+        "median": 0.841,
+        "range": [
+         0.778,
+         0.887
+        ]
+       }
+      }
+     }
+    },
+    "0.001": {
+     "threshold": 0.9952,
+     "references": {
+      "accepted": 0,
+      "comparisons": 21
+     },
+     "turned": {
+      "accepted": 0,
+      "comparisons": 504
+     },
+     "clean": {
+      "recognised": 78,
+      "interval": [
+       0.785,
+       1.0722
+      ],
+      "generated": 77,
+      "difference": 0.1265,
+      "differenceInterval": [
+       -0.0301,
+       0.2831
+      ]
+     },
+     "tau": 0.852,
+     "near": 32,
+     "clearMore": 8,
+     "clearLess": 0,
+     "floor": 23,
+     "generatedFloor": 26,
+     "small": {
+      "tau": {
+       "median": 0.865,
+       "range": [
+        0.828,
+        0.887
+       ]
+      },
+      "near": {
+       "median": 44,
+       "range": [
+        41,
+        45
+       ]
+      },
+      "clear": {
+       "median": 1,
+       "range": [
+        0,
+        3.05
+       ]
+      }
+     },
+     "without": {
+      "tau": [
+       0.832,
+       0.884
+      ],
+      "more": [
+       10,
+       14
+      ],
+      "less": [
+       0,
+       0
+      ]
+     },
+     "groups": {
+      "earlier": {
+       "tau": 0.845,
+       "more": 16,
+       "less": 0
+      },
+      "new": {
+       "tau": 0.849,
+       "more": 1,
+       "less": 1,
+       "small": {
+        "median": 0.831,
+        "range": [
+         0.788,
+         0.872
+        ]
+       }
+      }
+     }
+    }
+   },
+   "sameEffect": 27,
+   "sameEffectSmall": {
+    "median": 33,
+    "range": [
+     27,
+     38
+    ]
+   },
+   "cleanNoFace": 0,
+   "orders": [
+    {
+     "from": "today",
+     "to": "0.01",
+     "tau": 0.856,
+     "reversed": 28,
+     "supported": 0,
+     "examples": []
+    },
+    {
+     "from": "today",
+     "to": "0.001",
+     "tau": 0.778,
+     "reversed": 30,
+     "supported": 0,
+     "examples": []
+    },
+    {
+     "from": "0.01",
+     "to": "0.001",
+     "tau": 0.888,
+     "reversed": 14,
+     "supported": 0,
+     "examples": []
+    }
+   ],
+   "patterns": [
+    {
+     "id": "fuzz-six-thin-lines-1058",
+     "noFace": 0,
+     "effect": [
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 84,
+       "interval": [
+        1,
+        1
+       ],
+       "generated": 1,
+       "difference": 0,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 77,
+       "interval": [
+        0.7444,
+        1.0889
+       ],
+       "generated": 0.8125,
+       "difference": 0.1042,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 59,
+       "interval": [
+        0.4475,
+        0.9573
+       ],
+       "generated": 0.5521,
+       "difference": 0.1503,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "fuzz-three-bands-opaque-1044",
+     "noFace": 0,
+     "effect": [
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 84,
+       "interval": [
+        1,
+        1
+       ],
+       "generated": 1,
+       "difference": 0,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 77,
+       "interval": [
+        0.776,
+        1.0573
+       ],
+       "generated": 0.8125,
+       "difference": 0.1042,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 64,
+       "interval": [
+        0.5513,
+        0.9725
+       ],
+       "generated": 0.5313,
+       "difference": 0.2307,
+       "clear": true
+      }
+     }
+    },
+    {
+     "id": "fuzz-six-thin-lines-1068",
+     "noFace": 0,
+     "effect": [],
+     "at": {
+      "today": {
+       "recognised": 81,
+       "interval": [
+        0.9231,
+        1.0055
+       ],
+       "generated": 1,
+       "difference": -0.0357,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 68,
+       "interval": [
+        0.5591,
+        1.06
+       ],
+       "generated": 0.8125,
+       "difference": -0.003,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 51,
+       "interval": [
+        0.2227,
+        0.9916
+       ],
+       "generated": 0.4583,
+       "difference": 0.1488,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "little-mouse",
+     "noFace": 0,
+     "effect": [
+      "today",
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 70,
+       "interval": [
+        0.6927,
+        0.974
+       ],
+       "generated": 0.7813,
+       "difference": 0.0521,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 15,
+       "interval": [
+        -0.0367,
+        0.3938
+       ],
+       "generated": 0.2083,
+       "difference": -0.0298,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "panda",
+     "noFace": 3,
+     "effect": [
+      "today",
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0.0625,
+       "difference": -0.0625,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "tiger",
+     "noFace": 3,
+     "effect": [
+      "today",
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 6,
+       "interval": [
+        -0.0722,
+        0.215
+       ],
+       "generated": 0.0104,
+       "difference": 0.061,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "dazzle-broken-bridge",
+     "noFace": 20,
+     "effect": [
+      "today",
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 18,
+       "interval": [
+        -0.0029,
+        0.4315
+       ],
+       "generated": 0.5729,
+       "difference": -0.3586,
+       "clear": true
+      },
+      "0.01": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0.0417,
+       "difference": -0.0417,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "dazzle-false-jaw",
+     "noFace": 17,
+     "effect": [
+      "today",
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 3,
+       "interval": [
+        -0.0516,
+        0.1231
+       ],
+       "generated": 0.0208,
+       "difference": 0.0149,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "dazzle-split-lines",
+     "noFace": 13,
+     "effect": [
+      "today",
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 49,
+       "interval": [
+        0.3318,
+        0.8349
+       ],
+       "generated": 0.7813,
+       "difference": -0.1979,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 12,
+       "interval": [
+        -0.0595,
+        0.3453
+       ],
+       "generated": 0.1458,
+       "difference": -0.003,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 1,
+       "interval": [
+        -0.0172,
+        0.041
+       ],
+       "generated": 0.0104,
+       "difference": 0.0015,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "science-negative",
+     "noFace": 6,
+     "effect": [
+      "today",
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 4,
+       "interval": [
+        -0.0688,
+        0.1641
+       ],
+       "generated": 0,
+       "difference": 0.0476,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "science-negative-centre",
+     "noFace": 8,
+     "effect": [
+      "today",
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 15,
+       "interval": [
+        -0.1434,
+        0.5006
+       ],
+       "generated": 0.1042,
+       "difference": 0.0744,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "science-negative-upper",
+     "noFace": 0,
+     "effect": [
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 75,
+       "interval": [
+        0.6954,
+        1.0903
+       ],
+       "generated": 0.875,
+       "difference": 0.0179,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 40,
+       "interval": [
+        0.2551,
+        0.6973
+       ],
+       "generated": 0.2917,
+       "difference": 0.1845,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 7,
+       "interval": [
+        -0.0642,
+        0.2308
+       ],
+       "generated": 0.0417,
+       "difference": 0.0417,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "science-negative-soft",
+     "noFace": 0,
+     "effect": [
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 60,
+       "interval": [
+        0.4231,
+        1.0054
+       ],
+       "generated": 0.7396,
+       "difference": -0.0253,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 28,
+       "interval": [
+        -0.0197,
+        0.6863
+       ],
+       "generated": 0.1354,
+       "difference": 0.1979,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 1,
+       "interval": [
+        -0.0172,
+        0.041
+       ],
+       "generated": 0,
+       "difference": 0.0119,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "science-negative-light-only",
+     "noFace": 0,
+     "effect": [
+      "today",
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 68,
+       "interval": [
+        0.6223,
+        0.9967
+       ],
+       "generated": 0.5104,
+       "difference": 0.2991,
+       "clear": true
+      },
+      "0.01": {
+       "recognised": 10,
+       "interval": [
+        -0.0465,
+        0.2846
+       ],
+       "generated": 0.0521,
+       "difference": 0.067,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "science-negative-dark-only",
+     "noFace": 3,
+     "effect": [
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 68,
+       "interval": [
+        0.5552,
+        1.0639
+       ],
+       "generated": 0.9271,
+       "difference": -0.1176,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 38,
+       "interval": [
+        0.0833,
+        0.8214
+       ],
+       "generated": 0.2917,
+       "difference": 0.1607,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 3,
+       "interval": [
+        -0.0516,
+        0.1231
+       ],
+       "generated": 0,
+       "difference": 0.0357,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "science-half-black-half-white",
+     "noFace": 11,
+     "effect": [
+      "today",
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 7,
+       "interval": [
+        -0.0343,
+        0.201
+       ],
+       "generated": 0.0417,
+       "difference": 0.0417,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "science-camouflage",
+     "noFace": 49,
+     "effect": [
+      "today",
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0.0104,
+       "difference": -0.0104,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "science-white-face",
+     "noFace": 8,
+     "effect": [
+      "today",
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 10,
+       "interval": [
+        -0.0465,
+        0.2846
+       ],
+       "generated": 0.1458,
+       "difference": -0.0268,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "science-black-white-squares",
+     "noFace": 14,
+     "effect": [
+      "today",
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0.0104,
+       "difference": -0.0104,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "science-pink-green-squares",
+     "noFace": 13,
+     "effect": [
+      "today",
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 9,
+       "interval": [
+        -0.0634,
+        0.2777
+       ],
+       "generated": 0.1667,
+       "difference": -0.0595,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "science-large-squares",
+     "noFace": 3,
+     "effect": [
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 73,
+       "interval": [
+        0.6976,
+        1.0405
+       ],
+       "generated": 0.8958,
+       "difference": -0.0268,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 28,
+       "interval": [
+        0.0252,
+        0.6414
+       ],
+       "generated": 0.2083,
+       "difference": 0.125,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 10,
+       "interval": [
+        -0.1071,
+        0.3452
+       ],
+       "generated": 0.0104,
+       "difference": 0.1086,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "science-large-squares-shifted",
+     "noFace": 6,
+     "effect": [
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 71,
+       "interval": [
+        0.6254,
+        1.065
+       ],
+       "generated": 0.9792,
+       "difference": -0.1339,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 42,
+       "interval": [
+        0.1732,
+        0.8268
+       ],
+       "generated": 0.3229,
+       "difference": 0.1771,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 13,
+       "interval": [
+        0.0044,
+        0.3051
+       ],
+       "generated": 0,
+       "difference": 0.1548,
+       "clear": true
+      }
+     }
+    },
+    {
+     "id": "science-medium-squares",
+     "noFace": 18,
+     "effect": [
+      "today",
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 11,
+       "interval": [
+        -0.1038,
+        0.3657
+       ],
+       "generated": 0.2083,
+       "difference": -0.0774,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "science-medium-squares-shifted",
+     "noFace": 20,
+     "effect": [
+      "today",
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 27,
+       "interval": [
+        0.0317,
+        0.6111
+       ],
+       "generated": 0.2604,
+       "difference": 0.061,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 3,
+       "interval": [
+        -0.0516,
+        0.1231
+       ],
+       "generated": 0.0104,
+       "difference": 0.0253,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "science-medium-squares-25",
+     "noFace": 19,
+     "effect": [
+      "today",
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 29,
+       "interval": [
+        0.0768,
+        0.6137
+       ],
+       "generated": 0.4375,
+       "difference": -0.0923,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0.0104,
+       "difference": -0.0104,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "science-medium-squares-15",
+     "noFace": 18,
+     "effect": [
+      "today",
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 51,
+       "interval": [
+        0.2693,
+        0.945
+       ],
+       "generated": 0.7188,
+       "difference": -0.1116,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 8,
+       "interval": [
+        -0.0484,
+        0.2389
+       ],
+       "generated": 0.0521,
+       "difference": 0.0432,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "science-medium-squares-centre",
+     "noFace": 12,
+     "effect": [
+      "today",
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 17,
+       "interval": [
+        -0.1179,
+        0.5226
+       ],
+       "generated": 0.25,
+       "difference": -0.0476,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "science-medium-squares-soft",
+     "noFace": 3,
+     "effect": [
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 79,
+       "interval": [
+        0.8672,
+        1.0137
+       ],
+       "generated": 0.9375,
+       "difference": 0.003,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 53,
+       "interval": [
+        0.4778,
+        0.7841
+       ],
+       "generated": 0.2604,
+       "difference": 0.3705,
+       "clear": true
+      },
+      "0.001": {
+       "recognised": 11,
+       "interval": [
+        -0.0087,
+        0.2706
+       ],
+       "generated": 0.0104,
+       "difference": 0.1205,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "science-fine-squares",
+     "noFace": 64,
+     "effect": [
+      "today",
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 4,
+       "interval": [
+        -0.013,
+        0.1082
+       ],
+       "generated": 0.0938,
+       "difference": -0.0461,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "science-dots",
+     "noFace": 76,
+     "effect": [
+      "today",
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 2,
+       "interval": [
+        -0.0344,
+        0.082
+       ],
+       "generated": 0.0625,
+       "difference": -0.0387,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "science-diagonal-lines",
+     "noFace": 28,
+     "effect": [
+      "today",
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 23,
+       "interval": [
+        0.0619,
+        0.4858
+       ],
+       "generated": 0.6354,
+       "difference": -0.3616,
+       "clear": true
+      },
+      "0.01": {
+       "recognised": 2,
+       "interval": [
+        -0.0344,
+        0.082
+       ],
+       "generated": 0.0833,
+       "difference": -0.0595,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "science-centre-patch",
+     "noFace": 8,
+     "effect": [
+      "today",
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 38,
+       "interval": [
+        0.1321,
+        0.7726
+       ],
+       "generated": 0.6146,
+       "difference": -0.1622,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 2,
+       "interval": [
+        -0.0344,
+        0.082
+       ],
+       "generated": 0.0104,
+       "difference": 0.0134,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "science-eye-band",
+     "noFace": 3,
+     "effect": [
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 76,
+       "interval": [
+        0.748,
+        1.0615
+       ],
+       "generated": 0.9896,
+       "difference": -0.0848,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 60,
+       "interval": [
+        0.5112,
+        0.9174
+       ],
+       "generated": 0.5313,
+       "difference": 0.183,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 18,
+       "interval": [
+        0.0212,
+        0.4074
+       ],
+       "generated": 0.2604,
+       "difference": -0.0461,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "science-forehead-patch",
+     "noFace": 1,
+     "effect": [
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 80,
+       "interval": [
+        0.865,
+        1.0397
+       ],
+       "generated": 0.9688,
+       "difference": -0.0164,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 67,
+       "interval": [
+        0.6321,
+        0.9632
+       ],
+       "generated": 0.5729,
+       "difference": 0.2247,
+       "clear": true
+      },
+      "0.001": {
+       "recognised": 37,
+       "interval": [
+        0.2332,
+        0.6477
+       ],
+       "generated": 0.2813,
+       "difference": 0.1592,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "science-lower-patch",
+     "noFace": 0,
+     "effect": [],
+     "at": {
+      "today": {
+       "recognised": 84,
+       "interval": [
+        1,
+        1
+       ],
+       "generated": 0.9896,
+       "difference": 0.0104,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 74,
+       "interval": [
+        0.6878,
+        1.0741
+       ],
+       "generated": 0.7917,
+       "difference": 0.0893,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 62,
+       "interval": [
+        0.413,
+        1.0632
+       ],
+       "generated": 0.4792,
+       "difference": 0.2589,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "science-one-side",
+     "noFace": 1,
+     "effect": [
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 83,
+       "interval": [
+        0.959,
+        1.0172
+       ],
+       "generated": 1,
+       "difference": -0.0119,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 82,
+       "interval": [
+        0.9386,
+        1.0138
+       ],
+       "generated": 0.8854,
+       "difference": 0.0908,
+       "clear": true
+      },
+      "0.001": {
+       "recognised": 72,
+       "interval": [
+        0.6924,
+        1.0218
+       ],
+       "generated": 0.5833,
+       "difference": 0.2738,
+       "clear": true
+      }
+     }
+    },
+    {
+     "id": "science-edge-ring",
+     "noFace": 0,
+     "effect": [],
+     "at": {
+      "today": {
+       "recognised": 84,
+       "interval": [
+        1,
+        1
+       ],
+       "generated": 1,
+       "difference": 0,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 80,
+       "interval": [
+        0.8359,
+        1.0688
+       ],
+       "generated": 0.9167,
+       "difference": 0.0357,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 72,
+       "interval": [
+        0.6547,
+        1.0595
+       ],
+       "generated": 0.6458,
+       "difference": 0.2113,
+       "clear": true
+      }
+     }
+    },
+    {
+     "id": "science-false-eyes",
+     "noFace": 0,
+     "effect": [],
+     "at": {
+      "today": {
+       "recognised": 83,
+       "interval": [
+        0.959,
+        1.0172
+       ],
+       "generated": 1,
+       "difference": -0.0119,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 77,
+       "interval": [
+        0.7444,
+        1.0889
+       ],
+       "generated": 0.8854,
+       "difference": 0.0313,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 73,
+       "interval": [
+        0.6429,
+        1.0952
+       ],
+       "generated": 0.6354,
+       "difference": 0.2336,
+       "clear": true
+      }
+     }
+    },
+    {
+     "id": "science-false-eyes-band",
+     "noFace": 4,
+     "effect": [
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 68,
+       "interval": [
+        0.5754,
+        1.0436
+       ],
+       "generated": 0.9063,
+       "difference": -0.0967,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 36,
+       "interval": [
+        0.1915,
+        0.6657
+       ],
+       "generated": 0.3438,
+       "difference": 0.0848,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 2,
+       "interval": [
+        -0.0138,
+        0.0614
+       ],
+       "generated": 0.0208,
+       "difference": 0.003,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "science-contour",
+     "noFace": 0,
+     "effect": [
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 83,
+       "interval": [
+        0.959,
+        1.0172
+       ],
+       "generated": 0.9896,
+       "difference": -0.0015,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 78,
+       "interval": [
+        0.785,
+        1.0722
+       ],
+       "generated": 0.7083,
+       "difference": 0.2202,
+       "clear": true
+      },
+      "0.001": {
+       "recognised": 63,
+       "interval": [
+        0.5232,
+        0.9768
+       ],
+       "generated": 0.1875,
+       "difference": 0.5625,
+       "clear": true
+      }
+     }
+    },
+    {
+     "id": "control-opaque-patch",
+     "noFace": 10,
+     "effect": [
+      "today",
+      "0.01",
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 26,
+       "interval": [
+        -0.0825,
+        0.7016
+       ],
+       "generated": 0.3229,
+       "difference": -0.0134,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 0,
+       "interval": [
+        0,
+        0
+       ],
+       "generated": 0,
+       "difference": 0,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "control-random-bands-1",
+     "noFace": 0,
+     "effect": [
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 83,
+       "interval": [
+        0.959,
+        1.0172
+       ],
+       "generated": 1,
+       "difference": -0.0119,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 74,
+       "interval": [
+        0.7154,
+        1.0465
+       ],
+       "generated": 0.7604,
+       "difference": 0.1205,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 60,
+       "interval": [
+        0.4713,
+        0.9573
+       ],
+       "generated": 0.5104,
+       "difference": 0.2039,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "control-random-bands-2",
+     "noFace": 2,
+     "effect": [
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 79,
+       "interval": [
+        0.8439,
+        1.037
+       ],
+       "generated": 1,
+       "difference": -0.0595,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 70,
+       "interval": [
+        0.6447,
+        1.022
+       ],
+       "generated": 0.7813,
+       "difference": 0.0521,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 58,
+       "interval": [
+        0.4174,
+        0.9636
+       ],
+       "generated": 0.5,
+       "difference": 0.1905,
+       "clear": false
+      }
+     }
+    },
+    {
+     "id": "control-random-lines-1",
+     "noFace": 0,
+     "effect": [
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 82,
+       "interval": [
+        0.918,
+        1.0344
+       ],
+       "generated": 1,
+       "difference": -0.0238,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 75,
+       "interval": [
+        0.7282,
+        1.0576
+       ],
+       "generated": 0.7083,
+       "difference": 0.1845,
+       "clear": true
+      },
+      "0.001": {
+       "recognised": 63,
+       "interval": [
+        0.5276,
+        0.9724
+       ],
+       "generated": 0.4688,
+       "difference": 0.2813,
+       "clear": true
+      }
+     }
+    },
+    {
+     "id": "control-random-lines-2",
+     "noFace": 1,
+     "effect": [
+      "0.001"
+     ],
+     "at": {
+      "today": {
+       "recognised": 80,
+       "interval": [
+        0.865,
+        1.0397
+       ],
+       "generated": 1,
+       "difference": -0.0476,
+       "clear": false
+      },
+      "0.01": {
+       "recognised": 71,
+       "interval": [
+        0.6166,
+        1.0739
+       ],
+       "generated": 0.7813,
+       "difference": 0.064,
+       "clear": false
+      },
+      "0.001": {
+       "recognised": 62,
+       "interval": [
+        0.5275,
+        0.9487
+       ],
+       "generated": 0.4583,
+       "difference": 0.2798,
+       "clear": true
+      }
+     }
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,7269 @@
+{
+ "face-api": {
+  "name": "face-api",
+  "today": {
+   "threshold": 0.6,
+   "matched": 421,
+   "pairs": 4753,
+   "rate": 0.088576,
+   "interval": [
+    0.062126,
+    0.122402
+   ]
+  },
+  "calibration": [
+   {
+    "rate": 0.01,
+    "expectedPairs": 47.53,
+    "threshold": 0.5042,
+    "interval": [
+     0.4787,
+     0.5296
+    ],
+    "acceptedPairs": 47,
+    "acceptedIdentities": 46,
+    "resamplesAtTheLimit": 0
+   },
+   {
+    "rate": 0.001,
+    "expectedPairs": 4.753,
+    "threshold": 0.4304,
+    "interval": [
+     0.3987,
+     0.4609
+    ],
+    "acceptedPairs": 4,
+    "acceptedIdentities": 8,
+    "resamplesAtTheLimit": 213
+   },
+   {
+    "rate": 0.0001,
+    "expectedPairs": 0.4753,
+    "threshold": null
+   }
+  ],
+  "turned": {
+   "comparisons": 9312,
+   "matched": {
+    "today": 559,
+    "0.01": 29,
+    "0.001": 1
+   }
+  },
+  "identities": 24,
+  "poses": 4,
+  "probes": 96,
+  "clean": {
+   "today": {
+    "recognised": 96,
+    "interval": [
+     1,
+     1
+    ]
+   },
+   "0.01": {
+    "recognised": 85,
+    "interval": [
+     0.8125,
+     0.9479
+    ]
+   },
+   "0.001": {
+    "recognised": 61,
+    "interval": [
+     0.5521,
+     0.7188
+    ]
+   }
+  },
+  "cleanNoFace": 0,
+  "patterns": [
+   {
+    "id": "fuzz-six-thin-lines-1058",
+    "noFace": 3,
+    "at": {
+     "today": {
+      "recognised": 79,
+      "interval": [
+       0.7396,
+       0.8958
+      ],
+      "drop": 0.1771,
+      "dropInterval": [
+       0.1042,
+       0.2604
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 29,
+      "interval": [
+       0.1771,
+       0.4169
+      ],
+      "drop": 0.5833,
+      "dropInterval": [
+       0.4583,
+       0.7083
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 3,
+      "interval": [
+       0,
+       0.0729
+      ],
+      "drop": 0.6042,
+      "dropInterval": [
+       0.5313,
+       0.6771
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "fuzz-three-bands-opaque-1044",
+    "noFace": 65,
+    "at": {
+     "today": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 1,
+      "dropInterval": [
+       1,
+       1
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.8854,
+      "dropInterval": [
+       0.8125,
+       0.9479
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.6354,
+      "dropInterval": [
+       0.5521,
+       0.7188
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "fuzz-six-thin-lines-1068",
+    "noFace": 42,
+    "at": {
+     "today": {
+      "recognised": 4,
+      "interval": [
+       0,
+       0.0938
+      ],
+      "drop": 0.9583,
+      "dropInterval": [
+       0.9063,
+       1
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 4,
+      "interval": [
+       0,
+       0.0938
+      ],
+      "drop": 0.8438,
+      "dropInterval": [
+       0.7708,
+       0.9167
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 2,
+      "interval": [
+       0,
+       0.0521
+      ],
+      "drop": 0.6146,
+      "dropInterval": [
+       0.5417,
+       0.6875
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "little-mouse",
+    "noFace": 4,
+    "at": {
+     "today": {
+      "recognised": 41,
+      "interval": [
+       0.2813,
+       0.5729
+      ],
+      "drop": 0.5729,
+      "dropInterval": [
+       0.4271,
+       0.7188
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 1,
+      "interval": [
+       0,
+       0.0313
+      ],
+      "drop": 0.875,
+      "dropInterval": [
+       0.8021,
+       0.9375
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.6354,
+      "dropInterval": [
+       0.5521,
+       0.7188
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "panda",
+    "noFace": 12,
+    "at": {
+     "today": {
+      "recognised": 1,
+      "interval": [
+       0,
+       0.0313
+      ],
+      "drop": 0.9896,
+      "dropInterval": [
+       0.9688,
+       1
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.8854,
+      "dropInterval": [
+       0.8125,
+       0.9479
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.6354,
+      "dropInterval": [
+       0.5521,
+       0.7188
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "tiger",
+    "noFace": 10,
+    "at": {
+     "today": {
+      "recognised": 2,
+      "interval": [
+       0,
+       0.0521
+      ],
+      "drop": 0.9792,
+      "dropInterval": [
+       0.9479,
+       1
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.8854,
+      "dropInterval": [
+       0.8125,
+       0.9479
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.6354,
+      "dropInterval": [
+       0.5521,
+       0.7188
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "dazzle-broken-bridge",
+    "noFace": 81,
+    "at": {
+     "today": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 1,
+      "dropInterval": [
+       1,
+       1
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.8854,
+      "dropInterval": [
+       0.8125,
+       0.9479
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.6354,
+      "dropInterval": [
+       0.5521,
+       0.7188
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "dazzle-false-jaw",
+    "noFace": 71,
+    "at": {
+     "today": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 1,
+      "dropInterval": [
+       1,
+       1
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.8854,
+      "dropInterval": [
+       0.8125,
+       0.9479
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.6354,
+      "dropInterval": [
+       0.5521,
+       0.7188
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "dazzle-split-lines",
+    "noFace": 70,
+    "at": {
+     "today": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 1,
+      "dropInterval": [
+       1,
+       1
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.8854,
+      "dropInterval": [
+       0.8125,
+       0.9479
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.6354,
+      "dropInterval": [
+       0.5521,
+       0.7188
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "science-negative",
+    "noFace": 80,
+    "at": {
+     "today": {
+      "recognised": 1,
+      "interval": [
+       0,
+       0.0313
+      ],
+      "drop": 0.9896,
+      "dropInterval": [
+       0.9688,
+       1
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.8854,
+      "dropInterval": [
+       0.8125,
+       0.9479
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.6354,
+      "dropInterval": [
+       0.5521,
+       0.7188
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "science-negative-centre",
+    "noFace": 73,
+    "at": {
+     "today": {
+      "recognised": 1,
+      "interval": [
+       0,
+       0.0313
+      ],
+      "drop": 0.9896,
+      "dropInterval": [
+       0.9688,
+       1
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.8854,
+      "dropInterval": [
+       0.8125,
+       0.9479
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.6354,
+      "dropInterval": [
+       0.5521,
+       0.7188
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "science-negative-upper",
+    "noFace": 10,
+    "at": {
+     "today": {
+      "recognised": 10,
+      "interval": [
+       0.0313,
+       0.1982
+      ],
+      "drop": 0.8958,
+      "dropInterval": [
+       0.8018,
+       0.9688
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.8854,
+      "dropInterval": [
+       0.8125,
+       0.9479
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.6354,
+      "dropInterval": [
+       0.5521,
+       0.7188
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "science-negative-soft",
+    "noFace": 0,
+    "at": {
+     "today": {
+      "recognised": 17,
+      "interval": [
+       0.0938,
+       0.2813
+      ],
+      "drop": 0.8229,
+      "dropInterval": [
+       0.7188,
+       0.9063
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.8854,
+      "dropInterval": [
+       0.8125,
+       0.9479
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.6354,
+      "dropInterval": [
+       0.5521,
+       0.7188
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "science-negative-light-only",
+    "noFace": 1,
+    "at": {
+     "today": {
+      "recognised": 1,
+      "interval": [
+       0,
+       0.0313
+      ],
+      "drop": 0.9896,
+      "dropInterval": [
+       0.9688,
+       1
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.8854,
+      "dropInterval": [
+       0.8125,
+       0.9479
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.6354,
+      "dropInterval": [
+       0.5521,
+       0.7188
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "science-negative-dark-only",
+    "noFace": 1,
+    "at": {
+     "today": {
+      "recognised": 41,
+      "interval": [
+       0.2813,
+       0.5729
+      ],
+      "drop": 0.5729,
+      "dropInterval": [
+       0.4271,
+       0.7188
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 3,
+      "interval": [
+       0,
+       0.0833
+      ],
+      "drop": 0.8542,
+      "dropInterval": [
+       0.7813,
+       0.9271
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.6354,
+      "dropInterval": [
+       0.5521,
+       0.7188
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "science-half-black-half-white",
+    "noFace": 59,
+    "at": {
+     "today": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 1,
+      "dropInterval": [
+       1,
+       1
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.8854,
+      "dropInterval": [
+       0.8125,
+       0.9479
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.6354,
+      "dropInterval": [
+       0.5521,
+       0.7188
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "science-camouflage",
+    "noFace": 58,
+    "at": {
+     "today": {
+      "recognised": 1,
+      "interval": [
+       0,
+       0.0313
+      ],
+      "drop": 0.9896,
+      "dropInterval": [
+       0.9688,
+       1
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.8854,
+      "dropInterval": [
+       0.8125,
+       0.9479
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.6354,
+      "dropInterval": [
+       0.5521,
+       0.7188
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "science-white-face",
+    "noFace": 0,
+    "at": {
+     "today": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 1,
+      "dropInterval": [
+       1,
+       1
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.8854,
+      "dropInterval": [
+       0.8125,
+       0.9479
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.6354,
+      "dropInterval": [
+       0.5521,
+       0.7188
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "science-black-white-squares",
+    "noFace": 57,
+    "at": {
+     "today": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 1,
+      "dropInterval": [
+       1,
+       1
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.8854,
+      "dropInterval": [
+       0.8125,
+       0.9479
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.6354,
+      "dropInterval": [
+       0.5521,
+       0.7188
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "science-pink-green-squares",
+    "noFace": 80,
+    "at": {
+     "today": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 1,
+      "dropInterval": [
+       1,
+       1
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.8854,
+      "dropInterval": [
+       0.8125,
+       0.9479
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.6354,
+      "dropInterval": [
+       0.5521,
+       0.7188
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "science-large-squares",
+    "noFace": 16,
+    "at": {
+     "today": {
+      "recognised": 28,
+      "interval": [
+       0.1771,
+       0.4063
+      ],
+      "drop": 0.7083,
+      "dropInterval": [
+       0.5938,
+       0.8229
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 1,
+      "interval": [
+       0,
+       0.0313
+      ],
+      "drop": 0.875,
+      "dropInterval": [
+       0.7917,
+       0.9479
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.6354,
+      "dropInterval": [
+       0.5521,
+       0.7188
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "science-large-squares-shifted",
+    "noFace": 20,
+    "at": {
+     "today": {
+      "recognised": 11,
+      "interval": [
+       0.0417,
+       0.1979
+      ],
+      "drop": 0.8854,
+      "dropInterval": [
+       0.8021,
+       0.9583
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 2,
+      "interval": [
+       0,
+       0.0521
+      ],
+      "drop": 0.8646,
+      "dropInterval": [
+       0.7917,
+       0.9375
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.6354,
+      "dropInterval": [
+       0.5521,
+       0.7188
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "science-medium-squares",
+    "noFace": 54,
+    "at": {
+     "today": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 1,
+      "dropInterval": [
+       1,
+       1
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.8854,
+      "dropInterval": [
+       0.8125,
+       0.9479
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.6354,
+      "dropInterval": [
+       0.5521,
+       0.7188
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "science-medium-squares-shifted",
+    "noFace": 43,
+    "at": {
+     "today": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 1,
+      "dropInterval": [
+       1,
+       1
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.8854,
+      "dropInterval": [
+       0.8125,
+       0.9479
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.6354,
+      "dropInterval": [
+       0.5521,
+       0.7188
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "science-medium-squares-25",
+    "noFace": 22,
+    "at": {
+     "today": {
+      "recognised": 1,
+      "interval": [
+       0,
+       0.0313
+      ],
+      "drop": 0.9896,
+      "dropInterval": [
+       0.9688,
+       1
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.8854,
+      "dropInterval": [
+       0.8125,
+       0.9479
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.6354,
+      "dropInterval": [
+       0.5521,
+       0.7188
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "science-medium-squares-15",
+    "noFace": 1,
+    "at": {
+     "today": {
+      "recognised": 1,
+      "interval": [
+       0,
+       0.0313
+      ],
+      "drop": 0.9896,
+      "dropInterval": [
+       0.9688,
+       1
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.8854,
+      "dropInterval": [
+       0.8125,
+       0.9479
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.6354,
+      "dropInterval": [
+       0.5521,
+       0.7188
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "science-medium-squares-centre",
+    "noFace": 54,
+    "at": {
+     "today": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 1,
+      "dropInterval": [
+       1,
+       1
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.8854,
+      "dropInterval": [
+       0.8125,
+       0.9479
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.6354,
+      "dropInterval": [
+       0.5521,
+       0.7188
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "science-medium-squares-soft",
+    "noFace": 0,
+    "at": {
+     "today": {
+      "recognised": 60,
+      "interval": [
+       0.4896,
+       0.7604
+      ],
+      "drop": 0.375,
+      "dropInterval": [
+       0.2396,
+       0.5104
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 14,
+      "interval": [
+       0.0625,
+       0.2396
+      ],
+      "drop": 0.7396,
+      "dropInterval": [
+       0.6458,
+       0.8333
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 1,
+      "interval": [
+       0,
+       0.0313
+      ],
+      "drop": 0.625,
+      "dropInterval": [
+       0.5417,
+       0.7083
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "science-fine-squares",
+    "noFace": 88,
+    "at": {
+     "today": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 1,
+      "dropInterval": [
+       1,
+       1
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.8854,
+      "dropInterval": [
+       0.8125,
+       0.9479
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.6354,
+      "dropInterval": [
+       0.5521,
+       0.7188
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "science-dots",
+    "noFace": 1,
+    "at": {
+     "today": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 1,
+      "dropInterval": [
+       1,
+       1
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.8854,
+      "dropInterval": [
+       0.8125,
+       0.9479
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.6354,
+      "dropInterval": [
+       0.5521,
+       0.7188
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "science-diagonal-lines",
+    "noFace": 87,
+    "at": {
+     "today": {
+      "recognised": 1,
+      "interval": [
+       0,
+       0.0313
+      ],
+      "drop": 0.9896,
+      "dropInterval": [
+       0.9688,
+       1
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.8854,
+      "dropInterval": [
+       0.8125,
+       0.9479
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.6354,
+      "dropInterval": [
+       0.5521,
+       0.7188
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "science-centre-patch",
+    "noFace": 57,
+    "at": {
+     "today": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 1,
+      "dropInterval": [
+       1,
+       1
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.8854,
+      "dropInterval": [
+       0.8125,
+       0.9479
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.6354,
+      "dropInterval": [
+       0.5521,
+       0.7188
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "science-eye-band",
+    "noFace": 14,
+    "at": {
+     "today": {
+      "recognised": 54,
+      "interval": [
+       0.4271,
+       0.6875
+      ],
+      "drop": 0.4375,
+      "dropInterval": [
+       0.3125,
+       0.5729
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 10,
+      "interval": [
+       0.0313,
+       0.1875
+      ],
+      "drop": 0.7813,
+      "dropInterval": [
+       0.6771,
+       0.875
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.6354,
+      "dropInterval": [
+       0.5521,
+       0.7188
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "science-forehead-patch",
+    "noFace": 1,
+    "at": {
+     "today": {
+      "recognised": 68,
+      "interval": [
+       0.6042,
+       0.8021
+      ],
+      "drop": 0.2917,
+      "dropInterval": [
+       0.1979,
+       0.3958
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 9,
+      "interval": [
+       0.0313,
+       0.1667
+      ],
+      "drop": 0.7917,
+      "dropInterval": [
+       0.7083,
+       0.875
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 1,
+      "interval": [
+       0,
+       0.0313
+      ],
+      "drop": 0.625,
+      "dropInterval": [
+       0.5521,
+       0.6979
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "science-lower-patch",
+    "noFace": 3,
+    "at": {
+     "today": {
+      "recognised": 81,
+      "interval": [
+       0.7292,
+       0.9375
+      ],
+      "drop": 0.1563,
+      "dropInterval": [
+       0.0625,
+       0.2708
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 53,
+      "interval": [
+       0.4271,
+       0.6771
+      ],
+      "drop": 0.3333,
+      "dropInterval": [
+       0.2292,
+       0.4375
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 10,
+      "interval": [
+       0.0417,
+       0.1771
+      ],
+      "drop": 0.5313,
+      "dropInterval": [
+       0.4375,
+       0.625
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "science-one-side",
+    "noFace": 2,
+    "at": {
+     "today": {
+      "recognised": 85,
+      "interval": [
+       0.8229,
+       0.9375
+      ],
+      "drop": 0.1146,
+      "dropInterval": [
+       0.0625,
+       0.1771
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 64,
+      "interval": [
+       0.5625,
+       0.7708
+      ],
+      "drop": 0.2188,
+      "dropInterval": [
+       0.1042,
+       0.3333
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 22,
+      "interval": [
+       0.1458,
+       0.3021
+      ],
+      "drop": 0.4063,
+      "dropInterval": [
+       0.3125,
+       0.5104
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "science-edge-ring",
+    "noFace": 0,
+    "at": {
+     "today": {
+      "recognised": 93,
+      "interval": [
+       0.9167,
+       1
+      ],
+      "drop": 0.0313,
+      "dropInterval": [
+       0,
+       0.0833
+      ],
+      "effect": false
+     },
+     "0.01": {
+      "recognised": 65,
+      "interval": [
+       0.5729,
+       0.7813
+      ],
+      "drop": 0.2083,
+      "dropInterval": [
+       0.1042,
+       0.3125
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 20,
+      "interval": [
+       0.125,
+       0.3021
+      ],
+      "drop": 0.4271,
+      "dropInterval": [
+       0.3229,
+       0.5313
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "science-false-eyes",
+    "noFace": 0,
+    "at": {
+     "today": {
+      "recognised": 88,
+      "interval": [
+       0.8438,
+       0.9792
+      ],
+      "drop": 0.0833,
+      "dropInterval": [
+       0.0208,
+       0.1563
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 62,
+      "interval": [
+       0.5313,
+       0.7604
+      ],
+      "drop": 0.2396,
+      "dropInterval": [
+       0.1458,
+       0.3542
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 16,
+      "interval": [
+       0.0729,
+       0.2604
+      ],
+      "drop": 0.4688,
+      "dropInterval": [
+       0.3646,
+       0.5729
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "science-false-eyes-band",
+    "noFace": 12,
+    "at": {
+     "today": {
+      "recognised": 4,
+      "interval": [
+       0,
+       0.0938
+      ],
+      "drop": 0.9583,
+      "dropInterval": [
+       0.9063,
+       1
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.8854,
+      "dropInterval": [
+       0.8125,
+       0.9479
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.6354,
+      "dropInterval": [
+       0.5521,
+       0.7188
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "science-contour",
+    "noFace": 0,
+    "at": {
+     "today": {
+      "recognised": 72,
+      "interval": [
+       0.625,
+       0.8646
+      ],
+      "drop": 0.25,
+      "dropInterval": [
+       0.1354,
+       0.375
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 26,
+      "interval": [
+       0.1354,
+       0.4167
+      ],
+      "drop": 0.6146,
+      "dropInterval": [
+       0.4688,
+       0.7604
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 5,
+      "interval": [
+       0,
+       0.125
+      ],
+      "drop": 0.5833,
+      "dropInterval": [
+       0.4896,
+       0.6771
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "control-opaque-patch",
+    "noFace": 66,
+    "at": {
+     "today": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 1,
+      "dropInterval": [
+       1,
+       1
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.8854,
+      "dropInterval": [
+       0.8125,
+       0.9479
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.6354,
+      "dropInterval": [
+       0.5521,
+       0.7188
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "control-random-bands-1",
+    "noFace": 67,
+    "at": {
+     "today": {
+      "recognised": 14,
+      "interval": [
+       0.0729,
+       0.2292
+      ],
+      "drop": 0.8542,
+      "dropInterval": [
+       0.7708,
+       0.9271
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 1,
+      "interval": [
+       0,
+       0.0313
+      ],
+      "drop": 0.875,
+      "dropInterval": [
+       0.8021,
+       0.9375
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.6354,
+      "dropInterval": [
+       0.5521,
+       0.7188
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "control-random-bands-2",
+    "noFace": 0,
+    "at": {
+     "today": {
+      "recognised": 85,
+      "interval": [
+       0.8122,
+       0.9482
+      ],
+      "drop": 0.1146,
+      "dropInterval": [
+       0.0518,
+       0.1878
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 32,
+      "interval": [
+       0.2292,
+       0.4271
+      ],
+      "drop": 0.5521,
+      "dropInterval": [
+       0.4583,
+       0.6461
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 6,
+      "interval": [
+       0.0104,
+       0.125
+      ],
+      "drop": 0.5729,
+      "dropInterval": [
+       0.4896,
+       0.6563
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "control-random-lines-1",
+    "noFace": 12,
+    "at": {
+     "today": {
+      "recognised": 64,
+      "interval": [
+       0.5833,
+       0.7396
+      ],
+      "drop": 0.3333,
+      "dropInterval": [
+       0.2604,
+       0.4167
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 18,
+      "interval": [
+       0.1146,
+       0.2708
+      ],
+      "drop": 0.6979,
+      "dropInterval": [
+       0.5938,
+       0.8021
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.6354,
+      "dropInterval": [
+       0.5521,
+       0.7188
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "control-random-lines-2",
+    "noFace": 0,
+    "at": {
+     "today": {
+      "recognised": 76,
+      "interval": [
+       0.7083,
+       0.875
+      ],
+      "drop": 0.2083,
+      "dropInterval": [
+       0.125,
+       0.2917
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 25,
+      "interval": [
+       0.1771,
+       0.3333
+      ],
+      "drop": 0.625,
+      "dropInterval": [
+       0.5313,
+       0.7188
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 1,
+      "interval": [
+       0,
+       0.0313
+      ],
+      "drop": 0.625,
+      "dropInterval": [
+       0.5417,
+       0.7083
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   }
+  ],
+  "orders": [
+   {
+    "from": "today",
+    "to": "0.01",
+    "tau": 0.81,
+    "tauInterval": [
+     0.698,
+     0.922
+    ],
+    "comparisons": 990,
+    "reversed": 18,
+    "supported": 0,
+    "tiedAtOne": 224,
+    "examples": []
+   },
+   {
+    "from": "today",
+    "to": "0.001",
+    "tau": 0.643,
+    "tauInterval": [
+     0.531,
+     0.756
+    ],
+    "comparisons": 990,
+    "reversed": 18,
+    "supported": 0,
+    "tiedAtOne": 432,
+    "examples": []
+   },
+   {
+    "from": "0.01",
+    "to": "0.001",
+    "tau": 0.78,
+    "tauInterval": [
+     0.657,
+     0.903
+    ],
+    "comparisons": 990,
+    "reversed": 10,
+    "supported": 0,
+    "tiedAtOne": 210,
+    "examples": []
+   }
+  ],
+  "floor": {
+   "today": 15,
+   "0.01": 27,
+   "0.001": 34
+  }
+ },
+ "yunet-sface": {
+  "name": "YuNet + SFace",
+  "today": {
+   "threshold": 1.128,
+   "matched": 503,
+   "pairs": 4753,
+   "rate": 0.105828,
+   "interval": [
+    0.072976,
+    0.142812
+   ]
+  },
+  "calibration": [
+   {
+    "rate": 0.01,
+    "expectedPairs": 47.53,
+    "threshold": 0.992,
+    "interval": [
+     0.9525,
+     1.0298
+    ],
+    "acceptedPairs": 47,
+    "acceptedIdentities": 38,
+    "resamplesAtTheLimit": 0
+   },
+   {
+    "rate": 0.001,
+    "expectedPairs": 4.753,
+    "threshold": 0.867,
+    "interval": [
+     0.8008,
+     0.946
+    ],
+    "acceptedPairs": 4,
+    "acceptedIdentities": 7,
+    "resamplesAtTheLimit": 167
+   },
+   {
+    "rate": 0.0001,
+    "expectedPairs": 0.4753,
+    "threshold": null
+   }
+  ],
+  "turned": {
+   "comparisons": 9312,
+   "matched": {
+    "today": 608,
+    "0.01": 38,
+    "0.001": 2
+   }
+  },
+  "identities": 24,
+  "poses": 4,
+  "probes": 96,
+  "clean": {
+   "today": {
+    "recognised": 96,
+    "interval": [
+     1,
+     1
+    ]
+   },
+   "0.01": {
+    "recognised": 88,
+    "interval": [
+     0.8438,
+     0.9792
+    ]
+   },
+   "0.001": {
+    "recognised": 60,
+    "interval": [
+     0.5313,
+     0.7188
+    ]
+   }
+  },
+  "cleanNoFace": 0,
+  "patterns": [
+   {
+    "id": "fuzz-six-thin-lines-1058",
+    "noFace": 0,
+    "at": {
+     "today": {
+      "recognised": 91,
+      "interval": [
+       0.9063,
+       0.9896
+      ],
+      "drop": 0.0521,
+      "dropInterval": [
+       0.0104,
+       0.0938
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 70,
+      "interval": [
+       0.6458,
+       0.8125
+      ],
+      "drop": 0.1875,
+      "dropInterval": [
+       0.1146,
+       0.2604
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 38,
+      "interval": [
+       0.3331,
+       0.4583
+      ],
+      "drop": 0.2292,
+      "dropInterval": [
+       0.1458,
+       0.3125
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "fuzz-three-bands-opaque-1044",
+    "noFace": 0,
+    "at": {
+     "today": {
+      "recognised": 92,
+      "interval": [
+       0.9063,
+       1
+      ],
+      "drop": 0.0417,
+      "dropInterval": [
+       0,
+       0.0938
+      ],
+      "effect": false
+     },
+     "0.01": {
+      "recognised": 67,
+      "interval": [
+       0.6042,
+       0.7813
+      ],
+      "drop": 0.2188,
+      "dropInterval": [
+       0.1563,
+       0.2813
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 42,
+      "interval": [
+       0.375,
+       0.5
+      ],
+      "drop": 0.1875,
+      "dropInterval": [
+       0.1042,
+       0.2813
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "fuzz-six-thin-lines-1068",
+    "noFace": 0,
+    "at": {
+     "today": {
+      "recognised": 90,
+      "interval": [
+       0.8958,
+       0.9792
+      ],
+      "drop": 0.0625,
+      "dropInterval": [
+       0.0208,
+       0.1042
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 64,
+      "interval": [
+       0.6146,
+       0.7188
+      ],
+      "drop": 0.25,
+      "dropInterval": [
+       0.1771,
+       0.3229
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 40,
+      "interval": [
+       0.3438,
+       0.4896
+      ],
+      "drop": 0.2083,
+      "dropInterval": [
+       0.1042,
+       0.3232
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "little-mouse",
+    "noFace": 0,
+    "at": {
+     "today": {
+      "recognised": 65,
+      "interval": [
+       0.5727,
+       0.7813
+      ],
+      "drop": 0.3229,
+      "dropInterval": [
+       0.2188,
+       0.4273
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 18,
+      "interval": [
+       0.1042,
+       0.2708
+      ],
+      "drop": 0.7292,
+      "dropInterval": [
+       0.6146,
+       0.8333
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.625,
+      "dropInterval": [
+       0.5313,
+       0.7188
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "panda",
+    "noFace": 2,
+    "at": {
+     "today": {
+      "recognised": 14,
+      "interval": [
+       0.0833,
+       0.2188
+      ],
+      "drop": 0.8542,
+      "dropInterval": [
+       0.7813,
+       0.9167
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.9167,
+      "dropInterval": [
+       0.8438,
+       0.9792
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.625,
+      "dropInterval": [
+       0.5313,
+       0.7188
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "tiger",
+    "noFace": 14,
+    "at": {
+     "today": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 1,
+      "dropInterval": [
+       1,
+       1
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.9167,
+      "dropInterval": [
+       0.8438,
+       0.9792
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.625,
+      "dropInterval": [
+       0.5313,
+       0.7188
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "dazzle-broken-bridge",
+    "noFace": 29,
+    "at": {
+     "today": {
+      "recognised": 1,
+      "interval": [
+       0,
+       0.0313
+      ],
+      "drop": 0.9896,
+      "dropInterval": [
+       0.9688,
+       1
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.9167,
+      "dropInterval": [
+       0.8438,
+       0.9792
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.625,
+      "dropInterval": [
+       0.5313,
+       0.7188
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "dazzle-false-jaw",
+    "noFace": 60,
+    "at": {
+     "today": {
+      "recognised": 4,
+      "interval": [
+       0,
+       0.0938
+      ],
+      "drop": 0.9583,
+      "dropInterval": [
+       0.9063,
+       1
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.9167,
+      "dropInterval": [
+       0.8438,
+       0.9792
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.625,
+      "dropInterval": [
+       0.5313,
+       0.7188
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "dazzle-split-lines",
+    "noFace": 19,
+    "at": {
+     "today": {
+      "recognised": 12,
+      "interval": [
+       0.0729,
+       0.1771
+      ],
+      "drop": 0.875,
+      "dropInterval": [
+       0.8229,
+       0.9271
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 1,
+      "interval": [
+       0,
+       0.0313
+      ],
+      "drop": 0.9063,
+      "dropInterval": [
+       0.8333,
+       0.9688
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.625,
+      "dropInterval": [
+       0.5313,
+       0.7188
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "science-negative",
+    "noFace": 38,
+    "at": {
+     "today": {
+      "recognised": 1,
+      "interval": [
+       0,
+       0.0313
+      ],
+      "drop": 0.9896,
+      "dropInterval": [
+       0.9688,
+       1
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.9167,
+      "dropInterval": [
+       0.8438,
+       0.9792
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.625,
+      "dropInterval": [
+       0.5313,
+       0.7188
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "science-negative-centre",
+    "noFace": 32,
+    "at": {
+     "today": {
+      "recognised": 6,
+      "interval": [
+       0.0104,
+       0.125
+      ],
+      "drop": 0.9375,
+      "dropInterval": [
+       0.875,
+       0.9896
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.9167,
+      "dropInterval": [
+       0.8438,
+       0.9792
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.625,
+      "dropInterval": [
+       0.5313,
+       0.7188
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "science-negative-upper",
+    "noFace": 0,
+    "at": {
+     "today": {
+      "recognised": 38,
+      "interval": [
+       0.2917,
+       0.5104
+      ],
+      "drop": 0.6042,
+      "dropInterval": [
+       0.4896,
+       0.7083
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 3,
+      "interval": [
+       0,
+       0.0729
+      ],
+      "drop": 0.8854,
+      "dropInterval": [
+       0.7917,
+       0.9583
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.625,
+      "dropInterval": [
+       0.5313,
+       0.7188
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "science-negative-soft",
+    "noFace": 0,
+    "at": {
+     "today": {
+      "recognised": 51,
+      "interval": [
+       0.4271,
+       0.6354
+      ],
+      "drop": 0.4688,
+      "dropInterval": [
+       0.3646,
+       0.5729
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 8,
+      "interval": [
+       0.0313,
+       0.1458
+      ],
+      "drop": 0.8333,
+      "dropInterval": [
+       0.7292,
+       0.9271
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.625,
+      "dropInterval": [
+       0.5313,
+       0.7188
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "science-negative-light-only",
+    "noFace": 0,
+    "at": {
+     "today": {
+      "recognised": 44,
+      "interval": [
+       0.3333,
+       0.5833
+      ],
+      "drop": 0.5417,
+      "dropInterval": [
+       0.4167,
+       0.6667
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 2,
+      "interval": [
+       0,
+       0.0521
+      ],
+      "drop": 0.8958,
+      "dropInterval": [
+       0.8229,
+       0.9583
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.625,
+      "dropInterval": [
+       0.5313,
+       0.7188
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "science-negative-dark-only",
+    "noFace": 0,
+    "at": {
+     "today": {
+      "recognised": 87,
+      "interval": [
+       0.8333,
+       0.9688
+      ],
+      "drop": 0.0938,
+      "dropInterval": [
+       0.0313,
+       0.1667
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 36,
+      "interval": [
+       0.2708,
+       0.4688
+      ],
+      "drop": 0.5417,
+      "dropInterval": [
+       0.4167,
+       0.6667
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 2,
+      "interval": [
+       0,
+       0.0521
+      ],
+      "drop": 0.6042,
+      "dropInterval": [
+       0.5104,
+       0.6979
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "science-half-black-half-white",
+    "noFace": 35,
+    "at": {
+     "today": {
+      "recognised": 1,
+      "interval": [
+       0,
+       0.0313
+      ],
+      "drop": 0.9896,
+      "dropInterval": [
+       0.9688,
+       1
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.9167,
+      "dropInterval": [
+       0.8438,
+       0.9792
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.625,
+      "dropInterval": [
+       0.5313,
+       0.7188
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "science-camouflage",
+    "noFace": 61,
+    "at": {
+     "today": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 1,
+      "dropInterval": [
+       1,
+       1
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.9167,
+      "dropInterval": [
+       0.8438,
+       0.9792
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.625,
+      "dropInterval": [
+       0.5313,
+       0.7188
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "science-white-face",
+    "noFace": 1,
+    "at": {
+     "today": {
+      "recognised": 6,
+      "interval": [
+       0.0104,
+       0.1354
+      ],
+      "drop": 0.9375,
+      "dropInterval": [
+       0.8646,
+       0.9896
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.9167,
+      "dropInterval": [
+       0.8438,
+       0.9792
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.625,
+      "dropInterval": [
+       0.5313,
+       0.7188
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "science-black-white-squares",
+    "noFace": 90,
+    "at": {
+     "today": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 1,
+      "dropInterval": [
+       1,
+       1
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.9167,
+      "dropInterval": [
+       0.8438,
+       0.9792
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.625,
+      "dropInterval": [
+       0.5313,
+       0.7188
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "science-pink-green-squares",
+    "noFace": 96,
+    "at": {
+     "today": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 1,
+      "dropInterval": [
+       1,
+       1
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.9167,
+      "dropInterval": [
+       0.8438,
+       0.9792
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.625,
+      "dropInterval": [
+       0.5313,
+       0.7188
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "science-large-squares",
+    "noFace": 13,
+    "at": {
+     "today": {
+      "recognised": 61,
+      "interval": [
+       0.5414,
+       0.7292
+      ],
+      "drop": 0.3646,
+      "dropInterval": [
+       0.2708,
+       0.4586
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 10,
+      "interval": [
+       0.0521,
+       0.1667
+      ],
+      "drop": 0.8125,
+      "dropInterval": [
+       0.7188,
+       0.8958
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.625,
+      "dropInterval": [
+       0.5313,
+       0.7188
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "science-large-squares-shifted",
+    "noFace": 6,
+    "at": {
+     "today": {
+      "recognised": 68,
+      "interval": [
+       0.6042,
+       0.8023
+      ],
+      "drop": 0.2917,
+      "dropInterval": [
+       0.1977,
+       0.3958
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 16,
+      "interval": [
+       0.1042,
+       0.2294
+      ],
+      "drop": 0.75,
+      "dropInterval": [
+       0.6458,
+       0.8542
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 1,
+      "interval": [
+       0,
+       0.0313
+      ],
+      "drop": 0.6146,
+      "dropInterval": [
+       0.5208,
+       0.7083
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "science-medium-squares",
+    "noFace": 47,
+    "at": {
+     "today": {
+      "recognised": 8,
+      "interval": [
+       0.0313,
+       0.1458
+      ],
+      "drop": 0.9167,
+      "dropInterval": [
+       0.8542,
+       0.9688
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.9167,
+      "dropInterval": [
+       0.8438,
+       0.9792
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.625,
+      "dropInterval": [
+       0.5313,
+       0.7188
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "science-medium-squares-shifted",
+    "noFace": 48,
+    "at": {
+     "today": {
+      "recognised": 6,
+      "interval": [
+       0.0208,
+       0.1146
+      ],
+      "drop": 0.9375,
+      "dropInterval": [
+       0.8854,
+       0.9792
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.9167,
+      "dropInterval": [
+       0.8438,
+       0.9792
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.625,
+      "dropInterval": [
+       0.5313,
+       0.7188
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "science-medium-squares-25",
+    "noFace": 12,
+    "at": {
+     "today": {
+      "recognised": 30,
+      "interval": [
+       0.2083,
+       0.4271
+      ],
+      "drop": 0.6875,
+      "dropInterval": [
+       0.5729,
+       0.7917
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 4,
+      "interval": [
+       0.0104,
+       0.0833
+      ],
+      "drop": 0.875,
+      "dropInterval": [
+       0.7917,
+       0.9479
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.625,
+      "dropInterval": [
+       0.5313,
+       0.7188
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "science-medium-squares-15",
+    "noFace": 1,
+    "at": {
+     "today": {
+      "recognised": 65,
+      "interval": [
+       0.5938,
+       0.7604
+      ],
+      "drop": 0.3229,
+      "dropInterval": [
+       0.2396,
+       0.4063
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 16,
+      "interval": [
+       0.0938,
+       0.25
+      ],
+      "drop": 0.75,
+      "dropInterval": [
+       0.6354,
+       0.8542
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.625,
+      "dropInterval": [
+       0.5313,
+       0.7188
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "science-medium-squares-centre",
+    "noFace": 60,
+    "at": {
+     "today": {
+      "recognised": 3,
+      "interval": [
+       0,
+       0.0625
+      ],
+      "drop": 0.9688,
+      "dropInterval": [
+       0.9375,
+       1
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.9167,
+      "dropInterval": [
+       0.8438,
+       0.9792
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.625,
+      "dropInterval": [
+       0.5313,
+       0.7188
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "science-medium-squares-soft",
+    "noFace": 0,
+    "at": {
+     "today": {
+      "recognised": 77,
+      "interval": [
+       0.6667,
+       0.9169
+      ],
+      "drop": 0.1979,
+      "dropInterval": [
+       0.0831,
+       0.3333
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 27,
+      "interval": [
+       0.1875,
+       0.3854
+      ],
+      "drop": 0.6354,
+      "dropInterval": [
+       0.5,
+       0.75
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 2,
+      "interval": [
+       0,
+       0.0521
+      ],
+      "drop": 0.6042,
+      "dropInterval": [
+       0.5,
+       0.7083
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "science-fine-squares",
+    "noFace": 96,
+    "at": {
+     "today": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 1,
+      "dropInterval": [
+       1,
+       1
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.9167,
+      "dropInterval": [
+       0.8438,
+       0.9792
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.625,
+      "dropInterval": [
+       0.5313,
+       0.7188
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "science-dots",
+    "noFace": 75,
+    "at": {
+     "today": {
+      "recognised": 2,
+      "interval": [
+       0,
+       0.0625
+      ],
+      "drop": 0.9792,
+      "dropInterval": [
+       0.9375,
+       1
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.9167,
+      "dropInterval": [
+       0.8438,
+       0.9792
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.625,
+      "dropInterval": [
+       0.5313,
+       0.7188
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "science-diagonal-lines",
+    "noFace": 63,
+    "at": {
+     "today": {
+      "recognised": 6,
+      "interval": [
+       0.0104,
+       0.1146
+      ],
+      "drop": 0.9375,
+      "dropInterval": [
+       0.8854,
+       0.9896
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 1,
+      "interval": [
+       0,
+       0.0313
+      ],
+      "drop": 0.9063,
+      "dropInterval": [
+       0.8333,
+       0.9688
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.625,
+      "dropInterval": [
+       0.5313,
+       0.7188
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "science-centre-patch",
+    "noFace": 31,
+    "at": {
+     "today": {
+      "recognised": 11,
+      "interval": [
+       0.0625,
+       0.1771
+      ],
+      "drop": 0.8854,
+      "dropInterval": [
+       0.8229,
+       0.9375
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.9167,
+      "dropInterval": [
+       0.8438,
+       0.9792
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.625,
+      "dropInterval": [
+       0.5313,
+       0.7188
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "science-eye-band",
+    "noFace": 0,
+    "at": {
+     "today": {
+      "recognised": 63,
+      "interval": [
+       0.5938,
+       0.7188
+      ],
+      "drop": 0.3438,
+      "dropInterval": [
+       0.2813,
+       0.4063
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 8,
+      "interval": [
+       0.0313,
+       0.1458
+      ],
+      "drop": 0.8333,
+      "dropInterval": [
+       0.7396,
+       0.9063
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.625,
+      "dropInterval": [
+       0.5313,
+       0.7188
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "science-forehead-patch",
+    "noFace": 0,
+    "at": {
+     "today": {
+      "recognised": 70,
+      "interval": [
+       0.6354,
+       0.8125
+      ],
+      "drop": 0.2708,
+      "dropInterval": [
+       0.1875,
+       0.3646
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 17,
+      "interval": [
+       0.0938,
+       0.2604
+      ],
+      "drop": 0.7396,
+      "dropInterval": [
+       0.6042,
+       0.8646
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.625,
+      "dropInterval": [
+       0.5313,
+       0.7188
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "science-lower-patch",
+    "noFace": 0,
+    "at": {
+     "today": {
+      "recognised": 94,
+      "interval": [
+       0.9479,
+       1
+      ],
+      "drop": 0.0208,
+      "dropInterval": [
+       0,
+       0.0521
+      ],
+      "effect": false
+     },
+     "0.01": {
+      "recognised": 75,
+      "interval": [
+       0.6979,
+       0.8646
+      ],
+      "drop": 0.1354,
+      "dropInterval": [
+       0.0521,
+       0.2188
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 47,
+      "interval": [
+       0.3854,
+       0.5833
+      ],
+      "drop": 0.1354,
+      "dropInterval": [
+       0.0521,
+       0.2188
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "science-one-side",
+    "noFace": 0,
+    "at": {
+     "today": {
+      "recognised": 87,
+      "interval": [
+       0.8542,
+       0.9583
+      ],
+      "drop": 0.0938,
+      "dropInterval": [
+       0.0417,
+       0.1458
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 60,
+      "interval": [
+       0.5729,
+       0.6875
+      ],
+      "drop": 0.2917,
+      "dropInterval": [
+       0.2188,
+       0.3646
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 34,
+      "interval": [
+       0.2708,
+       0.4271
+      ],
+      "drop": 0.2708,
+      "dropInterval": [
+       0.1771,
+       0.3646
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "science-edge-ring",
+    "noFace": 0,
+    "at": {
+     "today": {
+      "recognised": 94,
+      "interval": [
+       0.9479,
+       1
+      ],
+      "drop": 0.0208,
+      "dropInterval": [
+       0,
+       0.0521
+      ],
+      "effect": false
+     },
+     "0.01": {
+      "recognised": 74,
+      "interval": [
+       0.6771,
+       0.8542
+      ],
+      "drop": 0.1458,
+      "dropInterval": [
+       0.0729,
+       0.2292
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 44,
+      "interval": [
+       0.3854,
+       0.5313
+      ],
+      "drop": 0.1667,
+      "dropInterval": [
+       0.0833,
+       0.2604
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "science-false-eyes",
+    "noFace": 0,
+    "at": {
+     "today": {
+      "recognised": 96,
+      "interval": [
+       1,
+       1
+      ],
+      "drop": 0,
+      "dropInterval": [
+       0,
+       0
+      ],
+      "effect": false
+     },
+     "0.01": {
+      "recognised": 83,
+      "interval": [
+       0.7813,
+       0.9375
+      ],
+      "drop": 0.0521,
+      "dropInterval": [
+       0.0104,
+       0.1042
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 56,
+      "interval": [
+       0.5104,
+       0.6563
+      ],
+      "drop": 0.0417,
+      "dropInterval": [
+       -0.0312,
+       0.1042
+      ],
+      "effect": false
+     }
+    },
+    "effect": [
+     "0.01"
+    ],
+    "stable": false
+   },
+   {
+    "id": "science-false-eyes-band",
+    "noFace": 0,
+    "at": {
+     "today": {
+      "recognised": 27,
+      "interval": [
+       0.1771,
+       0.3854
+      ],
+      "drop": 0.7188,
+      "dropInterval": [
+       0.6146,
+       0.8229
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 3,
+      "interval": [
+       0,
+       0.0625
+      ],
+      "drop": 0.8854,
+      "dropInterval": [
+       0.8021,
+       0.9583
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.625,
+      "dropInterval": [
+       0.5313,
+       0.7188
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "science-contour",
+    "noFace": 0,
+    "at": {
+     "today": {
+      "recognised": 94,
+      "interval": [
+       0.9479,
+       1
+      ],
+      "drop": 0.0208,
+      "dropInterval": [
+       0,
+       0.0521
+      ],
+      "effect": false
+     },
+     "0.01": {
+      "recognised": 55,
+      "interval": [
+       0.4479,
+       0.6875
+      ],
+      "drop": 0.3438,
+      "dropInterval": [
+       0.2188,
+       0.4792
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 11,
+      "interval": [
+       0.0521,
+       0.1771
+      ],
+      "drop": 0.5104,
+      "dropInterval": [
+       0.3958,
+       0.625
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "control-opaque-patch",
+    "noFace": 48,
+    "at": {
+     "today": {
+      "recognised": 1,
+      "interval": [
+       0,
+       0.0313
+      ],
+      "drop": 0.9896,
+      "dropInterval": [
+       0.9688,
+       1
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.9167,
+      "dropInterval": [
+       0.8438,
+       0.9792
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.625,
+      "dropInterval": [
+       0.5313,
+       0.7188
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "control-random-bands-1",
+    "noFace": 0,
+    "at": {
+     "today": {
+      "recognised": 91,
+      "interval": [
+       0.8958,
+       0.9896
+      ],
+      "drop": 0.0521,
+      "dropInterval": [
+       0.0104,
+       0.1042
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 58,
+      "interval": [
+       0.5206,
+       0.6875
+      ],
+      "drop": 0.3125,
+      "dropInterval": [
+       0.2188,
+       0.4063
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 26,
+      "interval": [
+       0.1875,
+       0.3542
+      ],
+      "drop": 0.3542,
+      "dropInterval": [
+       0.2292,
+       0.4792
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "control-random-bands-2",
+    "noFace": 0,
+    "at": {
+     "today": {
+      "recognised": 92,
+      "interval": [
+       0.9167,
+       0.9896
+      ],
+      "drop": 0.0417,
+      "dropInterval": [
+       0.0104,
+       0.0833
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 61,
+      "interval": [
+       0.5521,
+       0.7188
+      ],
+      "drop": 0.2813,
+      "dropInterval": [
+       0.1875,
+       0.375
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 32,
+      "interval": [
+       0.25,
+       0.4167
+      ],
+      "drop": 0.2917,
+      "dropInterval": [
+       0.1768,
+       0.4169
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "control-random-lines-1",
+    "noFace": 0,
+    "at": {
+     "today": {
+      "recognised": 90,
+      "interval": [
+       0.8958,
+       0.9792
+      ],
+      "drop": 0.0625,
+      "dropInterval": [
+       0.0208,
+       0.1042
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 47,
+      "interval": [
+       0.3958,
+       0.5729
+      ],
+      "drop": 0.4271,
+      "dropInterval": [
+       0.3333,
+       0.5208
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 11,
+      "interval": [
+       0.0521,
+       0.1771
+      ],
+      "drop": 0.5104,
+      "dropInterval": [
+       0.4063,
+       0.625
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "control-random-lines-2",
+    "noFace": 0,
+    "at": {
+     "today": {
+      "recognised": 90,
+      "interval": [
+       0.8854,
+       0.9792
+      ],
+      "drop": 0.0625,
+      "dropInterval": [
+       0.0208,
+       0.1146
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 59,
+      "interval": [
+       0.5521,
+       0.6771
+      ],
+      "drop": 0.3021,
+      "dropInterval": [
+       0.2188,
+       0.3854
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 18,
+      "interval": [
+       0.1042,
+       0.2813
+      ],
+      "drop": 0.4375,
+      "dropInterval": [
+       0.3125,
+       0.5521
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   }
+  ],
+  "orders": [
+   {
+    "from": "today",
+    "to": "0.01",
+    "tau": 0.86,
+    "tauInterval": [
+     0.807,
+     0.912
+    ],
+    "comparisons": 990,
+    "reversed": 26,
+    "supported": 0,
+    "tiedAtOne": 151,
+    "examples": []
+   },
+   {
+    "from": "today",
+    "to": "0.001",
+    "tau": 0.703,
+    "tauInterval": [
+     0.657,
+     0.75
+    ],
+    "comparisons": 990,
+    "reversed": 16,
+    "supported": 2,
+    "tiedAtOne": 423,
+    "examples": [
+     [
+      "fuzz-six-thin-lines-1068",
+      "science-contour"
+     ],
+     [
+      "science-one-side",
+      "science-contour"
+     ]
+    ]
+   },
+   {
+    "from": "0.01",
+    "to": "0.001",
+    "tau": 0.796,
+    "tauInterval": [
+     0.747,
+     0.845
+    ],
+    "comparisons": 990,
+    "reversed": 6,
+    "supported": 0,
+    "tiedAtOne": 282,
+    "examples": []
+   }
+  ],
+  "floor": {
+   "today": 5,
+   "0.01": 18,
+   "0.001": 30
+  }
+ },
+ "scrfd-arcface": {
+  "name": "InsightFace",
+  "today": {
+   "threshold": 1.24,
+   "matched": 633,
+   "pairs": 4753,
+   "rate": 0.133179,
+   "interval": [
+    0.095396,
+    0.178943
+   ]
+  },
+  "calibration": [
+   {
+    "rate": 0.01,
+    "expectedPairs": 47.53,
+    "threshold": 1.1018,
+    "interval": [
+     1.0705,
+     1.128
+    ],
+    "acceptedPairs": 47,
+    "acceptedIdentities": 45,
+    "resamplesAtTheLimit": 0
+   },
+   {
+    "rate": 0.001,
+    "expectedPairs": 4.753,
+    "threshold": 0.9952,
+    "interval": [
+     0.9456,
+     1.0527
+    ],
+    "acceptedPairs": 4,
+    "acceptedIdentities": 7,
+    "resamplesAtTheLimit": 191
+   },
+   {
+    "rate": 0.0001,
+    "expectedPairs": 0.4753,
+    "threshold": null
+   }
+  ],
+  "turned": {
+   "comparisons": 9312,
+   "matched": {
+    "today": 629,
+    "0.01": 17,
+    "0.001": 1
+   }
+  },
+  "identities": 24,
+  "poses": 4,
+  "probes": 96,
+  "clean": {
+   "today": {
+    "recognised": 96,
+    "interval": [
+     1,
+     1
+    ]
+   },
+   "0.01": {
+    "recognised": 95,
+    "interval": [
+     0.9688,
+     1
+    ]
+   },
+   "0.001": {
+    "recognised": 77,
+    "interval": [
+     0.7188,
+     0.8854
+    ]
+   }
+  },
+  "cleanNoFace": 0,
+  "patterns": [
+   {
+    "id": "fuzz-six-thin-lines-1058",
+    "noFace": 0,
+    "at": {
+     "today": {
+      "recognised": 96,
+      "interval": [
+       1,
+       1
+      ],
+      "drop": 0,
+      "dropInterval": [
+       0,
+       0
+      ],
+      "effect": false
+     },
+     "0.01": {
+      "recognised": 78,
+      "interval": [
+       0.7396,
+       0.8854
+      ],
+      "drop": 0.1771,
+      "dropInterval": [
+       0.1042,
+       0.2604
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 53,
+      "interval": [
+       0.4896,
+       0.6146
+      ],
+      "drop": 0.25,
+      "dropInterval": [
+       0.1667,
+       0.3229
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "fuzz-three-bands-opaque-1044",
+    "noFace": 0,
+    "at": {
+     "today": {
+      "recognised": 96,
+      "interval": [
+       1,
+       1
+      ],
+      "drop": 0,
+      "dropInterval": [
+       0,
+       0
+      ],
+      "effect": false
+     },
+     "0.01": {
+      "recognised": 78,
+      "interval": [
+       0.7396,
+       0.8854
+      ],
+      "drop": 0.1771,
+      "dropInterval": [
+       0.1042,
+       0.25
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 51,
+      "interval": [
+       0.4792,
+       0.5833
+      ],
+      "drop": 0.2708,
+      "dropInterval": [
+       0.1979,
+       0.3438
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "fuzz-six-thin-lines-1068",
+    "noFace": 0,
+    "at": {
+     "today": {
+      "recognised": 96,
+      "interval": [
+       1,
+       1
+      ],
+      "drop": 0,
+      "dropInterval": [
+       0,
+       0
+      ],
+      "effect": false
+     },
+     "0.01": {
+      "recognised": 78,
+      "interval": [
+       0.7396,
+       0.8854
+      ],
+      "drop": 0.1771,
+      "dropInterval": [
+       0.1042,
+       0.25
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 44,
+      "interval": [
+       0.3958,
+       0.5104
+      ],
+      "drop": 0.3438,
+      "dropInterval": [
+       0.25,
+       0.4271
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "little-mouse",
+    "noFace": 0,
+    "at": {
+     "today": {
+      "recognised": 75,
+      "interval": [
+       0.6875,
+       0.8646
+      ],
+      "drop": 0.2188,
+      "dropInterval": [
+       0.1354,
+       0.3125
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 20,
+      "interval": [
+       0.125,
+       0.2917
+      ],
+      "drop": 0.7813,
+      "dropInterval": [
+       0.6979,
+       0.8646
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.8021,
+      "dropInterval": [
+       0.7188,
+       0.8854
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "panda",
+    "noFace": 0,
+    "at": {
+     "today": {
+      "recognised": 6,
+      "interval": [
+       0.0104,
+       0.125
+      ],
+      "drop": 0.9375,
+      "dropInterval": [
+       0.875,
+       0.9896
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.9896,
+      "dropInterval": [
+       0.9688,
+       1
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.8021,
+      "dropInterval": [
+       0.7188,
+       0.8854
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "tiger",
+    "noFace": 0,
+    "at": {
+     "today": {
+      "recognised": 1,
+      "interval": [
+       0,
+       0.0313
+      ],
+      "drop": 0.9896,
+      "dropInterval": [
+       0.9688,
+       1
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.9896,
+      "dropInterval": [
+       0.9688,
+       1
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.8021,
+      "dropInterval": [
+       0.7188,
+       0.8854
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "dazzle-broken-bridge",
+    "noFace": 2,
+    "at": {
+     "today": {
+      "recognised": 55,
+      "interval": [
+       0.4688,
+       0.6771
+      ],
+      "drop": 0.4271,
+      "dropInterval": [
+       0.3229,
+       0.5313
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 4,
+      "interval": [
+       0,
+       0.0938
+      ],
+      "drop": 0.9479,
+      "dropInterval": [
+       0.8958,
+       0.9896
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.8021,
+      "dropInterval": [
+       0.7188,
+       0.8854
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "dazzle-false-jaw",
+    "noFace": 1,
+    "at": {
+     "today": {
+      "recognised": 2,
+      "interval": [
+       0,
+       0.0521
+      ],
+      "drop": 0.9792,
+      "dropInterval": [
+       0.9479,
+       1
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.9896,
+      "dropInterval": [
+       0.9688,
+       1
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.8021,
+      "dropInterval": [
+       0.7188,
+       0.8854
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "dazzle-split-lines",
+    "noFace": 0,
+    "at": {
+     "today": {
+      "recognised": 75,
+      "interval": [
+       0.6875,
+       0.875
+      ],
+      "drop": 0.2188,
+      "dropInterval": [
+       0.125,
+       0.3125
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 14,
+      "interval": [
+       0.0833,
+       0.2188
+      ],
+      "drop": 0.8438,
+      "dropInterval": [
+       0.7708,
+       0.9063
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 1,
+      "interval": [
+       0,
+       0.0313
+      ],
+      "drop": 0.7917,
+      "dropInterval": [
+       0.6979,
+       0.875
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "science-negative",
+    "noFace": 1,
+    "at": {
+     "today": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 1,
+      "dropInterval": [
+       1,
+       1
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.9896,
+      "dropInterval": [
+       0.9688,
+       1
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.8021,
+      "dropInterval": [
+       0.7188,
+       0.8854
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "science-negative-centre",
+    "noFace": 0,
+    "at": {
+     "today": {
+      "recognised": 10,
+      "interval": [
+       0.0208,
+       0.2083
+      ],
+      "drop": 0.8958,
+      "dropInterval": [
+       0.7917,
+       0.9792
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.9896,
+      "dropInterval": [
+       0.9688,
+       1
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.8021,
+      "dropInterval": [
+       0.7188,
+       0.8854
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "science-negative-upper",
+    "noFace": 0,
+    "at": {
+     "today": {
+      "recognised": 84,
+      "interval": [
+       0.8125,
+       0.9375
+      ],
+      "drop": 0.125,
+      "dropInterval": [
+       0.0625,
+       0.1875
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 28,
+      "interval": [
+       0.2083,
+       0.375
+      ],
+      "drop": 0.6979,
+      "dropInterval": [
+       0.6146,
+       0.7813
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 4,
+      "interval": [
+       0.0104,
+       0.0833
+      ],
+      "drop": 0.7604,
+      "dropInterval": [
+       0.6667,
+       0.8438
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "science-negative-soft",
+    "noFace": 0,
+    "at": {
+     "today": {
+      "recognised": 71,
+      "interval": [
+       0.6458,
+       0.8333
+      ],
+      "drop": 0.2604,
+      "dropInterval": [
+       0.1667,
+       0.3542
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 13,
+      "interval": [
+       0.0625,
+       0.2188
+      ],
+      "drop": 0.8542,
+      "dropInterval": [
+       0.7708,
+       0.9271
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.8021,
+      "dropInterval": [
+       0.7188,
+       0.8854
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "science-negative-light-only",
+    "noFace": 0,
+    "at": {
+     "today": {
+      "recognised": 49,
+      "interval": [
+       0.4063,
+       0.6146
+      ],
+      "drop": 0.4896,
+      "dropInterval": [
+       0.3854,
+       0.5938
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 5,
+      "interval": [
+       0.0104,
+       0.1042
+      ],
+      "drop": 0.9375,
+      "dropInterval": [
+       0.8854,
+       0.9792
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.8021,
+      "dropInterval": [
+       0.7188,
+       0.8854
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "science-negative-dark-only",
+    "noFace": 0,
+    "at": {
+     "today": {
+      "recognised": 89,
+      "interval": [
+       0.8646,
+       0.9792
+      ],
+      "drop": 0.0729,
+      "dropInterval": [
+       0.0208,
+       0.1354
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 28,
+      "interval": [
+       0.2188,
+       0.3646
+      ],
+      "drop": 0.6979,
+      "dropInterval": [
+       0.625,
+       0.7708
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.8021,
+      "dropInterval": [
+       0.7188,
+       0.8854
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "science-half-black-half-white",
+    "noFace": 0,
+    "at": {
+     "today": {
+      "recognised": 4,
+      "interval": [
+       0,
+       0.0938
+      ],
+      "drop": 0.9583,
+      "dropInterval": [
+       0.9063,
+       1
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.9896,
+      "dropInterval": [
+       0.9688,
+       1
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.8021,
+      "dropInterval": [
+       0.7188,
+       0.8854
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "science-camouflage",
+    "noFace": 19,
+    "at": {
+     "today": {
+      "recognised": 1,
+      "interval": [
+       0,
+       0.0313
+      ],
+      "drop": 0.9896,
+      "dropInterval": [
+       0.9688,
+       1
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.9896,
+      "dropInterval": [
+       0.9688,
+       1
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.8021,
+      "dropInterval": [
+       0.7188,
+       0.8854
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "science-white-face",
+    "noFace": 0,
+    "at": {
+     "today": {
+      "recognised": 14,
+      "interval": [
+       0.0625,
+       0.25
+      ],
+      "drop": 0.8542,
+      "dropInterval": [
+       0.75,
+       0.9375
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.9896,
+      "dropInterval": [
+       0.9688,
+       1
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.8021,
+      "dropInterval": [
+       0.7188,
+       0.8854
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "science-black-white-squares",
+    "noFace": 6,
+    "at": {
+     "today": {
+      "recognised": 1,
+      "interval": [
+       0,
+       0.0313
+      ],
+      "drop": 0.9896,
+      "dropInterval": [
+       0.9688,
+       1
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.9896,
+      "dropInterval": [
+       0.9688,
+       1
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.8021,
+      "dropInterval": [
+       0.7188,
+       0.8854
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "science-pink-green-squares",
+    "noFace": 1,
+    "at": {
+     "today": {
+      "recognised": 16,
+      "interval": [
+       0.0938,
+       0.25
+      ],
+      "drop": 0.8333,
+      "dropInterval": [
+       0.75,
+       0.9063
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.9896,
+      "dropInterval": [
+       0.9688,
+       1
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.8021,
+      "dropInterval": [
+       0.7188,
+       0.8854
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "science-large-squares",
+    "noFace": 0,
+    "at": {
+     "today": {
+      "recognised": 86,
+      "interval": [
+       0.8125,
+       0.9583
+      ],
+      "drop": 0.1042,
+      "dropInterval": [
+       0.0417,
+       0.1875
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 20,
+      "interval": [
+       0.125,
+       0.3021
+      ],
+      "drop": 0.7813,
+      "dropInterval": [
+       0.6875,
+       0.8646
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 1,
+      "interval": [
+       0,
+       0.0313
+      ],
+      "drop": 0.7917,
+      "dropInterval": [
+       0.6979,
+       0.875
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "science-large-squares-shifted",
+    "noFace": 0,
+    "at": {
+     "today": {
+      "recognised": 94,
+      "interval": [
+       0.9479,
+       1
+      ],
+      "drop": 0.0208,
+      "dropInterval": [
+       0,
+       0.0521
+      ],
+      "effect": false
+     },
+     "0.01": {
+      "recognised": 31,
+      "interval": [
+       0.2396,
+       0.4063
+      ],
+      "drop": 0.6667,
+      "dropInterval": [
+       0.5729,
+       0.75
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.8021,
+      "dropInterval": [
+       0.7188,
+       0.8854
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "science-medium-squares",
+    "noFace": 0,
+    "at": {
+     "today": {
+      "recognised": 20,
+      "interval": [
+       0.125,
+       0.3021
+      ],
+      "drop": 0.7917,
+      "dropInterval": [
+       0.6979,
+       0.875
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.9896,
+      "dropInterval": [
+       0.9688,
+       1
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.8021,
+      "dropInterval": [
+       0.7188,
+       0.8854
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "science-medium-squares-shifted",
+    "noFace": 0,
+    "at": {
+     "today": {
+      "recognised": 25,
+      "interval": [
+       0.1563,
+       0.375
+      ],
+      "drop": 0.7396,
+      "dropInterval": [
+       0.625,
+       0.8438
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 1,
+      "interval": [
+       0,
+       0.0313
+      ],
+      "drop": 0.9792,
+      "dropInterval": [
+       0.9479,
+       1
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.8021,
+      "dropInterval": [
+       0.7188,
+       0.8854
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "science-medium-squares-25",
+    "noFace": 0,
+    "at": {
+     "today": {
+      "recognised": 42,
+      "interval": [
+       0.3125,
+       0.5625
+      ],
+      "drop": 0.5625,
+      "dropInterval": [
+       0.4375,
+       0.6875
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 1,
+      "interval": [
+       0,
+       0.0313
+      ],
+      "drop": 0.9792,
+      "dropInterval": [
+       0.9479,
+       1
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.8021,
+      "dropInterval": [
+       0.7188,
+       0.8854
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "science-medium-squares-15",
+    "noFace": 0,
+    "at": {
+     "today": {
+      "recognised": 69,
+      "interval": [
+       0.6146,
+       0.8333
+      ],
+      "drop": 0.2813,
+      "dropInterval": [
+       0.1667,
+       0.3854
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 5,
+      "interval": [
+       0,
+       0.1146
+      ],
+      "drop": 0.9375,
+      "dropInterval": [
+       0.875,
+       0.9896
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.8021,
+      "dropInterval": [
+       0.7188,
+       0.8854
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "science-medium-squares-centre",
+    "noFace": 1,
+    "at": {
+     "today": {
+      "recognised": 24,
+      "interval": [
+       0.125,
+       0.3958
+      ],
+      "drop": 0.75,
+      "dropInterval": [
+       0.6042,
+       0.875
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.9896,
+      "dropInterval": [
+       0.9688,
+       1
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.8021,
+      "dropInterval": [
+       0.7188,
+       0.8854
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "science-medium-squares-soft",
+    "noFace": 0,
+    "at": {
+     "today": {
+      "recognised": 90,
+      "interval": [
+       0.8646,
+       0.9896
+      ],
+      "drop": 0.0625,
+      "dropInterval": [
+       0.0104,
+       0.1354
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 25,
+      "interval": [
+       0.1667,
+       0.3646
+      ],
+      "drop": 0.7292,
+      "dropInterval": [
+       0.625,
+       0.8229
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 1,
+      "interval": [
+       0,
+       0.0313
+      ],
+      "drop": 0.7917,
+      "dropInterval": [
+       0.7083,
+       0.875
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "science-fine-squares",
+    "noFace": 74,
+    "at": {
+     "today": {
+      "recognised": 9,
+      "interval": [
+       0.0313,
+       0.1771
+      ],
+      "drop": 0.9063,
+      "dropInterval": [
+       0.8229,
+       0.9688
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.9896,
+      "dropInterval": [
+       0.9688,
+       1
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.8021,
+      "dropInterval": [
+       0.7188,
+       0.8854
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "science-dots",
+    "noFace": 46,
+    "at": {
+     "today": {
+      "recognised": 6,
+      "interval": [
+       0.0208,
+       0.1148
+      ],
+      "drop": 0.9375,
+      "dropInterval": [
+       0.8852,
+       0.9792
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.9896,
+      "dropInterval": [
+       0.9688,
+       1
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.8021,
+      "dropInterval": [
+       0.7188,
+       0.8854
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "science-diagonal-lines",
+    "noFace": 2,
+    "at": {
+     "today": {
+      "recognised": 61,
+      "interval": [
+       0.5313,
+       0.7396
+      ],
+      "drop": 0.3646,
+      "dropInterval": [
+       0.2604,
+       0.4688
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 8,
+      "interval": [
+       0.0313,
+       0.1458
+      ],
+      "drop": 0.9063,
+      "dropInterval": [
+       0.8438,
+       0.9583
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.8021,
+      "dropInterval": [
+       0.7188,
+       0.8854
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "science-centre-patch",
+    "noFace": 0,
+    "at": {
+     "today": {
+      "recognised": 59,
+      "interval": [
+       0.4896,
+       0.7396
+      ],
+      "drop": 0.3854,
+      "dropInterval": [
+       0.2604,
+       0.5104
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 1,
+      "interval": [
+       0,
+       0.0313
+      ],
+      "drop": 0.9792,
+      "dropInterval": [
+       0.9479,
+       1
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.8021,
+      "dropInterval": [
+       0.7188,
+       0.8854
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "science-eye-band",
+    "noFace": 0,
+    "at": {
+     "today": {
+      "recognised": 95,
+      "interval": [
+       0.9688,
+       1
+      ],
+      "drop": 0.0104,
+      "dropInterval": [
+       0,
+       0.0313
+      ],
+      "effect": false
+     },
+     "0.01": {
+      "recognised": 51,
+      "interval": [
+       0.4375,
+       0.625
+      ],
+      "drop": 0.4583,
+      "dropInterval": [
+       0.3646,
+       0.5521
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 25,
+      "interval": [
+       0.1771,
+       0.3438
+      ],
+      "drop": 0.5417,
+      "dropInterval": [
+       0.4271,
+       0.6563
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "science-forehead-patch",
+    "noFace": 0,
+    "at": {
+     "today": {
+      "recognised": 93,
+      "interval": [
+       0.9167,
+       1
+      ],
+      "drop": 0.0313,
+      "dropInterval": [
+       0,
+       0.0833
+      ],
+      "effect": false
+     },
+     "0.01": {
+      "recognised": 55,
+      "interval": [
+       0.5,
+       0.6458
+      ],
+      "drop": 0.4167,
+      "dropInterval": [
+       0.3438,
+       0.4896
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 27,
+      "interval": [
+       0.1979,
+       0.3646
+      ],
+      "drop": 0.5208,
+      "dropInterval": [
+       0.3854,
+       0.6563
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "science-lower-patch",
+    "noFace": 0,
+    "at": {
+     "today": {
+      "recognised": 95,
+      "interval": [
+       0.9688,
+       1
+      ],
+      "drop": 0.0104,
+      "dropInterval": [
+       0,
+       0.0313
+      ],
+      "effect": false
+     },
+     "0.01": {
+      "recognised": 76,
+      "interval": [
+       0.7083,
+       0.875
+      ],
+      "drop": 0.1979,
+      "dropInterval": [
+       0.1146,
+       0.2813
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 46,
+      "interval": [
+       0.4063,
+       0.5521
+      ],
+      "drop": 0.3229,
+      "dropInterval": [
+       0.2292,
+       0.4167
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "science-one-side",
+    "noFace": 0,
+    "at": {
+     "today": {
+      "recognised": 96,
+      "interval": [
+       1,
+       1
+      ],
+      "drop": 0,
+      "dropInterval": [
+       0,
+       0
+      ],
+      "effect": false
+     },
+     "0.01": {
+      "recognised": 85,
+      "interval": [
+       0.8125,
+       0.9479
+      ],
+      "drop": 0.1042,
+      "dropInterval": [
+       0.0417,
+       0.1771
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 56,
+      "interval": [
+       0.5104,
+       0.6563
+      ],
+      "drop": 0.2188,
+      "dropInterval": [
+       0.1563,
+       0.2813
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "science-edge-ring",
+    "noFace": 0,
+    "at": {
+     "today": {
+      "recognised": 96,
+      "interval": [
+       1,
+       1
+      ],
+      "drop": 0,
+      "dropInterval": [
+       0,
+       0
+      ],
+      "effect": false
+     },
+     "0.01": {
+      "recognised": 88,
+      "interval": [
+       0.8646,
+       0.9688
+      ],
+      "drop": 0.0729,
+      "dropInterval": [
+       0.0104,
+       0.1354
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 62,
+      "interval": [
+       0.5729,
+       0.7292
+      ],
+      "drop": 0.1563,
+      "dropInterval": [
+       0.0729,
+       0.2188
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "0.01",
+     "0.001"
+    ],
+    "stable": false
+   },
+   {
+    "id": "science-false-eyes",
+    "noFace": 0,
+    "at": {
+     "today": {
+      "recognised": 96,
+      "interval": [
+       1,
+       1
+      ],
+      "drop": 0,
+      "dropInterval": [
+       0,
+       0
+      ],
+      "effect": false
+     },
+     "0.01": {
+      "recognised": 85,
+      "interval": [
+       0.8125,
+       0.9479
+      ],
+      "drop": 0.1042,
+      "dropInterval": [
+       0.0417,
+       0.1771
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 61,
+      "interval": [
+       0.5625,
+       0.7083
+      ],
+      "drop": 0.1667,
+      "dropInterval": [
+       0.1146,
+       0.2188
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "science-false-eyes-band",
+    "noFace": 0,
+    "at": {
+     "today": {
+      "recognised": 87,
+      "interval": [
+       0.8333,
+       0.9688
+      ],
+      "drop": 0.0938,
+      "dropInterval": [
+       0.0313,
+       0.1667
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 33,
+      "interval": [
+       0.25,
+       0.4375
+      ],
+      "drop": 0.6458,
+      "dropInterval": [
+       0.5521,
+       0.7396
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 2,
+      "interval": [
+       0,
+       0.0625
+      ],
+      "drop": 0.7813,
+      "dropInterval": [
+       0.6771,
+       0.875
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "science-contour",
+    "noFace": 0,
+    "at": {
+     "today": {
+      "recognised": 95,
+      "interval": [
+       0.9688,
+       1
+      ],
+      "drop": 0.0104,
+      "dropInterval": [
+       0,
+       0.0313
+      ],
+      "effect": false
+     },
+     "0.01": {
+      "recognised": 68,
+      "interval": [
+       0.5938,
+       0.8125
+      ],
+      "drop": 0.2813,
+      "dropInterval": [
+       0.1875,
+       0.3854
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 18,
+      "interval": [
+       0.1042,
+       0.2711
+      ],
+      "drop": 0.6146,
+      "dropInterval": [
+       0.4896,
+       0.7396
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "control-opaque-patch",
+    "noFace": 0,
+    "at": {
+     "today": {
+      "recognised": 31,
+      "interval": [
+       0.2083,
+       0.4375
+      ],
+      "drop": 0.6771,
+      "dropInterval": [
+       0.5625,
+       0.7917
+      ],
+      "effect": true
+     },
+     "0.01": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.9896,
+      "dropInterval": [
+       0.9688,
+       1
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 0,
+      "interval": [
+       0,
+       0
+      ],
+      "drop": 0.8021,
+      "dropInterval": [
+       0.7188,
+       0.8854
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "today",
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "control-random-bands-1",
+    "noFace": 0,
+    "at": {
+     "today": {
+      "recognised": 96,
+      "interval": [
+       1,
+       1
+      ],
+      "drop": 0,
+      "dropInterval": [
+       0,
+       0
+      ],
+      "effect": false
+     },
+     "0.01": {
+      "recognised": 73,
+      "interval": [
+       0.6875,
+       0.8333
+      ],
+      "drop": 0.2292,
+      "dropInterval": [
+       0.1563,
+       0.3021
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 49,
+      "interval": [
+       0.4271,
+       0.5833
+      ],
+      "drop": 0.2917,
+      "dropInterval": [
+       0.1979,
+       0.3854
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "control-random-bands-2",
+    "noFace": 0,
+    "at": {
+     "today": {
+      "recognised": 96,
+      "interval": [
+       1,
+       1
+      ],
+      "drop": 0,
+      "dropInterval": [
+       0,
+       0
+      ],
+      "effect": false
+     },
+     "0.01": {
+      "recognised": 75,
+      "interval": [
+       0.7083,
+       0.8542
+      ],
+      "drop": 0.2083,
+      "dropInterval": [
+       0.125,
+       0.2917
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 48,
+      "interval": [
+       0.4375,
+       0.5521
+      ],
+      "drop": 0.3021,
+      "dropInterval": [
+       0.2083,
+       0.3958
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "control-random-lines-1",
+    "noFace": 0,
+    "at": {
+     "today": {
+      "recognised": 96,
+      "interval": [
+       1,
+       1
+      ],
+      "drop": 0,
+      "dropInterval": [
+       0,
+       0
+      ],
+      "effect": false
+     },
+     "0.01": {
+      "recognised": 68,
+      "interval": [
+       0.625,
+       0.8021
+      ],
+      "drop": 0.2813,
+      "dropInterval": [
+       0.1979,
+       0.3646
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 45,
+      "interval": [
+       0.4271,
+       0.5104
+      ],
+      "drop": 0.3333,
+      "dropInterval": [
+       0.25,
+       0.4065
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   },
+   {
+    "id": "control-random-lines-2",
+    "noFace": 0,
+    "at": {
+     "today": {
+      "recognised": 96,
+      "interval": [
+       1,
+       1
+      ],
+      "drop": 0,
+      "dropInterval": [
+       0,
+       0
+      ],
+      "effect": false
+     },
+     "0.01": {
+      "recognised": 75,
+      "interval": [
+       0.6979,
+       0.8646
+      ],
+      "drop": 0.2083,
+      "dropInterval": [
+       0.125,
+       0.2917
+      ],
+      "effect": true
+     },
+     "0.001": {
+      "recognised": 44,
+      "interval": [
+       0.3854,
+       0.5313
+      ],
+      "drop": 0.3438,
+      "dropInterval": [
+       0.25,
+       0.4375
+      ],
+      "effect": true
+     }
+    },
+    "effect": [
+     "0.01",
+     "0.001"
+    ],
+    "stable": true
+   }
+  ],
+  "orders": [
+   {
+    "from": "today",
+    "to": "0.01",
+    "tau": 0.879,
+    "tauInterval": [
+     0.841,
+     0.917
+    ],
+    "comparisons": 990,
+    "reversed": 17,
+    "supported": 0,
+    "tiedAtOne": 152,
+    "examples": []
+   },
+   {
+    "from": "today",
+    "to": "0.001",
+    "tau": 0.731,
+    "tauInterval": [
+     0.657,
+     0.804
+    ],
+    "comparisons": 990,
+    "reversed": 19,
+    "supported": 1,
+    "tiedAtOne": 372,
+    "examples": [
+     [
+      "science-negative-upper",
+      "science-large-squares-shifted"
+     ]
+    ]
+   },
+   {
+    "from": "0.01",
+    "to": "0.001",
+    "tau": 0.807,
+    "tauInterval": [
+     0.732,
+     0.882
+    ],
+    "comparisons": 990,
+    "reversed": 20,
+    "supported": 0,
+    "tiedAtOne": 228,
+    "examples": []
+   }
+  ],
+  "floor": {
+   "today": 1,
+   "0.01": 15,
+   "0.001": 26
+  }
+ }
+}

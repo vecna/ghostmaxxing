@@ -1,0 +1,15 @@
+{
+ "date": "2026-12-29",
+ "fixedBefore": "This file was written after the head poses of the videos were known, and before the first comparison of two faces.",
+ "question": "Do the results of plan.json, from generated faces, stay the same with videos of real persons?",
+ "thresholds": "The ones of thresholds.json and the ones of today. A small group of persons cannot give its own: 1% needs at least 100 pairs, thus 15 persons.",
+ "extension": "On 30 December 2026, after the results of the first five persons, two more persons were added. The rules did not change. The seven persons were measured again together. The new videos are larger, thus each frame is reduced to the size of the first five.",
+ "frames": { "perSecond": 10, "longSide": 864, "reference": "the frame with the smallest yaw and pitch where the standard detection of face-api finds the face", "turn": [8, 25], "perPerson": 12, "perPersonWhy": "The first value was 16. One video has 15 usable frames only. The value was changed before the first comparison of two faces.", "minSecondsApart": 0.2, "selection": "one frame at a time, the farthest in yaw and pitch from the frames that are already selected" },
+ "intervals": "Student's t over the persons. The bootstrap of plan.json is too narrow with five persons.",
+ "equivalence": {
+  "order": "Kendall's tau-b between the 45 patterns on generated faces and on persons, at each rate.",
+  "level": "The share of the recognised images of a pattern on persons minus the share on generated faces. Near: at most 15 points. Clear difference: the 95% interval of the difference (Welch) has no 0.",
+  "effect": "The rates where a pattern has an effect, with the definition of plan.json."
+ },
+ "privacy": "The persons gave consent to publish the results of the group, and not their faces. The repository has sums for all the persons together: no descriptor, no frame, no name, no distance and no row for one person. Without this consent the numbers stay in the terminal, as in false-positives.cjs below 10 persons."
+}

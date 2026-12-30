@@ -29,7 +29,7 @@
                 <tr><td>Face size and sharpness</td><td>A large, sharp face gives the model more detail. With a small or blurred face, the detector fails more easily and the distance moves less.</td></tr>
                 <tr><td>Pose range</td><td>Poses far from the front are less stable. The fuzzer cannot score a pose where face-api does not recognise the clean face: the report shows it in grey.</td></tr>
                 <tr><td>Number of imprints</td><td><code>dAtlas</code> uses the nearest clean pose. An atlas with more imprints gives the painted face more clean poses to match. Adding references can change the result.</td></tr>
-                <tr><td>Threshold</td><td>A different threshold can change the escape rate and margin for the same images.</td></tr>
+                <tr><td>Threshold</td><td>A different threshold can change the escape rate and margin for the same images. <a href="#threshold">Choose the match threshold</a> in the report.</td></tr>
                 <tr><td>Recipe and seed</td><td>The recipe sets the shapes, the colours, the opacity and the areas. The seed selects one random Ghostyle from the recipe.</td></tr>
                 <tr><td>Pruning</td><td>The fuzzer stops a pruned trial after some of the poses. Do not compare it with a complete trial.</td></tr>
                 <tr><td>Hardware and model version</td><td>A different graphics processor, browser version or model file can move the landmarks and the descriptors.</td></tr>
@@ -67,6 +67,19 @@
             <p>Each row is one pattern. The escape rate counts two outcomes together. The model found no face, or it found a face and did not match it to any original sample. The rate uses the samples this model tested.</p>
             <p>All recipes groups the generated patterns in one ranking. The number in brackets counts recipes. Filter by recipe or select Existing Ghostyles for the saved catalogue. Select a model to use its measurements throughout the report. If that model did not test the selected recipe, choose another model. The tables below show which models have results.</p>
             <p>Choose a row to see the pattern. A seed identifies one pattern within a recipe. Two recipes can use the same seed. The ranking shows up to 300 rows. Tests that stopped early start hidden. Open the recipe averages to compare complete tests.</p>
+          </section>
+
+          <section id="threshold">
+            <h2>Choose the match threshold</h2>
+            <p>Use <strong>Match threshold</strong> above the leaderboard to read the same measurements with a different threshold. The first value is the threshold of the measurement. The other two accept 1% and 0.1% of the pairs of two different generated faces. Each model has its own distance for the same rate, and the choice changes all the models together.</p>
+            <p>The report calculates the scores again from the saved distances. It makes no new measurement. The ranking, the charts, the tables and the printed report use the new threshold. The number of samples with no face does not change.</p>
+            <p>Generated faces are more alike than real faces. With real persons the same distance can accept far fewer different persons, thus a threshold can be stricter than its name. With the same pattern and the same threshold, the result also changes from one person to another and with the light. These thresholds are not valid for a real system. Use them to see if a result depends on the threshold.</p>
+            <ul>
+              <li>The rate is for one comparison of two faces. The report compares each picture with all your original samples, thus a false match is more frequent.</li>
+              <li>If the Fuzzer stopped a pattern early, or if a makeup recipe stopped its search at the first non-match, it used the threshold of the measurement.</li>
+              <li>The yellow mark for a near miss is for face-api at 0.60. The report does not show it with the other two values.</li>
+              <li>There are not sufficient pairs to calculate a threshold for 0.01% of false matches.</li>
+            </ul>
           </section>
 
           <section id="trial">
@@ -146,6 +159,7 @@
             <a href="#conditions">Conditions</a>
             <a href="#numbers">The numbers</a>
             <a href="#leaderboard">Leaderboard</a>
+            <a href="#threshold">Match threshold</a>
             <a href="#trial">Trial and pose views</a>
             <a href="#matrix">Fuzz matrix</a>
             <a href="#what-matters">Pattern properties and outcomes</a>

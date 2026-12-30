@@ -51,6 +51,102 @@ const modelsSection = (models) => (!models || !models.length ? '' : `
 </section>
 `);
 
+/**
+ * The thresholds of each model at fixed false match rates, from the generated
+ * faces of the research (tutorials/research-match-threshold.md). A model that is
+ * not in this file keeps its own threshold.
+ */
+const thresholds = JSON.parse(read('scripts-dev/research/match-threshold/thresholds.json'));
+
+/**
+ * The choice of the threshold. The report has the text of this function after
+ * report-view.js, in the same scope: it uses the names of that file. It changes
+ * the threshold of each model and calculates the scores again from the saved
+ * distances. The first choice gives back the saved scores.
+ */
+/* global models, active, $, fmt, isLost, renderAll, renderKeys:writable, renderProfile:writable, verdict:writable, keys:writable, THRESHOLDS */
+function thresholdChoice() {
+   const saved = models.map((model) => ({ model, threshold: model.threshold, from: model.thresholdFrom, scores: model.patterns.map((t) => t.scores) }));
+   const select = $('threshold');
+   const chosen = (engine) => (THRESHOLDS[engine] || []).find(({ rate }) => String(rate) === select.value);
+   const percent = (rate) => `${Number((100 * rate).toFixed(4))}%`;
+   const round = (value) => Math.round(value * 1e4) / 1e4;
+
+   /** The same rules as scoreProfile in fuzz-core.mjs. The other scores do not depend on the threshold. */
+   function scoresAt(rows, scores, threshold) {
+      const lost = rows.filter(isLost).length;
+      const unmatched = rows.filter((r) => !isLost(r) && Number.isFinite(r.dAtlas) && r.dAtlas > threshold).length;
+      const margins = rows.map((r) => (isLost(r) ? Infinity : r.dAtlas - threshold)).sort((a, b) => a - b);
+      const middle = Math.floor(margins.length / 2);
+      const median = margins.length % 2 ? margins[middle] : (margins[middle - 1] + margins[middle]) / 2;
+      return {
+         ...scores,
+         escapeRate: rows.length ? round((lost + unmatched) / rows.length) : 0,
+         descriptorEscape: rows.length ? round(unmatched / rows.length) : 0,
+         descriptorEscapeDetected: rows.length > lost ? round(unmatched / (rows.length - lost)) : null,
+         medianMargin: Number.isFinite(median) ? round(median) : null,
+      };
+   }
+
+   function apply() {
+      for (const { model, threshold, from, scores } of saved) {
+         const choice = chosen(model.engine);
+         model.threshold = choice ? choice.threshold : threshold;
+         model.thresholdFrom = choice ? `${percent(choice.rate)} of false matches between generated faces` : from;
+         model.patterns.forEach((t, i) => { t.scores = choice ? scoresAt(t.rows, scores[i], choice.threshold) : scores[i]; });
+      }
+      renderAll();
+   }
+
+   function renderNote() {
+      const choice = chosen(active.engine);
+      const { threshold } = saved.find(({ model }) => model === active) || active;
+      for (const option of select.options) {
+         const at = (THRESHOLDS[active.engine] || []).find(({ rate }) => String(rate) === option.value);
+         if (option.value !== 'saved') option.textContent = `${percent(Number(option.value))} of false matches, generated faces · ${at ? at.threshold : 'not calculated for this model'}`;
+         else option.textContent = `Threshold of the measurement · ${active.engine === 'face-api' ? fmt(threshold, 2) : threshold}`;
+      }
+      $('thresholdNote').hidden = select.value === 'saved';
+      $('thresholdValue').textContent = choice
+         ? `At a distance of ${choice.threshold} this model accepts ${percent(choice.rate)} of the pairs of two different generated faces. The 95% interval of this threshold is ${choice.interval[0]} to ${choice.interval[1]}.`
+         : `There is no calculated threshold for this model. The report uses ${threshold}.`;
+   }
+
+   // face-api has a yellow band from 0.60 to 0.65. The band has no meaning at a different threshold.
+   const savedVerdict = verdict;
+   verdict = (row, threshold = active.threshold, engine = active.engine) => {
+      const result = savedVerdict(row, threshold, engine);
+      return result === 'near' && chosen(engine) ? 'far' : result;
+   };
+   // The views write the threshold of face-api with two decimals. A calculated threshold has four.
+   const exact = (node) => { node.textContent = node.textContent.replace(fmt(active.threshold, 2), String(active.threshold)); };
+   const savedKeys = renderKeys;
+   renderKeys = () => {
+      savedKeys();
+      renderNote();
+      if (active.engine !== 'face-api' || !chosen('face-api')) return;
+      exact($('counts'));
+      const [match, near, far] = $('keys').children;
+      exact(match.querySelector('small'));
+      far.querySelector('small').textContent = `Above ${active.threshold}`;
+      near.remove();
+      keys = keys.filter((key) => key !== 'near');
+      document.querySelectorAll('#screenReport .chips [data-status="near"]').forEach((dot) => dot.parentNode.remove());
+   };
+   const savedProfile = renderProfile;
+   renderProfile = (box, series) => {
+      savedProfile(box, series);
+      if (active.engine === 'face-api' && chosen('face-api')) box.querySelectorAll('text').forEach((node) => { if (node.textContent.startsWith('Match line')) exact(node); });
+   };
+
+   const rates = new Set(models.flatMap((model) => (THRESHOLDS[model.engine] || []).map(({ rate }) => rate)));
+   select.add(new Option('', 'saved'));
+   for (const rate of [...rates].sort((a, b) => b - a)) select.add(new Option('', String(rate)));
+   select.value = 'saved';
+   select.onchange = apply;
+   renderNote();
+}
+
 /** Keep the print notes identical to their paragraphs in localfuzzer-report.body.html. */
 const printGuidance = {
    "board": [
@@ -229,9 +325,11 @@ ${read('scripts-dev/ghostyle-fuzz/report.css')}
   <div id="boardHeader"><div class="kicker">02 &nbsp; / &nbsp; Leaderboard</div><h2>${text.board}</h2><p id="catalogIntro">The Fuzzer applied each existing Ghostyle to your samples. Select a row to inspect one Ghostyle or tick up to four to compare them.</p><p id="recipeIntro">A <button class="term" data-def="recipe">recipe</button> sets the rules for the makeup. Each row shows one pattern made with those rules. Choose a row to see it below, or tick up to four to compare them. Select a heading to sort.</p></div><div class="controls recipe-controls">
     <label>${text.patterns} <select id="recipe"></select></label>
     <label>${text.model} <select id="engine"></select></label>
+    <label>Match threshold <select id="threshold"></select></label>
     <label><input type="checkbox" id="showPruned"> ${text.stopped}</label>
     <span id="counts"></span>
   </div>
+  <p class="callout" id="thresholdNote" hidden><span id="thresholdValue"></span> Generated faces are more alike than real faces: with real persons the same distance can accept far fewer different persons, thus the threshold can be stricter than its name. It is not valid for a real system. The rate is for one comparison. This report compares each picture with all the original samples, thus a false match is more frequent here. If the Fuzzer stopped a pattern early, it used the threshold of the measurement. <a href="https://ghostmaxxing.vecna.eu/docs/guides/localfuzzer-report.html#threshold">Read about the choice of the threshold</a></p>
   <p class="sub" id="noTrials" hidden>This model has no measurements for these patterns. Choose another model or see the tables below. <span id="otherModel"></span></p>
   <div class="facts" id="summary" style="margin-bottom:12px"></div>
   <div class="trials-part"><div class="panel"><div class="tablewrap"><table id="board"></table></div>
@@ -300,7 +398,9 @@ ${modelsSection(data.models)}
 ${noFaceSource()}
 const messages = ${escapeJson(text)};
 const PRINT_GUIDANCE = ${escapeJson(printGuidance)};
+const THRESHOLDS = ${escapeJson(thresholds)};
 ${read('scripts-dev/ghostyle-fuzz/report-view.js')}
+(${thresholdChoice.toString()})();
 })();
 </script>
 </body>

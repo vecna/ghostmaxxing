@@ -16,6 +16,8 @@ Related-project generation lives beside its data in `projects/`, mirroring the e
 
 - `ghostyle-list.cjs`: the Ghostyle files behind the ids `all`, `controls` or one name, for `false-positives.cjs` and `ghostyle-fuzz.cjs models`. It also saves a checked snapshot of Ghostyles from both lists on ghostmaxxing.vecna.eu for the fuzzer.
 
+- `research/`: the scripts and the data of the experiments of `tutorials/research-to-be-done.md`, one folder for each experiment, with its own `FOLDER-DESCRIPTION.md`. The tools and the site do not use them. One file has a second use: the report of the Ghostyle Fuzzer reads `research/match-threshold/thresholds.json`.
+
 - `recognition-models/`: the other recognition models for `false-positives.cjs --engine` and `ghostyle-fuzz.cjs models`, YuNet with SFace and SCRFD with ArcFace. `recognition-models/setup.mjs <engine>` downloads the model files, which are not in the repository.
 
 - `extension-build.cjs` — build steps of the Ghostmaxxing research browser extension in `extension/`. `vendor` copies the MediaPipe release files from `lab-js/vendor/` and refuses a file whose SHA-256 is not the one of the official release; `check` tests the manifest, the file list and the code rules that a store reviewer checks (no remote code, one permission, one origin); `zip` writes a reproducible package to `build/extension/`, or a development package for another server with `--origin`. No source file is transformed.

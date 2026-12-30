@@ -1,0 +1,16 @@
+{
+ "date": "2026-12-28",
+ "fixedBefore": "This file was written after a trial of two images to measure the time, and before each other measurement.",
+ "dataset": { "version": "0.1", "synthetic": true, "identities": 98 },
+ "engines": ["face-api", "yunet-sface", "scrfd-arcface"],
+ "calibration": { "images": "the clean frontal image of each identity", "pairs": 4753, "falseMatchRates": [0.01, 0.001, 0.0001] },
+ "subset": {
+  "why": "All the 784 poses need about 13 hours on two processor cores. The limit was two hours.",
+  "seed": 20261228,
+  "identities": ["006", "010", "012", "014", "017", "020", "023", "024", "025", "027", "039", "057", "060", "063", "067", "071", "074", "078", "079", "080", "081", "082", "084", "094"],
+  "poses": ["left", "right", "up", "down"]
+ },
+ "patterns": ["all", "controls"],
+ "effect": "The share of the poses recognised without paint minus the share recognised with the pattern, at the same threshold. A pattern has an effect when the 95% interval of this difference over the identities is above 0.",
+ "bootstrap": { "resamples": 2000, "seed": 20261229 }
+}
